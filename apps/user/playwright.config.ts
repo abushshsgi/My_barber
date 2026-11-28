@@ -16,5 +16,9 @@ export default defineConfig({
         url: "http://127.0.0.1:3000",
         reuseExistingServer: true,
         timeout: 120_000,
+        env: {
+          ...process.env,
+          CONTENT_API_URL: process.env.CONTENT_API_URL ?? "https://api.mysaloon.uz",
+        },
       },
 });

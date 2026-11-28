@@ -1,4 +1,9 @@
-import { fetchGuideArticleSeo, guideHead, guideIndexHead } from "@/lib/guide-seo.server";
+import {
+  guideHead,
+  guideIndexHead,
+  guideNotFoundHead,
+  probeGuideArticle,
+} from "@/lib/guide-seo.server";
 import { fetchExploreStyleSeo } from "@/lib/hairstyle-seo.server";
 import { buildSalonHeadMeta, fetchSalonSeoMeta } from "@/lib/salon-seo.server";
 import {
@@ -43,7 +48,7 @@ function toBuiltHead(raw: {
 
 async function headForPath(
   pathname: string,
-): Promise<{ head: BuiltHead; jsonLd: unknown[]; prerender?: string } | null> {
+): Promise<{ head: BuiltHead; jsonLd: unknown[]; prerender?: string; httpStatus?: number } | null> {
   const registryHead = buildHeadForPathname(pathname);
   if (registryHead) {
     const resolved = resolveRegistryPage(pathname);
@@ -207,13 +212,20 @@ async function headForPath(
   const guidesMatch = pathWithoutLocale.match(/^\/guides\/([^/]+)\/?$/);
   if (guidesMatch) {
     const slug = decodeURIComponent(guidesMatch[1]!);
-    const article = await fetchGuideArticleSeo(slug, pathLocale);
-    if (article) {
-      const head = guideHead(article, slug, pathLocale);
-      const prerender = buildPrerenderInner(article.title, article.excerpt, [
-        { href: article.ctaHref, text: article.ctaLabel },
+    const probe = await probeGuideArticle(slug, pathLocale);
+    if (probe.status === "found") {
+      const head = guideHead(probe.article, slug, pathLocale);
+      const prerender = buildPrerenderInner(probe.article.title, probe.article.excerpt, [
+        { href: probe.article.ctaHref, text: probe.article.ctaLabel },
       ]);
-      return { head, jsonLd: article.jsonLd, prerender };
+      return { head, jsonLd: probe.article.jsonLd, prerender };
+    }
+    if (probe.status === "not_found") {
+      return {
+        head: guideNotFoundHead(pathLocale),
+        jsonLd: [],
+        httpStatus: 404,
+      };
     }
   }
 
@@ -256,10 +268,16 @@ export async function injectSeoIntoHtml(response: Response, pathname: string): P
 
   const outHeaders = new Headers(response.headers);
   outHeaders.delete("content-length");
+  const status = pack.httpStatus ?? response.status;
+  if (status === 404) {
+    outHeaders.set("Cache-Control", "private, no-store");
+  } else if (pack.head.meta.some((m) => m.name === "robots" && m.content?.includes("noindex"))) {
+    outHeaders.set("Cache-Control", "private, no-store");
+  }
 
   return new Response(html, {
-    status: response.status,
-    statusText: response.statusText,
+    status,
+    statusText: status === 404 ? "Not Found" : response.statusText,
     headers: outHeaders,
   });
 }

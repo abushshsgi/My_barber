@@ -1,10 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { GuideArticlePage } from "@/components/guides/GuideArticleView";
-import { fetchGuideArticleSeo, guideHead } from "@/lib/guide-seo.server";
+import { fetchGuideArticleSeo, guideHead, probeGuideArticle } from "@/lib/guide-seo.server";
 
 export const Route = createFileRoute("/guides_/$slug")({
   loader: async ({ params }) => {
-    const article = await fetchGuideArticleSeo(params.slug, "uz");
+    const probe = await probeGuideArticle(params.slug, "uz");
+    if (probe.status === "not_found") throw notFound();
+    const article =
+      probe.status === "found" ? probe.article : await fetchGuideArticleSeo(params.slug, "uz");
     return { head: article ? guideHead(article, params.slug, "uz") : null };
   },
   head: ({ loaderData, params }) =>
