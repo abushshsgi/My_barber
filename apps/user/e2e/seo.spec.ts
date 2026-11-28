@@ -49,6 +49,19 @@ test.describe("SEO assets", () => {
     }
   });
 
+  test("unknown guide slug returns 404 with noindex in initial HTML", async ({ request }) => {
+    const paths = [
+      "/guides/virtual-soch-turmagini-sinab-korish",
+      "/en/guides/does-not-exist-slug",
+    ];
+    for (const path of paths) {
+      const res = await request.get(path);
+      expect(res.status(), path).toBe(404);
+      const html = await res.text();
+      expect(html, path).toMatch(/noindex/i);
+    }
+  });
+
   test("wallet is noindex in head when reachable", async ({ request }) => {
     const res = await request.get("/wallet");
     expect(res.status()).toBeLessThan(500);
