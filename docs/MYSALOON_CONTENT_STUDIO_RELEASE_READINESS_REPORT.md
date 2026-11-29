@@ -9,7 +9,7 @@
 | Item | Value |
 | --- | --- |
 | Prior blocker SHA | `9003d54d` — E2E [**46272319417**](https://github.com/abushshsgi/My_barber/actions/runs/46272319417) |
-| Candidate head | *(set after push — see E2E run below)* |
+| Candidate head | **`9ac1f55c`** — Playwright CLI `install --with-deps chromium` (post-push E2E run TBD) |
 | PG CI (throttle code) | [**46276361426**](https://github.com/abushshsgi/My_barber/actions/runs/46276361426) @ `c5a35241` — **success** (accounts/throttles unchanged since) |
 | Latest E2E | [**46277338567**](https://github.com/abushshsgi/My_barber/actions/runs/46277338567) @ `0bf91aa6` — **failure** (deprecated GHA install) |
 
