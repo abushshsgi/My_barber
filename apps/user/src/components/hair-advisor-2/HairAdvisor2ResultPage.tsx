@@ -17,6 +17,9 @@ import { navigateBack } from "@/lib/mobile-back";
 import { HAIR_ADVISOR_RESULT_DEMO, isHairAdvisorResultDemoScanId } from "./hair-advisor-result-demo";
 import { HairAdvisor2ProductHeader } from "./HairAdvisor2ProductHeader";
 import { compatibilityLabel, compatibilityState } from "./scan-flow";
+import { HairAdvisorDataQualityBanner, HairAdvisorExplanationProvenance } from "./HairAdvisorIntelligencePanels";
+import { HairAdvisorCompareSheet } from "./HairAdvisorCompareSheet";
+import type { ProductComparisonResult } from "@/lib/api/hair-advisor";
 
 type Props = {
   scanId: string;
@@ -32,6 +35,8 @@ export function HairAdvisor2ResultPage({ scanId, inciListPath, scanPath }: Props
   const [analysis, setAnalysis] = useState<HairAnalysis | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
   const [compareId, setCompareId] = useState("");
+  const [compareBusy, setCompareBusy] = useState(false);
+  const [compareResult, setCompareResult] = useState<ProductComparisonResult | null>(null);
   const [expandedAi, setExpandedAi] = useState(false);
   const [saved, setSaved] = useState(false);
   const profileQ = useHairCareProfile();
@@ -163,6 +168,8 @@ export function HairAdvisor2ResultPage({ scanId, inciListPath, scanPath }: Props
           verified={product?.is_verified || payload.catalog_tier === "verified"}
         />
 
+        <HairAdvisorDataQualityBanner analysis={analysis} catalogTier={payload.catalog_tier} />
+
         <section className="rounded-[20px] bg-[#F7F7F8] p-4 ring-1 ring-[#E8E8EB]">
           <p className="text-[16px] font-semibold">{t("hairAdvisor.resultCompatibility")}</p>
           <p className={`mt-2 inline-flex rounded-full px-3 py-1 text-sm font-semibold ${fitTone}`}>{fitLabel}</p>
@@ -220,6 +227,7 @@ export function HairAdvisor2ResultPage({ scanId, inciListPath, scanPath }: Props
               {expandedAi ? t("hairAdvisor.collapse") : t("hairAdvisor.expand")}
             </button>
           ) : null}
+          <HairAdvisorExplanationProvenance analysis={analysis} />
         </section>
 
         <section
@@ -257,52 +265,34 @@ export function HairAdvisor2ResultPage({ scanId, inciListPath, scanPath }: Props
         </section>
       </main>
 
-      {compareOpen ? (
-        <dialog open className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center">
-          <div className="w-full max-w-md rounded-[20px] bg-white p-5 text-[#111111]">
-            <p className="text-lg font-bold">{t("hairAdvisor.compareTitle")}</p>
-            <input
-              className="mt-3 w-full rounded-xl border border-[#E8E8EB] px-3 py-2 text-sm"
-              placeholder={t("hairAdvisor.comparePlaceholder")}
-              value={compareId}
-              onChange={(e) => setCompareId(e.target.value)}
-              list="ha2-compare-list"
-            />
-            <datalist id="ha2-compare-list">
-              {(catalogQ.data ?? [])
-                .filter((p) => `${p.id}`.includes(compareId) || p.name.toLowerCase().includes(compareId.toLowerCase()))
-                .slice(0, 12)
-                .map((p) => (
-                  <option key={p.id} value={String(p.id)}>
-                    {p.brand} {p.name}
-                  </option>
-                ))}
-            </datalist>
-            <button
-              type="button"
-              className="mt-3 w-full rounded-xl bg-[#111111] py-2.5 text-sm font-semibold text-white"
-              onClick={async () => {
-                const mine = product?.id;
-                const other = Number(compareId);
-                if (!mine || !other) return;
-                try {
-                  const out = await compareHairProducts([mine, other]);
-                  const summary = (out.result as { summary_uz?: string }).summary_uz;
-                  toast.message(summary ?? t("hairAdvisor.compareRun"));
-                  setCompareOpen(false);
-                } catch (e) {
-                  toast.error(e instanceof Error ? e.message : t("hairAdvisor.compareFail"));
-                }
-              }}
-            >
-              {t("hairAdvisor.compareRun")}
-            </button>
-            <button type="button" className="mt-2 w-full py-2 text-sm text-[#71717A]" onClick={() => setCompareOpen(false)}>
-              {t("common.cancel")}
-            </button>
-          </div>
-        </dialog>
-      ) : null}
+      <HairAdvisorCompareSheet
+        open={compareOpen}
+        onClose={() => {
+          setCompareOpen(false);
+          setCompareResult(null);
+        }}
+        compareId={compareId}
+        onCompareIdChange={setCompareId}
+        catalogOptions={catalogQ.data}
+        busy={compareBusy}
+        lastResult={compareResult}
+        onSubmit={async () => {
+          const mine = product?.id;
+          const other = Number(compareId);
+          if (!mine || !other) return;
+          setCompareBusy(true);
+          try {
+            const out = await compareHairProducts([mine, other]);
+            setCompareResult(out);
+            const summary = (out.result as { summary_uz?: string }).summary_uz;
+            if (summary) toast.message(summary);
+          } catch (e) {
+            toast.error(e instanceof Error ? e.message : t("hairAdvisor.compareFail"));
+          } finally {
+            setCompareBusy(false);
+          }
+        }}
+      />
     </div>
   );
 }

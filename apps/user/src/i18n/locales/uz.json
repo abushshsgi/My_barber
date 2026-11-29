@@ -173,7 +173,15 @@
     "ingredientCount": "{{count}} ta ingredient",
     "expand": "Batafsil",
     "collapse": "Yig'ish",
-    "scanNotFound": "Skan topilmadi"
+    "scanNotFound": "Skan topilmadi",
+    "intel": {
+      "unknownIngredients": "{{count}} ta noma'lum INCI",
+      "labelAiInterpretation": "AI talqini (fakt emas)",
+      "labelMockExplanation": "Demo tushuntirish",
+      "labelDeterministic": "Qoidalar asosida",
+      "resolutionSummary": "{{known}} tanilgan · {{unknown}} noma'lum",
+      "compareHonestNote": "Faqat INCI ro'yxati — ball yo'q."
+    }
   },
   "comingSoon": {
     "title": "Tez orada salonlar qo'shiladi",
