@@ -183,4 +183,5 @@ Analysis `result` includes `ingredient_resolution`, `uncertainty`, `verified_fac
 | Branch | `feat/hair-advisor-backend-intelligence` |
 | Parent checkpoint | `5fed1e99` (`feat/scanner-hair-advisor-production-quality`) |
 
-Commit after this document is added on the feature branch (push to `origin`, no `main` merge).
+**Commit:** `ea0c14d4` — `feat(hair-advisor): ingredient intelligence backend and admin APIs`  
+Push to `origin/feat/hair-advisor-backend-intelligence` (no `main` merge).
