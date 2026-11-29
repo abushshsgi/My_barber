@@ -9,9 +9,9 @@
 | Item | Value |
 | --- | --- |
 | Prior blocker SHA | `9003d54d` — E2E [**46272319417**](https://github.com/abushshsgi/My_barber/actions/runs/46272319417) |
-| Candidate head | **`9ac1f55c`** — Playwright CLI `install --with-deps chromium` (post-push E2E run TBD) |
-| PG CI (throttle code) | [**46276361426**](https://github.com/abushshsgi/My_barber/actions/runs/46276361426) @ `c5a35241` — **success** (accounts/throttles unchanged since) |
-| Latest E2E | [**46277338567**](https://github.com/abushshsgi/My_barber/actions/runs/46277338567) @ `0bf91aa6` — **failure** (deprecated GHA install) |
+| Candidate head | *(pending push — ubuntu-22.04 + `npx playwright install --with-deps`)* |
+| PG CI (throttle code) | [**46276361426**](https://github.com/abushshsgi/My_barber/actions/runs/46276361426) @ `c5a35241` — **success** |
+| E2E attempts after `9003d54d` | [**46278529042**](https://github.com/abushshsgi/My_barber/actions/runs/46278529042) @ `bc4819d4` — **failure** (install step exit 1 on `ubuntu-latest`) |
 
 ## GitHub Actions — run 46272319417 (`9003d54d`)
 
@@ -53,9 +53,10 @@ All upstream steps green; failure duration (~13s) matches **immediate browser la
 | Run | SHA | First red step | Annotation / note |
 | --- | --- | --- | --- |
 | [**46276361750**](https://github.com/abushshsgi/My_barber/actions/runs/46276361750) | `c5a35241` | Install Playwright Chromium | `npx`/`npm exec` — **0s** (devDeps / CLI) |
-| [**46277338567**](https://github.com/abushshsgi/My_barber/actions/runs/46277338567) | `0bf91aa6` | `microsoft/playwright-github-action@v1` | **Cannot install dependencies for this linux distribution!** (deprecated action) |
+| [**46277338567**](https://github.com/abushshsgi/My_barber/actions/runs/46277338567) | `0bf91aa6` | `microsoft/playwright-github-action@v1` | **Cannot install dependencies for this linux distribution!** |
+| [**46278529042**](https://github.com/abushshsgi/My_barber/actions/runs/46278529042) | `bc4819d4` | Install Chromium CLI | exit **1** in ~0s on `ubuntu-latest` (`install --with-deps` / OS deps) |
 
-**Fix on candidate head:** remove deprecated GHA action; `npm ci --include=dev` + `node node_modules/playwright/cli.js install --with-deps chromium`; keep `devices["Desktop Chrome"]` (no `channel: "chrome"`).
+**Fix on candidate head:** `runs-on: ubuntu-22.04`; `npm ci --include=dev`; `npx playwright install --with-deps chromium`; bundled `Desktop Chrome` only (no `channel: "chrome"`).
 
 ## Security — AuthIPThrottle audit
 
