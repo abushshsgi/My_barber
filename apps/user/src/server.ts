@@ -56,15 +56,28 @@ export default {
       response = await normalizeCatastrophicSsrResponse(response);
 
       const { pathname } = new URL(request.url);
-      if (request.method === "GET" && response.headers.get("content-type")?.includes("text/html")) {
+      const htmlMethod = request.method === "GET" || request.method === "HEAD";
+      if (htmlMethod && response.headers.get("content-type")?.includes("text/html")) {
         response = await injectSeoIntoHtml(response, pathname);
+        const outHeaders = new Headers(response.headers);
+        outHeaders.delete("content-length");
+
+        if (request.method === "HEAD") {
+          return applyStaticCacheHeaders(
+            request,
+            new Response(null, {
+              status: response.status,
+              statusText: response.statusText,
+              headers: outHeaders,
+            }),
+          );
+        }
+
         const { locale } = parseLocaleFromPath(pathname);
         const html = applyDocumentLangToHtml(
           injectMorphLcpShell(await response.text(), pathname),
           locale,
         );
-        const outHeaders = new Headers(response.headers);
-        outHeaders.delete("content-length");
         response = new Response(html, {
           status: response.status,
           statusText: response.statusText,

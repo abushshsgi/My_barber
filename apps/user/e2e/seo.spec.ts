@@ -62,6 +62,31 @@ test.describe("SEO assets", () => {
     }
   });
 
+  test("unpublished guide GET and HEAD share status (uz/ru/en)", async ({ request }) => {
+    const paths = [
+      "/guides/virtual-soch-turmagini-sinab-korish",
+      "/ru/guides/textured-crop-soch-turmagi",
+      "/en/guides/shampun-tarkibini-tekshirish",
+      "/guides/nonexistent-slug-xyz",
+    ];
+    for (const path of paths) {
+      const get = await request.get(path);
+      const head = await request.head(path);
+      expect(get.status(), `${path} GET`).toBe(404);
+      expect(head.status(), `${path} HEAD`).toBe(404);
+      const body = await get.text();
+      expect(body.length).toBeGreaterThan(0);
+      expect(head.headers()["content-length"] ?? "0").not.toMatch(/^[1-9]/);
+    }
+  });
+
+  test("guides index GET and HEAD are 200", async ({ request }) => {
+    for (const path of ["/guides", "/ru/guides", "/en/guides"] as const) {
+      expect((await request.get(path)).status(), path).toBe(200);
+      expect((await request.head(path)).status(), path).toBe(200);
+    }
+  });
+
   test("wallet is noindex in head when reachable", async ({ request }) => {
     const res = await request.get("/wallet");
     expect(res.status()).toBeLessThan(500);
