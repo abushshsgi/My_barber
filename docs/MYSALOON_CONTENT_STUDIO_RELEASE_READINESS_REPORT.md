@@ -10,7 +10,7 @@
 | --- | --- |
 | Base | `main` @ `7c22e117` (from P0 report) |
 | Prior checkpoint | `48207760` |
-| P0 verification head | `5d386ffd` |
+| P0 verification head | `efb0ac70` |
 
 ## GitHub Actions (executed runs)
 
@@ -19,7 +19,7 @@
 | [Content Studio PostgreSQL QA](https://github.com/abushshsgi/My_barber/actions/runs/46257364455) | **46257364455** | `5d386ffd` | **success** (PG16, migrations audit, **27** `content_seo` tests) |
 | [Content Studio PostgreSQL QA](https://github.com/abushshsgi/My_barber/actions/runs/46256803285) | **46256803285** | `82d95150` | **success** (prior run, 23 tests) |
 | [Content Studio Admin E2E](https://github.com/abushshsgi/My_barber/actions/runs/46257364447) | **46257364447** | `5d386ffd` | **failure** — `Install Playwright browser` (root `npx`; fixed via `npm exec -w admin-web`) |
-| Content Studio Admin E2E | — | post-fix push | **PENDING** |
+| [Content Studio Admin E2E](https://github.com/abushshsgi/My_barber/actions/runs/46258014960) | **46258014960** | `efb0ac70` | **in progress** at report time (Playwright via `node_modules/.bin`) |
 
 PostgreSQL version artifact: workflow `46256803285` artifact `content-studio-postgres-version`.
 
