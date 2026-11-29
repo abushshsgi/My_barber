@@ -1,0 +1,13 @@
+[
+  {
+    "reference_id": "REPLACE-UUID",
+    "barcode": "REPLACE_FROM_PHYSICAL_LABEL",
+    "provenance_type": "open_beauty_facts_public_page | owner_physical_label | manufacturer_pdf",
+    "provenance_url": "https://world.openbeautyfacts.org/product/REPLACE",
+    "provenance_retrieved_at": null,
+    "annotation_verified": false,
+    "mysaloon_catalog_slug": null,
+    "evaluation_use": "resolver_live_smoke | real_image_ground_truth",
+    "notes": "Do not invent INCI here. Copy barcode from bottle; verify INCI only from label or licensed source. Never bulk-import from OBF into production."
+  }
+]

@@ -1,0 +1,83 @@
+[
+  {
+    "sample_id": "resolver-invalid-checksum",
+    "barcode": "5901234123450",
+    "expect_valid": false,
+    "expect_found": false,
+    "expect_tier": "unknown",
+    "expect_external_hint": false,
+    "annotation_source": "qa_synthetic_fixture",
+    "notes": "Invalid GTIN check digit — rejected before provider chain"
+  },
+  {
+    "sample_id": "resolver-unknown-valid-ean",
+    "barcode": "5901234123457",
+    "expect_valid": true,
+    "expect_found": false,
+    "expect_tier": "unknown",
+    "expect_external_hint": null,
+    "mock_external": false,
+    "annotation_source": "qa_synthetic_fixture",
+    "notes": "Valid EAN-13 not in catalog; external hint depends on live OBF/UPC (not asserted in CI)"
+  },
+  {
+    "sample_id": "resolver-verified-fixture",
+    "barcode": "5901234123464",
+    "expect_valid": true,
+    "expect_found": true,
+    "expect_tier": "verified",
+    "expect_external_hint": false,
+    "seed_slug": "resolver-eval-verified",
+    "annotation_source": "qa_synthetic_fixture",
+    "seed": {
+      "name": "Eval Verified Shampoo",
+      "brand": "EvalBrand",
+      "slug": "resolver-eval-verified",
+      "barcode": "5901234123464",
+      "ingredients": ["Aqua", "Sodium Laureth Sulfate"],
+      "is_verified": true,
+      "is_published": true
+    }
+  },
+  {
+    "sample_id": "resolver-unverified-not-served",
+    "barcode": "5901234123471",
+    "expect_valid": true,
+    "expect_found": false,
+    "expect_tier": "unknown",
+    "expect_external_hint": null,
+    "mock_external": false,
+    "annotation_source": "qa_synthetic_fixture",
+    "seed": {
+      "name": "Draft Bottle",
+      "brand": "EvalBrand",
+      "slug": "resolver-eval-draft",
+      "barcode": "5901234123471",
+      "ingredients": ["Aqua"],
+      "is_verified": false,
+      "is_published": true
+    }
+  },
+  {
+    "sample_id": "resolver-provider-outage",
+    "barcode": "5901234123457",
+    "expect_valid": true,
+    "expect_found": false,
+    "expect_tier": "unknown",
+    "expect_external_hint": false,
+    "mock_external": "outage",
+    "annotation_source": "qa_synthetic_fixture"
+  },
+  {
+    "sample_id": "resolver-verified-wins-over-hint",
+    "barcode": "5901234123464",
+    "expect_valid": true,
+    "expect_found": true,
+    "expect_tier": "verified",
+    "expect_external_hint": false,
+    "mock_external": "conflicting_hint",
+    "reuse_seed_slug": "resolver-eval-verified",
+    "annotation_source": "qa_synthetic_fixture",
+    "notes": "External mock returns different brand; verified row must win"
+  }
+]
