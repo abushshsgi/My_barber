@@ -67,7 +67,7 @@ jobs:
 
       - name: Install Playwright Chromium
         run: |
-          node node_modules/playwright/cli.js install-deps chromium
+          node node_modules/playwright/cli.js install-deps
           node node_modules/playwright/cli.js install chromium
 
       - name: Run Content Studio lifecycle
