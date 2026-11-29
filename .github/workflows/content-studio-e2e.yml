@@ -53,13 +53,12 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: apps/admin/package-lock.json
+          cache-dependency-path: package-lock.json
 
-      - name: Install admin + Playwright
-        working-directory: apps/admin
+      - name: Install monorepo + Playwright
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          cd apps/admin && npx playwright install --with-deps chromium
 
       - name: Run Content Studio lifecycle
         working-directory: apps/admin
