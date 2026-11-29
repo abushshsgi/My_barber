@@ -23,7 +23,8 @@
     "lint": "npm run lint -w user-web && npm run lint -w admin-web && npm run lint -w tanstack_start_ts",
     "verify:mobile": "bash scripts/verify-mobile-production.sh",
     "playwright:install-chromium": "playwright install chromium",
-    "test:content-studio-e2e": "npm run test:e2e:content -w admin-web"
+    "test:content-studio-e2e": "npm run test:e2e:content -w admin-web",
+    "test:content-studio-e2e:list": "npm run test:e2e -w admin-web -- --list e2e/content-studio.spec.ts"
   },
   "overrides": {
     "react": "18.3.1",

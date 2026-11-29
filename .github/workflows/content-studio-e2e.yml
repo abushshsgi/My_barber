@@ -64,16 +64,39 @@ jobs:
       - name: Install monorepo dependencies
         run: npm ci
 
+      - name: Start admin Vite on :5174
+        env:
+          DEV_API_TARGET: http://127.0.0.1:8001
+        run: |
+          npm run dev -w admin-web -- --port 5174 --host 127.0.0.1 &
+          for i in $(seq 1 90); do
+            if curl -sf -o /dev/null http://127.0.0.1:5174/; then
+              echo "Vite ready after ${i} attempts"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Vite failed to become ready on :5174"
+          exit 1
+
       - name: Run Content Studio lifecycle
         env:
           CI: "true"
           CONTENT_API_URL: http://127.0.0.1:8001
-          PLAYWRIGHT_ADMIN_PORT: "5174"
-          PLAYWRIGHT_SKIP_WEB_SERVER: "0"
+          PLAYWRIGHT_ADMIN_BASE_URL: http://127.0.0.1:5174
+          PLAYWRIGHT_SKIP_WEB_SERVER: "1"
           CONTENT_STUDIO_SCREENSHOT_DIR: docs/mysaloon-v3-qa/screenshots/content-studio
         run: |
           mkdir -p docs/mysaloon-v3-qa/screenshots/content-studio
-          npm run test:content-studio-e2e
+          npm run test:content-studio-e2e 2>&1 | tee content-studio-e2e.log
+          test ${PIPESTATUS[0]} -eq 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: content-studio-e2e-log
+          path: content-studio-e2e.log
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         if: always()
