@@ -9,8 +9,9 @@
 | Item | Value |
 | --- | --- |
 | Prior head | `9003d54d` — E2E run [**46272319417**](https://github.com/abushshsgi/My_barber/actions/runs/46272319417) (**failure**, lifecycle ~13s) |
-| Blocker-resolution commit | **`c5a35241`** |
-| PG CI re-run | Triggered on push via `backend/accounts/**` path filter |
+| Blocker-resolution commit | **`c5a35241`** (+ CI follow-up if install step fails) |
+| PG CI re-run | [**46276361426**](https://github.com/abushshsgi/My_barber/actions/runs/46276361426) @ `c5a35241` — **success** |
+| E2E re-run attempt | [**46276361750**](https://github.com/abushshsgi/My_barber/actions/runs/46276361750) @ `c5a35241` — **failure** on `npm exec`/`npx` Playwright install (0s) |
 
 ## GitHub Actions (verified metadata)
 
