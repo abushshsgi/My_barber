@@ -22,14 +22,19 @@ jobs:
   playwright-lifecycle:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.52.0-jammy
     env:
       NODE_ENV: development
+      # Browsers ship in the Playwright image; skip redundant downloads.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Install Python and curl
+        run: |
+          apt-get update
+          apt-get install -y python3 python3-pip python3-venv curl
 
       - name: Backend deps and isolated DB
         working-directory: backend
@@ -39,9 +44,9 @@ jobs:
           CONTENT_AI_MOCK_ONLY: "true"
           DJANGO_DEBUG: "true"
         run: |
-          pip install -r requirements.txt
-          python manage.py migrate --noinput
-          python manage.py seed_content_studio_e2e
+          pip3 install -r requirements.txt
+          python3 manage.py migrate --noinput
+          python3 manage.py seed_content_studio_e2e
 
       - name: Start Django on :8001
         working-directory: backend
@@ -51,27 +56,14 @@ jobs:
           CONTENT_AI_MOCK_ONLY: "true"
           DJANGO_DEBUG: "true"
         run: |
-          python manage.py runserver 127.0.0.1:8001 &
+          python3 manage.py runserver 127.0.0.1:8001 &
           sleep 3
           curl -sf http://127.0.0.1:8001/health/
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
 
       - name: Install monorepo dependencies
         run: |
           npm ci
-          test -f node_modules/playwright/package.json
           test -f node_modules/@playwright/test/package.json
-
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-1.52.0-chromium-${{ runner.os }}
-
-      - name: Install Playwright Chromium
-        run: npm exec -- playwright install chromium
 
       - name: Run Content Studio lifecycle
         working-directory: apps/admin
