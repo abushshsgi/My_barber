@@ -67,12 +67,26 @@ class HairProduct(models.Model):
 
 
 class Ingredient(models.Model):
+    class DataQuality(models.TextChoices):
+        CURATED = "curated", "Curated"
+        IMPORTED = "imported", "Imported from facts"
+        PARTIAL = "partial", "Partial"
+        NEEDS_REVIEW = "needs_review", "Needs review"
+
     inci_name = models.CharField(max_length=200, db_index=True)
     normalized_name = models.CharField(max_length=200, db_index=True)
     synonyms = models.JSONField(default=list, blank=True)
+    multilingual_names = models.JSONField(default=dict, blank=True)
     ingredient_functions = models.JSONField(default=list, blank=True)
     description = models.TextField(blank=True, default="")
     evidence_status = models.CharField(max_length=24, blank=True, default="pending")
+    data_quality_status = models.CharField(
+        max_length=16,
+        choices=DataQuality.choices,
+        default=DataQuality.IMPORTED,
+        db_index=True,
+    )
+    source_verified_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -80,6 +94,40 @@ class Ingredient(models.Model):
 
     def __str__(self) -> str:
         return self.inci_name
+
+
+class UnknownIngredientOccurrence(models.Model):
+    """Aggregated unknown INCI tokens from analyses — admin triage queue."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        LINKED = "linked", "Linked to ingredient"
+        DISMISSED = "dismissed", "Dismissed"
+
+    raw_token = models.CharField(max_length=200, db_index=True)
+    normalized_token = models.CharField(max_length=200, blank=True, default="", db_index=True)
+    occurrence_count = models.PositiveIntegerField(default=1)
+    status = models.CharField(
+        max_length=12,
+        choices=Status.choices,
+        default=Status.OPEN,
+        db_index=True,
+    )
+    linked_ingredient = models.ForeignKey(
+        Ingredient,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="unknown_occurrence_links",
+    )
+    first_seen_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-occurrence_count", "-last_seen_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["raw_token"], name="uniq_unknown_ingredient_raw_token"),
+        ]
 
 
 class ProductIngredient(models.Model):
@@ -228,6 +276,8 @@ class HairAnalysis(models.Model):
     )
     schema_version = models.CharField(max_length=16, default="1.0")
     algorithm_version = models.CharField(max_length=16, default="1.0")
+    prompt_version = models.CharField(max_length=24, blank=True, default="")
+    input_fingerprint = models.CharField(max_length=64, blank=True, default="", db_index=True)
     recommendation = models.CharField(
         max_length=24,
         choices=Recommendation.choices,

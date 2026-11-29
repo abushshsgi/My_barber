@@ -98,6 +98,8 @@ class HairAnalysisSerializer(serializers.ModelSerializer):
             "scan_id",
             "schema_version",
             "algorithm_version",
+            "prompt_version",
+            "input_fingerprint",
             "recommendation",
             "result",
             "explanation_uz",

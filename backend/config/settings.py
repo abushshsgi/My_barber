@@ -895,6 +895,14 @@ else:
         "yes",
     )
 
+# Hair Advisor LLM: default no paid/live calls unless explicitly enabled.
+HAIR_ADVISOR_EXPLAIN_PROVIDER = os.environ.get("HAIR_ADVISOR_EXPLAIN_PROVIDER", "auto").strip().lower()
+HAIR_ADVISOR_ALLOW_LIVE_LLM = os.environ.get("HAIR_ADVISOR_ALLOW_LIVE_LLM", "").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+
 if not DEBUG:
     SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "true").lower() in (
         "1",
