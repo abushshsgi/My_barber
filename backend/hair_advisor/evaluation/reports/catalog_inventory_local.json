@@ -1,0 +1,42 @@
+{
+  "generated_at": "2026-11-29T15:39:28.947944+00:00",
+  "care_product": {
+    "total": 0,
+    "published": 0,
+    "verified_published": 0,
+    "unverified_published": 0,
+    "with_barcode": 0,
+    "verified_published_with_barcode": 0,
+    "with_ingredients": 0,
+    "verified_published_with_ingredients": 0,
+    "with_image": 0,
+    "published_missing_barcode": 0,
+    "verified_stale_updated_over_180d": 0,
+    "barcode_coverage_pct_verified_published": null,
+    "ingredient_coverage_pct_verified_published": null,
+    "by_category_verified_published": {},
+    "created_at_min": null,
+    "updated_at_max": null
+  },
+  "hair_product": {
+    "total": 0,
+    "verified": 0,
+    "verified_with_barcode": 0,
+    "verified_with_ingredients": 0,
+    "verified_linked_to_care": 0,
+    "verified_formulas": 0,
+    "extra_barcode_rows": 0,
+    "duplicate_verified_barcode_values": [],
+    "verified_at_min": null,
+    "verified_at_max": null,
+    "updated_at_max": null
+  },
+  "integrity_signals": {
+    "verified_care_with_nonverified_hair_row": 0
+  },
+  "database": {
+    "engine": "django.db.backends.sqlite3",
+    "read_only": true,
+    "production_like": false
+  }
+}
