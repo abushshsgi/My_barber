@@ -62,9 +62,8 @@ jobs:
       - name: Install monorepo dependencies
         run: npm ci
 
-      - uses: microsoft/playwright-github-action@v1.6.2
-        with:
-          working-directory: apps/admin
+      - name: Install Playwright Chromium (workspace hoisted bin)
+        run: ./node_modules/.bin/playwright install --with-deps chromium
 
       - name: Run Content Studio lifecycle
         working-directory: apps/admin
@@ -76,7 +75,7 @@ jobs:
           CONTENT_STUDIO_SCREENSHOT_DIR: ../../docs/mysaloon-v3-qa/screenshots/content-studio
         run: |
           mkdir -p ../../docs/mysaloon-v3-qa/screenshots/content-studio
-          npx playwright test e2e/content-studio.spec.ts
+          ../../node_modules/.bin/playwright test e2e/content-studio.spec.ts
 
       - uses: actions/upload-artifact@v4
         if: always()
