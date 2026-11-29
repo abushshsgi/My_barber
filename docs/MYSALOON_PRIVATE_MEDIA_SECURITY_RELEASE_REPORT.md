@@ -1,13 +1,15 @@
 # MySaloon — Private Media Security Release Candidate
 
-**Status:** **READY FOR OWNER REVIEW — DO NOT DEPLOY OR MERGE TO PRODUCTION**  
+**Status:** **STAGING ACCEPTANCE PASS — PRODUCTION DEPLOY BLOCKED (owner sign-off)**  
 **Canonical branch:** `release/private-media-security-rc`  
-**RC HEAD:** `d8f5bca3` — *docs: record private media RC commit SHA*  
+**RC security implementation:** `d8f5bca3` (security delta) · **Report HEAD:** `9f32f941` + staging evidence commit  
 **Security baseline:** `d7aa3c27` — *Enforce server-side authorization for private Morf AI media paths*  
 **Hardening commit:** `82ee714a` — grant-based signed URLs, face-history signing, +2 security tests  
 **Compared to `origin/main`:** `9c241828` (2026-11-29 fetch)  
 
 **Do not use:** `fix/private-media-authorization` (contaminated with Content Studio, Morf lifecycle, favorites, and unrelated CI — **never push or deploy from that branch**).
+
+**Stop:** No merge to `main`, no Railway/VPS production deploy until §8 checklist is signed.
 
 ---
 
@@ -17,9 +19,11 @@
 | --- | --- |
 | Severity | **High** — unauthenticated `/media/` access to Morf selfies, generations, scans |
 | Release isolation | **Clean** — 3 commits, **14 files**, security-only delta vs `origin/main` |
-| Automated security tests | **`media_store.tests` 22/22 OK** (local gate, 2026-11-29) |
+| Automated security tests | **`media_store.tests` 38/38 OK** incl. staging smoke (2026-11-29) |
+| Isolated staging (synthetic users/media) | **PASS** — all private prefixes, grants, flows (§10) |
 | RC blocker (ephemeral bypass) | **Fixed** in `82ee714a` — cross-user HMAC without grant denied |
-| Production gate | **Owner sign-off required** — staging smoke and live VPS SHA **not verified in this session** |
+| Production live SHA vs RC | **Not deployed** — VPS on `7c22e117` / backend `3caad448` (§10.3) |
+| Production gate | **Blocked** — owner explicit deploy approval required |
 
 ---
 
@@ -81,7 +85,7 @@
 
 `wallet/card_receipts/`, `ai-style/tryon-results/`, `ai-style/generations/`, `ai-style/uploads/`, `ai-style/tryon-jobs/`, `ai-style/history/`, `care/scans/`, `hair-advisor/scans/`, `hair-advisor/submissions/`, plus share bucket `ai-style/shares/` (share-row gate).
 
-**Gap:** No dedicated automated HTTP tests per prefix for `care/`, `hair-advisor/`, `uploads/`, `tryon-jobs/` (same auth path as generations — acceptable for RC with owner staging smoke).
+**Staging (2026-11-29):** Dedicated HTTP matrix in `test_staging_private_media_smoke.py` covers every `_PRIVATE_PREFIXES` entry plus `wallet/card_receipts/` hard-404 — see §10.1.
 
 ### Signature scope
 
@@ -147,9 +151,10 @@ Cached bookmarks / old unsigned `/media/` URLs → **404** until user re-fetches
 
 ```text
 python manage.py test ai.tests
-# Ran 24 tests — 1 failure (pre-existing: test_style_analyze_returns_suggestions salon_name None)
-# Not introduced by RC diff (ai/ unchanged except signing in serializers/views)
+# Ran 24 tests — 1 failure: test_style_analyze_returns_suggestions (salon_name None != 'Test Salon')
 ```
+
+**Pre-existing proof (2026-11-29):** Same failure on `origin/main` @ latest (`git checkout origin/main` + single test). Root cause: `ai/salon_match.py` returns `salon_name: null` when mock analyze does not satisfy matcher — **not introduced by RC** (`ai/` signing-only delta).
 
 ---
 
@@ -159,8 +164,8 @@ python manage.py test ai.tests
 
 | Artifact | Command | Result |
 | --- | --- | --- |
-| Security suite | `python manage.py test media_store.tests` | **22/22 OK** |
-| User production build | `npm run build -w user-web` | **OK** — `dist/client/version.json` `buildId=d8f5bca` |
+| Security suite | `python manage.py test media_store.tests` | **38/38 OK** (22 baseline + 16 staging smoke) |
+| User production build | `npm run build -w user-web` | **OK** — `buildId=9f32f94` (local RC tree) |
 
 ### VPS / Railway (not verified live — owner actions)
 
@@ -207,9 +212,10 @@ sudo bash deploy/vps/pre-release-backup.sh
 | `media_store.tests` | **PASS** — 22/22 |
 | `ai.tests` full module | **PARTIAL** — 23/24 (1 legacy failure unrelated to media) |
 | `user-web` production build | **PASS** |
-| Staging / production authenticated smoke | **NOT RUN** (owner approval required) |
-| Live VPS SHA + nginx audit | **NOT RUN** (no production SSH in gate session) |
-| Mobile device soak | **NOT RUN** — contract review only |
+| Staging acceptance (synthetic, local) | **PASS** — §10 |
+| Production synthetic media GET smoke | **404** unsigned path (pre-RC deploy) — §10.4 |
+| Live VPS SHA + nginx audit | **PASS** (read-only SSH) — §10.3 |
+| Mobile device soak | **NOT RUN** — contract test in staging suite |
 | Playwright Morf E2E | **NOT RUN** on this branch |
 
 ### Unresolved risks before production
@@ -219,7 +225,91 @@ sudo bash deploy/vps/pre-release-backup.sh
 3. **Redis availability** — ephemeral studio previews fail closed without grant; core owner-held media still works via JWT/DB.
 4. **Old unsigned URLs** in user bookmarks / CDN — user-visible broken images until refresh.
 5. **Mobile** — query preservation verified in source only; no on-device validation.
-6. **Prefix coverage** — hair-advisor / care rely on shared auth path without dedicated tests.
+6. ~~**Prefix coverage**~~ — **closed in staging smoke** (§10.1).
+7. **Production still serves pre-RC cache headers** on private 404 (`Cache-Control: private, max-age=3600`) until coordinated deploy.
+8. **Signed URL capability** — anyone holding a valid `pmac` query may read until `pexp` (by design for `<img>`).
+
+---
+
+## 10. Staging acceptance & production read-only audit (2026-11-29)
+
+Synthetic users and `SimpleUploadedFile` bytes only. No customer media paths inspected.
+
+### 10.1 Isolated staging — HTTP status matrix
+
+Command: `MYSALOON_FORCE_SQLITE_TESTS=1 python manage.py test media_store.tests.test_staging_private_media_smoke -v 2`
+
+| Prefix / case | Anonymous `GET /media/...` | Owner Bearer | Owner signed `pmac` | Other user Bearer | Other user HMAC w/o grant | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `wallet/card_receipts/` | **404** | **404** | **404** | **404** | — | Hard block in `serve_media` |
+| `ai-style/generations/` | **404** | **200** | **200** | **404** | **404** | DB ownership |
+| `ai-style/tryon-results/` | **404** | — | **200** | **404** | **404** | Ephemeral Redis grant |
+| `ai-style/uploads/` | **404** | — | **200** | **404** | — | Grant-only prefix |
+| `ai-style/tryon-jobs/` | **404** | **200** | **200** | **404** | — | `TryOnTask` row |
+| `ai-style/history/` (face) | **404** | **200** | **200** | **404** | — | `AiStyleHistoryEntry` |
+| `care/scans/` | **404** | **200** | **200** | **404** | — | `IngredientScanEntry` |
+| `hair-advisor/scans/` | **404** | **200** | **200** | **404** | — | `HairScan` |
+| `hair-advisor/submissions/` | **404** | **200** | **200** | **404** | — | `ProductSubmission` |
+| Expired `pexp` (generation) | **404** | — | **404** | — | — | Fresh list re-signs `pexp` |
+| Revoked share / anon private | — | — | — | — | — | Covered in baseline 16 tests |
+
+**Grant & multi-worker**
+
+| Case | Result |
+| --- | --- |
+| Redis grant deleted after cross-user HMAC | **Deny** (`authorize_private_media_request` → False) |
+| `DatabaseCache` shared store (simulates 2 workers / Redis) | **Grant visible** across “workers” |
+| Try-on poll mock (`get_tryon_job`) | **200** + `preview_image` contains `pmac=` |
+| Style history create | **201** + `photo_url` contains `pmac=` |
+| Mobile `matchApiMedia` regex | **Query preserved** (`pmac`, `pexp` in captured path) |
+
+### 10.2 Automated suites (reproducible)
+
+```bash
+cd backend
+export MYSALOON_FORCE_SQLITE_TESTS=1
+python manage.py test media_store.tests -v 2
+# Ran 38 tests — OK (2026-11-29 staging acceptance)
+
+python manage.py test ai.tests -v 1
+# Ran 24 tests — FAILED (failures=1) — same as origin/main
+```
+
+### 10.3 Authorized read-only VPS audit (host `89.45.45.32`, key `~/.ssh/mysaloon_vps`)
+
+| Check | Live value | RC repo expectation |
+| --- | --- | --- |
+| `deployed-sha` | `7c22e117` | Not RC (`d8f5bca3`) — **security RC not on VPS** |
+| Frontend git (`/opt/mysaloon/Mybarber`) | `7c22e117` | Matches deployed user dist |
+| Backend git (`/var/www/mysaloon/source`) | `3caad448` | Not RC |
+| `version.json` on VPS | `buildId=7c22e11` | Local RC build `9f32f94` |
+| Nginx `/media/` | `proxy_pass http://127.0.0.1:3000`; **no** `proxy_cache` | Matches `deploy/vps/nginx/mysaloon-user.conf` |
+| Deprecated `mysaloon-user-cache.snippet` | **0** `proxy_cache` refs | Must stay disabled |
+| `DJANGO_DEBUG` (`.env`) | **`false`** | Production-safe |
+| Latest backup | `/var/lib/mysaloon/backups/release-20261129-143119` | Contains `deployed-sha`, both git SHAs, `user-dist.tar.gz`, `content_seo` dump |
+
+**Nitro / CDN (pre-RC production):** Unsigned synthetic private `GET https://mysaloon.uz/media/ai-style/generations/synthetic-staging-rc-nonexistent.jpg` → **HTTP 404** with `Cache-Control: private, max-age=3600` (post-RC user deploy should emit `private, no-store` per `api-proxy.server.ts`).
+
+### 10.4 Backup verification & deploy / rollback (coordinated)
+
+**Before production (required):**
+
+```bash
+sudo bash deploy/vps/pre-release-backup.sh
+# Record BACKUP_DIR from output (e.g. /var/lib/mysaloon/backups/release-YYYYMMDD-HHMMSS)
+```
+
+Latest verified backup contents (2026-11-29 14:31 UTC): `backend-git-sha.txt`, `frontend-git-sha.txt`, `deployed-sha`, `user-dist.tar.gz`, `version.json`, `content_seo_*`.
+
+**Safest order (unchanged from §4):**
+
+1. Tag RC security SHA (`d8f5bca3` or staging-evidence commit on branch).
+2. `pre-release-backup.sh` → record `BACKUP_DIR`.
+3. Deploy **user web** from RC (`deploy-frontends.sh user`).
+4. Within **≤15 min**, deploy **backend** from same SHA (Railway / VPS).
+5. Smoke: incognito synthetic private **404**; owner generation list shows `pmac=`; spot-check `Cache-Control: private, no-store` on private `/media/`.
+
+**Rollback:** (1) Restore prior Railway backend revision, (2) restore `user-dist.tar.gz` from `BACKUP_DIR` if proxy headers changed, (3) verify `deployed-sha` matches restored artifacts. Do not leave mixed versions >15 min.
 
 ---
 
@@ -253,7 +343,7 @@ Multi-agent coordination doc: see stash / `main` tip if needed — not shipped o
 
 - [ ] Owner reviewed RC diff (`git diff origin/main...release/private-media-security-rc`)
 - [ ] `pre-release-backup.sh` completed; `BACKUP_DIR` recorded
-- [ ] Staging smoke passed (synthetic media)
+- [x] Staging smoke passed (synthetic media) — §10.1 (2026-11-29)
 - [ ] Live deployed SHAs documented pre/post
 - [ ] **Explicit production deploy approval** (name + date)
 - [ ] No deploy from `fix/private-media-authorization`
@@ -268,12 +358,12 @@ Multi-agent coordination doc: see stash / `main` tip if needed — not shipped o
 cd backend
 export MYSALOON_FORCE_SQLITE_TESTS=1
 python manage.py test media_store.tests -v 2
-# Ran 22 tests — OK (2026-11-29 local gate)
+# Ran 38 tests — OK (2026-11-29 staging acceptance)
 ```
 
 ```bash
 npm run build -w user-web
-# buildId=d8f5bca in dist/client/version.json
+# buildId=9f32f94 in dist/client/version.json (local RC tree)
 ```
 
 ---
