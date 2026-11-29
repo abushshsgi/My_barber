@@ -226,12 +226,26 @@ class MorphAiGenerationSerializer(serializers.ModelSerializer):
             "persona_id",
             "before_url",
             "after_url",
+            "is_favorite",
+            "favorited_at",
             "created_at",
         )
         read_only_fields = fields
 
+    def _signed_url(self, obj, field) -> str | None:
+        request = self.context.get("request")
+        url = _media_absolute_url(request, field)
+        user = getattr(request, "user", None) if request else None
+        if not url or not user or not getattr(user, "is_authenticated", False):
+            return url
+        if not field or not getattr(field, "name", None):
+            return url
+        from media_store.private_signing import append_private_media_auth
+
+        return append_private_media_auth(url, rel=field.name, user_id=int(user.pk))
+
     def get_before_url(self, obj: MorphAiGenerationEntry) -> str | None:
-        return _media_absolute_url(self.context.get("request"), obj.before_photo)
+        return self._signed_url(obj, obj.before_photo)
 
     def get_after_url(self, obj: MorphAiGenerationEntry) -> str | None:
-        return _media_absolute_url(self.context.get("request"), obj.after_photo)
+        return self._signed_url(obj, obj.after_photo)

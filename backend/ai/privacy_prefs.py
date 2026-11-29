@@ -88,10 +88,11 @@ def wipe_chat_threads(*, user_id: int) -> int:
 
 
 def wipe_looks(*, user_id: int) -> int:
+    from ai.generation_lifecycle import delete_generation_media_files
+
     entries = list(MorphAiGenerationEntry.objects.filter(user_id=user_id))
     for entry in entries:
-        _delete_field_file(entry.before_photo)
-        _delete_field_file(entry.after_photo)
+        delete_generation_media_files(entry)
     deleted, _ = MorphAiGenerationEntry.objects.filter(user_id=user_id).delete()
     return int(deleted or 0)
 

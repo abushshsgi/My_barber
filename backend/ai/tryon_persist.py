@@ -92,6 +92,10 @@ def persist_tryon_generation(
         .values_list("id", flat=True)[GENERATION_HISTORY_MAX_PER_USER:]
     )
     if ids:
+        from ai.generation_lifecycle import delete_generation_media_files
+
+        for old in MorphAiGenerationEntry.objects.filter(id__in=ids):
+            delete_generation_media_files(old)
         MorphAiGenerationEntry.objects.filter(id__in=ids).delete()
 
     return entry

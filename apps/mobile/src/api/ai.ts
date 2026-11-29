@@ -180,6 +180,8 @@ export type MorphAiGeneration = {
   persona_id: string;
   before_url: string | null;
   after_url: string | null;
+  is_favorite: boolean;
+  favorited_at: string | null;
   created_at: string;
 };
 
@@ -490,6 +492,20 @@ export async function generateMorphStudioEdit(
 
 export async function fetchMorphAiGenerations(): Promise<MorphAiGeneration[]> {
   return apiJson("/api/v1/ai/generations/");
+}
+
+export async function setMorphAiGenerationFavorite(
+  id: number,
+  is_favorite: boolean,
+): Promise<MorphAiGeneration> {
+  return apiJson(`/api/v1/ai/generations/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify({ is_favorite }),
+  });
+}
+
+export async function deleteMorphAiGenerationById(id: number): Promise<void> {
+  await apiFetch(`/api/v1/ai/generations/${id}/`, { method: "DELETE" });
 }
 
 export async function saveMorphAiGeneration(payload: {

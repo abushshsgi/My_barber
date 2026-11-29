@@ -424,6 +424,8 @@ export type MorphAiGenerationApi = {
   persona_id: string;
   before_url: string | null;
   after_url: string | null;
+  is_favorite: boolean;
+  favorited_at: string | null;
   created_at: string;
 };
 
@@ -437,6 +439,24 @@ export type SaveMorphAiGenerationPayload = {
 
 export async function fetchMorphAiGenerations(): Promise<MorphAiGenerationApi[]> {
   return apiJson<MorphAiGenerationApi[]>("/api/v1/ai/generations/");
+}
+
+export async function fetchMorphAiFavoriteGenerations(): Promise<MorphAiGenerationApi[]> {
+  return apiJson<MorphAiGenerationApi[]>("/api/v1/ai/generations/?favorites=true");
+}
+
+export async function setMorphAiGenerationFavorite(
+  id: number,
+  is_favorite: boolean,
+): Promise<MorphAiGenerationApi> {
+  return apiJson<MorphAiGenerationApi>(`/api/v1/ai/generations/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify({ is_favorite }),
+  });
+}
+
+export async function deleteMorphAiGeneration(id: number): Promise<void> {
+  await apiJson<void>(`/api/v1/ai/generations/${id}/`, { method: "DELETE" });
 }
 
 export async function saveMorphAiGenerationRemote(

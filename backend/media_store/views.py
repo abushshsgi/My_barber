@@ -9,6 +9,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.utils.http import http_date
 from django.views.decorators.http import require_GET
 
+from media_store.private_auth import authorize_private_media_request
 from media_store.serve_helpers import (
     cache_media_body,
     is_private_media_path,
@@ -98,6 +99,8 @@ def serve_media(request, path: str):
         raise Http404()
 
     private = is_private_media_path(rel)
+    if private and not authorize_private_media_request(request, rel):
+        raise Http404()
 
     loaded = _load_db_media(rel)
     if loaded is not None:

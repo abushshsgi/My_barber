@@ -141,6 +141,21 @@ def _max_retries() -> int:
     return int(getattr(settings, "TRYON_MAX_RETRIES", 6))
 
 
+def _rate_limit_max_retries() -> int:
+    try:
+        cap = int(getattr(settings, "TRYON_RATE_LIMIT_MAX_RETRIES", 12) or 12)
+    except (TypeError, ValueError):
+        cap = 12
+    return max(1, min(cap, 24))
+
+
+def _provider_retry_cap(meta: dict[str, Any], *, http_status: int) -> int:
+    base = int(meta.get("max_attempts") or _max_retries())
+    if http_status == 429:
+        return max(base, _rate_limit_max_retries())
+    return base
+
+
 def _lease_seconds() -> int:
     return int(getattr(settings, "TRYON_LEASE_SECONDS", 240))
 
@@ -769,6 +784,7 @@ def retry_tryon_job(job_id: str, *, user_id: int) -> dict[str, Any] | None:
             return _public_payload(meta)
     meta["status"] = STATUS_PENDING
     meta["attempt_count"] = 0
+    meta["provider_attempt_count"] = 0
     meta["detail"] = None
     meta["retryable"] = False
     meta["updated_at"] = _now_iso()
@@ -1275,7 +1291,7 @@ def process_next_tryon_job(*, block_seconds: int = 5) -> bool:
             return True
     except AiStyleError as exc:
         attempts = _provider_attempts(meta) or 1
-        max_attempts = int(meta.get("max_attempts") or _max_retries())
+        max_attempts = _provider_retry_cap(meta, http_status=int(exc.status or 0))
         if exc.status == 504:
             timeout_cap = int(getattr(settings, "TRYON_TIMEOUT_MAX_ATTEMPTS", 2) or 2)
             max_attempts = min(max_attempts, max(1, timeout_cap))
