@@ -4,6 +4,7 @@ import {
   CalendarPlus,
   Camera,
   Check,
+  Download,
   ImagePlus,
   Loader2,
   RotateCcw,
@@ -19,6 +20,7 @@ import {
   HairstylePreviewImage,
 } from "@/components/hairstyles/HairstylePreviewImage";
 import type { useStyleTryOnFlow } from "@/components/style-try-on/useStyleTryOnFlow";
+import { downloadAiStyleImage } from "@/lib/ai-style-image";
 import { presentSelfieError } from "@/lib/selfie-normalize";
 import type { HairstyleEntry } from "@/lib/hairstyles/catalog";
 import { getHairstyleImageUrl } from "@/lib/hairstyles/catalog";
@@ -171,19 +173,18 @@ function GeneratingOverlay({
             </div>
             <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[#111111]" />
           </div>
-          <div className="px-5 pb-4">
-            <div className="h-1 overflow-hidden rounded-full bg-[#F0F0F0]">
+          <div className="px-5 pb-4" aria-live="polite" aria-busy="true">
+            <div
+              className="h-1 overflow-hidden rounded-full bg-[#F0F0F0]"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuetext={message}
+            >
               <motion.div
-                className="h-full rounded-full bg-white"
-                animate={{
-                  width: validating ? "35%" : generating ? ["35%", "85%", "60%"] : "100%",
-                }}
-                transition={{
-                  duration: validating ? 0.4 : 2.2,
-                  repeat: generating ? Infinity : 0,
-                  ease: "easeInOut",
-                }}
-                style={{ width: validating ? "35%" : undefined }}
+                className="h-full w-2/5 rounded-full bg-[#111111]/40"
+                animate={{ x: ["-120%", "320%"] }}
+                transition={{ duration: 1.35, repeat: Infinity, ease: "linear" }}
               />
             </div>
           </div>
@@ -204,6 +205,17 @@ function ResultView({
 }) {
   const { t } = useTranslation();
 
+  const onDownload = async () => {
+    try {
+      const slug = entry.slug || entry.id;
+      const result = await downloadAiStyleImage(preview, `mysaloon-tryon-${slug}.jpg`);
+      if (result === "cancelled") return;
+      toast.success(t("aiStylePage.downloaded"));
+    } catch {
+      toast.error(t("aiStylePage.downloadFailed"));
+    }
+  };
+
   return (
     <div className="relative h-[100dvh] overflow-hidden bg-black">
       <img
@@ -218,23 +230,31 @@ function ResultView({
         style={{ paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))" }}
       >
         <div className="text-center">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#111111]/60">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/70">
             {t("styleTryOnPage.resultTitle")}
           </p>
-          <h2 className="mt-1 text-xl font-bold text-[#111111]">{entry.titleUz}</h2>
+          <h2 className="mt-1 text-xl font-bold text-white">{entry.titleUz}</h2>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
+            onClick={() => void onDownload()}
+            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white py-3.5 text-xs font-bold text-[#111111] backdrop-blur-md"
+          >
+            <Download className="h-4 w-4" />
+            {t("aiStylePage.download")}
+          </button>
+          <button
+            type="button"
             onClick={onReset}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/30 bg-black/30 py-3.5 text-xs font-bold text-[#111111] backdrop-blur-md"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/30 bg-black/40 py-3.5 text-xs font-bold text-white backdrop-blur-md"
           >
             <RotateCcw className="h-4 w-4" />
             {t("styleTryOnPage.retry")}
           </button>
           <Link
             to="/map"
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/20 bg-[#F0F0F0] py-3.5 text-xs font-bold text-[#111111] backdrop-blur-md"
+            className="col-span-2 inline-flex items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/90 py-3.5 text-xs font-bold text-[#111111] backdrop-blur-md"
           >
             <CalendarPlus className="h-4 w-4" />
             {t("styleTryOnPage.findSalon")}
