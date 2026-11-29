@@ -1,7 +1,16 @@
 import { getActiveUserId } from "@/lib/face-profile";
-import { safeLocalStorageSet, stripDataUrlForStorage } from "@/lib/storage-quota";
+import {
+  fetchMorphAiFavoriteGenerations,
+  setMorphAiGenerationFavorite,
+} from "@/lib/api/ai";
+import {
+  findMorphGenerationByStyleId,
+  loadMorphAiGenerations,
+  patchMorphAiGenerationLocal,
+  refreshMorphAiGenerationsCache,
+} from "@/lib/morf-ai-gallery";
 
-const KEY_PREFIX = "mysaloon.ai.savedStyles";
+const LEGACY_KEY_PREFIX = "mysaloon.ai.savedStyles";
 
 export type SavedAiStyle = {
   styleId: string;
@@ -10,47 +19,112 @@ export type SavedAiStyle = {
   savedAt: string;
 };
 
-function storageKey() {
-  const userId = getActiveUserId();
-  return userId ? `${KEY_PREFIX}:${userId}` : `${KEY_PREFIX}:guest`;
-}
+/** Sessiya xotirasi — rasm URL lari saqlanmaydi. */
+const favoriteStyleIds = new Set<string>();
+let hydratedForUser: number | null = null;
 
-function readAll(): SavedAiStyle[] {
+function purgeLegacyLocalStorage() {
+  if (typeof localStorage === "undefined") return;
   try {
-    const raw = localStorage.getItem(storageKey());
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as SavedAiStyle[];
-    return Array.isArray(parsed) ? parsed : [];
+    const userId = getActiveUserId();
+    localStorage.removeItem(`${LEGACY_KEY_PREFIX}:guest`);
+    if (userId) localStorage.removeItem(`${LEGACY_KEY_PREFIX}:${userId}`);
   } catch {
-    return [];
+    /* noop */
   }
 }
 
-function writeAll(entries: SavedAiStyle[]) {
-  const compact = entries.map((entry) => ({
-    ...entry,
-    previewImage: stripDataUrlForStorage(entry.previewImage) ?? entry.previewImage,
-  }));
-  safeLocalStorageSet(storageKey(), JSON.stringify(compact.slice(0, 16)));
+export async function hydrateSavedAiStylesFromServer(): Promise<void> {
+  purgeLegacyLocalStorage();
+  const userId = getActiveUserId();
+  if (!userId) {
+    favoriteStyleIds.clear();
+    hydratedForUser = null;
+    return;
+  }
+  if (hydratedForUser === userId && favoriteStyleIds.size) return;
+  try {
+    const rows = await fetchMorphAiFavoriteGenerations();
+    favoriteStyleIds.clear();
+    for (const row of rows) {
+      if (row.style_id) favoriteStyleIds.add(row.style_id);
+    }
+    hydratedForUser = userId;
+  } catch {
+  }
 }
 
 export function loadSavedAiStyles(): SavedAiStyle[] {
-  return readAll();
+  return loadSavedAiStyleIds().map((styleId) => {
+    const gen = findMorphGenerationByStyleId(styleId);
+    return {
+      styleId,
+      title: gen?.title ?? styleId,
+      previewImage: gen?.previewImage ?? "",
+      savedAt: gen?.createdAt ?? new Date().toISOString(),
+    };
+  });
 }
 
 export function loadSavedAiStyleIds(): string[] {
-  return readAll().map((entry) => entry.styleId);
+  return [...favoriteStyleIds];
 }
 
 export function isAiStyleSaved(styleId: string): boolean {
-  return readAll().some((entry) => entry.styleId === styleId);
+  return favoriteStyleIds.has(styleId);
 }
 
-export function saveAiStyle(entry: SavedAiStyle) {
-  const rest = readAll().filter((item) => item.styleId !== entry.styleId);
-  writeAll([entry, ...rest].slice(0, 24));
+async function resolveGenerationId(styleId: string): Promise<number | null> {
+  let gen = findMorphGenerationByStyleId(styleId);
+  if (!gen?.serverId && getActiveUserId()) {
+    await refreshMorphAiGenerationsCache();
+    gen = findMorphGenerationByStyleId(styleId);
+  }
+  const serverId = gen?.serverId;
+  if (serverId) return serverId;
+  const numeric = gen?.id && /^\d+$/.test(gen.id) ? Number(gen.id) : null;
+  return numeric;
 }
 
-export function removeSavedAiStyle(styleId: string) {
-  writeAll(readAll().filter((entry) => entry.styleId !== styleId));
+export async function saveAiStyle(entry: SavedAiStyle): Promise<void> {
+  favoriteStyleIds.add(entry.styleId);
+  const userId = getActiveUserId();
+  if (!userId) return;
+  const generationId = await resolveGenerationId(entry.styleId);
+  if (!generationId) return;
+  try {
+    await setMorphAiGenerationFavorite(generationId, true);
+    const local = loadMorphAiGenerations().find(
+      (g) => g.serverId === generationId || g.id === String(generationId),
+    );
+    if (local) patchMorphAiGenerationLocal(local.id, { isFavorite: true });
+  } catch {
+    /* toast at UI */
+  }
+}
+
+export async function removeSavedAiStyle(styleId: string): Promise<void> {
+  favoriteStyleIds.delete(styleId);
+  const userId = getActiveUserId();
+  if (!userId) return;
+  const generationId = await resolveGenerationId(styleId);
+  if (!generationId) return;
+  try {
+    await setMorphAiGenerationFavorite(generationId, false);
+    const local = loadMorphAiGenerations().find(
+      (g) => g.serverId === generationId || g.id === String(generationId),
+    );
+    if (local) patchMorphAiGenerationLocal(local.id, { isFavorite: false });
+  } catch {
+    /* noop */
+  }
+}
+
+/** Sync API for components that cannot await — optimistic local toggle. */
+export function saveAiStyleLocal(styleId: string) {
+  favoriteStyleIds.add(styleId);
+}
+
+export function removeSavedAiStyleLocal(styleId: string) {
+  favoriteStyleIds.delete(styleId);
 }

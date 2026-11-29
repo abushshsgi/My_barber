@@ -4,12 +4,14 @@ import {
   CalendarPlus,
   Camera,
   Check,
+  Download,
   ImagePlus,
   Loader2,
   RotateCcw,
+  Share2,
   Sparkles,
 } from "lucide-react";
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { AiStyleCamera } from "@/components/ai-style/AiStyleCamera";
@@ -19,6 +21,10 @@ import {
   HairstylePreviewImage,
 } from "@/components/hairstyles/HairstylePreviewImage";
 import type { useStyleTryOnFlow } from "@/components/style-try-on/useStyleTryOnFlow";
+import { MorfTryOnJobStatus } from "@/components/ai-style/MorfTryOnJobStatus";
+import { downloadAiStyleImage, shareAiStyleLink } from "@/lib/ai-style-image";
+import { createMorphAiLookShare } from "@/lib/api";
+import { toShareImageSource } from "@/lib/media-url";
 import { presentSelfieError } from "@/lib/selfie-normalize";
 import type { HairstyleEntry } from "@/lib/hairstyles/catalog";
 import { getHairstyleImageUrl } from "@/lib/hairstyles/catalog";
@@ -130,11 +136,15 @@ function GeneratingOverlay({
   entry,
   validating,
   generating,
+  tryOnJob,
+  onCancel,
 }: {
   photo: string;
   entry: HairstyleEntry;
   validating: boolean;
   generating: boolean;
+  tryOnJob?: import("@/lib/api/ai").AiStyleTryOnJobResponse | null;
+  onCancel?: () => void;
 }) {
   const { t } = useTranslation();
   const message = validating
@@ -169,23 +179,29 @@ function GeneratingOverlay({
               <p className="text-sm font-bold text-[#111111]">{message}</p>
               <p className="mt-1 text-xs text-[#111111]/65">{t("styleTryOnPage.generatingHint")}</p>
             </div>
-            <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[#111111]" />
+            {!tryOnJob ? (
+              <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[#111111]" />
+            ) : null}
           </div>
           <div className="px-5 pb-4">
-            <div className="h-1 overflow-hidden rounded-full bg-[#F0F0F0]">
-              <motion.div
-                className="h-full rounded-full bg-white"
-                animate={{
-                  width: validating ? "35%" : generating ? ["35%", "85%", "60%"] : "100%",
-                }}
-                transition={{
-                  duration: validating ? 0.4 : 2.2,
-                  repeat: generating ? Infinity : 0,
-                  ease: "easeInOut",
-                }}
-                style={{ width: validating ? "35%" : undefined }}
-              />
-            </div>
+            {tryOnJob ? (
+              <MorfTryOnJobStatus job={tryOnJob} compact onCancel={onCancel} />
+            ) : (
+              <div className="h-1 overflow-hidden rounded-full bg-[#F0F0F0]">
+                <motion.div
+                  className="h-full rounded-full bg-[#111111]/25"
+                  animate={{
+                    width: validating ? "35%" : generating ? ["35%", "85%", "60%"] : "100%",
+                  }}
+                  transition={{
+                    duration: validating ? 0.4 : 2.2,
+                    repeat: generating ? Infinity : 0,
+                    ease: "easeInOut",
+                  }}
+                  style={{ width: validating ? "35%" : undefined }}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -203,6 +219,40 @@ function ResultView({
   onReset: () => void;
 }) {
   const { t } = useTranslation();
+  const [busy, setBusy] = useState<"download" | "share" | null>(null);
+
+  const onDownload = async () => {
+    setBusy("download");
+    try {
+      const slug = entry.titleUz.replace(/[^a-z0-9-]+/gi, "-").toLowerCase() || "try-on";
+      await downloadAiStyleImage(preview, `morf-tryon-${slug}.jpg`);
+      toast.success(t("aiStylePage.downloaded"));
+    } catch {
+      toast.error(t("aiStylePage.downloadFailed"));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const onShare = async () => {
+    setBusy("share");
+    try {
+      const created = await createMorphAiLookShare({
+        style_id: entry.id,
+        title: entry.titleUz,
+        after_image: toShareImageSource(preview),
+      });
+      const pageUrl = created.share_page_url || `/morf-ai/share/${created.id}`;
+      const title = `${entry.titleUz} — Morf AI`;
+      const result = await shareAiStyleLink(title, pageUrl);
+      if (result === "copied") toast.success(t("aiStylePage.linkCopied"));
+      else if (result === "shared") toast.success(t("aiStylePage.shared"));
+    } catch {
+      toast.error(t("aiStylePage.shareFailed"));
+    } finally {
+      setBusy(null);
+    }
+  };
 
   return (
     <div className="relative h-[100dvh] overflow-hidden bg-black">
@@ -226,8 +276,34 @@ function ResultView({
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
+            disabled={busy === "download"}
+            onClick={() => void onDownload()}
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F0F0F0] py-3.5 text-xs font-bold text-[#111111] disabled:opacity-60"
+          >
+            {busy === "download" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="h-4 w-4" />
+            )}
+            {t("aiStylePage.download")}
+          </button>
+          <button
+            type="button"
+            disabled={busy === "share"}
+            onClick={() => void onShare()}
+            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/20 bg-[#F0F0F0]/90 py-3.5 text-xs font-bold text-[#111111] disabled:opacity-60"
+          >
+            {busy === "share" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Share2 className="h-4 w-4" />
+            )}
+            {t("aiStylePage.share")}
+          </button>
+          <button
+            type="button"
             onClick={onReset}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/30 bg-black/30 py-3.5 text-xs font-bold text-[#111111] backdrop-blur-md"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/30 bg-black/30 py-3.5 text-xs font-bold text-white backdrop-blur-md"
           >
             <RotateCcw className="h-4 w-4" />
             {t("styleTryOnPage.retry")}
@@ -327,6 +403,8 @@ export function StyleTryOnFlow({ flow, entry }: Props) {
           entry={entry}
           validating={flow.validating}
           generating={flow.generating}
+          tryOnJob={flow.tryOnJob}
+          onCancel={() => void flow.cancelGeneration()}
         />
         <AiStylePhotoInput fileRef={flow.fileRef} onFile={flow.onFile} />
         <AiStyleCamera

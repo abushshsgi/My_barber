@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { CameraCapturePayload } from "@/components/ai-style/AiStyleCamera";
 import { trackEvent } from "@/lib/analytics";
-import { generateAiStyleTryOn, persistAiStyleHistory } from "@/lib/api";
+import {
+  generateAiStyleTryOn,
+  persistAiStyleHistory,
+  postAiStyleTryOnJobAction,
+  type AiStyleTryOnJobResponse,
+} from "@/lib/api";
 import type { ExplorePersonaId } from "@/lib/explore-personas";
 import { isMorphPlanLimitError } from "@/lib/morph-plan-limit";
 import { refreshMorphAiGenerationsCache, saveMorphAiGeneration } from "@/lib/morf-ai-gallery";
@@ -73,6 +78,7 @@ export function useStyleTryOnFlow({
   const [preparingPreview, setPreparingPreview] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [tryOnJob, setTryOnJob] = useState<AiStyleTryOnJobResponse | null>(null);
   const [tryOnPreview, setTryOnPreview] = useState<string | null>(null);
   const inputSourceRef = useRef<"camera" | "gallery">("gallery");
   const [error, setError] = useState<string | null>(null);
@@ -109,6 +115,9 @@ export function useStyleTryOnFlow({
           styleId,
           personaId ?? undefined,
           inputSourceRef.current,
+          {
+            onUpdate: (job) => setTryOnJob(job),
+          },
         );
         const preview = data.preview_image;
         if (!preview || preview === dataUrl) {
@@ -124,6 +133,7 @@ export function useStyleTryOnFlow({
 
     try {
       const preview = await run;
+      setTryOnJob(null);
       setTryOnPreview(preview);
       if (!joinedExisting) {
         trackEvent("ai_generation_completed", { style_id: styleId });
@@ -212,8 +222,20 @@ export function useStyleTryOnFlow({
   };
   const closeCamera = () => setCameraOpen(false);
 
+  const cancelGeneration = async () => {
+    if (!tryOnJob?.job_id) return;
+    try {
+      await postAiStyleTryOnJobAction(tryOnJob.job_id, "cancel");
+    } catch {
+      /* ignore */
+    }
+    setGenerating(false);
+    setTryOnJob(null);
+  };
+
   const reset = () => {
     autoTriggeredRef.current = false;
+    setTryOnJob(null);
     setPhoto(null);
     setTryOnPreview(null);
     setError(null);
@@ -237,6 +259,8 @@ export function useStyleTryOnFlow({
     validatingPreview: preparingPreview,
     validating: preparing,
     generating,
+    tryOnJob,
+    cancelGeneration,
     tryOnPreview,
     setTryOnPreview,
     error,

@@ -52,6 +52,9 @@ export type AiStyleSplitLayoutProps = {
   onAcceptSummary?: () => void;
   tryOnByStyle: Record<string, string>;
   tryOnLoadingId: string | null;
+  tryOnJobByKey?: Record<string, import("@/lib/api/ai").AiStyleTryOnJobResponse | null>;
+  onCancelTryOn?: (cacheKey: string) => void;
+  onRetryTryOn?: (cacheKey: string) => void;
   onGenerateTryOn: (styleId: string, personaId?: ExplorePersonaId, title?: string) => void;
   onUpdateTryOnPreview?: (cacheKey: string, previewImage: string) => void;
   menPersonaId?: ExplorePersonaId | null;
@@ -368,6 +371,9 @@ export function AiStyleSplitLayout(props: AiStyleSplitLayoutProps) {
           photo={props.photo}
           tryOnByStyle={props.tryOnByStyle}
           tryOnLoadingId={props.tryOnLoadingId}
+          tryOnJobByKey={props.tryOnJobByKey}
+          onCancelTryOn={props.onCancelTryOn}
+          onRetryTryOn={props.onRetryTryOn}
           menPersonaId={props.menPersonaId}
           audience={props.audience}
           onBack={props.onGoHome ?? props.onReset}

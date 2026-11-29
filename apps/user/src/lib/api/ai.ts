@@ -170,6 +170,7 @@ export async function postAiStyleTryOnJobAction(
 export type PollAiStyleTryOnJobOptions = {
   timeoutMs?: number;
   onUpdate?: (job: AiStyleTryOnJobResponse) => void;
+  onJobStarted?: (jobId: string) => void;
   signal?: AbortSignal;
 };
 
@@ -208,6 +209,14 @@ async function pollAiStyleTryOnJob(
   throw new Error("Rasm yaratish juda uzoq davom etdi. Qayta urinib ko'ring.");
 }
 
+export async function resumeAiStyleTryOnJob(
+  jobId: string,
+  pollOptions?: PollAiStyleTryOnJobOptions,
+): Promise<AiStyleTryOnResponse> {
+  pollOptions?.onJobStarted?.(jobId);
+  return pollAiStyleTryOnJob(jobId, pollOptions);
+}
+
 export async function generateAiStyleTryOn(
   image: string,
   styleId: string,
@@ -238,6 +247,7 @@ export async function generateAiStyleTryOn(
     "job_id" in body &&
     typeof body.job_id === "string"
   ) {
+    pollOptions?.onJobStarted?.(body.job_id);
     return pollAiStyleTryOnJob(body.job_id, pollOptions);
   }
 

@@ -23,7 +23,14 @@ import { presentSelfieError } from "@/lib/selfie-normalize";
 import { markMorphAiOnboarded } from "@/lib/morf-ai-session";
 import { pruneHeavyMorphLocalCaches } from "@/lib/morf-ai-gallery";
 import { primeAiStyleHistoryFromServer } from "@/lib/api/ai";
-import { loadSavedAiStyleIds, removeSavedAiStyle, saveAiStyle } from "@/lib/saved-ai-styles";
+import {
+  hydrateSavedAiStylesFromServer,
+  loadSavedAiStyleIds,
+  removeSavedAiStyle,
+  removeSavedAiStyleLocal,
+  saveAiStyle,
+  saveAiStyleLocal,
+} from "@/lib/saved-ai-styles";
 import type { ExplorePersonaId } from "@/lib/explore-personas";
 import type { Audience } from "@/lib/mock-data";
 
@@ -102,6 +109,9 @@ export function AiStyleFlow({ audience, menPersonaId: menPersonaIdProp, focusSty
     acceptSummary,
     generateTryOn,
     updateTryOnPreview,
+    tryOnJobByKey,
+    cancelTryOn,
+    retryTryOn,
     reset,
   } = flow;
   const { data: focusHairstyle } = useHairstyle(focusStyleId ?? "", menPersonaId);
@@ -137,6 +147,7 @@ export function AiStyleFlow({ audience, menPersonaId: menPersonaIdProp, focusSty
     document.documentElement.setAttribute("data-ai-style-flow", "open");
     pruneHeavyMorphLocalCaches();
     primeAiStyleHistoryFromServer();
+    void hydrateSavedAiStylesFromServer().then(() => setSaved(loadSavedAiStyleIds()));
     return () => document.documentElement.removeAttribute("data-ai-style-flow");
   }, []);
 
@@ -182,14 +193,16 @@ export function AiStyleFlow({ audience, menPersonaId: menPersonaIdProp, focusSty
       const title = meta?.title;
 
       if (saved.includes(id)) {
-        removeSavedAiStyle(id);
+        removeSavedAiStyleLocal(id);
         setSaved((prev) => prev.filter((x) => x !== id));
         toast.message(t("aiStylePage.unsaved"));
+        void removeSavedAiStyle(id);
         return;
       }
 
       if (previewImage && title) {
-        saveAiStyle({
+        saveAiStyleLocal(id);
+        void saveAiStyle({
           styleId: id,
           title,
           previewImage,
@@ -223,6 +236,9 @@ export function AiStyleFlow({ audience, menPersonaId: menPersonaIdProp, focusSty
     menPersonaId,
     tryOnByStyle: flow.tryOnByStyle,
     tryOnLoadingId: flow.tryOnLoadingId,
+    tryOnJobByKey: flow.tryOnJobByKey,
+    onCancelTryOn: cancelTryOn,
+    onRetryTryOn: retryTryOn,
     onGenerateTryOn: (
       styleId: string,
       nextPersonaId?: Parameters<typeof generateTryOn>[1],

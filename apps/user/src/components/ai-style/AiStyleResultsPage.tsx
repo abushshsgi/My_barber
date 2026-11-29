@@ -15,6 +15,8 @@ import {
 } from "@/components/ai-style/ai-style-shared";
 import type { ExplorePersonaId } from "@/lib/explore-personas";
 import type { Audience } from "@/lib/mock-data";
+import { MorfTryOnJobStatus } from "@/components/ai-style/MorfTryOnJobStatus";
+import type { AiStyleTryOnJobResponse } from "@/lib/api/ai";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -22,6 +24,9 @@ type Props = {
   photo: string | null;
   tryOnByStyle: Record<string, string>;
   tryOnLoadingId: string | null;
+  tryOnJobByKey?: Record<string, AiStyleTryOnJobResponse | null>;
+  onCancelTryOn?: (cacheKey: string) => void;
+  onRetryTryOn?: (cacheKey: string) => void;
   menPersonaId?: ExplorePersonaId | null;
   audience?: Audience;
   onBack: () => void;
@@ -33,6 +38,9 @@ export function AiStyleResultsPage({
   photo,
   tryOnByStyle,
   tryOnLoadingId,
+  tryOnJobByKey,
+  onCancelTryOn,
+  onRetryTryOn,
   menPersonaId,
   audience,
   onBack,
@@ -89,7 +97,9 @@ export function AiStyleResultsPage({
               >
                 {featured.map((item, i) => {
                   const preview = resolveTryOnPreview(tryOnByStyle, item.id, menPersonaId);
-                  const loading = tryOnLoadingId === tryOnCacheKey(item.id, menPersonaId);
+                  const cacheKey = tryOnCacheKey(item.id, menPersonaId);
+                  const loading = tryOnLoadingId === cacheKey;
+                  const job = tryOnJobByKey?.[cacheKey] ?? null;
                   return (
                     <article key={item.id} className="relative w-full shrink-0 snap-center bg-black">
                       <div className="relative h-[calc(100dvh-var(--mobile-dock,0px)-var(--maint-banner-offset,0px))] w-full lg:h-[min(78dvh,760px)]">
@@ -102,11 +112,26 @@ export function AiStyleResultsPage({
                           className="absolute inset-0 h-full w-full bg-neutral-100 object-cover object-[center_18%] lg:object-contain lg:object-center"
                         />
                         {loading ? (
-                          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/50">
-                            <Loader2 className="h-8 w-8 animate-spin text-white" />
-                            <p className="text-xs font-semibold text-white">
-                              {t("aiStylePage.tryOnGenerating")}
-                            </p>
+                          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/50 px-6">
+                            {job ? (
+                              <MorfTryOnJobStatus
+                                job={job}
+                                className="w-full max-w-sm border-white/20 bg-black/70 text-white"
+                                onCancel={
+                                  onCancelTryOn ? () => void onCancelTryOn(cacheKey) : undefined
+                                }
+                                onRetry={
+                                  onRetryTryOn ? () => void onRetryTryOn(cacheKey) : undefined
+                                }
+                              />
+                            ) : (
+                              <>
+                                <Loader2 className="h-8 w-8 animate-spin text-white" />
+                                <p className="text-xs font-semibold text-white">
+                                  {t("aiStylePage.tryOnGenerating")}
+                                </p>
+                              </>
+                            )}
                           </div>
                         ) : null}
                         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent px-[clamp(12px,4vw,20px)] pb-[max(14px,env(safe-area-inset-bottom))] pt-24">
