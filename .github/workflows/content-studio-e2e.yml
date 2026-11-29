@@ -66,12 +66,12 @@ jobs:
       - name: Install monorepo dependencies
         env:
           NODE_ENV: development
-        run: npm ci
+        run: |
+          npm ci --include=dev
+          test -f node_modules/playwright/cli.js
+          node node_modules/playwright/cli.js --version
 
-      - name: Install Playwright Chromium (lockfile 1.52)
-        env:
-          NODE_ENV: development
-        run: node ./node_modules/playwright/cli.js install --with-deps chromium
+      - uses: microsoft/playwright-github-action@v1
 
       - name: Start admin Vite on :5174
         env:
