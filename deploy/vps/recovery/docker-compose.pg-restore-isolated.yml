@@ -1,0 +1,30 @@
+# Isolated PostgreSQL 16 for restore drills — NOT production.
+# Usage (approved host only):
+#   docker compose -f deploy/vps/recovery/docker-compose.pg-restore-isolated.yml up -d
+#   export PGPASSWORD=restore_test_only
+#   bash deploy/vps/recovery/pg-isolated-restore-verify.sh /path/to/artifact.dump
+#
+# Tear down:
+#   docker compose -f deploy/vps/recovery/docker-compose.pg-restore-isolated.yml down -v
+
+services:
+  pg-restore-isolated:
+    image: postgres:16-bookworm
+    container_name: mysaloon_pg_restore_isolated
+    environment:
+      POSTGRES_USER: restore_operator
+      POSTGRES_PASSWORD: restore_test_only
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pg_restore_isolated_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U restore_operator -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: "no"
+
+volumes:
+  pg_restore_isolated_data:

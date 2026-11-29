@@ -25,10 +25,11 @@ Prove that daily and release backups can be restored into an isolated database w
 
 ## Steps (off-host Docker — preferred for DR)
 
-1. Copy dump to operator machine (encrypted transfer; do not commit).
-2. `docker run --rm -e POSTGRES_PASSWORD=test -p 55432:5432 postgres:16`
-3. `pg_restore` into container; run same SQL smokes.
-4. Delete local copy after checksum log archived.
+1. Owner sign-off: [`recovery/OWNER_AUTHORIZATION_RESTORE.md`](recovery/OWNER_AUTHORIZATION_RESTORE.md).
+2. Copy dump to approved host only (encrypted transfer; do not commit).
+3. `docker compose -f deploy/vps/recovery/docker-compose.pg-restore-isolated.yml up -d`
+4. `bash deploy/vps/recovery/pg-isolated-restore-verify.sh /path/to/artifact.dump`
+5. Delete local copy after evidence log archived.
 
 ## Success criteria
 

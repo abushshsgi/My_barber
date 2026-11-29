@@ -28,6 +28,11 @@ elif [ -d /var/www/mysaloon/source/backend/media ]; then
   du -sh /var/www/mysaloon/source/backend/media >"$BK/media-size.txt"
 fi
 
+dump_bytes="$(stat -c '%s' "$DUMP" 2>/dev/null || stat -f '%z' "$DUMP" 2>/dev/null || echo 0)"
+cat >"$BK/BACKUP_MANIFEST.json" <<EOF
+{"created_utc":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","db_name":"$DB_NAME","postgres_full_dump":"postgres-full.dump","postgres_dump_bytes":$dump_bytes,"artifact_class":"full_recovery"}
+EOF
+
 ls -lh "$DUMP"
 echo "BACKUP_DIR=$BK"
 echo "POSTGRES_DUMP_OK=1"
