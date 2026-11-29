@@ -190,7 +190,9 @@ Attach per session: device model, OS, build ID, short screen recording, scan UUI
 
 ## Exact Git commits
 
-_Populated after commit and push on `feat/scanner-hair-advisor-production-quality`._
+| Commit | Message |
+| --- | --- |
+| `74fa29b369be5358b47dc04b946fa795deeca29f` | `fix(hair-advisor): align history API with Care+ gate and QA seed` |
 
 ---
 
