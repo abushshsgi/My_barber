@@ -22,6 +22,8 @@ jobs:
   playwright-lifecycle:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      NODE_ENV: development
     steps:
       - uses: actions/checkout@v4
 
@@ -58,10 +60,15 @@ jobs:
           node-version: "22"
 
       - name: Install monorepo dependencies
-        run: npm ci
+        run: |
+          npm ci
+          test -f node_modules/playwright/package.json
+          test -f node_modules/@playwright/test/package.json
 
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: |
+          node node_modules/playwright/cli.js install-deps chromium
+          node node_modules/playwright/cli.js install chromium
 
       - name: Run Content Studio lifecycle
         working-directory: apps/admin

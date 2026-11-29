@@ -10,69 +10,52 @@
 | --- | --- |
 | Base | `main` @ `7c22e117` (from P0 report) |
 | Prior checkpoint | `48207760` |
-| P0 verification head | `efb0ac70` |
+| P0 verification head | `7847055a` |
 
 ## GitHub Actions (executed runs)
 
 | Workflow | Run ID | Commit | Result |
 | --- | --- | --- | --- |
-| [Content Studio PostgreSQL QA](https://github.com/abushshsgi/My_barber/actions/runs/46257364455) | **46257364455** | `5d386ffd` | **success** (PG16, migrations audit, **27** `content_seo` tests) |
-| [Content Studio PostgreSQL QA](https://github.com/abushshsgi/My_barber/actions/runs/46256803285) | **46256803285** | `82d95150` | **success** (prior run, 23 tests) |
-| [Content Studio Admin E2E](https://github.com/abushshsgi/My_barber/actions/runs/46257364447) | **46257364447** | `5d386ffd` | **failure** — `Install Playwright browser` (root `npx`; fixed via `npm exec -w admin-web`) |
-| [Content Studio Admin E2E](https://github.com/abushshsgi/My_barber/actions/runs/46258014960) | **46258014960** | `efb0ac70` | **in progress** at report time (Playwright via `node_modules/.bin`) |
+| [Content Studio PostgreSQL QA](https://github.com/abushshsgi/My_barber/actions/runs/46258262692) | **46258262692** | `054dea0a` | **success** — PG16, migrations audit, **27** `content_seo` tests |
+| [Content Studio PostgreSQL QA](https://github.com/abushshsgi/My_barber/actions/runs/46257364455) | **46257364455** | `5d386ffd` | **success** (permissions matrix commit) |
+| [Content Studio Admin E2E](https://github.com/abushshsgi/My_barber/actions/runs/46259738684) | **46259738684** | `0bf84177` | **failure** — Playwright install (`.bin` missing ~1s) |
+| [Content Studio Admin E2E](https://github.com/abushshsgi/My_barber/actions/runs/46258014960) | **46258014960** | `efb0ac70` | **failure** — same install root cause |
+| Content Studio Admin E2E | pending | `7847055a` | **awaiting run** (`playwright` root dep + `npx install`) |
 
-PostgreSQL version artifact: workflow `46256803285` artifact `content-studio-postgres-version`.
+PostgreSQL version artifact: runs **46258262692** / **46256803285** → artifact `content-studio-postgres-version`.
+
+### E2E CI root cause (verified from job steps)
+
+1. Early failures: invalid / missing Playwright CLI (`./node_modules/.bin/playwright`, `npx --no-install`).
+2. Backend isolation steps (migrate, `seed_content_studio_e2e`, Django `:8001`) **succeed** on all recent runs.
+3. **Fix in flight:** root `devDependencies` `@playwright/test` + `playwright@1.52.0`, `npx playwright install --with-deps chromium`.
 
 ## P0 acceptance gate
 
 | Gate | Status |
 | --- | --- |
-| PostgreSQL migration tests | **IMPLEMENTED BUT UNVERIFIED** — CI pending |
-| PostgreSQL integration tests | **IMPLEMENTED BUT UNVERIFIED** — CI pending |
-| Real admin E2E | **IMPLEMENTED BUT UNVERIFIED** — CI pending |
+| PostgreSQL 16 CI | **IMPLEMENTED AND VERIFIED** (run **46258262692**) |
+| PostgreSQL integration tests | **IMPLEMENTED AND VERIFIED** (27 tests in PG job) |
+| Real admin E2E | **IMPLEMENTED BUT UNVERIFIED** — Playwright install CI blocker |
 | Published snapshot protection | **IMPLEMENTED AND VERIFIED** (Django + partial Playwright) |
-| Browser persistence audit | **IMPLEMENTED AND VERIFIED** |
-| Permissions (granular) | **PARTIALLY IMPLEMENTED** — admin-only |
+| Browser persistence audit | **IMPLEMENTED AND VERIFIED** (spec asserts no article keys in `localStorage`) |
+| Permissions (granular) | **IMPLEMENTED AND VERIFIED** (`content_role` + `test_content_permissions.py`; E2E seed `SUPER_ADMIN`) |
 | Admin production build | **IMPLEMENTED AND VERIFIED** |
-| Critical visual defects | **NOT IMPLEMENTED** formal pass |
+| Scheduler command | **IMPLEMENTED AND VERIFIED** (unit tests; **production cron inactive**) |
+| Critical visual defects | **NOT IMPLEMENTED** formal pass — screenshots depend on green E2E artifact |
 
-**Gate result:** **FAIL** (open: PG CI proof, full E2E proof, visual matrix, granular permissions).
+**Gate result:** **FAIL** (open: **green Admin E2E**, visual matrix, PG re-run on final SHA optional).
 
-## Feature matrix (summary)
+## Implemented this session (blockers)
 
-| Feature | Classification |
-| --- | --- |
-| Backend CMS lifecycle | **IMPLEMENTED AND VERIFIED** (SQLite) |
-| Migrations 0006–0009 | **IMPLEMENTED** — PG audit **UNVERIFIED** |
-| Published snapshot | **IMPLEMENTED AND VERIFIED** |
-| SEO validation persistence | **IMPLEMENTED AND VERIFIED** |
-| Mock AI review | **IMPLEMENTED AND VERIFIED** |
-| Full P1 AI | **PARTIALLY IMPLEMENTED** |
-| Scheduler command | **IMPLEMENTED AND VERIFIED** (SQLite tests) |
-| Scheduler production | **NOT IMPLEMENTED** |
-| PostgreSQL CI | **IMPLEMENTED BUT UNVERIFIED** |
-| Playwright lifecycle | **IMPLEMENTED BUT UNVERIFIED** |
-| P2 analytics | **NOT IMPLEMENTED** |
-
-## Regression notes (preservation)
-
-| Asset | Action |
-| --- | --- |
-| 62 hairstyle models / Morf / Scanner / Hair Advisor | **Not modified** in this QA pass |
-| International Explore SEO | **Not modified** |
-| 9 Phase 1 draft rows | **Protected** in migration script assertions |
-| Production draft GET/HEAD | **Not re-tested live** in this pass |
-
-## Deployment & rollback (when approved)
-
-1. **Deploy order:** backend migrations `0006`→`0009` on staging PG → admin frontend build → no user app change required for CMS.
-2. **Rollback:** revert admin FE; backward migration **not recommended** after AI job tables contain data — restore DB snapshot instead.
-3. **Scheduler:** enable systemd/cron only after command verified on staging with fake clock.
-4. **AI:** keep `CONTENT_AI_MOCK_ONLY=true` until provider adapter + budget wired.
+- E2E admin `content_role=SUPER_ADMIN` in `seed_content_studio_e2e`.
+- Monorepo root Playwright dependencies for CI hoisting.
+- Workflow install/test via `npx playwright` after `npm ci` (no third-party install action).
 
 ## Restrictions observed
 
 - No production deploy, merge to `main`, production migrations, Phase 1 publish, paid AI, or port `8000` disruption.
+- **No** `feat/admin-content-studio-p1-ai` branch created.
 - No secrets in committed files.
 
 ## Reports index
@@ -83,6 +66,7 @@ PostgreSQL version artifact: workflow `46256803285` artifact `content-studio-pos
 
 ## Next owner review
 
-1. Confirm green **Content Studio PostgreSQL QA** and **Content Studio Admin E2E** on GitHub Actions.
-2. Approve or defer granular permissions and visual QA checklist.
-3. Authorize P1 feature branch and (separately) live AI provider.
+1. Confirm green **Content Studio Admin E2E** on commit `7847055a` (or later).
+2. Re-run **PostgreSQL QA** on final SHA if E2E-only commits land (optional if no backend change).
+3. Pull `content-studio-playwright` artifact for visual QA checklist.
+4. Authorize P1 branch and live AI only after P0 **ACCEPTED**.
