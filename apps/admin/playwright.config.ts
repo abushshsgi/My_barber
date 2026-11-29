@@ -33,5 +33,11 @@ export default defineConfig({
         },
       },
   outputDir: "test-results",
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  reporter: process.env.CI
+    ? [
+        ["list"],
+        ["junit", { outputFile: "test-results/junit.xml" }],
+        ["html", { open: "never" }],
+      ]
+    : "list",
 });

@@ -79,23 +79,38 @@ jobs:
           echo "Vite failed to become ready on :5174"
           exit 1
 
+      - name: Smoke admin API token (isolated DB)
+        run: |
+          curl -sf -X POST http://127.0.0.1:8001/api/v1/admin/auth/token/ \
+            -H "Content-Type: application/json" \
+            -d '{"email":"content-e2e@mysaloon.test","password":"ContentE2eTest1!"}' \
+            | head -c 120
+          echo
+
       - name: Run Content Studio lifecycle
+        working-directory: apps/admin
         env:
           CI: "true"
           CONTENT_API_URL: http://127.0.0.1:8001
           PLAYWRIGHT_ADMIN_BASE_URL: http://127.0.0.1:5174
           PLAYWRIGHT_SKIP_WEB_SERVER: "1"
-          CONTENT_STUDIO_SCREENSHOT_DIR: docs/mysaloon-v3-qa/screenshots/content-studio
+          CONTENT_STUDIO_SCREENSHOT_DIR: ../../docs/mysaloon-v3-qa/screenshots/content-studio
         run: |
-          mkdir -p docs/mysaloon-v3-qa/screenshots/content-studio
-          npm run test:content-studio-e2e 2>&1 | tee content-studio-e2e.log
-          test ${PIPESTATUS[0]} -eq 0
+          mkdir -p ../../docs/mysaloon-v3-qa/screenshots/content-studio
+          set -o pipefail
+          npx playwright test e2e/content-studio.spec.ts 2>&1 | tee ../../content-studio-e2e.log
+          if [ -f test-results/junit.xml ]; then
+            echo "=== JUnit summary ==="
+            grep -E 'testsuite|testcase' test-results/junit.xml | head -40
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: content-studio-e2e-log
-          path: content-studio-e2e.log
+          path: |
+            content-studio-e2e.log
+            apps/admin/test-results/junit.xml
           if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
