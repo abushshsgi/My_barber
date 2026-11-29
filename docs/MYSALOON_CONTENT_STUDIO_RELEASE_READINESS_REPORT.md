@@ -9,9 +9,10 @@
 | Item | Value |
 | --- | --- |
 | Prior blocker SHA | `9003d54d` — E2E [**46272319417**](https://github.com/abushshsgi/My_barber/actions/runs/46272319417) |
-| Candidate head | **`53ab6816`** — `ubuntu-22.04` + `npx playwright install --with-deps chromium` |
+| Final HEAD | **`f89c4bd0`** (docs); CI fix **`53ab6816`** |
 | PG CI (throttle code) | [**46276361426**](https://github.com/abushshsgi/My_barber/actions/runs/46276361426) @ `c5a35241` — **success** |
-| E2E attempts after `9003d54d` | [**46278529042**](https://github.com/abushshsgi/My_barber/actions/runs/46278529042) @ `bc4819d4` — **failure** (install step exit 1 on `ubuntu-latest`) |
+| Latest E2E | [**46279294346**](https://github.com/abushshsgi/My_barber/actions/runs/46279294346) @ `53ab6816` — Chromium install **OK**; lifecycle **fail** (~20s) |
+| Prior E2E churn | [**46278529042**](https://github.com/abushshsgi/My_barber/actions/runs/46278529042) — install fail on `ubuntu-latest` |
 
 ## GitHub Actions — run 46272319417 (`9003d54d`)
 
@@ -90,7 +91,7 @@ Coverage: overview, list, API create, editor persistence + second browser contex
 | Backend persistence across contexts | **IMPLEMENTED** (spec: API + `browser.newContext`) |
 | Admin screenshots | **PENDING** green E2E artifact |
 
-**Gate result:** **FAIL** until Content Studio Admin E2E succeeds on final candidate commit.
+**Gate result:** **FAIL** — run **46279294346** proves browser install; lifecycle still red. Owner: paste artifact **`content-studio-e2e-log`** from that run (first `Error:` / `expect(`).
 
 ## Restrictions observed
 
