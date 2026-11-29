@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
+from django.core.cache import cache
 from django.core.management import call_command
 from django.test import TestCase
 
@@ -13,6 +14,9 @@ from hair_advisor.services.scanner.product_resolver import resolve_product_by_ba
 
 
 class ProductResolverTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
     def test_malformed_barcode_rejected(self):
         out = resolve_product_by_barcode("123")
         self.assertFalse(out.get("found"))

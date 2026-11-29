@@ -5,6 +5,7 @@ on:
     branches:
       - feat/hair-advisor-admin-studio
       - feat/hair-advisor-backend-intelligence
+      - integration/clean-hair-advisor-user-rc
   pull_request:
     paths:
       - "backend/hair_advisor/**"

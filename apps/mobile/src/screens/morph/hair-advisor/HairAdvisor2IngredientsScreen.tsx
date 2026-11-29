@@ -8,6 +8,7 @@ import type { MorphIngredientStackParamList } from "../../../navigation/MorphIng
 import { morphFont } from "../../../theme/morph-font";
 import { fontSize, scale, verticalScale } from "../../../utils/responsive";
 import { safeTop } from "../../../lib/safe-area";
+import { parseHairAnalysisIntel, resolutionBySourceText } from "@mybarber/shared/hair-advisor-intelligence";
 
 type Props = NativeStackScreenProps<MorphIngredientStackParamList, "HairAdvisorIngredients">;
 
@@ -33,6 +34,10 @@ export function HairAdvisor2IngredientsScreen({ navigation, route }: Props) {
     return raw.filter((i) => i.toLowerCase().includes(needle));
   }, [payload, q]);
 
+  const resolutionMap = resolutionBySourceText(
+    parseHairAnalysisIntel((payload?.analysis?.result ?? {}) as Record<string, unknown>).ingredient_resolution,
+  );
+
   return (
     <View style={styles.root}>
       <View style={[styles.head, { paddingTop: safeTop(insets.top, 8) }]}>
@@ -53,17 +58,27 @@ export function HairAdvisor2IngredientsScreen({ navigation, route }: Props) {
         keyExtractor={(item, idx) => `${item}-${idx}`}
         contentContainerStyle={{ paddingHorizontal: scale(20), paddingBottom: 32 }}
         ListEmptyComponent={<Text style={styles.empty}>Mahsulotning to'liq tarkibi hali tasdiqlanmagan.</Text>}
-        renderItem={({ item }) => (
+        renderItem={({ item }) => {
+          const token = resolutionMap.get(item.trim().toLowerCase());
+          return (
           <Pressable
             style={styles.row}
             onPress={() => navigation.navigate("HairAdvisorIngredientDetail", { scanId, inci: item })}
           >
-            <View>
-              <Text style={styles.inci}>{item}</Text>
+            <View style={{ flex: 1, gap: 4 }}>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+                <Text style={styles.inci}>{item}</Text>
+                {token?.resolution === "known" ? (
+                  <Text style={styles.badgeKnown}>Bazada</Text>
+                ) : token?.resolution === "unknown" ? (
+                  <Text style={styles.badgeUnknown}>Noma'lum</Text>
+                ) : null}
+              </View>
             </View>
             <Ionicons name="chevron-forward" size={18} color="#71717A" />
           </Pressable>
-        )}
+          );
+        }}
       />
     </View>
   );
@@ -92,5 +107,29 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   inci: { ...morphFont, fontSize: fontSize(15), fontWeight: "600" },
+  badgeKnown: {
+    ...morphFont,
+    fontSize: fontSize(10),
+    fontWeight: "700",
+    color: "#166534",
+    backgroundColor: "#ECFDF5",
+    borderWidth: 1,
+    borderColor: "#A7F3D0",
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  badgeUnknown: {
+    ...morphFont,
+    fontSize: fontSize(10),
+    fontWeight: "700",
+    color: "#92400E",
+    backgroundColor: "#FFFBEB",
+    borderWidth: 1,
+    borderColor: "#FDE68A",
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
   empty: { ...morphFont, color: "#71717A", textAlign: "center", marginTop: 32 },
 });

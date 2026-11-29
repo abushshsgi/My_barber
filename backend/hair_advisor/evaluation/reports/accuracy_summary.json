@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-21T09:03:49.713135+00:00",
+  "generated_at": "2026-11-29T16:41:28.295274+00:00",
   "measurement_scope": "offline_ocr_and_barcode_fixtures",
   "summary": {
     "dataset_path": "hair_advisor\\evaluation\\fixtures\\offline_manifest.json",
     "total_samples": 8,
-    "evaluated_samples": 7,
-    "skipped_samples": 1,
+    "evaluated_samples": 8,
+    "skipped_samples": 0,
     "real_image_samples": 0,
     "offline_fixture_samples": 8,
     "catalog_present_samples": 4,
@@ -18,15 +18,15 @@
     "recall_at_1": 1.0,
     "recall_at_3": 1.0,
     "recall_at_5": 1.0,
-    "ambiguous_rate": 0.142857,
-    "insufficient_image_rate": 0.142857,
-    "service_failure_rate": 0.142857,
-    "ai_fallback_rate": 0.857143,
+    "ambiguous_rate": 0.125,
+    "insufficient_image_rate": 0.125,
+    "service_failure_rate": 0.125,
+    "ai_fallback_rate": 0.75,
     "ai_requests_total": 6,
-    "latency_median_ms": 2,
-    "latency_p95_ms": 5.4,
-    "latency_max_ms": 6,
-    "barcode_decode_evaluated": 1,
+    "latency_median_ms": 7.0,
+    "latency_p95_ms": 24.35,
+    "latency_max_ms": 31,
+    "barcode_decode_evaluated": 2,
     "quality_gates_passed": null,
     "quality_gate_notes": [
       "Quality gates NOT APPLIED: catalog-present samples=4 (minimum 30 required for gate enforcement)."
@@ -39,7 +39,7 @@
       "recall_at_1_numerator": 4,
       "recall_at_3_numerator": 4,
       "recall_at_5_numerator": 4,
-      "skipped_with_dataset_issue": 1
+      "skipped_with_dataset_issue": 0
     }
   },
   "outcomes": [
@@ -57,7 +57,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 4,
+      "latency_ms": 8,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -80,7 +80,7 @@
         "1": 0.7467,
         "2": 0.58
       },
-      "latency_ms": 3,
+      "latency_ms": 6,
       "failure_stage": "product_confirmation",
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -120,7 +120,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 2,
+      "latency_ms": 8,
       "failure_stage": "ai_verification",
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -137,7 +137,7 @@
       "predicted_product_id": null,
       "candidate_ids": [],
       "candidate_scores": {},
-      "latency_ms": 6,
+      "latency_ms": 31,
       "failure_stage": "candidate_retrieval",
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -167,15 +167,15 @@
       "sample_id": "barcode-unknown-ean13",
       "scenario": "B_barcode_not_in_db",
       "evaluation_mode": "barcode_string",
-      "recognition_status": "service_unavailable",
+      "recognition_status": "not_found",
       "predicted_product_id": null,
       "candidate_ids": [],
       "candidate_scores": {},
       "latency_ms": 0,
-      "failure_stage": "backend_failure",
+      "failure_stage": "barcode_lookup",
       "ai_fallback_used": false,
       "barcode_lookup_found": false,
-      "dataset_issue": "No module named 'redis'",
+      "dataset_issue": null,
       "ground_truth_product_id": null,
       "ground_truth_resolved": false,
       "auto_attached": false
@@ -194,7 +194,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 2,
+      "latency_ms": 12,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,

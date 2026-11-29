@@ -124,8 +124,17 @@ const RANGES: Array<{ start: number; end: number; name: string; label: string }>
   { start: 940, end: 949, name: "New Zealand", label: "940-949" },
 ];
 
+import { canonicalRetailBarcode } from "@/lib/retail-barcode";
+
 export function normalizeBarcode(raw: string): string {
+  const { digits } = canonicalRetailBarcode(raw);
+  if (digits.length >= 8) return digits;
   return String(raw || "").replace(/\D/g, "");
+}
+
+export function isValidRetailBarcode(raw: string): boolean {
+  const { valid, digits } = canonicalRetailBarcode(raw);
+  return digits.length >= 8 && valid;
 }
 
 export function detectCountryFromBarcode(barcode: string): CountryDetection {

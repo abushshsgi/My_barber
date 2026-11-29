@@ -22,6 +22,11 @@ import type { MorphIngredientStackParamList } from "../../../navigation/MorphIng
 import { morphFont } from "../../../theme/morph-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../../utils/responsive";
 import { safeBottom, safeTop } from "../../../lib/safe-area";
+import {
+  dataConfidenceLevel,
+  explainProvenance,
+  parseHairAnalysisIntel,
+} from "@mybarber/shared/hair-advisor-intelligence";
 
 type Props = NativeStackScreenProps<MorphIngredientStackParamList, "HairAdvisorResult">;
 
@@ -71,6 +76,12 @@ export function HairAdvisor2ResultScreen({ navigation, route }: Props) {
   const concerns = (cautions.length ? cautions : bullets).slice(0, 2);
   const keyIng = (analysis?.result?.key_ingredients ?? []).slice(0, 3);
   const fit = compatibilityLabel(analysis?.recommendation);
+  const intel = parseHairAnalysisIntel((analysis?.result ?? {}) as Record<string, unknown>);
+  const tier = detail?.catalog_tier ?? intel.catalog_tier ?? (product?.is_verified ? "verified" : "provisional");
+  const unknownCount =
+    intel.uncertainty?.unknown_ingredient_count ?? intel.ingredient_resolution?.unknown_count ?? 0;
+  const confidence = dataConfidenceLevel(analysis?.data_confidence, intel.uncertainty);
+  const prov = explainProvenance(intel, (analysis?.result?.explanation as { provider?: string } | undefined)?.provider);
 
   return (
     <View style={styles.root}>
@@ -115,6 +126,20 @@ export function HairAdvisor2ResultScreen({ navigation, route }: Props) {
           </View>
         </View>
 
+        <View style={styles.qualityBanner}>
+          <Text style={styles.qualityLine}>
+            {tier === "verified" ? "Tasdiqlangan katalog" : "Cheklangan ma'lumot"} ·{" "}
+            {confidence === "high" ? "Yuqori ishonch" : "Cheklangan ishonch"}
+            {unknownCount > 0 ? ` · ${unknownCount} ta noma'lum INCI` : ""}
+          </Text>
+          <Text style={styles.qualityHint}>
+            {intel.disclaimer_uz ||
+              (tier === "verified"
+                ? "Tasdiqlangan katalog ma'lumotlari asosida."
+                : "Tarkib yoki mahsulot hali to'liq tasdiqlanmagan bo'lishi mumkin.")}
+          </Text>
+        </View>
+
         <Card title="Sochingizga mosligi">
           <Text style={styles.fit}>{fit}</Text>
         </Card>
@@ -146,6 +171,13 @@ export function HairAdvisor2ResultScreen({ navigation, route }: Props) {
 
         <Card title="MySaloon tavsiyasi">
           <Text style={styles.body}>{analysis?.explanation_uz ?? "—"}</Text>
+          <Text style={styles.provenance}>
+            {prov === "ai_live"
+              ? "AI interpretatsiya (tasdiqlangan faktlar bilan chegaralangan)"
+              : prov === "ai_mock"
+                ? "Demo tushuntirish"
+                : "Deterministik tahlil"}
+          </Text>
         </Card>
       </ScrollView>
 
@@ -217,6 +249,19 @@ const styles = StyleSheet.create({
   name: { ...morphFont, fontSize: fontSize(17), color: "#111" },
   badge: { ...morphFont, fontSize: fontSize(12), color: "#16803C", fontWeight: "600", marginTop: 4 },
   metaLine: { ...morphFont, fontSize: fontSize(13), color: "#71717A" },
+  qualityBanner: {
+    marginHorizontal: scale(20),
+    marginBottom: verticalScale(12),
+    borderRadius: moderateScale(20),
+    backgroundColor: "#FAFAFA",
+    borderWidth: 1,
+    borderColor: "#E8E8EB",
+    padding: scale(14),
+    gap: 6,
+  },
+  qualityLine: { ...morphFont, fontSize: fontSize(12), fontWeight: "600", color: "#52525B" },
+  qualityHint: { ...morphFont, fontSize: fontSize(12), color: "#71717A", lineHeight: fontSize(18) },
+  provenance: { ...morphFont, fontSize: fontSize(11), color: "#71717A", marginTop: 8 },
   card: {
     marginHorizontal: scale(20),
     marginBottom: verticalScale(12),

@@ -48,6 +48,10 @@ export function HairAdvisor2IngredientDetailScreen({ navigation, route }: Props)
       {detail?.cautions_uz?.length ? <Block title="Ehtimoliy nojo'ya ta'sirlari">{detail.cautions_uz.join(" ")}</Block> : null}
       <Block title="Qaysi sochlarga mos?">{detail?.hair_uz}</Block>
       <Block title="Ushbu mahsulotdagi vazifasi">{detail?.product_context_uz}</Block>
+      <Text style={styles.evidence}>
+        Dalil holati: {detail?.evidence_status ?? "—"}
+        {detail?.known_curated === false ? " — cheklangan ma'lumot" : ""}
+      </Text>
     </ScrollView>
   );
 }
@@ -68,4 +72,5 @@ const styles = StyleSheet.create({
   block: { marginTop: verticalScale(16) },
   title: { ...morphFont, fontSize: fontSize(16), fontWeight: "700" },
   body: { ...morphFont, marginTop: 6, fontSize: fontSize(15), lineHeight: fontSize(22), color: "#111111D9" },
+  evidence: { ...morphFont, marginTop: verticalScale(24), fontSize: fontSize(11), color: "#71717A" },
 });

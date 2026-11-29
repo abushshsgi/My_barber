@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+from django.core.cache import cache
 from django.core.management.base import BaseCommand, CommandError
 
 from ai.models import CareProduct
@@ -63,8 +64,11 @@ class Command(BaseCommand):
     dataset_arg = options["dataset"]
     dataset_path = Path(dataset_arg)
     if not dataset_path.is_file():
-      backend = Path(__file__).resolve().parents[2]
-      dataset_path = backend / dataset_arg
+      pkg_root = Path(__file__).resolve().parents[2]
+      dataset_path = pkg_root / "evaluation" / "fixtures" / "resolver_eval_manifest.json"
+    if not dataset_path.is_file():
+      backend_root = Path(__file__).resolve().parents[3]
+      dataset_path = backend_root / dataset_arg
     if not dataset_path.is_file():
       raise CommandError(f"Dataset not found: {options['dataset']}")
 
@@ -72,11 +76,13 @@ class Command(BaseCommand):
     if options["seed"]:
       _seed_from_manifest(rows)
 
+    cache.clear()
     passed = 0
     failed = 0
     lines: list[str] = []
 
     for row in rows:
+      cache.clear()
       sample_id = row.get("sample_id", "?")
       barcode = str(row.get("barcode") or "")
       mock_mode = row.get("mock_external")

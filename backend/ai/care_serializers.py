@@ -211,7 +211,14 @@ class CareProductSerializer(serializers.ModelSerializer):
 
     def validate_barcode(self, value):
         digits = normalize_barcode(value)
-        return digits or None
+        if not digits:
+            return None
+        from hair_advisor.services.barcode import validate_barcode_checksum
+
+        valid, normalized = validate_barcode_checksum(digits)
+        if len(digits) >= 8 and not valid:
+            raise serializers.ValidationError("Noto'g'ri GTIN checksum.")
+        return normalized or digits
 
     def validate_is_verified(self, value) -> bool:
         if isinstance(value, str):

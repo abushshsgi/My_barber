@@ -5,6 +5,10 @@ import { toast } from "sonner";
 import { fetchHairScan, type HairScanDetail } from "@/lib/api/hair-advisor";
 import { navigateBack } from "@/lib/mobile-back";
 import { cn } from "@/lib/utils";
+import {
+  parseHairAnalysisIntel,
+  resolutionBySourceText,
+} from "../../../../../packages/shared/src/hair-advisor-intelligence";
 
 type Props = {
   scanId: string;
@@ -36,6 +40,9 @@ export function HairAdvisor2IngredientsPage({ scanId, resultPath, detailPath }: 
   }, [payload, q]);
 
   const roles = payload?.analysis?.result?.key_ingredients as Array<Record<string, unknown>> | undefined;
+  const resolutionMap = resolutionBySourceText(
+    parseHairAnalysisIntel(payload?.analysis?.result as Record<string, unknown>).ingredient_resolution,
+  );
 
   return (
     <div className="min-h-[100dvh] bg-white text-[#111111]">
@@ -65,6 +72,7 @@ export function HairAdvisor2IngredientsPage({ scanId, resultPath, detailPath }: 
           list.map((inci, idx) => {
             const roleRow = roles?.find((r) => String(r.inci ?? "").toLowerCase() === inci.toLowerCase());
             const role = String(roleRow?.note ?? roleRow?.role_uz ?? "—");
+            const token = resolutionMap.get(inci.trim().toLowerCase());
             return (
               <li key={`${inci}-${idx}`} className="border-b border-[#E8E8EB]">
                 <button
@@ -72,8 +80,19 @@ export function HairAdvisor2IngredientsPage({ scanId, resultPath, detailPath }: 
                   className="flex w-full items-center justify-between py-3.5 text-left"
                   onClick={() => void router.navigate({ to: detailPath(scanId, encodeURIComponent(inci)) as never })}
                 >
-                  <div>
-                    <p className="text-[15px] font-semibold">{inci}</p>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-[15px] font-semibold">{inci}</p>
+                      {token?.resolution === "known" ? (
+                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                          Bazada
+                        </span>
+                      ) : token?.resolution === "unknown" ? (
+                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 ring-1 ring-amber-200">
+                          Noma&apos;lum
+                        </span>
+                      ) : null}
+                    </div>
                     <p className="text-sm text-[#71717A]">{role}</p>
                   </div>
                   <span className={cn("text-xs text-[#71717A]")}>›</span>
