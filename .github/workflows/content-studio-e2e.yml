@@ -56,14 +56,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: package-lock.json
 
       - name: Install monorepo dependencies
         run: npm ci
 
       - name: Install Playwright Chromium
-        run: node node_modules/playwright/cli.js install --with-deps chromium
+        run: npx --no-install playwright install --with-deps chromium
 
       - name: Run Content Studio lifecycle
         working-directory: apps/admin
@@ -75,7 +73,7 @@ jobs:
           CONTENT_STUDIO_SCREENSHOT_DIR: ../../docs/mysaloon-v3-qa/screenshots/content-studio
         run: |
           mkdir -p ../../docs/mysaloon-v3-qa/screenshots/content-studio
-          node ../../node_modules/@playwright/test/cli.js test e2e/content-studio.spec.ts
+          npx --no-install playwright test e2e/content-studio.spec.ts
 
       - uses: actions/upload-artifact@v4
         if: always()
