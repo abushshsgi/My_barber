@@ -51,7 +51,13 @@ function compactForLocalStorage(entries: MorphAiGeneration[]): MorphAiGeneration
       previewImage: stripDataUrlForStorage(entry.previewImage) ?? "",
       beforeImage: stripDataUrlForStorage(entry.beforeImage),
     }))
-    .filter((entry) => Boolean(entry.previewImage));
+    .filter((entry) => {
+      if (!entry.previewImage) return false;
+      const img = entry.previewImage;
+      if (img.startsWith("data:")) return true;
+      if (img.includes("/media/") && !img.includes("pmac=")) return false;
+      return true;
+    });
 }
 
 function writeGuestLocal(entries: MorphAiGeneration[]) {

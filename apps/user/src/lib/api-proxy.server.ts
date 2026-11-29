@@ -62,6 +62,12 @@ const PRIVATE_MEDIA_PREFIXES = [
   "/media/ai-style/tryon-results/",
   "/media/ai-style/generations/",
   "/media/ai-style/uploads/",
+  "/media/ai-style/tryon-jobs/",
+  "/media/ai-style/history/",
+  "/media/ai-style/shares/",
+  "/media/care/scans/",
+  "/media/hair-advisor/scans/",
+  "/media/hair-advisor/submissions/",
 ] as const;
 
 function isPrivateMediaPath(pathname: string): boolean {
@@ -78,7 +84,8 @@ function applyPublicCacheHeaders(request: Request, pathname: string, headers: He
   }
   if (pathname.startsWith("/media/") || pathname.startsWith("/covers/pexels/")) {
     if (pathname.startsWith("/media/") && isPrivateMediaPath(pathname)) {
-      headers.set("Cache-Control", "private, max-age=3600");
+      headers.set("Cache-Control", "private, no-store, must-revalidate");
+      headers.set("Pragma", "no-cache");
       return;
     }
     headers.set("Cache-Control", `public, max-age=${PUBLIC_MEDIA_CACHE_SECONDS}, immutable`);
