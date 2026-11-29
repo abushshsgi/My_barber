@@ -4,6 +4,8 @@ import { test, expect, type APIRequestContext, type Page } from "@playwright/tes
 const API = process.env.CONTENT_API_URL ?? "http://127.0.0.1:8000";
 const ADMIN_EMAIL = process.env.PLAYWRIGHT_ADMIN_EMAIL ?? "content-e2e@mysaloon.test";
 const ADMIN_PASSWORD = process.env.PLAYWRIGHT_ADMIN_PASSWORD ?? "ContentE2eTest1!";
+const EDITOR_EMAIL = process.env.PLAYWRIGHT_EDITOR_EMAIL ?? "content-e2e-editor@mysaloon.test";
+const EDITOR_PASSWORD = process.env.PLAYWRIGHT_EDITOR_PASSWORD ?? "ContentE2eEditor1!";
 const SCREENSHOT_DIR = process.env.CONTENT_STUDIO_SCREENSHOT_DIR ?? "";
 
 const FIXTURE_SLUG = `e2e-content-studio-${Date.now()}`;
@@ -16,9 +18,13 @@ async function maybeShot(page: Page, name: string) {
   });
 }
 
-async function adminToken(request: APIRequestContext) {
+async function adminToken(
+  request: APIRequestContext,
+  email = ADMIN_EMAIL,
+  password = ADMIN_PASSWORD,
+) {
   const login = await request.post(`${API}/api/v1/admin/auth/token/`, {
-    data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
+    data: { email, password },
   });
   expect(login.ok(), await login.text()).toBeTruthy();
   const body = await login.json();
@@ -211,6 +217,40 @@ test.describe("Content Studio admin lifecycle", () => {
       method: "HEAD",
     });
     expect(head.status()).toBe(404);
+  });
+
+  test("editor role cannot publish via API", async ({ request }) => {
+    const editorTok = await adminToken(request, EDITOR_EMAIL, EDITOR_PASSWORD);
+    await request.post(`${API}/api/v1/admin/content/articles/${articleId}/workflow/`, {
+      headers: authHeaders(token),
+      data: { action: "approve" },
+    });
+    const deny = await request.post(`${API}/api/v1/admin/content/articles/${articleId}/publish/`, {
+      headers: authHeaders(editorTok),
+    });
+    expect(deny.status()).toBe(403);
+  });
+
+  test("schedule stays offline until published", async ({ request }) => {
+    await request.post(`${API}/api/v1/admin/content/articles/${articleId}/workflow/`, {
+      headers: authHeaders(token),
+      data: { action: "approve" },
+    });
+    const future = new Date(Date.now() + 3_600_000).toISOString();
+    const scheduled = await request.post(`${API}/api/v1/admin/content/articles/${articleId}/workflow/`, {
+      headers: authHeaders(token),
+      data: { action: "schedule", scheduled_publish_at: future },
+    });
+    expect(scheduled.ok(), await scheduled.text()).toBeTruthy();
+    const headScheduled = await request.fetch(`${API}/api/v1/content/articles/${FIXTURE_SLUG}/?locale=uz`, {
+      method: "HEAD",
+    });
+    expect(headScheduled.status()).toBe(404);
+    const cancelled = await request.post(`${API}/api/v1/admin/content/articles/${articleId}/workflow/`, {
+      headers: authHeaders(token),
+      data: { action: "cancel_schedule" },
+    });
+    expect(cancelled.ok(), await cancelled.text()).toBeTruthy();
   });
 
   test("restore revision without auto publish", async ({ request }) => {

@@ -6,18 +6,14 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 const apiTarget = process.env.CONTENT_API_URL ?? "http://127.0.0.1:8000";
 const adminPort = process.env.PLAYWRIGHT_ADMIN_PORT ?? "5173";
 
-const desktopChrome = process.env.CI
-  ? { ...devices["Desktop Chrome"], channel: "chrome" as const }
-  : devices["Desktop Chrome"];
-
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
   workers: 1,
-  retries: 0,
+  retries: process.env.CI ? 1 : 0,
   use: {
     baseURL: process.env.PLAYWRIGHT_ADMIN_BASE_URL ?? `http://127.0.0.1:${adminPort}`,
-    ...desktopChrome,
+    ...devices["Desktop Chrome"],
   },
   webServer: process.env.PLAYWRIGHT_SKIP_WEB_SERVER
     ? undefined

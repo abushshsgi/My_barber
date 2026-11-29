@@ -29,3 +29,19 @@ class Command(BaseCommand):
         admin.content_role = AdminAccount.ContentRole.SUPER_ADMIN
         admin.save()
         self.stdout.write(self.style.SUCCESS(f"Admin {email} {'created' if created else 'updated'}"))
+
+        editor_email = "content-e2e-editor@mysaloon.test"
+        editor, editor_created = AdminAccount.objects.get_or_create(
+            email=editor_email,
+            defaults={
+                "is_active": True,
+                "content_role": AdminAccount.ContentRole.CONTENT_EDITOR,
+            },
+        )
+        editor.set_password("ContentE2eEditor1!")
+        editor.is_active = True
+        editor.content_role = AdminAccount.ContentRole.CONTENT_EDITOR
+        editor.save()
+        self.stdout.write(
+            self.style.SUCCESS(f"Admin {editor_email} {'created' if editor_created else 'updated'}")
+        )

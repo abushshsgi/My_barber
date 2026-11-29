@@ -2,6 +2,7 @@
 
 import logging
 import math
+import os
 
 from accounts.phone_auth import normalize_uz_phone
 from rest_framework.exceptions import Throttled
@@ -10,8 +11,17 @@ from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle, User
 logger = logging.getLogger(__name__)
 
 
+def throttle_cache_fail_open_enabled() -> bool:
+    """Izolyatsiya qilingan QA/CI — kesh uzilganda API ni 500 ga tushirmaslik (auth bundan mustasno)."""
+    if os.environ.get("MYSALOON_QA_ISOLATED", "").lower() in ("1", "true", "yes"):
+        return True
+    if os.environ.get("MYSALOON_FORCE_SQLITE_TESTS", "").lower() in ("1", "true", "yes"):
+        return True
+    return False
+
+
 class CacheFailOpenMixin:
-    """Kesh (Redis) uzilsa umumiy DDoS limiti butun API ni 500 ga tushirmasin."""
+    """Kesh (Redis) uzilsa umumiy DDoS limiti butun API ni 500 ga tushirmasin (faqat QA rejimida)."""
 
     def allow_request(self, request, view):
         try:
@@ -19,8 +29,15 @@ class CacheFailOpenMixin:
         except Throttled:
             raise
         except Exception:
+            if not throttle_cache_fail_open_enabled():
+                logger.error(
+                    "Throttle cache unavailable (scope=%s) — so'rov rad etildi (production fail-closed)",
+                    getattr(self, "scope", "?"),
+                    exc_info=True,
+                )
+                return False
             logger.warning(
-                "Throttle cache unavailable (scope=%s) — so'rov o'tkazildi",
+                "Throttle cache unavailable (scope=%s) — QA so'rov o'tkazildi",
                 getattr(self, "scope", "?"),
                 exc_info=True,
             )
@@ -52,13 +69,25 @@ class FriendlyThrottleMixin:
         raise_friendly_throttled(wait, self.throttle_detail)
 
 
-class AuthIPThrottle(CacheFailOpenMixin, SimpleRateThrottle):
+class AuthIPThrottle(SimpleRateThrottle):
     """Limit login and barber registration by client IP."""
 
     scope = "auth"
 
     def get_cache_key(self, request, view):
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
+
+    def allow_request(self, request, view):
+        try:
+            return super().allow_request(request, view)
+        except Throttled:
+            raise
+        except Exception:
+            logger.error(
+                "Auth throttle cache unavailable — login rad etildi (fail-closed)",
+                exc_info=True,
+            )
+            return False
 
     def throttle_failure_message(self):
         return (

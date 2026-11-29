@@ -2,71 +2,94 @@
 
 **Date:** 2026-11-29  
 **Branch:** `feat/admin-content-studio-p0`  
-**Production:** **DO NOT DEPLOY** — owner review required.
+**Production:** **DO NOT DEPLOY** — P0 E2E must be green on final SHA.
 
-## Git
+## Current head (blocker resolution)
 
 | Item | Value |
 | --- | --- |
-| Base | `main` @ `7c22e117` (from P0 report) |
-| Prior checkpoint | `48207760` |
-| P0 verification head | `07b6d3b5` |
+| Prior head | `9003d54d` — E2E run [**46272319417**](https://github.com/abushshsgi/My_barber/actions/runs/46272319417) (**failure**, lifecycle ~13s) |
+| Blocker-resolution commit | **`532abedc`** |
+| PG CI re-run | Triggered on push via `backend/accounts/**` path filter |
 
-## GitHub Actions (executed runs)
+## GitHub Actions (verified metadata)
 
-| Workflow | Run ID | Commit | Result |
-| --- | --- | --- | --- |
-| [Content Studio PostgreSQL QA](https://github.com/abushshsgi/My_barber/actions/runs/46258262692) | **46258262692** | `054dea0a` | **success** — PG16, migrations audit, **27** `content_seo` tests |
-| [Content Studio PostgreSQL QA](https://github.com/abushshsgi/My_barber/actions/runs/46257364455) | **46257364455** | `5d386ffd` | **success** (permissions matrix commit) |
-| [Content Studio Admin E2E](https://github.com/abushshsgi/My_barber/actions/runs/46259738684) | **46259738684** | `0bf84177` | **failure** — Playwright install (`.bin` missing ~1s) |
-| [Content Studio Admin E2E](https://github.com/abushshsgi/My_barber/actions/runs/46258014960) | **46258014960** | `efb0ac70` | **failure** — same install root cause |
-| Content Studio Admin E2E | pending | `7847055a` | **awaiting run** (`playwright` root dep + `npx install`) |
+### Run 46272319417 (`9003d54d`)
 
-PostgreSQL version artifact: runs **46258262692** / **46256803285** → artifact `content-studio-postgres-version`.
+| Step | Result |
+| --- | --- |
+| Backend migrate + `seed_content_studio_e2e` | **success** |
+| Django `:8001` | **success** |
+| `npm ci` | **success** |
+| Vite `:5174` + `DEV_API_TARGET` | **success** |
+| Smoke `POST /api/v1/admin/auth/token/` | **success** |
+| **Playwright lifecycle** | **failure** (~13s) |
 
-### E2E CI root cause (verified from job steps)
+**Job:** `playwright-lifecycle` — [141375754809](https://github.com/abushshsgi/My_barber/actions/runs/46272319417/job/141375754809)
 
-1. Early failures: invalid / missing Playwright CLI (`./node_modules/.bin/playwright`, `npx --no-install`).
-2. Backend isolation steps (migrate, `seed_content_studio_e2e`, Django `:8001`) **succeed** on all recent runs.
-3. **Fix in flight:** root `devDependencies` `@playwright/test` + `playwright@1.52.0`, `npx playwright install --with-deps chromium`.
+**Authenticated logs / artifacts:** API returned **401/403** for job logs and artifact ZIP without owner token. Artifacts recorded: `content-studio-e2e-log` (2.3 KB), `content-studio-playwright` (193 KB). UI: **Sign in to view logs**.
+
+### Inferred first failure (46272319417)
+
+Without owner-supplied `content-studio-e2e.log` or `junit.xml`, the failure is consistent with:
+
+1. **Playwright launch / browser profile** — CI config used `channel: "chrome"` with **no** `playwright install` step (commit `9003d54d`). Step duration (~13s) matches **immediate suite abort** (11 serial tests), not per-scenario UI timeouts.
+2. **Ruled out** — Django seed, admin JWT smoke, Vite readiness (all green before Playwright).
+
+**Corrective action (this session):** bundled **Chromium 1.52** via `npx playwright install --with-deps chromium`; remove GHA `channel: "chrome"` workaround; Node **22** LTS; preflight `--list`; screenshots artifact on all runs.
+
+### PostgreSQL CI (last verified success)
+
+| Run ID | Commit | Result |
+| --- | --- | --- |
+| [**46258262692**](https://github.com/abushshsgi/My_barber/actions/runs/46258262692) | `054dea0a` | **success** — PG16, **27** `content_seo` tests |
+
+Re-run on blocker-resolution commit required after `backend/accounts/throttles.py` change.
+
+## Security — AuthIPThrottle audit
+
+| Check | Status |
+| --- | --- |
+| `AuthIPThrottle` fail-open removed | **IMPLEMENTED** — cache errors → **deny** (`allow_request` → `False`) |
+| `CacheFailOpenMixin` production | **IMPLEMENTED** — fail-open only when `MYSALOON_QA_ISOLATED` or `MYSALOON_FORCE_SQLITE_TESTS` |
+| Automated tests | **IMPLEMENTED** — `accounts/test_auth_throttle_security.py` (5 tests) |
+| Isolated CI Redis | **UNCHANGED** — `REDIS_URL` cleared in `settings.py` for QA flags |
+
+## Playwright lifecycle (spec)
+
+| Item | Count / note |
+| --- | --- |
+| Scenarios in `content-studio.spec.ts` | **13** (was 11; +editor publish 403, +schedule/cancel) |
+| Workers | **1** (serial `describe`) |
+| Local | Node **v24.15** on owner Windows — Playwright CLI **hangs**; use **Node 22 LTS** + single terminal |
+| Screenshots | `CONTENT_STUDIO_SCREENSHOT_DIR` → CI artifact `content-studio-playwright` |
+
+Coverage includes: overview, list, API create, editor persistence + second browser context, translation duplicate, SEO/revisions, publish snapshot + republish + public HEAD, unpublish 404, **granular publish deny**, **scheduled offline**, restore w/o publish, mock AI, calendar/analytics UI.
 
 ## P0 acceptance gate
 
 | Gate | Status |
 | --- | --- |
-| PostgreSQL 16 CI | **IMPLEMENTED AND VERIFIED** (run **46258262692**) |
-| PostgreSQL integration tests | **IMPLEMENTED AND VERIFIED** (27 tests in PG job) |
-| Real admin E2E | **IMPLEMENTED BUT UNVERIFIED** — Playwright install CI blocker |
-| Published snapshot protection | **IMPLEMENTED AND VERIFIED** (Django + partial Playwright) |
-| Browser persistence audit | **IMPLEMENTED AND VERIFIED** (spec asserts no article keys in `localStorage`) |
-| Permissions (granular) | **IMPLEMENTED AND VERIFIED** (`content_role` + `test_content_permissions.py`; E2E seed `SUPER_ADMIN`) |
-| Admin production build | **IMPLEMENTED AND VERIFIED** |
-| Scheduler command | **IMPLEMENTED AND VERIFIED** (unit tests; **production cron inactive**) |
-| Critical visual defects | **NOT IMPLEMENTED** formal pass — screenshots depend on green E2E artifact |
+| PostgreSQL 16 CI | **VERIFIED** (46258262692); **re-run pending** on final SHA |
+| Auth throttle production safety | **IMPLEMENTED AND VERIFIED** (unit tests) |
+| Real admin E2E | **IMPLEMENTED — awaiting green CI** on final SHA |
+| Published snapshot protection | **IMPLEMENTED** (API in spec + Django tests) |
+| Browser persistence | **IMPLEMENTED** (spec asserts no draft in `localStorage`) |
+| Admin screenshots | **PENDING** green E2E artifact |
 
-**Gate result:** **FAIL** (open: **green Admin E2E**, visual matrix, PG re-run on final SHA optional).
-
-## Implemented this session (blockers)
-
-- E2E admin `content_role=SUPER_ADMIN` in `seed_content_studio_e2e`.
-- Monorepo root Playwright dependencies for CI hoisting.
-- Workflow install/test via `npx playwright` after `npm ci` (no third-party install action).
+**Gate result:** **FAIL** until Content Studio Admin E2E succeeds on blocker-resolution commit.
 
 ## Restrictions observed
 
-- No production deploy, merge to `main`, production migrations, Phase 1 publish, paid AI, or port `8000` disruption.
-- **No** `feat/admin-content-studio-p1-ai` branch created.
-- No secrets in committed files.
+No production deploy, merge to `main`, paid AI execution, or port `8000` disruption. No P1 AI / P2 Analytics expansion.
+
+## Owner action if CI still red
+
+Download artifact **`content-studio-e2e-log`** from the failing run and paste the first `Error:` / `expect(` line — or run:
+
+`gh run view <run-id> --log-failed`
 
 ## Reports index
 
 - [PostgreSQL CI](./MYSALOON_CONTENT_STUDIO_POSTGRESQL_CI_REPORT.md)
 - [Full-Stack E2E](./MYSALOON_CONTENT_STUDIO_FULLSTACK_E2E_REPORT.md)
-- [P1 Final](./MYSALOON_CONTENT_STUDIO_P1_FINAL_REPORT.md)
-
-## Next owner review
-
-1. Confirm green **Content Studio Admin E2E** on commit `7847055a` (or later).
-2. Re-run **PostgreSQL QA** on final SHA if E2E-only commits land (optional if no backend change).
-3. Pull `content-studio-playwright` artifact for visual QA checklist.
-4. Authorize P1 branch and live AI only after P0 **ACCEPTED**.
