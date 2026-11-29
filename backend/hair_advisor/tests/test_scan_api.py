@@ -37,3 +37,12 @@ class HairScanApiTests(TestCase):
             self.skipTest("morph_care subscription gate")
         self.assertEqual(res.status_code, 200)
         self.assertIsInstance(res.json(), list)
+
+    def test_history_matches_scans_list_subscription_gate(self):
+        from unittest.mock import patch
+
+        with patch("hair_advisor.views.morph_care_block", return_value={"detail": "blocked", "code": "no_care"}):
+            hist = self.client.get("/api/v1/hair-advisor/history/")
+            scans = self.client.get("/api/v1/hair-advisor/scans/")
+        self.assertEqual(hist.status_code, 403)
+        self.assertEqual(scans.status_code, 403)

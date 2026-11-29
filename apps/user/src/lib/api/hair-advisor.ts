@@ -35,7 +35,6 @@ export type HairScan = {
     ingredients_text?: string;
   };
   search_query?: string;
-  message_uz?: string;
   recognition_meta?: {
     recognition_status?: "none" | "exact" | "ambiguous";
     candidate_ids?: number[];

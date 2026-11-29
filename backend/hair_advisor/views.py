@@ -377,10 +377,13 @@ class HistoryView(UnthrottledAPIView):
     permission_classes = [IsAuthenticated, IsAuthenticatedCustomer]
 
     def get(self, request):
+        blocked = morph_care_block(user=request.user)
+        if blocked:
+            return Response(blocked, status=status.HTTP_403_FORBIDDEN)
         scans = (
             HairScan.objects.filter(user=request.user)
-            .select_related("care_product")
-            .order_by("-created_at")[:40]
+            .select_related("care_product", "product")
+            .order_by("-created_at")[:50]
         )
         return Response(HairScanSerializer(scans, many=True, context={"request": request}).data)
 
