@@ -9,7 +9,7 @@
 | Item | Value |
 | --- | --- |
 | Prior head | `9003d54d` — E2E run [**46272319417**](https://github.com/abushshsgi/My_barber/actions/runs/46272319417) (**failure**, lifecycle ~13s) |
-| Blocker-resolution commit | **`532abedc`** |
+| Blocker-resolution commit | **`c5a35241`** |
 | PG CI re-run | Triggered on push via `backend/accounts/**` path filter |
 
 ## GitHub Actions (verified metadata)
