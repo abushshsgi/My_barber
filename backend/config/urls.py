@@ -273,6 +273,12 @@ from ai.admin_views import (
     AdminMorphAiSettingsView,
     AdminMorphAiStudioView,
 )
+from hair_advisor.admin_intelligence_views import (
+    AdminHairAdvisorOperationsView,
+    AdminIngredientDetailView,
+    AdminIngredientListView,
+    AdminUnknownIngredientsView,
+)
 from hair_advisor.admin_views import AdminHairAdvisorStatsView
 from hair_advisor.missing_products_views import AdminMissingProductsDashboardView
 from hair_advisor.verification_admin_views import (
@@ -492,6 +498,10 @@ api_routes = [
     path("admin/morph-ai/catalog/<str:style_id>/", AdminMorphAiCatalogDetailView.as_view()),
     path("admin/parvarish/stats/", AdminParvarishStatsView.as_view()),
     path("admin/hair-advisor/stats/", AdminHairAdvisorStatsView.as_view()),
+    path("admin/hair-advisor/ingredients/", AdminIngredientListView.as_view()),
+    path("admin/hair-advisor/ingredients/<int:ingredient_id>/", AdminIngredientDetailView.as_view()),
+    path("admin/hair-advisor/unknown-ingredients/", AdminUnknownIngredientsView.as_view()),
+    path("admin/hair-advisor/operations/", AdminHairAdvisorOperationsView.as_view()),
     path("admin/product-verification/dashboard/", AdminProductVerificationDashboardView.as_view()),
     path("admin/product-verification/candidates/", AdminProductCandidateListView.as_view()),
     path(

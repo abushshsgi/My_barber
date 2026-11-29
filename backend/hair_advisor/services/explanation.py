@@ -6,6 +6,8 @@ import json
 import logging
 from typing import Any
 
+from django.conf import settings
+
 from ai.services.errors import AiStyleError
 
 from hair_advisor.services.gemini_explain import (
@@ -40,6 +42,19 @@ def _deterministic_fallback(deterministic: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _mock_explanation(deterministic: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    base = _deterministic_fallback(deterministic)
+    base["provider"] = "mock"
+    usage = {
+        "model": "mock-hair-advisor",
+        "latency_ms": 1,
+        "prompt_tokens": 0,
+        "candidates_tokens": 0,
+        "total_tokens": 0,
+    }
+    return base, usage
+
+
 def explain_analysis_uz(
     product_name: str,
     brand: str,
@@ -50,6 +65,15 @@ def explain_analysis_uz(
     Returns (explanation_payload, usage_metadata).
     LLM may only paraphrase deterministic findings — no new ingredients or citations.
     """
+    provider_mode = (
+        getattr(settings, "HAIR_ADVISOR_EXPLAIN_PROVIDER", None) or "auto"
+    ).strip().lower()
+    allow_live = bool(getattr(settings, "HAIR_ADVISOR_ALLOW_LIVE_LLM", False))
+    if provider_mode == "mock":
+        return _mock_explanation(deterministic)
+    if provider_mode == "deterministic":
+        return _deterministic_fallback(deterministic), None
+
     safe_det = {
         k: deterministic.get(k)
         for k in (
@@ -83,6 +107,9 @@ Qoidalar:
 
 Maydonlar: explanation_uz (2-5 jumla), summary_bullets_uz (3-5 qisqa band), cautions_uz (0-4 band).
 """
+
+    if provider_mode == "auto" and not allow_live:
+        return _deterministic_fallback(deterministic), None
 
     try:
         raw, usage = gemini_explain_json(prompt, timeout=35)

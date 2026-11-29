@@ -1,0 +1,38 @@
+{
+  "version": "1.0",
+  "notes": "Documented INCI patterns are representative label ordering, not trademark claims. synthetic_edge rows are explicit test fixtures.",
+  "cases": [
+    {
+      "id": "doc_shampoo_core",
+      "kind": "documented_real",
+      "source_note": "Common rinse-off shampoo INCI ordering pattern (EU/US style).",
+      "raw": "Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Glycerin, Sodium Chloride, Citric Acid, Parfum",
+      "expect_known_min": 4
+    },
+    {
+      "id": "doc_conditioner_oils",
+      "kind": "documented_real",
+      "source_note": "Representative conditioner with oils and quaternium.",
+      "raw": "Aqua, Cetearyl Alcohol, Behentrimonium Chloride, Glycerin, Argania Spinosa Kernel Oil, Phenoxyethanol",
+      "expect_known_min": 3
+    },
+    {
+      "id": "edge_empty",
+      "kind": "synthetic_edge",
+      "raw": "",
+      "expect_token_count": 0
+    },
+    {
+      "id": "edge_unknown_token",
+      "kind": "synthetic_edge",
+      "raw": "Aqua, ZzzSyntheticMarker-999, Glycerin",
+      "expect_unknown_contains": "ZzzSyntheticMarker-999"
+    },
+    {
+      "id": "edge_alias_water",
+      "kind": "synthetic_edge",
+      "raw": "Water, Glycerin",
+      "expect_known_min": 2
+    }
+  ]
+}

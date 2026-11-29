@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 
 from hair_advisor.services.explanation import _deterministic_fallback, explain_analysis_uz
 
@@ -11,6 +11,7 @@ class ExplanationTests(SimpleTestCase):
         self.assertIn("explanation_uz", out)
         self.assertEqual(out["provider"], "deterministic")
 
+    @override_settings(HAIR_ADVISOR_ALLOW_LIVE_LLM=True)
     @patch("hair_advisor.services.explanation.gemini_explain_json")
     def test_gemini_success(self, mock_gemini):
         mock_gemini.return_value = (
@@ -30,6 +31,18 @@ class ExplanationTests(SimpleTestCase):
         self.assertEqual(payload["provider"], "gemini")
         self.assertIsNotNone(usage)
 
+    @override_settings(HAIR_ADVISOR_EXPLAIN_PROVIDER="mock")
+    def test_mock_provider(self):
+        payload, usage = explain_analysis_uz(
+            "Shampoo",
+            "Brand",
+            {"recommendation": "POTENTIAL_MATCH", "flags": []},
+            "profile",
+        )
+        self.assertEqual(payload["provider"], "mock")
+        self.assertEqual(usage["model"], "mock-hair-advisor")
+
+    @override_settings(HAIR_ADVISOR_ALLOW_LIVE_LLM=True)
     @patch("hair_advisor.services.explanation.gemini_explain_json", side_effect=ValueError("bad json"))
     def test_gemini_fallback(self, _mock):
         payload, usage = explain_analysis_uz(

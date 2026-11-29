@@ -13,11 +13,17 @@ from django.core.files.base import ContentFile
 
 from hair_advisor.models import HairAnalysis, HairScan
 from hair_advisor.services.explanation import explain_analysis_uz
+from hair_advisor.constants import (
+    ANALYSIS_ALGORITHM_VERSION,
+    ANALYSIS_SCHEMA_VERSION,
+    EXPLANATION_PROMPT_VERSION,
+)
 from hair_advisor.services.ingredient_engine import (
     attach_db_evidence,
     build_deterministic_analysis,
     normalize_ingredient_list,
 )
+from hair_advisor.services.ingredient_resolution import analysis_input_fingerprint, resolve_ingredient_list
 from hair_advisor.services.hybrid_recognition import apply_scan_status_from_meta, run_hybrid_image_recognition
 from hair_advisor.services.hybrid_recognition.constants import SERVICE_UNAVAILABLE
 
@@ -102,6 +108,13 @@ def run_analysis_for_scan(scan: HairScan, profile: HairCareProfile, user) -> Hai
     scan.save(update_fields=["status", "updated_at"])
 
     ingredients = normalize_ingredient_list(scan.ingredients_confirmed or scan.ingredients_draft)
+    resolution = resolve_ingredient_list(ingredients)
+    fingerprint = analysis_input_fingerprint(
+        ingredients,
+        care_product_id=scan.care_product_id,
+        hair_product_id=scan.product_id,
+        profile_id=profile.pk,
+    )
     care = scan.care_product
     if care is None and scan.product and scan.product.care_product_id:
         care = scan.product.care_product
@@ -139,6 +152,15 @@ def run_analysis_for_scan(scan: HairScan, profile: HairCareProfile, user) -> Hai
             "Tekshiruv shaxsiy xavfsizlik yoki samaradorlik kafolati bermaydi."
         )
 
+    ai_meta = {
+        "provider": explanation_payload.get("provider"),
+        "prompt_version": EXPLANATION_PROMPT_VERSION,
+        "timed_out": False,
+    }
+    if ai_usage:
+        ai_meta["latency_ms"] = ai_usage.get("latency_ms")
+        ai_meta["model"] = ai_usage.get("model")
+
     payload = {
         "product": {
             "name": getattr(product_like, "name", None) if product_like else scan.search_query,
@@ -149,18 +171,34 @@ def run_analysis_for_scan(scan: HairScan, profile: HairCareProfile, user) -> Hai
         },
         "ingredient_count": len(ingredients),
         "ingredients": ingredients,
+        "ingredient_resolution": resolution,
+        "input_fingerprint": fingerprint,
         **deterministic,
         "explanation": explanation_payload,
         "explanation_uz": explanation_text,
         "ai_usage": ai_usage,
+        "ai_operation": ai_meta,
         "catalog_tier": catalog_tier,
         "disclaimer_uz": disclaimer_uz,
+        "uncertainty": {
+            "unknown_ingredient_count": resolution.get("unknown_count", 0),
+            "data_confidence": confidence,
+        },
+        "verified_facts": {
+            "ingredient_list_from_user_or_catalog": bool(ingredients),
+            "catalog_tier": catalog_tier,
+        },
+        "generated_explanation": bool(explanation_payload.get("provider") == "gemini"),
     }
 
     analysis, _ = HairAnalysis.objects.update_or_create(
         scan=scan,
         defaults={
             "user": user,
+            "schema_version": ANALYSIS_SCHEMA_VERSION,
+            "algorithm_version": ANALYSIS_ALGORITHM_VERSION,
+            "prompt_version": EXPLANATION_PROMPT_VERSION,
+            "input_fingerprint": fingerprint,
             "recommendation": deterministic.get("recommendation", "INSUFFICIENT_DATA"),
             "result": payload,
             "explanation_uz": explanation_text,

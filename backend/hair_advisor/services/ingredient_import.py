@@ -34,6 +34,7 @@ def sync_ingredients_from_facts() -> dict[str, int]:
                 "ingredient_functions": functions,
                 "description": str(row.get("about") or "")[:500],
                 "evidence_status": "reviewed",
+                "data_quality_status": Ingredient.DataQuality.IMPORTED,
             },
         )
         if was_created:
