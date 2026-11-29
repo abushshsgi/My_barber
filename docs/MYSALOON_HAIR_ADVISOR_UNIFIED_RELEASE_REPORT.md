@@ -4,7 +4,7 @@
 **Worktree:** `C:\Users\PC\Desktop\My_barber_integration_hair_advisor_unified`  
 **Branch:** `integration/clean-hair-advisor-user-rc`  
 **Base requested:** `62e71519` (`chore(shared): export hair-advisor-intelligence entry point`)  
-**Report HEAD (pre-final commit):** `b40b59b3` + local completion fixes (see §1)
+**Report HEAD:** `2ea3df22` (`feat(hair-advisor): unified integration completion fixes and release report`)
 
 ## Executive summary
 
