@@ -229,6 +229,11 @@ except ValueError:
     _tryon_max_retries = 6
 TRYON_MAX_RETRIES = max(0, min(_tryon_max_retries, 12))
 try:
+    _tryon_rate_cap = int(os.environ.get("TRYON_RATE_LIMIT_MAX_RETRIES", "12") or "12")
+except ValueError:
+    _tryon_rate_cap = 12
+TRYON_RATE_LIMIT_MAX_RETRIES = max(1, min(_tryon_rate_cap, 24))
+try:
     _tryon_timeout = int(os.environ.get("TRYON_REQUEST_TIMEOUT", "180") or "180")
 except ValueError:
     _tryon_timeout = 180
