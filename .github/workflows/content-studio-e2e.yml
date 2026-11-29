@@ -64,10 +64,14 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Install monorepo dependencies
+        env:
+          NODE_ENV: development
         run: npm ci
 
       - name: Install Playwright Chromium (lockfile 1.52)
-        run: npm exec -- playwright install --with-deps chromium
+        env:
+          NODE_ENV: development
+        run: node ./node_modules/playwright/cli.js install --with-deps chromium
 
       - name: Start admin Vite on :5174
         env:
