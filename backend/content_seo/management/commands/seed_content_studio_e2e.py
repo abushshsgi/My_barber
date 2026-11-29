@@ -17,8 +17,15 @@ class Command(BaseCommand):
                     "Refusing: set DATABASE_URL to isolated DB or MYSALOON_FORCE_SQLITE_TESTS=1"
                 )
         email = "content-e2e@mysaloon.test"
-        admin, created = AdminAccount.objects.get_or_create(email=email, defaults={"is_active": True})
+        admin, created = AdminAccount.objects.get_or_create(
+            email=email,
+            defaults={
+                "is_active": True,
+                "content_role": AdminAccount.ContentRole.SUPER_ADMIN,
+            },
+        )
         admin.set_password("ContentE2eTest1!")
         admin.is_active = True
+        admin.content_role = AdminAccount.ContentRole.SUPER_ADMIN
         admin.save()
         self.stdout.write(self.style.SUCCESS(f"Admin {email} {'created' if created else 'updated'}"))
