@@ -58,6 +58,8 @@ export type HairAnalysisRecommendation = "POTENTIAL_MATCH" | "CAUTION" | "INSUFF
 
 export type HairAnalysis = {
   id: number;
+  schema_version?: string;
+  algorithm_version?: string;
   recommendation: HairAnalysisRecommendation | string;
   explanation_uz: string;
   data_confidence: string;
@@ -65,9 +67,32 @@ export type HairAnalysis = {
     ingredients?: string[];
     catalog_tier?: string;
     disclaimer_uz?: string;
+    ingredient_resolution?: {
+      tokens: Array<{
+        source_text: string;
+        canonical_key: string;
+        inci_name: string;
+        resolution: "known" | "unknown";
+        ingredient_id: number | null;
+      }>;
+      unknown: string[];
+      known_count: number;
+      unknown_count: number;
+    };
+    uncertainty?: { unknown_ingredient_count?: number; data_confidence?: string };
+    generated_explanation?: boolean;
     key_ingredients?: Array<Record<string, unknown>>;
-    explanation?: { summary_bullets_uz?: string[]; cautions_uz?: string[] };
+    explanation?: { summary_bullets_uz?: string[]; cautions_uz?: string[]; provider?: string };
+    ai_operation?: Record<string, unknown>;
   };
+};
+
+export type ProductComparisonResult = {
+  id: number;
+  care_product_ids: number[];
+  result: Record<string, unknown>;
+  data_quality_note: string;
+  created_at: string;
 };
 
 export type HairRoutine = {
@@ -164,7 +189,7 @@ export async function submitHairFeedback(body: {
 }
 
 export async function compareHairProducts(careProductIds: number[]) {
-  return postJson<{ result: Record<string, unknown> }>("/api/v1/hair-advisor/compare/", {
+  return postJson<ProductComparisonResult>("/api/v1/hair-advisor/compare/", {
     care_product_ids: careProductIds,
   });
 }
