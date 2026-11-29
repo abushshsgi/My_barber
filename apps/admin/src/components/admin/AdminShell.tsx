@@ -46,6 +46,7 @@ import {
   Route,
   Activity,
   Share2,
+  Package,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MysaloonLogo } from "@/components/brand/MysaloonLogo";
@@ -206,6 +207,10 @@ const SECTIONS: Section[] = [
     matchPrefixes: ["/admin/parvarish"],
     items: [
       { to: "/admin/parvarish", label: "Umumiy", icon: LayoutDashboard },
+      { to: "/admin/parvarish/catalog", label: "HA katalog", icon: Package },
+      { to: "/admin/parvarish/ingredients", label: "Ingredientlar", icon: FlaskConical },
+      { to: "/admin/parvarish/unknown-ingredients", label: "Noma'lum", icon: Search },
+      { to: "/admin/parvarish/operations", label: "AI ops", icon: Sparkles },
       { to: "/admin/parvarish/tarkib", label: "Tarkib", icon: FlaskConical },
       { to: "/admin/parvarish/ob-havo", label: "Ob-havo", icon: CloudSun },
       { to: "/admin/parvarish/profiles", label: "Soch tahlili", icon: Users },

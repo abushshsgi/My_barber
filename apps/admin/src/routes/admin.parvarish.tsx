@@ -4,6 +4,10 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { to: "/admin/parvarish" as const, label: "Umumiy", exact: true },
+  { to: "/admin/parvarish/catalog" as const, label: "Katalog" },
+  { to: "/admin/parvarish/ingredients" as const, label: "Ingredientlar" },
+  { to: "/admin/parvarish/unknown-ingredients" as const, label: "Noma'lum" },
+  { to: "/admin/parvarish/operations" as const, label: "AI ops" },
   { to: "/admin/parvarish/tarkib" as const, label: "Tarkib" },
   { to: "/admin/parvarish/ob-havo" as const, label: "Ob-havo" },
   { to: "/admin/parvarish/profiles" as const, label: "Soch tahlili" },

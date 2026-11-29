@@ -84,11 +84,15 @@ import { Route as AdminMorphAiSettingsRouteImport } from './routes/admin.morph-a
 import { Route as AdminMorphAiStudioRouteImport } from './routes/admin.morph-ai.studio'
 import { Route as AdminMorphAiSupportRouteImport } from './routes/admin.morph-ai.support'
 import { Route as AdminParvarishIndexRouteImport } from './routes/admin.parvarish.index'
+import { Route as AdminParvarishCatalogRouteImport } from './routes/admin.parvarish.catalog'
+import { Route as AdminParvarishIngredientsRouteImport } from './routes/admin.parvarish.ingredients'
 import { Route as AdminParvarishLikesRouteImport } from './routes/admin.parvarish.likes'
 import { Route as AdminParvarishMissingProductsRouteImport } from './routes/admin.parvarish.missing-products'
 import { Route as AdminParvarishObHavoRouteImport } from './routes/admin.parvarish.ob-havo'
+import { Route as AdminParvarishOperationsRouteImport } from './routes/admin.parvarish.operations'
 import { Route as AdminParvarishProfilesRouteImport } from './routes/admin.parvarish.profiles'
 import { Route as AdminParvarishTarkibRouteImport } from './routes/admin.parvarish.tarkib'
+import { Route as AdminParvarishUnknownIngredientsRouteImport } from './routes/admin.parvarish.unknown-ingredients'
 import { Route as AdminParvarishVerificationRouteImport } from './routes/admin.parvarish.verification'
 import { Route as AdminPayoutsIndexRouteImport } from './routes/admin.payouts.index'
 import { Route as AdminSalonsSalonIdRouteImport } from './routes/admin.salons.$salonId'
@@ -117,6 +121,7 @@ import { Route as AdminBarbersBarberIdReviewsRouteImport } from './routes/admin.
 import { Route as AdminBarbersBarberIdStatsRouteImport } from './routes/admin.barbers.$barberId.stats'
 import { Route as AdminMorphAiListKindRouteImport } from './routes/admin.morph-ai.list.$kind'
 import { Route as AdminMorphAiSupportTicketIdRouteImport } from './routes/admin.morph-ai.support_.$ticketId'
+import { Route as AdminParvarishCatalogProductIdRouteImport } from './routes/admin.parvarish.catalog.$productId'
 import { Route as AdminSalonsSalonIdIndexRouteImport } from './routes/admin.salons.$salonId.index'
 import { Route as AdminSalonsSalonIdStatsRouteImport } from './routes/admin.salons.$salonId.stats'
 import { Route as AdminSalonsSalonIdTeamRouteImport } from './routes/admin.salons.$salonId.team'
@@ -503,6 +508,17 @@ const AdminParvarishIndexRoute = AdminParvarishIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminParvarishRoute,
 } as any)
+const AdminParvarishCatalogRoute = AdminParvarishCatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
+  getParentRoute: () => AdminParvarishRoute,
+} as any)
+const AdminParvarishIngredientsRoute =
+  AdminParvarishIngredientsRouteImport.update({
+    id: '/ingredients',
+    path: '/ingredients',
+    getParentRoute: () => AdminParvarishRoute,
+  } as any)
 const AdminParvarishLikesRoute = AdminParvarishLikesRouteImport.update({
   id: '/likes',
   path: '/likes',
@@ -519,6 +535,12 @@ const AdminParvarishObHavoRoute = AdminParvarishObHavoRouteImport.update({
   path: '/ob-havo',
   getParentRoute: () => AdminParvarishRoute,
 } as any)
+const AdminParvarishOperationsRoute =
+  AdminParvarishOperationsRouteImport.update({
+    id: '/operations',
+    path: '/operations',
+    getParentRoute: () => AdminParvarishRoute,
+  } as any)
 const AdminParvarishProfilesRoute = AdminParvarishProfilesRouteImport.update({
   id: '/profiles',
   path: '/profiles',
@@ -529,6 +551,12 @@ const AdminParvarishTarkibRoute = AdminParvarishTarkibRouteImport.update({
   path: '/tarkib',
   getParentRoute: () => AdminParvarishRoute,
 } as any)
+const AdminParvarishUnknownIngredientsRoute =
+  AdminParvarishUnknownIngredientsRouteImport.update({
+    id: '/unknown-ingredients',
+    path: '/unknown-ingredients',
+    getParentRoute: () => AdminParvarishRoute,
+  } as any)
 const AdminParvarishVerificationRoute =
   AdminParvarishVerificationRouteImport.update({
     id: '/verification',
@@ -679,6 +707,12 @@ const AdminMorphAiSupportTicketIdRoute =
     path: '/support/$ticketId',
     getParentRoute: () => AdminMorphAiRoute,
   } as any)
+const AdminParvarishCatalogProductIdRoute =
+  AdminParvarishCatalogProductIdRouteImport.update({
+    id: '/$productId',
+    path: '/$productId',
+    getParentRoute: () => AdminParvarishCatalogRoute,
+  } as any)
 const AdminSalonsSalonIdIndexRoute = AdminSalonsSalonIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -788,11 +822,15 @@ export interface FileRoutesByFullPath {
   '/admin/morph-ai/settings': typeof AdminMorphAiSettingsRoute
   '/admin/morph-ai/studio': typeof AdminMorphAiStudioRoute
   '/admin/morph-ai/support': typeof AdminMorphAiSupportRoute
+  '/admin/parvarish/catalog': typeof AdminParvarishCatalogRouteWithChildren
+  '/admin/parvarish/ingredients': typeof AdminParvarishIngredientsRoute
   '/admin/parvarish/likes': typeof AdminParvarishLikesRoute
   '/admin/parvarish/missing-products': typeof AdminParvarishMissingProductsRoute
   '/admin/parvarish/ob-havo': typeof AdminParvarishObHavoRoute
+  '/admin/parvarish/operations': typeof AdminParvarishOperationsRoute
   '/admin/parvarish/profiles': typeof AdminParvarishProfilesRoute
   '/admin/parvarish/tarkib': typeof AdminParvarishTarkibRoute
+  '/admin/parvarish/unknown-ingredients': typeof AdminParvarishUnknownIngredientsRoute
   '/admin/parvarish/verification': typeof AdminParvarishVerificationRoute
   '/admin/salons/$salonId': typeof AdminSalonsSalonIdRouteWithChildren
   '/admin/services/analytics': typeof AdminServicesAnalyticsRoute
@@ -827,6 +865,7 @@ export interface FileRoutesByFullPath {
   '/admin/barbers/$barberId/stats': typeof AdminBarbersBarberIdStatsRouteWithChildren
   '/admin/morph-ai/list/$kind': typeof AdminMorphAiListKindRoute
   '/admin/morph-ai/support/$ticketId': typeof AdminMorphAiSupportTicketIdRoute
+  '/admin/parvarish/catalog/$productId': typeof AdminParvarishCatalogProductIdRoute
   '/admin/salons/$salonId/stats': typeof AdminSalonsSalonIdStatsRouteWithChildren
   '/admin/salons/$salonId/team': typeof AdminSalonsSalonIdTeamRoute
   '/admin/barbers/$barberId/': typeof AdminBarbersBarberIdIndexRoute
@@ -894,11 +933,15 @@ export interface FileRoutesByTo {
   '/admin/morph-ai/settings': typeof AdminMorphAiSettingsRoute
   '/admin/morph-ai/studio': typeof AdminMorphAiStudioRoute
   '/admin/morph-ai/support': typeof AdminMorphAiSupportRoute
+  '/admin/parvarish/catalog': typeof AdminParvarishCatalogRouteWithChildren
+  '/admin/parvarish/ingredients': typeof AdminParvarishIngredientsRoute
   '/admin/parvarish/likes': typeof AdminParvarishLikesRoute
   '/admin/parvarish/missing-products': typeof AdminParvarishMissingProductsRoute
   '/admin/parvarish/ob-havo': typeof AdminParvarishObHavoRoute
+  '/admin/parvarish/operations': typeof AdminParvarishOperationsRoute
   '/admin/parvarish/profiles': typeof AdminParvarishProfilesRoute
   '/admin/parvarish/tarkib': typeof AdminParvarishTarkibRoute
+  '/admin/parvarish/unknown-ingredients': typeof AdminParvarishUnknownIngredientsRoute
   '/admin/parvarish/verification': typeof AdminParvarishVerificationRoute
   '/admin/services/analytics': typeof AdminServicesAnalyticsRoute
   '/admin/statistics/agents': typeof AdminStatisticsAgentsRoute
@@ -931,6 +974,7 @@ export interface FileRoutesByTo {
   '/admin/barbers/$barberId/reviews': typeof AdminBarbersBarberIdReviewsRoute
   '/admin/morph-ai/list/$kind': typeof AdminMorphAiListKindRoute
   '/admin/morph-ai/support/$ticketId': typeof AdminMorphAiSupportTicketIdRoute
+  '/admin/parvarish/catalog/$productId': typeof AdminParvarishCatalogProductIdRoute
   '/admin/salons/$salonId/team': typeof AdminSalonsSalonIdTeamRoute
   '/admin/barbers/$barberId': typeof AdminBarbersBarberIdIndexRoute
   '/admin/salons/$salonId': typeof AdminSalonsSalonIdIndexRoute
@@ -1009,11 +1053,15 @@ export interface FileRoutesById {
   '/admin/morph-ai/settings': typeof AdminMorphAiSettingsRoute
   '/admin/morph-ai/studio': typeof AdminMorphAiStudioRoute
   '/admin/morph-ai/support': typeof AdminMorphAiSupportRoute
+  '/admin/parvarish/catalog': typeof AdminParvarishCatalogRouteWithChildren
+  '/admin/parvarish/ingredients': typeof AdminParvarishIngredientsRoute
   '/admin/parvarish/likes': typeof AdminParvarishLikesRoute
   '/admin/parvarish/missing-products': typeof AdminParvarishMissingProductsRoute
   '/admin/parvarish/ob-havo': typeof AdminParvarishObHavoRoute
+  '/admin/parvarish/operations': typeof AdminParvarishOperationsRoute
   '/admin/parvarish/profiles': typeof AdminParvarishProfilesRoute
   '/admin/parvarish/tarkib': typeof AdminParvarishTarkibRoute
+  '/admin/parvarish/unknown-ingredients': typeof AdminParvarishUnknownIngredientsRoute
   '/admin/parvarish/verification': typeof AdminParvarishVerificationRoute
   '/admin/salons/$salonId': typeof AdminSalonsSalonIdRouteWithChildren
   '/admin/services/analytics': typeof AdminServicesAnalyticsRoute
@@ -1048,6 +1096,7 @@ export interface FileRoutesById {
   '/admin/barbers/$barberId/stats': typeof AdminBarbersBarberIdStatsRouteWithChildren
   '/admin/morph-ai/list/$kind': typeof AdminMorphAiListKindRoute
   '/admin/morph-ai/support_/$ticketId': typeof AdminMorphAiSupportTicketIdRoute
+  '/admin/parvarish/catalog/$productId': typeof AdminParvarishCatalogProductIdRoute
   '/admin/salons/$salonId/stats': typeof AdminSalonsSalonIdStatsRouteWithChildren
   '/admin/salons/$salonId/team': typeof AdminSalonsSalonIdTeamRoute
   '/admin/barbers/$barberId/': typeof AdminBarbersBarberIdIndexRoute
@@ -1128,11 +1177,15 @@ export interface FileRouteTypes {
     | '/admin/morph-ai/settings'
     | '/admin/morph-ai/studio'
     | '/admin/morph-ai/support'
+    | '/admin/parvarish/catalog'
+    | '/admin/parvarish/ingredients'
     | '/admin/parvarish/likes'
     | '/admin/parvarish/missing-products'
     | '/admin/parvarish/ob-havo'
+    | '/admin/parvarish/operations'
     | '/admin/parvarish/profiles'
     | '/admin/parvarish/tarkib'
+    | '/admin/parvarish/unknown-ingredients'
     | '/admin/parvarish/verification'
     | '/admin/salons/$salonId'
     | '/admin/services/analytics'
@@ -1167,6 +1220,7 @@ export interface FileRouteTypes {
     | '/admin/barbers/$barberId/stats'
     | '/admin/morph-ai/list/$kind'
     | '/admin/morph-ai/support/$ticketId'
+    | '/admin/parvarish/catalog/$productId'
     | '/admin/salons/$salonId/stats'
     | '/admin/salons/$salonId/team'
     | '/admin/barbers/$barberId/'
@@ -1234,11 +1288,15 @@ export interface FileRouteTypes {
     | '/admin/morph-ai/settings'
     | '/admin/morph-ai/studio'
     | '/admin/morph-ai/support'
+    | '/admin/parvarish/catalog'
+    | '/admin/parvarish/ingredients'
     | '/admin/parvarish/likes'
     | '/admin/parvarish/missing-products'
     | '/admin/parvarish/ob-havo'
+    | '/admin/parvarish/operations'
     | '/admin/parvarish/profiles'
     | '/admin/parvarish/tarkib'
+    | '/admin/parvarish/unknown-ingredients'
     | '/admin/parvarish/verification'
     | '/admin/services/analytics'
     | '/admin/statistics/agents'
@@ -1271,6 +1329,7 @@ export interface FileRouteTypes {
     | '/admin/barbers/$barberId/reviews'
     | '/admin/morph-ai/list/$kind'
     | '/admin/morph-ai/support/$ticketId'
+    | '/admin/parvarish/catalog/$productId'
     | '/admin/salons/$salonId/team'
     | '/admin/barbers/$barberId'
     | '/admin/salons/$salonId'
@@ -1348,11 +1407,15 @@ export interface FileRouteTypes {
     | '/admin/morph-ai/settings'
     | '/admin/morph-ai/studio'
     | '/admin/morph-ai/support'
+    | '/admin/parvarish/catalog'
+    | '/admin/parvarish/ingredients'
     | '/admin/parvarish/likes'
     | '/admin/parvarish/missing-products'
     | '/admin/parvarish/ob-havo'
+    | '/admin/parvarish/operations'
     | '/admin/parvarish/profiles'
     | '/admin/parvarish/tarkib'
+    | '/admin/parvarish/unknown-ingredients'
     | '/admin/parvarish/verification'
     | '/admin/salons/$salonId'
     | '/admin/services/analytics'
@@ -1387,6 +1450,7 @@ export interface FileRouteTypes {
     | '/admin/barbers/$barberId/stats'
     | '/admin/morph-ai/list/$kind'
     | '/admin/morph-ai/support_/$ticketId'
+    | '/admin/parvarish/catalog/$productId'
     | '/admin/salons/$salonId/stats'
     | '/admin/salons/$salonId/team'
     | '/admin/barbers/$barberId/'
@@ -1930,6 +1994,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminParvarishIndexRouteImport
       parentRoute: typeof AdminParvarishRoute
     }
+    '/admin/parvarish/catalog': {
+      id: '/admin/parvarish/catalog'
+      path: '/catalog'
+      fullPath: '/admin/parvarish/catalog'
+      preLoaderRoute: typeof AdminParvarishCatalogRouteImport
+      parentRoute: typeof AdminParvarishRoute
+    }
+    '/admin/parvarish/ingredients': {
+      id: '/admin/parvarish/ingredients'
+      path: '/ingredients'
+      fullPath: '/admin/parvarish/ingredients'
+      preLoaderRoute: typeof AdminParvarishIngredientsRouteImport
+      parentRoute: typeof AdminParvarishRoute
+    }
     '/admin/parvarish/likes': {
       id: '/admin/parvarish/likes'
       path: '/likes'
@@ -1951,6 +2029,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminParvarishObHavoRouteImport
       parentRoute: typeof AdminParvarishRoute
     }
+    '/admin/parvarish/operations': {
+      id: '/admin/parvarish/operations'
+      path: '/operations'
+      fullPath: '/admin/parvarish/operations'
+      preLoaderRoute: typeof AdminParvarishOperationsRouteImport
+      parentRoute: typeof AdminParvarishRoute
+    }
     '/admin/parvarish/profiles': {
       id: '/admin/parvarish/profiles'
       path: '/profiles'
@@ -1963,6 +2048,13 @@ declare module '@tanstack/react-router' {
       path: '/tarkib'
       fullPath: '/admin/parvarish/tarkib'
       preLoaderRoute: typeof AdminParvarishTarkibRouteImport
+      parentRoute: typeof AdminParvarishRoute
+    }
+    '/admin/parvarish/unknown-ingredients': {
+      id: '/admin/parvarish/unknown-ingredients'
+      path: '/unknown-ingredients'
+      fullPath: '/admin/parvarish/unknown-ingredients'
+      preLoaderRoute: typeof AdminParvarishUnknownIngredientsRouteImport
       parentRoute: typeof AdminParvarishRoute
     }
     '/admin/parvarish/verification': {
@@ -2160,6 +2252,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/morph-ai/support/$ticketId'
       preLoaderRoute: typeof AdminMorphAiSupportTicketIdRouteImport
       parentRoute: typeof AdminMorphAiRoute
+    }
+    '/admin/parvarish/catalog/$productId': {
+      id: '/admin/parvarish/catalog/$productId'
+      path: '/$productId'
+      fullPath: '/admin/parvarish/catalog/$productId'
+      preLoaderRoute: typeof AdminParvarishCatalogProductIdRouteImport
+      parentRoute: typeof AdminParvarishCatalogRoute
     }
     '/admin/salons/$salonId/': {
       id: '/admin/salons/$salonId/'
@@ -2431,22 +2530,43 @@ const AdminMorphAiRouteWithChildren = AdminMorphAiRoute._addFileChildren(
   AdminMorphAiRouteChildren,
 )
 
+interface AdminParvarishCatalogRouteChildren {
+  AdminParvarishCatalogProductIdRoute: typeof AdminParvarishCatalogProductIdRoute
+}
+
+const AdminParvarishCatalogRouteChildren: AdminParvarishCatalogRouteChildren = {
+  AdminParvarishCatalogProductIdRoute: AdminParvarishCatalogProductIdRoute,
+}
+
+const AdminParvarishCatalogRouteWithChildren =
+  AdminParvarishCatalogRoute._addFileChildren(
+    AdminParvarishCatalogRouteChildren,
+  )
+
 interface AdminParvarishRouteChildren {
+  AdminParvarishCatalogRoute: typeof AdminParvarishCatalogRouteWithChildren
+  AdminParvarishIngredientsRoute: typeof AdminParvarishIngredientsRoute
   AdminParvarishLikesRoute: typeof AdminParvarishLikesRoute
   AdminParvarishMissingProductsRoute: typeof AdminParvarishMissingProductsRoute
   AdminParvarishObHavoRoute: typeof AdminParvarishObHavoRoute
+  AdminParvarishOperationsRoute: typeof AdminParvarishOperationsRoute
   AdminParvarishProfilesRoute: typeof AdminParvarishProfilesRoute
   AdminParvarishTarkibRoute: typeof AdminParvarishTarkibRoute
+  AdminParvarishUnknownIngredientsRoute: typeof AdminParvarishUnknownIngredientsRoute
   AdminParvarishVerificationRoute: typeof AdminParvarishVerificationRoute
   AdminParvarishIndexRoute: typeof AdminParvarishIndexRoute
 }
 
 const AdminParvarishRouteChildren: AdminParvarishRouteChildren = {
+  AdminParvarishCatalogRoute: AdminParvarishCatalogRouteWithChildren,
+  AdminParvarishIngredientsRoute: AdminParvarishIngredientsRoute,
   AdminParvarishLikesRoute: AdminParvarishLikesRoute,
   AdminParvarishMissingProductsRoute: AdminParvarishMissingProductsRoute,
   AdminParvarishObHavoRoute: AdminParvarishObHavoRoute,
+  AdminParvarishOperationsRoute: AdminParvarishOperationsRoute,
   AdminParvarishProfilesRoute: AdminParvarishProfilesRoute,
   AdminParvarishTarkibRoute: AdminParvarishTarkibRoute,
+  AdminParvarishUnknownIngredientsRoute: AdminParvarishUnknownIngredientsRoute,
   AdminParvarishVerificationRoute: AdminParvarishVerificationRoute,
   AdminParvarishIndexRoute: AdminParvarishIndexRoute,
 }

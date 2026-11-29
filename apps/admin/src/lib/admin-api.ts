@@ -5552,10 +5552,206 @@ export type AdminHairAdvisorStats = {
     brand: string;
     count: number;
   }>;
+  analyses_total?: number;
+  hair_products_total?: number;
+  hair_products_verified?: number;
+  hair_products_unverified?: number;
+  hair_products_partial?: number;
+  ingredient_data_quality?: Record<string, number>;
+  unknown_ingredients_open?: number;
+  unknown_ingredients_linked?: number;
+  unknown_ingredient_occurrences_total?: number;
+  verified_catalog_size?: number;
+  verified_catalog_hit_rate?: number;
+  product_submissions_total?: number;
+  open_candidates?: number;
+  status_breakdown?: Record<string, number>;
 };
 
 export async function fetchAdminHairAdvisorStats(): Promise<AdminHairAdvisorStats> {
   return apiJson("/api/v1/admin/hair-advisor/stats/");
+}
+
+export type AdminHairProductRow = {
+  id: number;
+  public_id: string;
+  barcode: string;
+  brand: string;
+  name: string;
+  category: string;
+  data_quality_status: string;
+  care_product_id: number | null;
+  verified_at: string | null;
+  updated_at: string | null;
+  ingredient_count: number;
+};
+
+export type AdminHairProductListResponse = {
+  count: number;
+  page: number;
+  page_size: number;
+  results: AdminHairProductRow[];
+};
+
+export async function fetchAdminHairAdvisorProducts(params?: {
+  q?: string;
+  data_quality_status?: string;
+  page?: number;
+  page_size?: number;
+}): Promise<AdminHairProductListResponse> {
+  const sp = new URLSearchParams();
+  if (params?.q) sp.set("q", params.q);
+  if (params?.data_quality_status) sp.set("data_quality_status", params.data_quality_status);
+  if (params?.page) sp.set("page", String(params.page));
+  if (params?.page_size) sp.set("page_size", String(params.page_size));
+  const q = sp.toString();
+  return apiJson(`/api/v1/admin/hair-advisor/products/${q ? `?${q}` : ""}`);
+}
+
+export type AdminHairProductDetail = AdminHairProductRow & {
+  description: string;
+  ingredient_list_raw: string;
+  ingredient_list_normalized: string[];
+  formula_version: string;
+  product_variant: string;
+  manufacturer: string;
+  sources: Array<{ id: number; source_type: string; external_id: string; fetched_at: string | null }>;
+  product_ingredients: Array<{
+    ingredient_id: number;
+    inci_name: string;
+    declared_position: number;
+    source_text: string;
+  }>;
+  audit_history: Array<{ action: string; created_at: string; after_json?: unknown }>;
+};
+
+export async function fetchAdminHairAdvisorProduct(
+  productId: number,
+): Promise<{ product: AdminHairProductDetail }> {
+  return apiJson(`/api/v1/admin/hair-advisor/products/${productId}/`);
+}
+
+export async function patchAdminHairAdvisorProduct(
+  productId: number,
+  body: Record<string, unknown>,
+): Promise<{ ok: boolean; product: AdminHairProductRow }> {
+  return apiJson(`/api/v1/admin/hair-advisor/products/${productId}/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export type AdminHairIngredientRow = {
+  id: number;
+  inci_name: string;
+  normalized_name: string;
+  synonyms: string[];
+  multilingual_names: Record<string, string>;
+  ingredient_functions: string[];
+  evidence_status: string;
+  data_quality_status: string;
+  source_verified_at: string | null;
+};
+
+export type AdminHairIngredientListResponse = {
+  count: number;
+  page: number;
+  page_size: number;
+  results: AdminHairIngredientRow[];
+};
+
+export async function fetchAdminHairAdvisorIngredients(params?: {
+  q?: string;
+  data_quality_status?: string;
+  page?: number;
+  page_size?: number;
+}): Promise<AdminHairIngredientListResponse> {
+  const sp = new URLSearchParams();
+  if (params?.q) sp.set("q", params.q);
+  if (params?.data_quality_status) sp.set("data_quality_status", params.data_quality_status);
+  if (params?.page) sp.set("page", String(params.page));
+  if (params?.page_size) sp.set("page_size", String(params.page_size));
+  const q = sp.toString();
+  return apiJson(`/api/v1/admin/hair-advisor/ingredients/${q ? `?${q}` : ""}`);
+}
+
+export type AdminHairIngredientDetail = AdminHairIngredientRow & {
+  description: string;
+  evidence: Array<Record<string, unknown>>;
+  audit_history: Array<{ action: string; created_at: string; after_json?: unknown }>;
+};
+
+export async function fetchAdminHairAdvisorIngredient(
+  ingredientId: number,
+): Promise<AdminHairIngredientDetail> {
+  return apiJson(`/api/v1/admin/hair-advisor/ingredients/${ingredientId}/`);
+}
+
+export async function patchAdminHairAdvisorIngredient(
+  ingredientId: number,
+  body: Record<string, unknown>,
+): Promise<{ ok: boolean; id: number }> {
+  return apiJson(`/api/v1/admin/hair-advisor/ingredients/${ingredientId}/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export type AdminUnknownIngredientRow = {
+  id: number;
+  raw_token: string;
+  normalized_token: string;
+  occurrence_count: number;
+  status: string;
+  linked_ingredient_id: number | null;
+  linked_ingredient_name: string;
+  last_seen_at: string;
+  sample_products: Array<{ id: number; brand: string; name: string }>;
+  resolution_audit: Array<{ action: string; created_at: string; after_json?: unknown }>;
+};
+
+export async function fetchAdminHairAdvisorUnknownIngredients(params?: {
+  status?: string;
+  page?: number;
+  page_size?: number;
+}): Promise<{ count: number; page: number; page_size: number; results: AdminUnknownIngredientRow[] }> {
+  const sp = new URLSearchParams();
+  if (params?.status) sp.set("status", params.status);
+  if (params?.page) sp.set("page", String(params.page));
+  if (params?.page_size) sp.set("page_size", String(params.page_size));
+  const q = sp.toString();
+  return apiJson(`/api/v1/admin/hair-advisor/unknown-ingredients/${q ? `?${q}` : ""}`);
+}
+
+export async function resolveAdminHairAdvisorUnknownIngredient(body: {
+  occurrence_id: number;
+  ingredient_id?: number;
+  action?: "link" | "alias" | "dismiss";
+}): Promise<{ ok: boolean; status?: string }> {
+  return apiJson("/api/v1/admin/hair-advisor/unknown-ingredients/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export type AdminHairAdvisorOperations = {
+  failed_scans: Array<Record<string, unknown>>;
+  recent_analyses: Array<Record<string, unknown>>;
+  ai_explain_usage: Array<{
+    id: number;
+    status: string;
+    model: string;
+    latency_ms: number;
+    cost_usd: number;
+    created_at: string | null;
+  }>;
+};
+
+export async function fetchAdminHairAdvisorOperations(): Promise<AdminHairAdvisorOperations> {
+  return apiJson("/api/v1/admin/hair-advisor/operations/");
 }
 
 export type AdminProductVerificationDashboard = {

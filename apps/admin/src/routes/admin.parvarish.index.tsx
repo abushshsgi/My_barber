@@ -1,6 +1,14 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { FlaskConical, Heart, Package, ScanLine, Sparkles } from "lucide-react";
+import {
+  AlertTriangle,
+  FlaskConical,
+  Heart,
+  Package,
+  ScanLine,
+  Sparkles,
+  HelpCircle,
+} from "lucide-react";
 import { fetchAdminHairAdvisorStats, fetchAdminParvarishStats } from "@/lib/admin-api";
 import { KPICard } from "@/components/admin/KPICard";
 import { CardSkeleton } from "@/components/admin/Skeletons";
@@ -45,54 +53,69 @@ function ParvarishIndexPage() {
     return <EmptyState title="Statistika yuklanmadi" description="Qayta urinib ko'ring." />;
   }
 
+  const ha = advisor.data;
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-heading text-2xl font-semibold">Parvarish</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Soch mahsulotlari katalogi va user tarkib skanlari
+          Soch mahsulotlari katalogi va Hair Advisor boshqaruvi — faqat backend statistikasi.
         </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <KPICard label="Mahsulotlar" value={data.products_total} icon={Package} />
+        <KPICard label="Care mahsulotlar" value={data.products_total} icon={Package} />
         <KPICard label="Nashr qilingan" value={data.products_published} icon={Sparkles} />
         <KPICard label="Likes" value={data.likes_total ?? 0} icon={Heart} />
-        <KPICard label="Skanlar" value={data.scans_total} icon={ScanLine} />
+        <KPICard label="Tarkib skanlar" value={data.scans_total} icon={ScanLine} />
         <KPICard label="Bugun" value={data.scans_today} icon={FlaskConical} />
       </div>
 
-      {advisor.data ? (
-        <div className="space-y-2">
-          <h2 className="font-heading text-lg font-semibold">Hair Advisor 2.0</h2>
+      {ha ? (
+        <div className="space-y-4">
+          <h2 className="font-heading text-lg font-semibold">Hair Advisor studio</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+            <KPICard label="HA mahsulotlar" value={ha.hair_products_total ?? 0} icon={Package} />
+            <KPICard label="Tekshirilgan" value={ha.hair_products_verified ?? 0} icon={Sparkles} />
+            <KPICard label="Tekshirilmagan" value={ha.hair_products_unverified ?? 0} icon={AlertTriangle} />
+            <KPICard label="Ingredientlar" value={ha.ingredients_in_db} icon={FlaskConical} />
+            <KPICard label="Noma'lum token" value={ha.unknown_ingredients_open ?? 0} icon={HelpCircle} />
+            <KPICard label="Tahlillar" value={ha.analyses_total ?? ha.successful_analyses} icon={ScanLine} />
+          </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <KPICard label="Hair skanlar" value={advisor.data.total_scans} icon={ScanLine} />
-            <KPICard label="Muvaffaqiyatli" value={advisor.data.successful_analyses} icon={Sparkles} />
-            <KPICard label="Xatolik" value={advisor.data.failed_analyses} icon={FlaskConical} />
-            <KPICard label="OCR xato" value={advisor.data.ocr_failures} icon={Package} />
-            <KPICard label="AI chaqiruv" value={advisor.data.ai_explain.calls} icon={Heart} />
+            <KPICard label="Hair skanlar" value={ha.total_scans} icon={ScanLine} />
+            <KPICard label="Muvaffaqiyatli" value={ha.successful_analyses} icon={Sparkles} />
+            <KPICard label="Xatolik" value={ha.failed_analyses} icon={FlaskConical} />
+            <KPICard label="OCR xato" value={ha.ocr_failures} icon={Package} />
+            <KPICard label="AI chaqiruv" value={ha.ai_explain.calls} icon={Heart} />
           </div>
           <p className="text-xs text-muted-foreground">
-            Noma'lum mahsulot: {advisor.data.unknown_products} · Ingredient DB: {advisor.data.ingredients_in_db} · AI
-            o&apos;rtacha: {advisor.data.ai_explain.avg_latency_ms} ms
+            Care tekshirilmagan: {ha.unverified_products} · Noma&apos;lum mahsulot skanlari: {ha.unknown_products} ·
+            Noma&apos;lum occurrence jami: {ha.unknown_ingredient_occurrences_total ?? 0} · AI o&apos;rtacha:{" "}
+            {ha.ai_explain.avg_latency_ms} ms · taxminiy ${ha.ai_explain.estimated_cost_usd}
           </p>
+          <div className="flex flex-wrap gap-3 text-sm">
+            <Link to="/admin/parvarish/catalog" className="font-medium text-primary hover:underline">
+              Katalog
+            </Link>
+            <Link to="/admin/parvarish/ingredients" className="font-medium text-primary hover:underline">
+              Ingredientlar
+            </Link>
+            <Link to="/admin/parvarish/unknown-ingredients" className="font-medium text-primary hover:underline">
+              Noma&apos;lum navbat
+            </Link>
+            <Link to="/admin/parvarish/operations" className="font-medium text-primary hover:underline">
+              AI operatsiyalar
+            </Link>
+            <Link to="/admin/parvarish/verification" className="font-medium text-primary hover:underline">
+              Tekshiruv
+            </Link>
+          </div>
         </div>
+      ) : advisor.isError ? (
+        <EmptyState title="Hair Advisor statistikasi yuklanmadi" description="Admin huquqini tekshiring." />
       ) : null}
-
-      <div className="flex justify-end gap-4">
-        <Link
-          to="/admin/parvarish/likes"
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          Likes sahifasi
-        </Link>
-        <Link
-          to="/admin/parvarish/tarkib"
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          Tarkib katalogiga o'tish
-        </Link>
-      </div>
 
       {data.recent_scans.length === 0 ? (
         <EmptyState title="Skanlar yo'q" description="Userlar mahsulot tarkibini skan qilganda shu yerda ko'rinadi." />
