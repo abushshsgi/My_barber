@@ -2,7 +2,9 @@ from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 
+from accounts.content_roles import CONTENT_AI
 from accounts.permissions import IsAdmin
+from content_seo.permissions import RequireContentCapability
 from ai.views import UnthrottledAPIView
 from content_seo.admin_serializers import AdminContentAiJobSerializer
 from content_seo.audit import record_content_audit
@@ -11,7 +13,8 @@ from content_seo.services.content_ai_service import resolve_review_issue, run_ed
 
 
 class AdminContentAiReviewView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_AI
 
     def post(self, request, article_id: str):
         try:
@@ -35,7 +38,8 @@ class AdminContentAiReviewView(UnthrottledAPIView):
 
 
 class AdminContentAiJobsListView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_AI
 
     def get(self, request, article_id: str):
         try:
@@ -47,7 +51,8 @@ class AdminContentAiJobsListView(UnthrottledAPIView):
 
 
 class AdminContentAiIssueActionView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_AI
 
     def post(self, request, issue_id: str):
         try:

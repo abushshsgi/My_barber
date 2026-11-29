@@ -5,12 +5,14 @@ on:
     branches: [main, feat/admin-content-studio-p0]
     paths:
       - "backend/content_seo/**"
+      - "backend/accounts/**"
       - "backend/config/settings.py"
       - "backend/scripts/content_studio_postgres_ci.sh"
       - ".github/workflows/content-studio-postgres.yml"
   pull_request:
     paths:
       - "backend/content_seo/**"
+      - "backend/accounts/**"
       - "backend/config/settings.py"
       - "backend/scripts/content_studio_postgres_ci.sh"
       - ".github/workflows/content-studio-postgres.yml"

@@ -6,12 +6,16 @@ on:
     paths:
       - "apps/admin/**"
       - "backend/content_seo/**"
+      - "backend/accounts/**"
       - ".github/workflows/content-studio-e2e.yml"
+      - "package-lock.json"
   pull_request:
     paths:
       - "apps/admin/**"
       - "backend/content_seo/**"
+      - "backend/accounts/**"
       - ".github/workflows/content-studio-e2e.yml"
+      - "package-lock.json"
   workflow_dispatch:
 
 jobs:
@@ -55,18 +59,21 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Install monorepo + Playwright
-        run: |
-          npm ci
-          cd apps/admin && npx playwright install --with-deps chromium
+      - name: Install monorepo dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
 
       - name: Run Content Studio lifecycle
         working-directory: apps/admin
         env:
+          CI: "true"
           CONTENT_API_URL: http://127.0.0.1:8001
           PLAYWRIGHT_ADMIN_PORT: "5174"
           PLAYWRIGHT_SKIP_WEB_SERVER: "0"
-        run: npx playwright test e2e/content-studio.spec.ts --reporter=list
+          CONTENT_STUDIO_SCREENSHOT_DIR: ../../docs/mysaloon-v3-qa/screenshots/content-studio
+        run: npx playwright test e2e/content-studio.spec.ts
 
       - uses: actions/upload-artifact@v4
         if: always()

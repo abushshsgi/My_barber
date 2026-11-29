@@ -4,7 +4,17 @@ from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 
+from accounts.content_roles import (
+    CONTENT_EDIT,
+    CONTENT_PUBLISH,
+    CONTENT_REVIEW,
+    CONTENT_SEO,
+    CONTENT_TRANSLATE,
+    CONTENT_VIEW,
+)
 from accounts.permissions import IsAdmin
+from content_seo.authz import WORKFLOW_ACTION_CAPABILITIES, assert_content_capability
+from content_seo.permissions import RequireContentCapability
 from ai.views import UnthrottledAPIView
 from content_seo.admin_serializers import (
     AdminSeoArticleGroupSerializer,
@@ -43,14 +53,16 @@ def _admin_id(request) -> int | None:
 
 
 class AdminContentOverviewView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_VIEW
 
     def get(self, request):
         return Response(content_overview_metrics())
 
 
 class AdminContentArticleGroupListView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_VIEW
 
     def get(self, request):
         data = article_groups_list(
@@ -76,10 +88,12 @@ class AdminContentArticleDetailView(UnthrottledAPIView):
             raise NotFound() from exc
 
     def get(self, request, article_id: str):
+        assert_content_capability(request, CONTENT_VIEW)
         article = self.get_object(article_id)
         return Response(AdminSeoArticleSerializer(article, context={"request": request}).data)
 
     def patch(self, request, article_id: str):
+        assert_content_capability(request, CONTENT_EDIT)
         article = self.get_object(article_id)
         write = AdminSeoArticleWriteSerializer(article, data=request.data, partial=True)
         write.is_valid(raise_exception=True)
@@ -110,7 +124,8 @@ class AdminContentArticleDetailView(UnthrottledAPIView):
 
 
 class AdminContentArticleCreateView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_EDIT
 
     def post(self, request):
         write = AdminSeoArticleWriteSerializer(data=request.data)
@@ -138,6 +153,8 @@ class AdminContentArticleWorkflowView(UnthrottledAPIView):
         article = AdminContentArticleDetailView().get_object(article_id)
         before = article_snapshot(article)
         action = (request.data.get("action") or "").strip()
+        cap = WORKFLOW_ACTION_CAPABILITIES.get(action, CONTENT_EDIT)
+        assert_content_capability(request, cap)
         article = apply_workflow_action(article, action, request.data)
         record_content_audit(
             request,
@@ -151,7 +168,8 @@ class AdminContentArticleWorkflowView(UnthrottledAPIView):
 
 
 class AdminContentArticlePublishView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_PUBLISH
 
     def post(self, request, article_id: str):
         article = AdminContentArticleDetailView().get_object(article_id)
@@ -175,7 +193,8 @@ class AdminContentArticlePublishView(UnthrottledAPIView):
 
 
 class AdminContentArticleUnpublishView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_PUBLISH
 
     def post(self, request, article_id: str):
         article = AdminContentArticleDetailView().get_object(article_id)
@@ -193,7 +212,8 @@ class AdminContentArticleUnpublishView(UnthrottledAPIView):
 
 
 class AdminContentArticleDuplicateView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_TRANSLATE
 
     def post(self, request, article_id: str):
         article = AdminContentArticleDetailView().get_object(article_id)
@@ -213,7 +233,8 @@ class AdminContentArticleDuplicateView(UnthrottledAPIView):
 
 
 class AdminContentArticleRevisionsView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_VIEW
 
     def get(self, request, article_id: str):
         article = AdminContentArticleDetailView().get_object(article_id)
@@ -222,7 +243,8 @@ class AdminContentArticleRevisionsView(UnthrottledAPIView):
 
 
 class AdminContentArticleRevisionRestoreView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_EDIT
 
     def post(self, request, article_id: str, revision_id: str):
         article = AdminContentArticleDetailView().get_object(article_id)
@@ -244,7 +266,8 @@ class AdminContentArticleRevisionRestoreView(UnthrottledAPIView):
 
 
 class AdminContentArticleSeoView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_SEO
 
     def get(self, request, article_id: str):
         article = AdminContentArticleDetailView().get_object(article_id)
@@ -252,7 +275,8 @@ class AdminContentArticleSeoView(UnthrottledAPIView):
 
 
 class AdminContentArticleSeoRunView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_SEO
 
     def post(self, request, article_id: str):
         article = AdminContentArticleDetailView().get_object(article_id)
@@ -264,7 +288,8 @@ class AdminContentArticleSeoRunView(UnthrottledAPIView):
 
 
 class AdminContentArticleSeoRunsListView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_SEO
 
     def get(self, request, article_id: str):
         article = AdminContentArticleDetailView().get_object(article_id)
@@ -273,7 +298,8 @@ class AdminContentArticleSeoRunsListView(UnthrottledAPIView):
 
 
 class AdminContentArticlePreviewView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_VIEW
 
     def get(self, request, article_id: str):
         article = AdminContentArticleDetailView().get_object(article_id)
@@ -284,7 +310,8 @@ class AdminContentArticlePreviewView(UnthrottledAPIView):
 
 
 class AdminContentSlugLocalesView(UnthrottledAPIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_VIEW
 
     def get(self, request, slug: str):
         rows = SeoArticle.objects.filter(slug=slug).order_by("locale")

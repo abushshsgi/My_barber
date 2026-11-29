@@ -1,5 +1,8 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig, devices } from "@playwright/test";
 
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const apiTarget = process.env.CONTENT_API_URL ?? "http://127.0.0.1:8000";
 const adminPort = process.env.PLAYWRIGHT_ADMIN_PORT ?? "5173";
 
@@ -15,13 +18,16 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_SKIP_WEB_SERVER
     ? undefined
     : {
-        command: `npm run dev -- --port ${adminPort}`,
+        cwd: repoRoot,
+        command: `npm run dev -w admin-web -- --port ${adminPort} --host 127.0.0.1`,
         url: `http://127.0.0.1:${adminPort}`,
-        reuseExistingServer: true,
-        timeout: 120_000,
+        reuseExistingServer: !process.env.CI,
+        timeout: 180_000,
         env: {
           ...process.env,
           DEV_API_TARGET: apiTarget,
         },
       },
+  outputDir: "test-results",
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
 });

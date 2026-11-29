@@ -46,6 +46,19 @@ class ScheduledPublishCommandTests(TestCase):
         article.refresh_from_db()
         self.assertEqual(article.content_revision, rev)
 
+    def test_cancel_schedule_prevents_publish(self):
+        article = self._article()
+        article.workflow_status = SeoArticle.WorkflowStatus.APPROVED
+        article.save()
+        article.workflow_status = SeoArticle.WorkflowStatus.SCHEDULED
+        article.save()
+        from content_seo.services.article_service import apply_workflow_action
+
+        apply_workflow_action(article, "cancel_schedule", {})
+        call_command("publish_scheduled_content")
+        article.refresh_from_db()
+        self.assertEqual(article.status, SeoArticle.Status.DRAFT)
+
     def test_future_schedule_not_published(self):
         article = self._article()
         article.scheduled_publish_at = timezone.now() + timedelta(days=1)
