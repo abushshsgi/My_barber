@@ -17,6 +17,7 @@ from hair_advisor.models import (
     Ingredient,
     ProductCandidate,
     ProductSubmission,
+    UnknownIngredientOccurrence,
 )
 
 
@@ -27,6 +28,7 @@ class AdminHairAdvisorStatsView(UnthrottledAPIView):
         today = timezone.now().date()
         scans_qs = HairScan.objects.all()
         analysis_qs = HairAnalysis.objects.all()
+        analyses_total = analysis_qs.count()
 
         status_counts = dict(
             scans_qs.values("status").annotate(c=Count("id")).values_list("status", "c")
@@ -78,6 +80,27 @@ class AdminHairAdvisorStatsView(UnthrottledAPIView):
         ).count()
         hit_rate = round((verified_hits / total_scans) * 100, 2) if total_scans else 0.0
 
+        hair_products_total = HairProduct.objects.count()
+        hair_quality = dict(
+            HairProduct.objects.values("data_quality_status")
+            .annotate(c=Count("id"))
+            .values_list("data_quality_status", "c")
+        )
+        ingredient_quality = dict(
+            Ingredient.objects.values("data_quality_status")
+            .annotate(c=Count("id"))
+            .values_list("data_quality_status", "c")
+        )
+        unknown_open = UnknownIngredientOccurrence.objects.filter(
+            status=UnknownIngredientOccurrence.Status.OPEN
+        ).count()
+        unknown_linked = UnknownIngredientOccurrence.objects.filter(
+            status=UnknownIngredientOccurrence.Status.LINKED
+        ).count()
+        unknown_occurrence_sum = sum(
+            UnknownIngredientOccurrence.objects.values_list("occurrence_count", flat=True)[:5000]
+        )
+
         return Response(
             {
                 "total_scans": total_scans,
@@ -120,5 +143,14 @@ class AdminHairAdvisorStatsView(UnthrottledAPIView):
                         ProductCandidate.Status.CONFLICT,
                     ]
                 ).count(),
+                "analyses_total": analyses_total,
+                "hair_products_total": hair_products_total,
+                "hair_products_verified": hair_quality.get(HairProduct.DataQuality.VERIFIED, 0),
+                "hair_products_unverified": hair_quality.get(HairProduct.DataQuality.UNVERIFIED, 0),
+                "hair_products_partial": hair_quality.get(HairProduct.DataQuality.PARTIAL, 0),
+                "ingredient_data_quality": ingredient_quality,
+                "unknown_ingredients_open": unknown_open,
+                "unknown_ingredients_linked": unknown_linked,
+                "unknown_ingredient_occurrences_total": unknown_occurrence_sum,
             }
         )

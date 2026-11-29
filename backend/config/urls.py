@@ -279,6 +279,10 @@ from hair_advisor.admin_intelligence_views import (
     AdminIngredientListView,
     AdminUnknownIngredientsView,
 )
+from hair_advisor.admin_product_catalog_views import (
+    AdminHairProductDetailView,
+    AdminHairProductListView,
+)
 from hair_advisor.admin_views import AdminHairAdvisorStatsView
 from hair_advisor.missing_products_views import AdminMissingProductsDashboardView
 from hair_advisor.verification_admin_views import (
@@ -502,6 +506,8 @@ api_routes = [
     path("admin/hair-advisor/ingredients/<int:ingredient_id>/", AdminIngredientDetailView.as_view()),
     path("admin/hair-advisor/unknown-ingredients/", AdminUnknownIngredientsView.as_view()),
     path("admin/hair-advisor/operations/", AdminHairAdvisorOperationsView.as_view()),
+    path("admin/hair-advisor/products/", AdminHairProductListView.as_view()),
+    path("admin/hair-advisor/products/<int:product_id>/", AdminHairProductDetailView.as_view()),
     path("admin/product-verification/dashboard/", AdminProductVerificationDashboardView.as_view()),
     path("admin/product-verification/candidates/", AdminProductCandidateListView.as_view()),
     path(
