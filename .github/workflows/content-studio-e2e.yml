@@ -62,8 +62,8 @@ jobs:
       - name: Install monorepo dependencies
         run: npm ci
 
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright browser (admin-web workspace)
+        run: npm exec -w admin-web -- playwright install --with-deps chromium
 
       - name: Run Content Studio lifecycle
         working-directory: apps/admin
@@ -73,7 +73,9 @@ jobs:
           PLAYWRIGHT_ADMIN_PORT: "5174"
           PLAYWRIGHT_SKIP_WEB_SERVER: "0"
           CONTENT_STUDIO_SCREENSHOT_DIR: ../../docs/mysaloon-v3-qa/screenshots/content-studio
-        run: npx playwright test e2e/content-studio.spec.ts
+        run: |
+          mkdir -p ../../docs/mysaloon-v3-qa/screenshots/content-studio
+          npm exec -w admin-web -- playwright test e2e/content-studio.spec.ts
 
       - uses: actions/upload-artifact@v4
         if: always()

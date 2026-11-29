@@ -10,15 +10,16 @@
 | --- | --- |
 | Base | `main` @ `7c22e117` (from P0 report) |
 | Prior checkpoint | `48207760` |
-| P0 verification head | *(this push — see commit SHA below)* |
+| P0 verification head | `5d386ffd` |
 
 ## GitHub Actions (executed runs)
 
 | Workflow | Run ID | Commit | Result |
 | --- | --- | --- | --- |
-| [Content Studio PostgreSQL QA](https://github.com/abushshsgi/My_barber/actions/runs/46256803285) | **46256803285** | `82d95150` | **success** (PostgreSQL 16, migrations + 23 `content_seo` tests at that revision) |
-| [Content Studio Admin E2E](https://github.com/abushshsgi/My_barber/actions/runs/46256823217) | **46256823217** | `48207760` | **failure** — step `Install monorepo + Playwright` (Playwright install path; fixed in this push) |
-| Content Studio Admin E2E | — | post-fix commit | **PENDING** — re-run after push |
+| [Content Studio PostgreSQL QA](https://github.com/abushshsgi/My_barber/actions/runs/46257364455) | **46257364455** | `5d386ffd` | **success** (PG16, migrations audit, **27** `content_seo` tests) |
+| [Content Studio PostgreSQL QA](https://github.com/abushshsgi/My_barber/actions/runs/46256803285) | **46256803285** | `82d95150` | **success** (prior run, 23 tests) |
+| [Content Studio Admin E2E](https://github.com/abushshsgi/My_barber/actions/runs/46257364447) | **46257364447** | `5d386ffd` | **failure** — `Install Playwright browser` (root `npx`; fixed via `npm exec -w admin-web`) |
+| Content Studio Admin E2E | — | post-fix push | **PENDING** |
 
 PostgreSQL version artifact: workflow `46256803285` artifact `content-studio-postgres-version`.
 
