@@ -62,10 +62,8 @@ jobs:
       - name: Install monorepo dependencies
         run: npm ci
 
-      - name: Install Playwright Chromium (explicit CLI path)
-        run: |
-          test -f node_modules/playwright/cli.js
-          node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Install Playwright Chromium
+        run: node node_modules/playwright/cli.js install --with-deps chromium
 
       - name: Run Content Studio lifecycle
         working-directory: apps/admin
