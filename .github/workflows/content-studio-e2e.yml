@@ -65,10 +65,13 @@ jobs:
           test -f node_modules/playwright/package.json
           test -f node_modules/@playwright/test/package.json
 
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.52.0-chromium-${{ runner.os }}
+
       - name: Install Playwright Chromium
-        run: |
-          node node_modules/playwright/cli.js install-deps
-          node node_modules/playwright/cli.js install chromium
+        run: npm exec -- playwright install chromium
 
       - name: Run Content Studio lifecycle
         working-directory: apps/admin
