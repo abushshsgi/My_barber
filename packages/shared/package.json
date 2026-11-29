@@ -7,6 +7,7 @@
     "./currency": "./src/currency.ts",
     "./demo-env": "./src/demo-env.ts",
     "./format": "./src/format.ts",
+    "./hair-advisor-intelligence": "./src/hair-advisor-intelligence.ts",
     "./geolocation": "./src/geolocation.ts",
     "./http-errors": "./src/http-errors.ts",
     "./types": "./src/types/index.ts",
