@@ -52,7 +52,7 @@ class FriendlyThrottleMixin:
         raise_friendly_throttled(wait, self.throttle_detail)
 
 
-class AuthIPThrottle(SimpleRateThrottle):
+class AuthIPThrottle(CacheFailOpenMixin, SimpleRateThrottle):
     """Limit login and barber registration by client IP."""
 
     scope = "auth"

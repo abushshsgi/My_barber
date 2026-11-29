@@ -36,6 +36,7 @@ jobs:
         env:
           DATABASE_URL: sqlite:///./content_studio_playwright_ci.sqlite3
           MYSALOON_FORCE_SQLITE_TESTS: "1"
+          MYSALOON_QA_ISOLATED: "1"
           CONTENT_AI_MOCK_ONLY: "true"
           DJANGO_DEBUG: "true"
         run: |
@@ -48,6 +49,7 @@ jobs:
         env:
           DATABASE_URL: sqlite:///./content_studio_playwright_ci.sqlite3
           MYSALOON_FORCE_SQLITE_TESTS: "1"
+          MYSALOON_QA_ISOLATED: "1"
           CONTENT_AI_MOCK_ONLY: "true"
           DJANGO_DEBUG: "true"
         run: |

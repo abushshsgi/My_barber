@@ -20,8 +20,10 @@ try:
 except ImportError:
     pass
 
-# Isolated SQLite QA (port 8001): never touch production Redis from backend/.env.
-if os.environ.get("MYSALOON_QA_ISOLATED") == "1":
+# Isolated SQLite QA / Content Studio CI: never touch production Redis from backend/.env.
+if os.environ.get("MYSALOON_QA_ISOLATED") == "1" or os.environ.get(
+    "MYSALOON_FORCE_SQLITE_TESTS"
+) == "1":
     os.environ["REDIS_URL"] = ""
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", get_random_secret_key())
