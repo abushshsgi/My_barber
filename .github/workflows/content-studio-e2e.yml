@@ -62,14 +62,6 @@ jobs:
       - name: Install monorepo dependencies
         run: npm ci
 
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-1.52.0-chromium-${{ runner.os }}
-
-      - name: Install Playwright Chromium
-        run: npm run playwright:install-chromium
-
       - name: Run Content Studio lifecycle
         env:
           CI: "true"

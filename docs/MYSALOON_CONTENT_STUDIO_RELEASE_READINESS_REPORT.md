@@ -10,7 +10,7 @@
 | --- | --- |
 | Base | `main` @ `7c22e117` (from P0 report) |
 | Prior checkpoint | `48207760` |
-| P0 verification head | `7847055a` |
+| P0 verification head | `07b6d3b5` |
 
 ## GitHub Actions (executed runs)
 

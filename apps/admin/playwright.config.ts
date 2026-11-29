@@ -14,6 +14,7 @@ export default defineConfig({
   use: {
     baseURL: process.env.PLAYWRIGHT_ADMIN_BASE_URL ?? `http://127.0.0.1:${adminPort}`,
     ...devices["Desktop Chrome"],
+  launchOptions: process.env.CI ? { channel: "chrome" } : undefined,
   },
   webServer: process.env.PLAYWRIGHT_SKIP_WEB_SERVER
     ? undefined
