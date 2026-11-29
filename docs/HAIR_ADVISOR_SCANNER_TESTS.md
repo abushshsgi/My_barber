@@ -49,6 +49,18 @@ Read `docs/HAIR_ADVISOR_SCANNER_V3_ACCURACY_REPORT.md` — **NOT MEASURED** unti
 
 `PLAYWRIGHT_SKIP_WEB_SERVER=1` when dev server already on port 3000.
 
+### Isolated scanner stack (recommended)
+
+| Resource | Value |
+| --- | --- |
+| API | `http://127.0.0.1:8003` (`PLAYWRIGHT_API_URL`) |
+| DB | `sqlite:///qa_scanner_e2e.sqlite3` (`PLAYWRIGHT_DATABASE_URL`) |
+| Vite | `:3000` with `DEV_API_TARGET` = API URL (set in `playwright.config.ts`) |
+
+`e2e/global-setup.ts` migrates, seeds Care+ Playwright user, and starts Django on **8003** only if `/health/` is unavailable. Tokens are obtained via **HTTP password-login** against the same API (avoids JWT/DB mismatch that caused **401** on `:8002`).
+
+Do not use production port **8000** or unrelated isolated DBs on **8001**/**8002** while running scanner specs.
+
 ## Django (`backend/hair_advisor`)
 
 ```bash

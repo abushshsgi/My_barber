@@ -30,3 +30,9 @@ _upstream_salon_creator_suite/
 .env.*.bak
 *.service-account.json
 vertex-service-account.json
+
+# Scanner / Playwright isolated QA (never commit)
+qa_verify_*.sqlite3
+qa_scanner_*.sqlite3
+test_db.sqlite3
+backend/.playwright_scanner_api.pid

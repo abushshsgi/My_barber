@@ -1,3 +1,4 @@
+import path from "node:path";
 import { test, expect } from "@playwright/test";
 import {
   obtainIsolatedTokens,
@@ -5,10 +6,13 @@ import {
   verifyHistoryApiAccess,
 } from "./helpers/isolated-auth";
 
+const SCREENSHOT_DIR = path.resolve(import.meta.dirname, "../../../docs/mysaloon-v3-qa/screenshots/scanner-pq");
+
 test.describe("Universal Smart Scanner (isolated auth)", () => {
+  test.describe.configure({ mode: "serial" });
   test("demo result UI renders without login", async ({ page }) => {
-    await page.goto("/ai-style/care/ingredient/result/demo", { waitUntil: "domcontentloaded" });
-    await expect(page.getByText("Deep Cleanse Shampoo")).toBeVisible({ timeout: 15_000 });
+    await page.goto("/ai-style/care/ingredient/result/demo", { waitUntil: "load" });
+    await expect(page.getByText("Deep Cleanse Shampoo")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(/Namuna natija|Sample result/i)).toBeVisible();
     await expect(page.getByRole("link", { name: /Morf AI/i }).first()).toBeVisible();
   });
@@ -18,8 +22,12 @@ test.describe("Universal Smart Scanner (isolated auth)", () => {
     await seedIsolatedAuth(page, tokens);
     await page.goto("/ai-style/care/ingredient", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/ai-style\/care\/ingredient/);
-    await expect(page.getByRole("heading", { name: /Smart Scanner/i })).toBeVisible({
+    await expect(page.getByRole("heading", { level: 1, name: /Smart Scanner/i })).toBeVisible({
       timeout: 25_000,
+    });
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "scanner-chrome-isolated-jwt.png"),
+      fullPage: true,
     });
   });
 
@@ -49,6 +57,10 @@ test.describe("Universal Smart Scanner (isolated auth)", () => {
     await expect(
       page.getByText(/Hali mahsulot skanerlanmagan|No products scanned yet|нет отсканированных/i),
     ).toBeVisible({ timeout: 15_000 });
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "history-empty-isolated-jwt.png"),
+      fullPage: true,
+    });
   });
 
   test("advisor demo links to scan page with history search", async ({ page, request }) => {
