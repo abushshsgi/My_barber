@@ -9,7 +9,7 @@
 | Item | Value |
 | --- | --- |
 | Prior blocker SHA | `9003d54d` — E2E [**46272319417**](https://github.com/abushshsgi/My_barber/actions/runs/46272319417) |
-| Candidate head | *(pending push — ubuntu-22.04 + `npx playwright install --with-deps`)* |
+| Candidate head | **`53ab6816`** — `ubuntu-22.04` + `npx playwright install --with-deps chromium` |
 | PG CI (throttle code) | [**46276361426**](https://github.com/abushshsgi/My_barber/actions/runs/46276361426) @ `c5a35241` — **success** |
 | E2E attempts after `9003d54d` | [**46278529042**](https://github.com/abushshsgi/My_barber/actions/runs/46278529042) @ `bc4819d4` — **failure** (install step exit 1 on `ubuntu-latest`) |
 
