@@ -173,7 +173,15 @@
     "ingredientCount": "{{count}} ingredients",
     "expand": "Read more",
     "collapse": "Show less",
-    "scanNotFound": "Scan not found"
+    "scanNotFound": "Scan not found",
+    "intel": {
+      "unknownIngredients": "{{count}} unrecognized INCI",
+      "labelAiInterpretation": "AI interpretation (not verified facts)",
+      "labelMockExplanation": "Demo explanation",
+      "labelDeterministic": "Rule-based summary",
+      "resolutionSummary": "{{known}} known · {{unknown}} unknown in KB",
+      "compareHonestNote": "Comparison uses INCI lists only — no efficacy scores."
+    }
   },
   "comingSoon": {
     "title": "Salons are on the way",

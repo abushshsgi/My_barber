@@ -54,10 +54,16 @@ def build_ingredient_detail(inci_query: str, product_name: str = "") -> dict[str
         if lim:
             cautions.append(lim)
 
+    multilingual_names: dict[str, str] = {}
+    if db and isinstance(db.multilingual_names, dict):
+        multilingual_names = {str(k): str(v) for k, v in db.multilingual_names.items() if str(v).strip()}
+
     return {
         "inci_name": db.inci_name if db else inci,
         "common_name": inci,
         "aliases": aliases,
+        "multilingual_names": multilingual_names,
+        "data_quality_status": db.data_quality_status if db else ("curated" if is_known_fact(canon) else "partial"),
         "category": category,
         "role_uz": role_uz,
         "what_uz": what_uz,

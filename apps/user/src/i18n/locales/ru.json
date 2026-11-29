@@ -172,7 +172,15 @@
     "ingredientCount": "{{count}} ингредиентов",
     "expand": "Подробнее",
     "collapse": "Свернуть",
-    "scanNotFound": "Скан не найден"
+    "scanNotFound": "Скан не найден",
+    "intel": {
+      "unknownIngredients": "{{count}} нераспознанных INCI",
+      "labelAiInterpretation": "ИИ-интерпретация",
+      "labelMockExplanation": "Демо",
+      "labelDeterministic": "По правилам",
+      "resolutionSummary": "{{known}} известных · {{unknown}} неизвестных",
+      "compareHonestNote": "Только INCI — без оценок."
+    }
   },
   "comingSoon": {
     "title": "Салоны скоро появятся",
