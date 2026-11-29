@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BACKEND_DIR = path.resolve(__dirname, "../../../../backend");
 
 export const PLAYWRIGHT_ISOLATED_API =
-  process.env.PLAYWRIGHT_API_URL ?? "http://127.0.0.1:8001";
+  process.env.PLAYWRIGHT_API_URL ?? "http://127.0.0.1:8003";
 export const PLAYWRIGHT_ISOLATED_PHONE = "+998900000199";
 export const PLAYWRIGHT_ISOLATED_PASSWORD = "PlaywrightIsolated1!";
 
@@ -26,7 +26,7 @@ function obtainTokensViaManagement(): TokenResponse {
       cwd: BACKEND_DIR,
       env: {
         ...process.env,
-        DATABASE_URL: process.env.PLAYWRIGHT_DATABASE_URL ?? "sqlite:///qa_verify_8001.sqlite3",
+        DATABASE_URL: process.env.PLAYWRIGHT_DATABASE_URL ?? "sqlite:///qa_scanner_e2e.sqlite3",
         MYSALOON_QA_ISOLATED: "1",
         REDIS_URL: "",
       },
@@ -39,28 +39,34 @@ function obtainTokensViaManagement(): TokenResponse {
 export async function obtainIsolatedTokens(
   request: APIRequestContext,
 ): Promise<TokenResponse> {
-  if (process.env.PLAYWRIGHT_AUTH_VIA_MGMT !== "0") {
-    try {
-      return obtainTokensViaManagement();
-    } catch {
-      /* fall through to HTTP login when management emit unavailable */
-    }
-  }
-  const res = await request.post(
-    `${PLAYWRIGHT_ISOLATED_API}/api/v1/auth/phone/password-login/`,
-    {
-      data: {
-        phone: PLAYWRIGHT_ISOLATED_PHONE,
-        password: PLAYWRIGHT_ISOLATED_PASSWORD,
+  const login = async (): Promise<TokenResponse> => {
+    const res = await request.post(
+      `${PLAYWRIGHT_ISOLATED_API}/api/v1/auth/phone/password-login/`,
+      {
+        data: {
+          phone: PLAYWRIGHT_ISOLATED_PHONE,
+          password: PLAYWRIGHT_ISOLATED_PASSWORD,
+        },
       },
-    },
-  );
-  if (!res.ok()) {
-    throw new Error(
-      `Isolated login failed (${res.status()}): ${(await res.text()).slice(0, 200)}`,
     );
+    if (!res.ok()) {
+      throw new Error(
+        `Isolated login failed (${res.status()}): ${(await res.text()).slice(0, 200)}`,
+      );
+    }
+    return (await res.json()) as TokenResponse;
+  };
+
+  try {
+    return await login();
+  } catch {
+    if (process.env.PLAYWRIGHT_AUTH_VIA_MGMT === "0") {
+      throw new Error(
+        `Isolated HTTP login failed and PLAYWRIGHT_AUTH_VIA_MGMT=0 (API ${PLAYWRIGHT_ISOLATED_API})`,
+      );
+    }
+    return obtainTokensViaManagement();
   }
-  return (await res.json()) as TokenResponse;
 }
 
 export async function seedIsolatedAuth(
