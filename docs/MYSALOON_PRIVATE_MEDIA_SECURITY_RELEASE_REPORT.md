@@ -3,7 +3,7 @@
 **Status:** **READY FOR OWNER REVIEW — DO NOT DEPLOY TO PRODUCTION**  
 **Branch:** `release/private-media-security-rc` (from `fix/private-media-authorization`)  
 **Baseline:** `d7aa3c27` — *Enforce server-side authorization for private Morf AI media paths*  
-**RC commit:** `4f08608f` — grant-based signed URL verification, face-history signing, serializer fix, +2 security tests  
+**RC commit:** `82ee714a` — grant-based signed URL verification, face-history signing, serializer fix, +2 security tests  
 
 ---
 
