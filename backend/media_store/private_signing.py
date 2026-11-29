@@ -12,11 +12,6 @@ from django.db.models import Q
 
 from media_store.utils import normalize_media_name
 
-_EPHEMERAL_PREFIXES = (
-    "ai-style/tryon-results/",
-    "ai-style/uploads/",
-)
-
 
 def _secret() -> bytes:
     key = getattr(settings, "SECRET_KEY", "") or ""
@@ -29,6 +24,34 @@ def private_media_ttl_seconds() -> int:
         return max(60, min(int(raw), 86400))
     except (TypeError, ValueError):
         return 3600
+
+
+def _grant_cache_key(*, rel: str, user_id: int) -> str:
+    return f"priv_media_grant:v1:{int(user_id)}:{normalize_media_name(rel)}"
+
+
+def record_private_media_grant(*, rel: str, user_id: int) -> None:
+    if user_id <= 0:
+        return
+    try:
+        from django.core.cache import cache
+
+        cache.set(
+            _grant_cache_key(rel=rel, user_id=user_id),
+            1,
+            timeout=private_media_ttl_seconds(),
+        )
+    except Exception:
+        pass
+
+
+def _has_private_media_grant(*, rel: str, user_id: int) -> bool:
+    try:
+        from django.core.cache import cache
+
+        return bool(cache.get(_grant_cache_key(rel=rel, user_id=user_id)))
+    except Exception:
+        return False
 
 
 def sign_private_media_query(*, rel: str, user_id: int) -> dict[str, str]:
@@ -91,7 +114,7 @@ def verify_private_media_query(*, rel: str, params: dict[str, str]) -> bool:
         return False
     if _user_holds_media(uid, rel):
         return True
-    return any(rel.startswith(prefix) for prefix in _EPHEMERAL_PREFIXES)
+    return _has_private_media_grant(rel=rel, user_id=uid)
 
 
 def append_private_media_auth(url: str, *, rel: str, user_id: int) -> str:
@@ -104,6 +127,7 @@ def append_private_media_auth(url: str, *, rel: str, user_id: int) -> str:
     existing = parse_qs(parsed.query)
     flat = {k: (v[0] if v else "") for k, v in existing.items()}
     flat.update(sign_private_media_query(rel=rel, user_id=user_id))
+    record_private_media_grant(rel=rel, user_id=user_id)
     new_query = urlencode(flat)
     return urlunparse(parsed._replace(query=new_query))
 

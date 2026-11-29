@@ -109,17 +109,9 @@ class AiStyleHistoryEntrySerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_photo_url(self, obj: AiStyleHistoryEntry) -> str | None:
-        if not obj.photo:
-            return None
-        from media_store.utils import media_field_exists
+        from media_store.media_urls import sign_authenticated_field_url
 
-        if not media_field_exists(obj.photo):
-            return None
-        request = self.context.get("request")
-        url = obj.photo.url
-        if request is not None:
-            return request.build_absolute_uri(url)
-        return url
+        return sign_authenticated_field_url(self.context.get("request"), obj.photo)
 
 
 class AiStyleHistoryCreateSerializer(serializers.Serializer):
@@ -226,8 +218,6 @@ class MorphAiGenerationSerializer(serializers.ModelSerializer):
             "persona_id",
             "before_url",
             "after_url",
-            "is_favorite",
-            "favorited_at",
             "created_at",
         )
         read_only_fields = fields

@@ -72,6 +72,34 @@ class PrivateMediaAuthTests(TestCase):
         req.META["QUERY_STRING"] = query
         self.assertTrue(authorize_private_media_request(req, self.rel))
 
+    def test_cross_user_signed_query_denied_without_grant(self):
+        params = sign_private_media_query(rel=self.rel, user_id=self.other.pk)
+        query = "&".join(f"{k}={v}" for k, v in params.items())
+        req = self.factory.get(f"/media/{self.rel}?{query}")
+        req.META["QUERY_STRING"] = query
+        self.assertFalse(authorize_private_media_request(req, self.rel))
+
+    @override_settings(
+        CACHES={
+            "default": {
+                "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+                "LOCATION": "private-media-grant-test",
+            }
+        }
+    )
+    def test_ephemeral_grant_via_append_auth(self):
+        rel = "ai-style/tryon-results/2026/11/ephemeral.jpg"
+        save_media_bytes(rel, b"ephemeral-bytes", content_type="image/jpeg")
+        url = append_private_media_auth(
+            f"https://api.example/media/{rel}",
+            rel=rel,
+            user_id=self.owner.pk,
+        )
+        query = url.split("?", 1)[1]
+        req = self.factory.get(f"/media/{rel}?{query}")
+        req.META["QUERY_STRING"] = query
+        self.assertTrue(authorize_private_media_request(req, rel))
+
     def test_expired_signed_query_denied(self):
         params = sign_private_media_query(rel=self.rel, user_id=self.owner.pk)
         params["pexp"] = str(int(timezone.now().timestamp()) - 60)
