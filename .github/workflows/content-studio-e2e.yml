@@ -1,0 +1,79 @@
+name: Content Studio Admin E2E
+
+on:
+  push:
+    branches: [main, feat/admin-content-studio-p0]
+    paths:
+      - "apps/admin/**"
+      - "backend/content_seo/**"
+      - ".github/workflows/content-studio-e2e.yml"
+  pull_request:
+    paths:
+      - "apps/admin/**"
+      - "backend/content_seo/**"
+      - ".github/workflows/content-studio-e2e.yml"
+  workflow_dispatch:
+
+jobs:
+  playwright-lifecycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Backend deps and isolated DB
+        working-directory: backend
+        env:
+          DATABASE_URL: sqlite:///./content_studio_playwright_ci.sqlite3
+          MYSALOON_FORCE_SQLITE_TESTS: "1"
+          CONTENT_AI_MOCK_ONLY: "true"
+          DJANGO_DEBUG: "true"
+        run: |
+          pip install -r requirements.txt
+          python manage.py migrate --noinput
+          python manage.py seed_content_studio_e2e
+
+      - name: Start Django on :8001
+        working-directory: backend
+        env:
+          DATABASE_URL: sqlite:///./content_studio_playwright_ci.sqlite3
+          MYSALOON_FORCE_SQLITE_TESTS: "1"
+          CONTENT_AI_MOCK_ONLY: "true"
+          DJANGO_DEBUG: "true"
+        run: |
+          python manage.py runserver 127.0.0.1:8001 &
+          sleep 3
+          curl -sf http://127.0.0.1:8001/health/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/admin/package-lock.json
+
+      - name: Install admin + Playwright
+        working-directory: apps/admin
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run Content Studio lifecycle
+        working-directory: apps/admin
+        env:
+          CONTENT_API_URL: http://127.0.0.1:8001
+          PLAYWRIGHT_ADMIN_PORT: "5174"
+          PLAYWRIGHT_SKIP_WEB_SERVER: "0"
+        run: npx playwright test e2e/content-studio.spec.ts --reporter=list
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: content-studio-playwright
+          path: |
+            apps/admin/test-results/
+            apps/admin/playwright-report/
+          if-no-files-found: ignore

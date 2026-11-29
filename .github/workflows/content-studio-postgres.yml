@@ -1,0 +1,81 @@
+name: Content Studio PostgreSQL QA
+
+on:
+  push:
+    branches: [main, feat/admin-content-studio-p0]
+    paths:
+      - "backend/content_seo/**"
+      - "backend/config/settings.py"
+      - "backend/scripts/content_studio_postgres_ci.sh"
+      - ".github/workflows/content-studio-postgres.yml"
+  pull_request:
+    paths:
+      - "backend/content_seo/**"
+      - "backend/config/settings.py"
+      - "backend/scripts/content_studio_postgres_ci.sh"
+      - ".github/workflows/content-studio-postgres.yml"
+  workflow_dispatch:
+
+jobs:
+  postgres-integration:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: content_ci
+          POSTGRES_PASSWORD: content_ci_secret
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U content_ci -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 8
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        run: pip install -r requirements.txt
+
+      - name: Wait for PostgreSQL 16
+        env:
+          PGPASSWORD: content_ci_secret
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y postgresql-client
+          for i in $(seq 1 30); do
+            pg_isready -h localhost -p 5432 -U content_ci && break
+            sleep 2
+          done
+          psql -h localhost -U content_ci -d postgres -c "SELECT version();"
+
+      - name: Run Content Studio PostgreSQL CI script
+        env:
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: 5432
+          POSTGRES_USER: content_ci
+          POSTGRES_PASSWORD: content_ci_secret
+          CONTENT_AI_MOCK_ONLY: "true"
+        run: bash scripts/content_studio_postgres_ci.sh
+
+      - name: Record PostgreSQL version artifact
+        env:
+          PGPASSWORD: content_ci_secret
+        run: |
+          psql -h localhost -U content_ci -d postgres -tAc "SELECT version();" > /tmp/pg_version.txt
+          cat /tmp/pg_version.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: content-studio-postgres-version
+          path: /tmp/pg_version.txt

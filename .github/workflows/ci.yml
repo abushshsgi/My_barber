@@ -17,7 +17,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python manage.py test ai accounts wallet chat notifications salons control_panel geo analytics --verbosity=1
+      - name: Backend unit tests (SQLite)
+        env:
+          MYSALOON_FORCE_SQLITE_TESTS: "1"
+          CONTENT_AI_MOCK_ONLY: "true"
+        run: python manage.py test ai accounts wallet chat notifications salons control_panel geo analytics content_seo --verbosity=1
 
   frontend-user:
     runs-on: ubuntu-latest

@@ -4,6 +4,7 @@ from content_seo.test_content_services import (  # noqa: F401
     SeoValidationPersistenceTests,
 )
 from content_seo.test_content_ai import ContentAiMockTests  # noqa: F401
+from content_seo.test_scheduler import ScheduledPublishCommandTests  # noqa: F401
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
