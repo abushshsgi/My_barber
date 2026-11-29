@@ -2,12 +2,21 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from content_seo.models import SeoArticle
+from content_seo.public_content import PUBLIC_CONTENT_FIELDS, public_field
 
 
 class SeoArticleCardSerializer(serializers.ModelSerializer):
     cover_image_url = serializers.SerializerMethodField()
     published_locales = serializers.SerializerMethodField()
     reading_minutes = serializers.SerializerMethodField()
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.status == SeoArticle.Status.PUBLISHED and instance.published_snapshot:
+            for field in ("title", "excerpt", "cover_alt", "category"):
+                if field in instance.published_snapshot:
+                    data[field] = instance.published_snapshot[field]
+        return data
 
     class Meta:
         model = SeoArticle
@@ -34,7 +43,7 @@ class SeoArticleCardSerializer(serializers.ModelSerializer):
         return SeoArticleSerializer(obj, context=self.context).get_published_locales(obj)
 
     def get_reading_minutes(self, obj: SeoArticle) -> int:
-        words = len((obj.content or "").split())
+        words = len((public_field(obj, "content") or "").split())
         if words <= 0:
             return 1
         return max(1, round(words / 180))
@@ -42,6 +51,14 @@ class SeoArticleCardSerializer(serializers.ModelSerializer):
 
 class SeoArticleSerializer(serializers.ModelSerializer):
     cover_image_url = serializers.SerializerMethodField()
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.status == SeoArticle.Status.PUBLISHED and instance.published_snapshot:
+            for field in PUBLIC_CONTENT_FIELDS:
+                if field in instance.published_snapshot:
+                    data[field] = instance.published_snapshot[field]
+        return data
 
     class Meta:
         model = SeoArticle

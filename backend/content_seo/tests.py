@@ -1,3 +1,9 @@
+from content_seo.test_admin_content import AdminContentStudioTests  # noqa: F401
+from content_seo.test_content_services import (  # noqa: F401
+    ArticleServiceTests,
+    SeoValidationPersistenceTests,
+)
+from content_seo.test_content_ai import ContentAiMockTests  # noqa: F401
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase

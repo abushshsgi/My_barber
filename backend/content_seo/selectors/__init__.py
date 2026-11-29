@@ -1,0 +1,1 @@
+"""Read-only query selectors for Content Studio dashboards and lists."""

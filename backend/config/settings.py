@@ -392,6 +392,12 @@ MORPH_ENTITLEMENT_BYPASS = os.environ.get("MORPH_ENTITLEMENT_BYPASS", "false").l
     "yes",
 )
 # Draft maqolani ochiq API ga chiqarmaydi. Faqat lokal ko'rik uchun "true".
+CONTENT_AI_MOCK_ONLY = os.environ.get("CONTENT_AI_MOCK_ONLY", "true").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+
 CONTENT_DRAFT_PREVIEW = os.environ.get("CONTENT_DRAFT_PREVIEW", "false").lower() in (
     "1",
     "true",
