@@ -2,7 +2,8 @@ import i18n from "@/i18n/config";
 
 const PHRASE_KEYS: Record<string, string> = {
   "Premium hali faol. Yangi obuna muddat tugagach xarid qilinadi.": "apiErrors.cancel_block_rebuy",
-  "Joriy tarifdan past yoki teng tarifga o'tib bo'lmaydi. Yuqori tarifni tanlang.": "apiErrors.not_an_upgrade",
+  "Joriy tarifdan past yoki teng tarifga o'tib bo'lmaydi. Yuqori tarifni tanlang.":
+    "apiErrors.not_an_upgrade",
   "Bekor qilish uchun faol obuna topilmadi.": "apiErrors.cancel_missing",
   "Obuna bekor qilindi. Premium muddati tugaguncha ishlaydi.": "apiErrors.cancel_ok",
   "plan_code starter, plus yoki pro bo'lishi kerak.": "apiErrors.plan_code_invalid",
@@ -13,7 +14,8 @@ const PHRASE_KEYS: Record<string, string> = {
     "apiErrors.subscription_or_referral",
   "Ovozli suhbat Starter, Plus yoki Pro obunasida mavjud.": "apiErrors.voice_required",
   "Morf AI Studio Plus yoki Pro obunasida mavjud.": "apiErrors.studio_required",
-  "Bu reja Morf AI generatsiyasini qo'llab-quvvatlamaydi. Tarifni yangilang.": "apiErrors.plan_no_tryon",
+  "Bu reja Morf AI generatsiyasini qo'llab-quvvatlamaydi. Tarifni yangilang.":
+    "apiErrors.plan_no_tryon",
   "Morf AI Parvarish Plus obunasida mavjud.": "apiErrors.care_plus",
   "SOS va Javon faqat Pro obunasida mavjud.": "apiErrors.care_pro",
   "Payme to'lovi hali tasdiqlanmagan.": "apiErrors.payme_pending",
@@ -26,8 +28,14 @@ const PHRASE_KEYS: Record<string, string> = {
 
 const LIMIT_PATTERNS: Array<{ re: RegExp; key: string }> = [
   { re: /^Bepul Morf AI chat tokenlari tugadi \((\d+)\/(\d+)\)\./, key: "apiErrors.chatFreeEnded" },
-  { re: /^Oylik Morf AI chat token limiti tugadi \((\d+)\/(\d+)\)\./, key: "apiErrors.chatMonthEnded" },
-  { re: /^Oylik Morf AI Studio limiti tugadi \((\d+)\/(\d+)\)\./, key: "apiErrors.studioMonthEnded" },
+  {
+    re: /^Oylik Morf AI chat token limiti tugadi \((\d+)\/(\d+)\)\./,
+    key: "apiErrors.chatMonthEnded",
+  },
+  {
+    re: /^Oylik Morf AI Studio limiti tugadi \((\d+)\/(\d+)\)\./,
+    key: "apiErrors.studioMonthEnded",
+  },
   { re: /^Oylik Morf AI limiti tugadi \((\d+)\/(\d+)\)\./, key: "apiErrors.tryonMonthEnded" },
 ];
 
@@ -38,7 +46,10 @@ function lookup(key: string, vars?: Record<string, string>): string | null {
 
 /** Backend `code` yoki o'zbek matn — tanlangan tilda. */
 export function translateApiDetail(detail: string, code?: string | null): string {
-  const cleaned = detail.replace(/^API\s+\d+:\s*/i, "").replace(/\s+/g, " ").trim();
+  const cleaned = detail
+    .replace(/^API\s+\d+:\s*/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
   if (code) {
     const byCode = lookup(`apiErrors.${code}`);
     if (byCode) return byCode;

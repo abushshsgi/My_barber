@@ -192,7 +192,8 @@ export function SettingsReferralPanel() {
         ) : (
           <p className="py-2 text-sm text-muted-foreground">
             {t("referral.emptyHint", {
-              defaultValue: "Havolani yuboring. Do'st ro'yxatdan o'tsa, 1 ta generatsiya qo'shiladi.",
+              defaultValue:
+                "Havolani yuboring. Do'st ro'yxatdan o'tsa, 1 ta generatsiya qo'shiladi.",
             })}
           </p>
         )}

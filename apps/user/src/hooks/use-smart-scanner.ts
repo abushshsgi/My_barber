@@ -7,7 +7,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createHairScan, type HairScan } from "@/lib/api/hair-advisor";
 import { prepareSelfieFromFile } from "@/lib/selfie-image";
-import { decodeRetailBarcodeFromImage, validateRetailBarcodeChecksum } from "@/lib/hair-advisor-barcode-decode";
+import {
+  decodeRetailBarcodeFromImage,
+  validateRetailBarcodeChecksum,
+} from "@/lib/hair-advisor-barcode-decode";
 import { resolveScanToAnalysis } from "@/components/hair-advisor-2/scan-flow";
 import {
   isDuplicateBarcodeSubmit,
@@ -82,7 +85,9 @@ export function useSmartScanner(resultPath: (id: string) => string) {
       if (session !== sessionRef.current) return;
       if (scan.status === "failed") {
         setPhase("error");
-        const metaMsg = recognitionMessageFromMeta(scan.recognition_meta as Record<string, unknown>);
+        const metaMsg = recognitionMessageFromMeta(
+          scan.recognition_meta as Record<string, unknown>,
+        );
         if (isScannerServiceError(scan)) {
           setError(metaMsg || t("scanner.errors.serviceUnavailable"));
         } else if (isInsufficientImageQuality(scan)) {

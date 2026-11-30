@@ -1,5 +1,5 @@
 import { Loader2, Sparkles } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AiAnalysisResult } from "@/components/ai-style/ai-style-shared";
 import {
@@ -143,9 +143,12 @@ export function AiStyleMoreStyles({
     return map;
   }, [result.suggestions]);
 
-  const resolveMatch = (entry: HairstyleEntry): number =>
-    suggestionMatchById.get(entry.id) ??
-    computeStyleMatchPercent(entry, result.faceShapeKey, result.hairTypeKey);
+  const resolveMatch = useCallback(
+    (entry: HairstyleEntry): number =>
+      suggestionMatchById.get(entry.id) ??
+      computeStyleMatchPercent(entry, result.faceShapeKey, result.hairTypeKey),
+    [result.faceShapeKey, result.hairTypeKey, suggestionMatchById],
+  );
 
   const items = useMemo(() => {
     const exclude = new Set(excludeIds);
@@ -165,7 +168,7 @@ export function AiStyleMoreStyles({
     }
 
     return out.sort((a, b) => resolveMatch(b.entry) - resolveMatch(a.entry));
-  }, [list, excludeIds, result.faceShapeKey, result.hairTypeKey, suggestionMatchById]);
+  }, [list, excludeIds, resolveMatch]);
 
   if (!onGenerateTryOn) return null;
 

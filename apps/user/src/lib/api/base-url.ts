@@ -11,9 +11,9 @@ export function resolveApiUpstream(requestHost?: string | null): string {
   if (nodeEnv === "development" || nodeEnv === "test") {
     const local =
       typeof process !== "undefined"
-        ? (process.env.CONTENT_API_URL?.trim() ||
-            process.env.VITE_API_URL?.trim() ||
-            "http://127.0.0.1:8000")
+        ? process.env.CONTENT_API_URL?.trim() ||
+          process.env.VITE_API_URL?.trim() ||
+          "http://127.0.0.1:8000"
         : "http://127.0.0.1:8000";
     return local.replace(/\/+$/, "");
   }

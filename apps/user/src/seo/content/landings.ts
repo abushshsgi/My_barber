@@ -517,8 +517,7 @@ export const LANDING_COPY: CopyMap = {
     },
     en: {
       title: "Hairstyle catalog — mysaloon.uz",
-      description:
-        "Men's and women's styles with Morf AI try-on and salon booking in Uzbekistan.",
+      description: "Men's and women's styles with Morf AI try-on and salon booking in Uzbekistan.",
       h1: "Style catalog",
       intro: "62 styles with try-on and nearby salons.",
       ctaLabel: "Open catalog",

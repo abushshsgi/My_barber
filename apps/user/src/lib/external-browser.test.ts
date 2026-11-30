@@ -125,7 +125,9 @@ describe("external browser url", () => {
     const page = "https://mysaloon.uz/ai-style?utm_source=ig";
     const assigned: string[] = [];
     const result = openExternalBrowser("ios", page, (url) => assigned.push(url));
-    expect(buildIosExternalUrl(page, "safari")).toBe("x-safari-https://mysaloon.uz/ai-style?utm_source=ig");
+    expect(buildIosExternalUrl(page, "safari")).toBe(
+      "x-safari-https://mysaloon.uz/ai-style?utm_source=ig",
+    );
     expect(result).toEqual({
       status: "intent-dispatched",
       intentUrl: "x-safari-https://mysaloon.uz/ai-style?utm_source=ig",

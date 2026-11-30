@@ -82,11 +82,16 @@ export function PaymeReturnCatcher() {
 
 function StatusIcon({ status }: { status: string }) {
   if (status === "paid") return <CheckCircle2 className="size-10" strokeWidth={1.5} />;
-  if (status === "pending") return <Clock3 className="size-10 text-[var(--morph-muted,#737373)]" strokeWidth={1.5} />;
+  if (status === "pending")
+    return <Clock3 className="size-10 text-[var(--morph-muted,#737373)]" strokeWidth={1.5} />;
   return <XCircle className="size-10" strokeWidth={1.5} />;
 }
 
-function statusCopy(status: string, flash = false, flashReady = false): { title: string; body: string } {
+function statusCopy(
+  status: string,
+  flash = false,
+  flashReady = false,
+): { title: string; body: string } {
   if (status === "paid" && flash) {
     return flashReady
       ? {
@@ -114,7 +119,10 @@ function statusCopy(status: string, flash = false, flashReady = false): { title:
     return { title: "To‘lov bekor qilindi", body: "Payme cheki bekor qilindi. Obuna yoqilmadi." };
   }
   if (status === "expired") {
-    return { title: "To‘lov muddati o‘tdi", body: "Chek eskirgan. Obunalar sahifasidan qayta boshlang." };
+    return {
+      title: "To‘lov muddati o‘tdi",
+      body: "Chek eskirgan. Obunalar sahifasidan qayta boshlang.",
+    };
   }
   if (status === "refunded") {
     return { title: "To‘lov qaytarildi", body: "Mablag‘ qaytarilgan. Obuna yoqilmaydi." };
@@ -176,7 +184,10 @@ export function PaymeCheckoutStatus({ orderId }: { orderId: string }) {
     if (row?.status !== "paid") return;
     const flash = row.plan_code === "flash";
     const timer = window.setTimeout(() => {
-      void navigate({ to: flash && row.me?.flash_tryon?.can_generate ? "/ai-style" : "/subscriptions", replace: true });
+      void navigate({
+        to: flash && row.me?.flash_tryon?.can_generate ? "/ai-style" : "/subscriptions",
+        replace: true,
+      });
     }, 1400);
     return () => window.clearTimeout(timer);
   }, [navigate, row]);
@@ -190,7 +201,11 @@ export function PaymeCheckoutStatus({ orderId }: { orderId: string }) {
   return (
     <div className="rounded-2xl border border-black/10 bg-[var(--morph-card,#fff)] px-4 py-5">
       <div className="flex items-start gap-3">
-        {row ? <StatusIcon status={status} /> : <Loader2 className="size-10 animate-spin" strokeWidth={1.5} />}
+        {row ? (
+          <StatusIcon status={status} />
+        ) : (
+          <Loader2 className="size-10 animate-spin" strokeWidth={1.5} />
+        )}
         <div className="min-w-0">
           <p className="text-xs font-extrabold uppercase tracking-wide text-[var(--morph-muted,#737373)]">
             Payme
