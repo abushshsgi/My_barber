@@ -13,7 +13,9 @@ export {
 } from "@/lib/hair-advisor-barcode-normalize";
 
 /** ZXing faqat skaner yo‘lida yuklanadi. */
-export async function retailBarcodeHints(): Promise<Map<import("@zxing/library").DecodeHintType, unknown>> {
+export async function retailBarcodeHints(): Promise<
+  Map<import("@zxing/library").DecodeHintType, unknown>
+> {
   const { BarcodeFormat, DecodeHintType } = await import("@zxing/library");
   return new Map<import("@zxing/library").DecodeHintType, unknown>([
     [
@@ -56,7 +58,12 @@ export async function decodeRetailBarcodeFromImage(
     }
     return { ok: true, barcode: normalized.normalizedValue };
   } catch (e) {
-    if (e && typeof e === "object" && "name" in e && (e as { name: string }).name === "NotFoundException") {
+    if (
+      e &&
+      typeof e === "object" &&
+      "name" in e &&
+      (e as { name: string }).name === "NotFoundException"
+    ) {
       return { ok: false, reason: "not_found" };
     }
     return { ok: false, reason: "error" };

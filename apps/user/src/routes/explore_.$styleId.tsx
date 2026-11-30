@@ -187,7 +187,7 @@ function ExploreStyleDetailPage() {
       { style_id: entry.id, slug: entry.slug },
       { dedupeKey: entry.id },
     );
-  }, [entry?.id, entry?.slug]);
+  }, [entry]);
 
   if (isLoading) {
     return (

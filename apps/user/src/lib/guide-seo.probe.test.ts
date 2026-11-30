@@ -75,8 +75,6 @@ describe("probeGuideArticle", () => {
 describe("guideNotFoundHead", () => {
   it("marks 404 guides as noindex", () => {
     const head = guideNotFoundHead("en");
-    expect(head.meta.some((m) => m.name === "robots" && m.content?.includes("noindex"))).toBe(
-      true,
-    );
+    expect(head.meta.some((m) => m.name === "robots" && m.content?.includes("noindex"))).toBe(true);
   });
 });

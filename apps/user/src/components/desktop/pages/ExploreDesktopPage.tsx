@@ -67,7 +67,10 @@ export function ExploreDesktopPage() {
             />
             {catalogModelCount !== readyCount ? (
               <p className="text-xs text-muted-foreground">
-                {t("explorePage.subtitleModelNote", { shown: readyCount, count: catalogModelCount })}
+                {t("explorePage.subtitleModelNote", {
+                  shown: readyCount,
+                  count: catalogModelCount,
+                })}
               </p>
             ) : null}
           </div>

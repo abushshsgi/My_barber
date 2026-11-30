@@ -1,14 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import {
-  CalendarPlus,
-  Camera,
-  Check,
-  ImagePlus,
-  Loader2,
-  RotateCcw,
-  Sparkles,
-} from "lucide-react";
+import { CalendarPlus, Camera, Check, ImagePlus, Loader2, RotateCcw, Sparkles } from "lucide-react";
 import { Fragment, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -297,18 +289,16 @@ export function StyleTryOnFlow({ flow, entry }: Props) {
 
   useEffect(() => {
     if (flow.error && !flow.generating && !flow.validating) {
-      toast.error(presentSelfieError(flow.error, (key, fallback) => t(key, { defaultValue: fallback })));
+      toast.error(
+        presentSelfieError(flow.error, (key, fallback) => t(key, { defaultValue: fallback })),
+      );
     }
   }, [flow.error, flow.generating, flow.validating, t]);
 
   if (flow.tryOnPreview) {
     return (
       <>
-        <ResultView
-          entry={entry}
-          preview={flow.tryOnPreview}
-          onReset={flow.reset}
-        />
+        <ResultView entry={entry} preview={flow.tryOnPreview} onReset={flow.reset} />
         <AiStylePhotoInput fileRef={flow.fileRef} onFile={flow.onFile} />
         <AiStyleCamera
           open={flow.cameraOpen}

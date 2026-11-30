@@ -21,36 +21,40 @@ function Figure({
   const [failed, setFailed] = useState(!src);
   const [loaded, setLoaded] = useState(false);
   const frame = (
-      <span className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-[#F0F0F0] dark:bg-white/10">
-        {!loaded && !failed ? (
-          <span className="absolute inset-0 animate-pulse bg-black/10 dark:bg-white/10" />
-        ) : null}
-        {!failed && src ? (
-          <img
-            src={src}
-            alt={item.name}
-            width={800}
-            height={1000}
-            loading={eager ? "eager" : "lazy"}
-            fetchPriority={eager ? "high" : "low"}
-            decoding="async"
-            className={cn(
-              "h-full w-full object-cover object-top",
-              loaded ? "opacity-100" : "opacity-0",
-            )}
-            onLoad={() => setLoaded(true)}
-            onError={() => setFailed(true)}
-          />
-        ) : (
-          <span className="grid h-full place-items-center text-xs text-[#111111]/45 dark:text-white/50">
-            Rasm yo‘q
-          </span>
-        )}
-      </span>
+    <span className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-[#F0F0F0] dark:bg-white/10">
+      {!loaded && !failed ? (
+        <span className="absolute inset-0 animate-pulse bg-black/10 dark:bg-white/10" />
+      ) : null}
+      {!failed && src ? (
+        <img
+          src={src}
+          alt={item.name}
+          width={800}
+          height={1000}
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : "low"}
+          decoding="async"
+          className={cn(
+            "h-full w-full object-cover object-top",
+            loaded ? "opacity-100" : "opacity-0",
+          )}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span className="grid h-full place-items-center text-xs text-[#111111]/45 dark:text-white/50">
+          Rasm yo‘q
+        </span>
+      )}
+    </span>
   );
   if (onOpen) {
     return (
-      <button type="button" onClick={() => onOpen(item)} className="block w-full cursor-pointer text-left">
+      <button
+        type="button"
+        onClick={() => onOpen(item)}
+        className="block w-full cursor-pointer text-left"
+      >
         {frame}
       </button>
     );

@@ -24,9 +24,6 @@ function Profile() {
   const lang = i18n.resolvedLanguage || i18n.language || "uz";
 
   return (
-    <DesktopPageSplit
-      mobile={<ProfileMobile />}
-      desktop={<ProfileDesktopPage key={lang} />}
-    />
+    <DesktopPageSplit mobile={<ProfileMobile />} desktop={<ProfileDesktopPage key={lang} />} />
   );
 }

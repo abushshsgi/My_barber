@@ -2,12 +2,14 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/main-ci-recovery]
   pull_request:
 
 jobs:
   backend:
     runs-on: ubuntu-latest
+    env:
+      MYSALOON_FORCE_SQLITE_TESTS: "1"
     defaults:
       run:
         working-directory: backend
@@ -21,17 +23,14 @@ jobs:
 
   frontend-user:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/user
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: apps/user/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
-      - run: npm run test
-      - run: npm run lint
-      - run: npm run build
+      - run: npm run test -w user-web
+      - run: npm run lint -w user-web
+      - run: npm run build -w user-web

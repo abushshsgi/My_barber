@@ -131,6 +131,9 @@ class GoogleGeocoderServiceTests(SimpleTestCase):
     @patch("geo.services.nominatim.reverse_geocode_nominatim")
     @patch("geo.services.photon.reverse_geocode_photon")
     def test_reverse_geocode_falls_back_to_photon(self, mock_photon, mock_nominatim, mock_google):
+        from django.core.cache import cache
+
+        cache.clear()
         mock_google.side_effect = DgisGeocoderError("Google geocoder returned an error.")
         mock_nominatim.return_value = None
         mock_photon.return_value = GeocodeResult(

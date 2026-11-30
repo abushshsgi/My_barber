@@ -19,7 +19,9 @@ const MESSAGES: Record<RecognitionUiKey, string> = {
   rescan: "Qayta skanerlash",
 };
 
-export function recognitionMessageFromMeta(meta: Record<string, unknown> | null | undefined): string {
+export function recognitionMessageFromMeta(
+  meta: Record<string, unknown> | null | undefined,
+): string {
   const key = meta?.ui_message_key;
   if (typeof key === "string" && key in MESSAGES) {
     return MESSAGES[key as RecognitionUiKey];
@@ -34,7 +36,9 @@ export function recognitionMessageFromMeta(meta: Record<string, unknown> | null 
   return "";
 }
 
-export function shouldRequireProductPick(meta: Record<string, unknown> | null | undefined): boolean {
+export function shouldRequireProductPick(
+  meta: Record<string, unknown> | null | undefined,
+): boolean {
   const status = meta?.recognition_status;
   return status === "ambiguous" || status === "probable_match";
 }

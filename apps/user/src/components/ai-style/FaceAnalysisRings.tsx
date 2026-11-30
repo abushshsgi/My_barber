@@ -129,9 +129,7 @@ export function FaceAnalysisRings({
 
   const [visible, setVisible] = useState(sequential ? 0 : cards.length);
   const [fills, setFills] = useState(sequential ? [0, 0, 0] : [1, 1, 1]);
-  const [pcts, setPcts] = useState(
-    sequential ? [0, 0, 0] : cards.map((card) => card.percent),
-  );
+  const [pcts, setPcts] = useState(sequential ? [0, 0, 0] : cards.map((card) => card.percent));
   const doneRef = useRef(onRevealComplete);
   doneRef.current = onRevealComplete;
 
@@ -209,7 +207,9 @@ export function FaceAnalysisRings({
         })}
       </div>
       {!compact && result.summaryUz ? (
-        <p className="px-0.5 text-[12px] font-medium leading-[17px] text-[#0A0A0A]">{result.summaryUz}</p>
+        <p className="px-0.5 text-[12px] font-medium leading-[17px] text-[#0A0A0A]">
+          {result.summaryUz}
+        </p>
       ) : null}
     </div>
   );

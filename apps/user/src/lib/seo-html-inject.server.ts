@@ -75,16 +75,12 @@ async function headForPath(
     const prerender =
       resolved.pageId === "explore"
         ? await buildExploreCatalogPrerender(resolved.locale)
-        : buildPrerenderInner(
-            resolved.copy.h1,
-            resolved.copy.intro || resolved.copy.description,
-            [
-              { href: resolved.copy.ctaHref, text: resolved.copy.ctaLabel },
-              ...(resolved.copy.secondaryCta
-                ? [{ href: resolved.copy.secondaryCta.href, text: resolved.copy.secondaryCta.label }]
-                : []),
-            ],
-          );
+        : buildPrerenderInner(resolved.copy.h1, resolved.copy.intro || resolved.copy.description, [
+            { href: resolved.copy.ctaHref, text: resolved.copy.ctaLabel },
+            ...(resolved.copy.secondaryCta
+              ? [{ href: resolved.copy.secondaryCta.href, text: resolved.copy.secondaryCta.label }]
+              : []),
+          ]);
     return { head: registryHead, jsonLd, prerender };
   }
 

@@ -76,13 +76,7 @@ export function UserAvatar({ name, src, size = 88, editable = false, className }
   };
 
   const mark = src ? (
-    <img
-      src={src}
-      alt=""
-      className="size-full object-cover"
-      width={size}
-      height={size}
-    />
+    <img src={src} alt="" className="size-full object-cover" width={size} height={size} />
   ) : (
     <DefaultMark letters={letters} />
   );

@@ -107,7 +107,6 @@ export function AiStyleFlow({ audience, menPersonaId: menPersonaIdProp, focusSty
   const { data: focusHairstyle } = useHairstyle(focusStyleId ?? "", menPersonaId);
   const [saved, setSaved] = useState<string[]>(() => loadSavedAiStyleIds());
 
-
   const displayResult = useMemo(() => {
     if (!result || !focusStyleId || !focusHairstyle) return result;
     return mergeFocusSuggestion(
@@ -199,7 +198,7 @@ export function AiStyleFlow({ audience, menPersonaId: menPersonaIdProp, focusSty
       setSaved((prev) => (prev.includes(id) ? prev : [...prev, id]));
       toast.success(t("aiStylePage.savedToast"));
     },
-    [saved, flow.tryOnByStyle, t, allowAction],
+    [saved, flow.tryOnByStyle, menPersonaId, t, allowAction],
   );
 
   const layoutProps = {

@@ -30,10 +30,5 @@ export function ExploreRoutePage({ locale }: { locale?: SeoLocale }) {
     };
   }, []);
 
-  return (
-    <DesktopPageSplit
-      mobile={<ExploreMobilePage />}
-      desktop={<ExploreDesktopPage />}
-    />
-  );
+  return <DesktopPageSplit mobile={<ExploreMobilePage />} desktop={<ExploreDesktopPage />} />;
 }

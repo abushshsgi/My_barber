@@ -69,17 +69,20 @@ describe("first-visit onboarding visibility", () => {
     expect(show({ pathname: "/" }, { hasSession: true })).toBe(false);
   });
 
-  it.skipIf(!USER_ONBOARDING_ENABLED)("shows before the login page and hides only during an auth callback", () => {
-    expect(isAuthCallbackLocation({ pathname: "/auth" })).toBe(false);
-    expect(isAuthCallbackLocation({ pathname: "/auth/" })).toBe(false);
-    expect(show({ pathname: "/auth", search: "?redirect=/&utm_source=ig" })).toBe(true);
-    expect(show({ pathname: "/auth", search: "?access_token=secret" })).toBe(false);
-    expect(show({ pathname: "/", search: "?access_token=secret" })).toBe(false);
-    expect(show({ pathname: "/", hash: "#id_token=secret" })).toBe(false);
-    expect(show({ pathname: "/", search: "?code=abc&state=xyz" })).toBe(false);
-    expect(show({ pathname: "/", search: "?token=jwt" })).toBe(false);
-    expect(show({ pathname: "/", search: "?code=ABCD2345&utm_source=ig" })).toBe(true);
-  });
+  it.skipIf(!USER_ONBOARDING_ENABLED)(
+    "shows before the login page and hides only during an auth callback",
+    () => {
+      expect(isAuthCallbackLocation({ pathname: "/auth" })).toBe(false);
+      expect(isAuthCallbackLocation({ pathname: "/auth/" })).toBe(false);
+      expect(show({ pathname: "/auth", search: "?redirect=/&utm_source=ig" })).toBe(true);
+      expect(show({ pathname: "/auth", search: "?access_token=secret" })).toBe(false);
+      expect(show({ pathname: "/", search: "?access_token=secret" })).toBe(false);
+      expect(show({ pathname: "/", hash: "#id_token=secret" })).toBe(false);
+      expect(show({ pathname: "/", search: "?code=abc&state=xyz" })).toBe(false);
+      expect(show({ pathname: "/", search: "?token=jwt" })).toBe(false);
+      expect(show({ pathname: "/", search: "?code=ABCD2345&utm_source=ig" })).toBe(true);
+    },
+  );
 
   it("hides when storage cannot be read and still records skip or completion", () => {
     expect(show({ pathname: "/" }, { failRead: true })).toBe(false);
@@ -95,11 +98,14 @@ describe("first-visit onboarding visibility", () => {
     expect(readFirstVisitStatus(broken).status).toBe(null);
   });
 
-  it.skipIf(!USER_ONBOARDING_ENABLED)("closes for the rest of this page load even before a refresh", () => {
-    window.localStorage.removeItem(FIRST_VISIT_ONBOARDING_KEY);
-    window.history.replaceState(null, "", "/?utm_source=ig");
-    expect(shouldShowFirstVisitFromBrowser(false)).toBe(true);
-    dismissFirstVisitForThisLoad();
-    expect(shouldShowFirstVisitFromBrowser(false)).toBe(false);
-  });
+  it.skipIf(!USER_ONBOARDING_ENABLED)(
+    "closes for the rest of this page load even before a refresh",
+    () => {
+      window.localStorage.removeItem(FIRST_VISIT_ONBOARDING_KEY);
+      window.history.replaceState(null, "", "/?utm_source=ig");
+      expect(shouldShowFirstVisitFromBrowser(false)).toBe(true);
+      dismissFirstVisitForThisLoad();
+      expect(shouldShowFirstVisitFromBrowser(false)).toBe(false);
+    },
+  );
 });

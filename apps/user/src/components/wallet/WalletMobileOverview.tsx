@@ -60,7 +60,8 @@ export function WalletMobileOverview() {
     [activity, tab],
   );
   const hasAnyTransactions = activity.length > 0;
-  const greet = (user.name || "").split(/\s+/)[0] || t("walletPage.friend", { defaultValue: "do‘st" });
+  const greet =
+    (user.name || "").split(/\s+/)[0] || t("walletPage.friend", { defaultValue: "do‘st" });
 
   const refreshBalance = async () => {
     await qc.invalidateQueries({ queryKey: walletMeQueryKeyFor(getAuthUserId()) });
@@ -82,16 +83,29 @@ export function WalletMobileOverview() {
       );
       setView("more");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : t("common.error", { defaultValue: "Xatolik" })),
+    onError: (e) =>
+      toast.error(e instanceof Error ? e.message : t("common.error", { defaultValue: "Xatolik" })),
   });
 
   if (view === "more") {
     return (
-      <Subpage title={t("walletPage.more", { defaultValue: "Ko‘proq" })} onBack={() => setView("home")}>
+      <Subpage
+        title={t("walletPage.more", { defaultValue: "Ko‘proq" })}
+        onBack={() => setView("home")}
+      >
         <div className="grid grid-cols-2 gap-2">
           <Tile icon={Plus} title={t("walletPage.topUp")} to="/wallet/top-up" />
-          <Tile icon={Gift} title={t("walletPage.gift")} to="/wallet" search={{ section: "gift" }} />
-          <Tile icon={ArrowDownLeft} title={t("walletPage.received", { defaultValue: "Kelgan" })} to="/wallet/gifts" />
+          <Tile
+            icon={Gift}
+            title={t("walletPage.gift")}
+            to="/wallet"
+            search={{ section: "gift" }}
+          />
+          <Tile
+            icon={ArrowDownLeft}
+            title={t("walletPage.received", { defaultValue: "Kelgan" })}
+            to="/wallet/gifts"
+          />
           <Tile icon={Receipt} title={t("walletPage.recent")} to="/wallet/history" />
           <button type="button" onClick={() => setView("card")} className={tileClass}>
             <CreditCard className="size-5" />
@@ -117,7 +131,10 @@ export function WalletMobileOverview() {
 
   if (view === "card") {
     return (
-      <Subpage title={t("walletPage.requisites", { defaultValue: "Rekvizit" })} onBack={() => setView("more")}>
+      <Subpage
+        title={t("walletPage.requisites", { defaultValue: "Rekvizit" })}
+        onBack={() => setView("more")}
+      >
         <div className="rounded-3xl border border-border bg-card p-5">
           <p className="text-xs font-semibold text-muted-foreground">
             {t("walletPage.walletNumber", { defaultValue: "Hamyon raqami" })}
@@ -126,7 +143,9 @@ export function WalletMobileOverview() {
           <p className="mt-4 text-xs font-semibold text-muted-foreground">
             {t("walletPage.cardholder", { defaultValue: "Egasi" })}
           </p>
-          <p className="mt-1 text-sm font-semibold">{meQ.data?.card?.cardholder_name || user.name}</p>
+          <p className="mt-1 text-sm font-semibold">
+            {meQ.data?.card?.cardholder_name || user.name}
+          </p>
         </div>
       </Subpage>
     );
@@ -136,11 +155,15 @@ export function WalletMobileOverview() {
     const items = [
       {
         q: t("walletPage.faqBalanceQ", { defaultValue: "Balans qayerda ko‘rinadi?" }),
-        a: t("walletPage.faqBalanceA", { defaultValue: "Bosh sahifadagi katta raqam — joriy balans." }),
+        a: t("walletPage.faqBalanceA", {
+          defaultValue: "Bosh sahifadagi katta raqam — joriy balans.",
+        }),
       },
       {
         q: t("walletPage.faqFreezeQ", { defaultValue: "Hamyonni muzlatsam nima bo‘ladi?" }),
-        a: t("walletPage.faqFreezeA", { defaultValue: "Chiqim vaqtinchalik to‘xtaydi. Istalgan vaqtda ochish mumkin." }),
+        a: t("walletPage.faqFreezeA", {
+          defaultValue: "Chiqim vaqtinchalik to‘xtaydi. Istalgan vaqtda ochish mumkin.",
+        }),
       },
     ];
     return (
@@ -160,13 +183,21 @@ export function WalletMobileOverview() {
   if (view === "freeze") {
     return (
       <Subpage
-        title={frozen ? t("walletPage.unfreeze", { defaultValue: "Ochish" }) : t("walletPage.freeze", { defaultValue: "Muzlatish" })}
+        title={
+          frozen
+            ? t("walletPage.unfreeze", { defaultValue: "Ochish" })
+            : t("walletPage.freeze", { defaultValue: "Muzlatish" })
+        }
         onBack={() => setView("more")}
       >
         <p className="text-sm leading-relaxed text-muted-foreground">
           {frozen
-            ? t("walletPage.unfreezeBody", { defaultValue: "Hamyon yana to‘lov va o‘tkazmalar uchun ochiladi." })
-            : t("walletPage.freezeBody", { defaultValue: "Hamyon muzlatilsa chiqim vaqtinchalik to‘xtaydi." })}
+            ? t("walletPage.unfreezeBody", {
+                defaultValue: "Hamyon yana to‘lov va o‘tkazmalar uchun ochiladi.",
+              })
+            : t("walletPage.freezeBody", {
+                defaultValue: "Hamyon muzlatilsa chiqim vaqtinchalik to‘xtaydi.",
+              })}
         </p>
         <button
           type="button"
@@ -221,8 +252,16 @@ export function WalletMobileOverview() {
           className="mt-6 flex w-full flex-col items-center px-5"
         >
           <span className="inline-flex items-center gap-2 text-4xl font-bold tracking-tight tabular-nums">
-            {meQ.isLoading ? "…" : hidden ? "••••••" : formatPrice(Number.isFinite(balance) ? balance : 0)}
-            {hidden ? <EyeOff className="size-4 text-muted-foreground" /> : <Eye className="size-4 text-muted-foreground" />}
+            {meQ.isLoading
+              ? "…"
+              : hidden
+                ? "••••••"
+                : formatPrice(Number.isFinite(balance) ? balance : 0)}
+            {hidden ? (
+              <EyeOff className="size-4 text-muted-foreground" />
+            ) : (
+              <Eye className="size-4 text-muted-foreground" />
+            )}
           </span>
           <span className="mt-1 text-xs text-muted-foreground">
             {t("walletPage.balance", { defaultValue: "Balans" })}
@@ -230,10 +269,23 @@ export function WalletMobileOverview() {
         </button>
 
         <div className="mt-6 grid grid-cols-4 gap-2 px-4">
-          <Action icon={ArrowUpRight} label={t("walletPage.gift")} to="/wallet" search={{ section: "gift" }} />
-          <Action icon={ArrowDownLeft} label={t("walletPage.qr", { defaultValue: "To‘lov" })} to="/wallet/qr-pay" />
+          <Action
+            icon={ArrowUpRight}
+            label={t("walletPage.gift")}
+            to="/wallet"
+            search={{ section: "gift" }}
+          />
+          <Action
+            icon={ArrowDownLeft}
+            label={t("walletPage.qr", { defaultValue: "To‘lov" })}
+            to="/wallet/qr-pay"
+          />
           <Action icon={Plus} label={t("walletPage.topUp")} to="/wallet/top-up" />
-          <button type="button" onClick={() => setView("more")} className="flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setView("more")}
+            className="flex flex-col items-center gap-2"
+          >
             <span className="grid size-12 place-items-center rounded-2xl bg-surface">
               <LayoutGrid className="size-5" />
             </span>
@@ -261,7 +313,9 @@ export function WalletMobileOverview() {
                   onClick={() => setTab(k)}
                   className={cn(
                     "rounded-full px-4 py-2 text-[12px] font-bold",
-                    tab === k ? "bg-foreground text-background" : "bg-surface text-muted-foreground",
+                    tab === k
+                      ? "bg-foreground text-background"
+                      : "bg-surface text-muted-foreground",
                   )}
                 >
                   {tabLabels[k]}

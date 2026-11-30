@@ -25,16 +25,14 @@ export async function resolveScanToAnalysis(
 }
 
 export type CompatibilityState =
-  | "potentially_suitable"
-  | "mixed"
-  | "potentially_unsuitable"
-  | "insufficient_information";
+  "potentially_suitable" | "mixed" | "potentially_unsuitable" | "insufficient_information";
 
 /** Map Advisor recommendation codes to qualitative states (no fake %). */
 export function compatibilityState(recommendation: string | undefined): CompatibilityState {
   if (recommendation === "POTENTIAL_MATCH") return "potentially_suitable";
   if (recommendation === "CAUTION") return "mixed";
-  if (recommendation === "AVOID" || recommendation === "NOT_RECOMMENDED") return "potentially_unsuitable";
+  if (recommendation === "AVOID" || recommendation === "NOT_RECOMMENDED")
+    return "potentially_unsuitable";
   return "insufficient_information";
 }
 

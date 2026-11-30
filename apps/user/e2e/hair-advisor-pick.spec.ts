@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const E2E_ACCESS =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjk5OTk5OTk5OTl9.e2e-mock";
+const E2E_ACCESS = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjk5OTk5OTk5OTl9.e2e-mock";
 const E2E_REFRESH =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjk5OTk5OTk5OTl9.e2e-mock-refresh";
 
@@ -22,7 +21,12 @@ test.skip("product pick screen with mocked candidates", async ({ page }) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ id: 1, phone: "900000001", access: E2E_ACCESS, refresh: E2E_REFRESH }),
+        body: JSON.stringify({
+          id: 1,
+          phone: "900000001",
+          access: E2E_ACCESS,
+          refresh: E2E_REFRESH,
+        }),
       });
       return;
     }

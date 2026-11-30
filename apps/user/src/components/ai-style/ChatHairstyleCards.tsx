@@ -8,7 +8,9 @@ function CardImage({ src, alt }: { src: string; alt: string }) {
   const [loaded, setLoaded] = useState(false);
   return (
     <div className="relative h-40 overflow-hidden rounded-xl bg-[#F0F0F0] dark:bg-white/10">
-      {!loaded && !failed ? <div className="absolute inset-0 animate-pulse bg-black/10 dark:bg-white/10" /> : null}
+      {!loaded && !failed ? (
+        <div className="absolute inset-0 animate-pulse bg-black/10 dark:bg-white/10" />
+      ) : null}
       {!failed && src ? (
         <img
           src={src}
@@ -19,7 +21,9 @@ function CardImage({ src, alt }: { src: string; alt: string }) {
           onError={() => setFailed(true)}
         />
       ) : (
-        <div className="grid h-full place-items-center text-xs text-[#111111]/45 dark:text-white/50">—</div>
+        <div className="grid h-full place-items-center text-xs text-[#111111]/45 dark:text-white/50">
+          —
+        </div>
       )}
     </div>
   );

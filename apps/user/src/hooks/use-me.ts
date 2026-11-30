@@ -59,10 +59,7 @@ export function useDisplayUser() {
   const firstName = me?.first_name?.trim() || "";
   const lastName = me?.last_name?.trim() || "";
   const fullName =
-    me?.full_name ||
-    [firstName, lastName].filter(Boolean).join(" ") ||
-    cached?.name ||
-    "";
+    me?.full_name || [firstName, lastName].filter(Boolean).join(" ") || cached?.name || "";
   return {
     name: fullName,
     firstName: firstName || fullName.split(" ")[0] || "",

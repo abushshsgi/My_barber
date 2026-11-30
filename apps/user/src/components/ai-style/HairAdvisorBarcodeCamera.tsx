@@ -38,7 +38,8 @@ function mapGetUserMediaError(
   err: unknown,
 ): "hairAdvisor.cameraDenied" | "hairAdvisor.cameraBusy" | "hairAdvisor.cameraNotFound" {
   const name = err instanceof DOMException ? err.name : "";
-  if (name === "NotFoundError" || name === "DevicesNotFoundError") return "hairAdvisor.cameraNotFound";
+  if (name === "NotFoundError" || name === "DevicesNotFoundError")
+    return "hairAdvisor.cameraNotFound";
   if (name === "NotReadableError" || name === "TrackStartError") return "hairAdvisor.cameraBusy";
   if (name === "NotAllowedError" || name === "PermissionDeniedError" || name === "SecurityError")
     return "hairAdvisor.cameraDenied";
@@ -117,7 +118,9 @@ export function HairAdvisorBarcodeCamera({
       if (!embedded) onClose();
     };
 
-    const startNativeLoop = (detector: { detect: (s: CanvasImageSource) => Promise<{ rawValue: string }[]> }) => {
+    const startNativeLoop = (detector: {
+      detect: (s: CanvasImageSource) => Promise<{ rawValue: string }[]>;
+    }) => {
       const tick = async () => {
         if (stopped || !videoRef.current || videoRef.current.readyState < 2) {
           raf = requestAnimationFrame(() => void tick());
@@ -184,7 +187,9 @@ export function HairAdvisorBarcodeCamera({
         const allowed = await ensureCameraPermission();
         if (!allowed) {
           onCameraLifecycle?.("denied");
-          toast.error(t("hairAdvisor.cameraDenied", { defaultValue: "Kameraga ruxsat berilmadi." }));
+          toast.error(
+            t("hairAdvisor.cameraDenied", { defaultValue: "Kameraga ruxsat berilmadi." }),
+          );
           onClose();
           return;
         }
@@ -252,7 +257,17 @@ export function HairAdvisorBarcodeCamera({
       streamRef.current = null;
       lockedRef.current = false;
     };
-  }, [active, embedded, enableDecode, onClose, onDecodeFailed, onDetected, stableReadCount, t]);
+  }, [
+    active,
+    embedded,
+    enableDecode,
+    onCameraLifecycle,
+    onClose,
+    onDecodeFailed,
+    onDetected,
+    stableReadCount,
+    t,
+  ]);
 
   useEffect(() => {
     if (!active) return;
@@ -277,12 +292,18 @@ export function HairAdvisorBarcodeCamera({
     >
       <video
         ref={videoRef}
-        className={cn("object-cover", fullScreen ? "absolute inset-0 h-full w-full" : "h-full w-full")}
+        className={cn(
+          "object-cover",
+          fullScreen ? "absolute inset-0 h-full w-full" : "h-full w-full",
+        )}
         playsInline
         muted
       />
       {!fullScreen ? (
-        <div className="pointer-events-none absolute inset-[10%] rounded-2xl border-2 border-white/90" aria-hidden />
+        <div
+          className="pointer-events-none absolute inset-[10%] rounded-2xl border-2 border-white/90"
+          aria-hidden
+        />
       ) : null}
       {!fullScreen && !reducedMotion ? <motionLayer /> : null}
       {starting ? (

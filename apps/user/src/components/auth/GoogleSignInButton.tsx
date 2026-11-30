@@ -50,11 +50,7 @@ function GoogleContinueFace({ label }: { label: string }) {
   );
 }
 
-function GoogleSignInButtonInner({
-  busy = false,
-  onBusyChange,
-  onSuccess,
-}: Props) {
+function GoogleSignInButtonInner({ busy = false, onBusyChange, onSuccess }: Props) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const [buttonWidth, setButtonWidth] = useState(320);

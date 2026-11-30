@@ -40,7 +40,10 @@ export function isMorphRateLimitMessage(message: string): boolean {
   );
 }
 
-export function morphTryOnUsageBlocked(usage: SubscriptionUsage | undefined, me?: SubscriptionMe | null): boolean {
+export function morphTryOnUsageBlocked(
+  usage: SubscriptionUsage | undefined,
+  me?: SubscriptionMe | null,
+): boolean {
   if (me?.flash_tryon?.can_generate) return false;
   if (me?.access?.morph_ai_allowed === false) return true;
   const remaining = usage?.morph_ai_remaining;

@@ -1,5 +1,6 @@
 from django.conf import settings as django_settings
 from django.core import mail
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
@@ -30,6 +31,8 @@ _TEST_THROTTLE_RATES = {
 class BarberAuthIntegrationTests(TestCase):
     def setUp(self):
         self.client = APIClient()
+        cache.clear()
+        mail.outbox = []
 
     def _register_payload(self, flow: str, email: str = "owner@test.com", phone: str = "+998901234567"):
         return {
@@ -112,6 +115,16 @@ class BarberAuthIntegrationTests(TestCase):
             res = self.client.post("/api/v1/auth/barber-register/", payload, format="json")
         self.assertEqual(res.status_code, 201)
         self.assertEqual(res.json()["barber"]["email"], "emailonly@test.com")
+        self.assertEqual(len(mail.outbox), 0)
+
+        barber = Barber.objects.get(email="emailonly@test.com")
+        resend = self.client.post(
+            "/api/v1/barber/auth/resend-verification-email/",
+            {},
+            format="json",
+            HTTP_AUTHORIZATION=f"Bearer {res.json()['access']}",
+        )
+        self.assertEqual(resend.status_code, 200, resend.content)
         self.assertEqual(len(mail.outbox), 1)
 
     def test_register_phone_only_without_email(self):
