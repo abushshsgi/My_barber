@@ -77,12 +77,7 @@ function SecurityRow({
   last?: boolean;
 }) {
   return (
-    <div
-      className={cn(
-        "flex items-center gap-3 px-4 py-3.5",
-        !last && "border-b border-border",
-      )}
-    >
+    <div className={cn("flex items-center gap-3 px-4 py-3.5", !last && "border-b border-border")}>
       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted">
         <Icon className="size-4" strokeWidth={1.8} />
       </span>
@@ -997,7 +992,6 @@ export function SettingsPanelContent({
           </p>
         </div>
       ) : null}
-
     </div>
   );
 }

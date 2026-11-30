@@ -56,10 +56,13 @@ export function HairAdvisor2RecoverPage({ scanId, scanPath, resultPath }: Props)
       })) as { normalized_ingredients?: string[]; message_uz?: string };
       const list = out.normalized_ingredients ?? [];
       if (list.length) setIngredients(list);
-      else void fetchHairScan(scan.id).then((fresh) => {
-        if (fresh.ingredients_draft?.length) setIngredients([...fresh.ingredients_draft]);
-      });
-      toast.message(out.message_uz ?? (notFound ? "Yuborildi. Admin tekshiradi." : "Tarkib o'qildi."));
+      else
+        void fetchHairScan(scan.id).then((fresh) => {
+          if (fresh.ingredients_draft?.length) setIngredients([...fresh.ingredients_draft]);
+        });
+      toast.message(
+        out.message_uz ?? (notFound ? "Yuborildi. Admin tekshiradi." : "Tarkib o'qildi."),
+      );
       if (list.length) setNeedProfile(true);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Rasm o'qilmadi");
@@ -106,7 +109,10 @@ export function HairAdvisor2RecoverPage({ scanId, scanPath, resultPath }: Props)
   }
 
   return (
-    <div className="min-h-[100dvh] bg-white px-5 pb-12 text-[#111]" style={{ paddingTop: "max(1rem, env(safe-area-inset-top))" }}>
+    <div
+      className="min-h-[100dvh] bg-white px-5 pb-12 text-[#111]"
+      style={{ paddingTop: "max(1rem, env(safe-area-inset-top))" }}
+    >
       <button type="button" aria-label="Orqaga" onClick={() => navigateBack(router, scanPath)}>
         <ChevronLeft className="size-6" />
       </button>
@@ -148,7 +154,11 @@ export function HairAdvisor2RecoverPage({ scanId, scanPath, resultPath }: Props)
                   setIngredients(next);
                 }}
               />
-              <button type="button" aria-label="O'chirish" onClick={() => setIngredients(ingredients.filter((_, i) => i !== idx))}>
+              <button
+                type="button"
+                aria-label="O'chirish"
+                onClick={() => setIngredients(ingredients.filter((_, i) => i !== idx))}
+              >
                 <Trash2 className="size-4" />
               </button>
             </div>

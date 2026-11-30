@@ -3,7 +3,12 @@
 export function CareQuickArt({ kind }: { kind: "sos" | "shelf" | "growth" }) {
   if (kind === "sos") {
     return (
-      <svg viewBox="0 0 160 124" className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <svg
+        viewBox="0 0 160 124"
+        className="absolute inset-0 size-full"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden
+      >
         <defs>
           <linearGradient id="careQuickSosBg" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#FFF4EA" />
@@ -25,7 +30,12 @@ export function CareQuickArt({ kind }: { kind: "sos" | "shelf" | "growth" }) {
   }
   if (kind === "shelf") {
     return (
-      <svg viewBox="0 0 160 124" className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <svg
+        viewBox="0 0 160 124"
+        className="absolute inset-0 size-full"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden
+      >
         <defs>
           <linearGradient id="careQuickShelfBg" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#F4FAF5" />
@@ -38,12 +48,20 @@ export function CareQuickArt({ kind }: { kind: "sos" | "shelf" | "growth" }) {
         <rect x="42" y="26" width="10" height="10" rx="2" fill="#C6A15A" />
         <rect x="70" y="46" width="20" height="26" rx="6" fill="#F6F0E4" />
         <rect x="74" y="40" width="12" height="8" rx="2" fill="#C6A15A" />
-        <path d="M102 38h24c2 0 4 2 4 6v22c0 4-2 6-6 6h-20c-2 0-4-2-4-6V42c0-2 1-4 2-4z" fill="#C9E4D4" />
+        <path
+          d="M102 38h24c2 0 4 2 4 6v22c0 4-2 6-6 6h-20c-2 0-4-2-4-6V42c0-2 1-4 2-4z"
+          fill="#C9E4D4"
+        />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 160 124" className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+    <svg
+      viewBox="0 0 160 124"
+      className="absolute inset-0 size-full"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden
+    >
       <defs>
         <linearGradient id="careQuickGrowthBg" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#FFF3E8" />
@@ -61,7 +79,12 @@ export function CareQuickArt({ kind }: { kind: "sos" | "shelf" | "growth" }) {
 export function CareHubCardArt({ kind }: { kind: "routine" | "scan" }) {
   if (kind === "routine") {
     return (
-      <svg viewBox="0 0 200 174" className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <svg
+        viewBox="0 0 200 174"
+        className="absolute inset-0 size-full"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden
+      >
         <defs>
           <linearGradient id="careHubRoutineBg" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#F8F3EC" />
@@ -81,7 +104,12 @@ export function CareHubCardArt({ kind }: { kind: "routine" | "scan" }) {
     );
   }
   return (
-    <svg viewBox="0 0 200 174" className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+    <svg
+      viewBox="0 0 200 174"
+      className="absolute inset-0 size-full"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden
+    >
       <defs>
         <linearGradient id="careHubScanBg" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#F4F7FB" />

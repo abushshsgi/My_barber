@@ -46,7 +46,10 @@ function drawFitted(source: Drawable, maxSide: number): HTMLCanvasElement {
   return canvas;
 }
 
-function sampleQuality(canvas: HTMLCanvasElement): { laplacianVariance: number | null; meanLuminance: number | null } {
+function sampleQuality(canvas: HTMLCanvasElement): {
+  laplacianVariance: number | null;
+  meanLuminance: number | null;
+} {
   const ctx = canvas.getContext("2d");
   if (!ctx || canvas.width < 3 || canvas.height < 3) {
     return { laplacianVariance: null, meanLuminance: null };
@@ -80,7 +83,11 @@ function sampleQuality(canvas: HTMLCanvasElement): { laplacianVariance: number |
     for (let x = 1; x < width - 1; x += 1) {
       const center = y * width + x;
       const response =
-        gray[center - width] + gray[center - 1] + gray[center + 1] + gray[center + width] - 4 * gray[center];
+        gray[center - width] +
+        gray[center - 1] +
+        gray[center + 1] +
+        gray[center + width] -
+        4 * gray[center];
       sum += response;
       sumSq += response * response;
       count += 1;
@@ -175,9 +182,8 @@ export async function captureSelfieFrame(
   let source: Drawable = video;
   let sourceWidth = video.videoWidth;
   let sourceHeight = video.videoHeight;
-  const Capture = (
-    globalThis as { ImageCapture?: new (track: MediaStreamTrack) => PhotoCapture }
-  ).ImageCapture;
+  const Capture = (globalThis as { ImageCapture?: new (track: MediaStreamTrack) => PhotoCapture })
+    .ImageCapture;
   if (Capture && track) {
     try {
       const blob = await new Capture(track).takePhoto();

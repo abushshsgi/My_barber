@@ -23,14 +23,14 @@ function PaymeReturnPage() {
   const orderId = typeof window !== "undefined" ? readStoredPaymeOrder() : null;
   useEffect(() => {
     clearPaymeAwaitReturn();
-    trackEvent("payme_return_viewed", { order_id: orderId || "" }, { dedupeKey: orderId || "return" });
+    trackEvent(
+      "payme_return_viewed",
+      { order_id: orderId || "" },
+      { dedupeKey: orderId || "return" },
+    );
   }, [orderId]);
   return (
-    <ProfileSubpageLayout
-      title="To‘lov"
-      backTo="/subscriptions"
-      strictBack
-    >
+    <ProfileSubpageLayout title="To‘lov" backTo="/subscriptions" strictBack>
       {orderId ? (
         <PaymeCheckoutStatus orderId={orderId} />
       ) : (

@@ -1025,8 +1025,11 @@ export function MorphAiStudioPage() {
                 beforeImage: prepared,
               });
             } catch (error: unknown) {
-              const message = error instanceof Error ? error.message : t("aiStylePage.studio.pickFailed");
-              toast.error(presentSelfieError(message, (key, fallback) => t(key, { defaultValue: fallback })));
+              const message =
+                error instanceof Error ? error.message : t("aiStylePage.studio.pickFailed");
+              toast.error(
+                presentSelfieError(message, (key, fallback) => t(key, { defaultValue: fallback })),
+              );
             } finally {
               setImportingPhoto(false);
             }

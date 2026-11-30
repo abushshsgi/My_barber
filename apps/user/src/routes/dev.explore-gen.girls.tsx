@@ -150,8 +150,8 @@ function GirlModelsPage() {
               </p>
               <h1 className="mt-1 text-2xl font-bold tracking-tight">Explore qizlari</h1>
               <p className="mt-2 max-w-2xl text-sm text-neutral-600">
-                Qiyofani tanlang, Runware portret yasaydi. Yoqqanini Leyla, Sofia yoki Mila
-                slotiga qo&apos;ying — u Explore dagi qizlar qatorida chiqadi.
+                Qiyofani tanlang, Runware portret yasaydi. Yoqqanini Leyla, Sofia yoki Mila slotiga
+                qo&apos;ying — u Explore dagi qizlar qatorida chiqadi.
               </p>
             </div>
             <Link
@@ -187,7 +187,12 @@ function GirlModelsPage() {
           </h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             {slots.map((slot) => (
-              <SlotCard key={slot.id} slot={slot} active={slot.id === slotId} onPick={() => setSlotId(slot.id)} />
+              <SlotCard
+                key={slot.id}
+                slot={slot}
+                active={slot.id === slotId}
+                onPick={() => setSlotId(slot.id)}
+              />
             ))}
           </div>
         </section>
@@ -326,9 +331,7 @@ function GirlModelsPage() {
                       item={item}
                       slots={slots}
                       publishing={publishMutation.isPending}
-                      onToggleLike={() =>
-                        likeMutation.mutate({ id: item.id, liked: !item.liked })
-                      }
+                      onToggleLike={() => likeMutation.mutate({ id: item.id, liked: !item.liked })}
                       onPublish={() =>
                         publishMutation.mutate({
                           id: item.id,
@@ -434,7 +437,11 @@ function ModelCard({
     >
       <div className="relative aspect-[3/4] bg-neutral-200">
         {blobUrl ? (
-          <img src={blobUrl} alt={item.look_label} className="absolute inset-0 size-full object-cover object-top" />
+          <img
+            src={blobUrl}
+            alt={item.look_label}
+            className="absolute inset-0 size-full object-cover object-top"
+          />
         ) : (
           <div className="absolute inset-0 grid place-items-center text-xs text-neutral-500">
             {failed ? "Rasm yo'q" : <Loader2 className="size-5 animate-spin" />}
@@ -454,7 +461,9 @@ function ModelCard({
             onClick={onToggleLike}
             className={cn(
               "inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold",
-              item.liked ? "bg-rose-100 text-rose-900" : "bg-white text-neutral-800 ring-1 ring-neutral-200",
+              item.liked
+                ? "bg-rose-100 text-rose-900"
+                : "bg-white text-neutral-800 ring-1 ring-neutral-200",
             )}
           >
             <Heart className={cn("size-3.5", item.liked && "fill-rose-600 text-rose-600")} />

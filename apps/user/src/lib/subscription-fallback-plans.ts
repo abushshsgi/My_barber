@@ -187,4 +187,3 @@ export const FALLBACK_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     ],
   },
 ];
-

@@ -2,11 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { ChevronLeft, Loader2, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import {
-  confirmHairScanProduct,
-  fetchHairScan,
-  type HairScanDetail,
-} from "@/lib/api/hair-advisor";
+import { confirmHairScanProduct, fetchHairScan, type HairScanDetail } from "@/lib/api/hair-advisor";
 import { resolveScanToAnalysis } from "@/components/hair-advisor-2/scan-flow";
 import { navigateBack } from "@/lib/mobile-back";
 import { cn } from "@/lib/utils";
@@ -94,20 +90,27 @@ export function HairAdvisor2ProductPickPage({ scanId, scanPath, resultPath }: Pr
         className="flex items-center gap-3 border-b border-[#ECECEC] bg-white px-4 py-3"
         style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
       >
-        <button type="button" aria-label="Orqaga" onClick={() => navigateBack(router, scanPath)} className="size-10">
+        <button
+          type="button"
+          aria-label="Orqaga"
+          onClick={() => navigateBack(router, scanPath)}
+          className="size-10"
+        >
           <ChevronLeft className="size-6" />
         </button>
         <div className="flex-1">
           <h1 className="text-lg font-bold">{title}</h1>
           {ocrBrand || ocrName ? (
-            <p className="text-xs text-[#71717A]">AI: {[ocrBrand, ocrName].filter(Boolean).join(" · ")}</p>
+            <p className="text-xs text-[#71717A]">
+              AI: {[ocrBrand, ocrName].filter(Boolean).join(" · ")}
+            </p>
           ) : null}
         </div>
       </header>
 
       <p className="px-5 py-4 text-[15px] leading-relaxed text-[#52525B]">
-        Bir nechta mos keluvchi mahsulot topildi. To‘g‘risini tanlang — faqat katalogdagi haqiqiy yozuvlar
-        ko‘rsatiladi.
+        Bir nechta mos keluvchi mahsulot topildi. To‘g‘risini tanlang — faqat katalogdagi haqiqiy
+        yozuvlar ko‘rsatiladi.
       </p>
 
       <div className="flex gap-2 px-4 pb-2">
@@ -140,12 +143,20 @@ export function HairAdvisor2ProductPickPage({ scanId, scanPath, resultPath }: Pr
               )}
             >
               {p.image_url ? (
-                <img src={p.image_url} alt="" className="size-[72px] shrink-0 rounded-xl bg-[#F4F4F5] object-contain" />
+                <img
+                  src={p.image_url}
+                  alt=""
+                  className="size-[72px] shrink-0 rounded-xl bg-[#F4F4F5] object-contain"
+                />
               ) : (
                 <div className="size-[72px] shrink-0 rounded-xl bg-[#F4F4F5]" />
               )}
               <div className="min-w-0 flex-1">
-                {p.brand ? <p className="text-xs font-semibold uppercase tracking-wide text-[#71717A]">{p.brand}</p> : null}
+                {p.brand ? (
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#71717A]">
+                    {p.brand}
+                  </p>
+                ) : null}
                 <p className="text-[17px] font-semibold leading-snug">{p.name}</p>
                 {typeof p.volume_ml === "number" && p.volume_ml > 0 ? (
                   <p className="mt-1 text-sm text-[#71717A]">{p.volume_ml} ml</p>

@@ -1,10 +1,9 @@
 import { apiJson, hasValidUserSession } from "@/lib/api/client";
 
-const VAPID =
-  (
-    (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-      ?.VITE_FIREBASE_VAPID_KEY || ""
-  ).trim();
+const VAPID = (
+  (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+    ?.VITE_FIREBASE_VAPID_KEY || ""
+).trim();
 
 async function postPushToken(token: string): Promise<void> {
   await apiJson("/api/v1/notifications/push-token/", {
@@ -32,7 +31,10 @@ export async function registerPushNotifications(): Promise<void> {
     if (!app) return;
     const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
     const messaging = getMessaging(app);
-    const token = await getToken(messaging, { vapidKey: VAPID, serviceWorkerRegistration: registration });
+    const token = await getToken(messaging, {
+      vapidKey: VAPID,
+      serviceWorkerRegistration: registration,
+    });
     if (token) await postPushToken(token);
   } catch {
     /* ruxsat/token yo‘q — inbox ishlayveradi */
@@ -43,9 +45,7 @@ export async function registerPushNotifications(): Promise<void> {
 export async function enableWebPush(): Promise<"granted" | "denied" | "default" | "unsupported"> {
   if (typeof window === "undefined" || !("Notification" in window)) return "unsupported";
   const perm =
-    Notification.permission === "granted"
-      ? "granted"
-      : await Notification.requestPermission();
+    Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
   if (perm === "granted") await registerPushNotifications();
   return perm;
 }

@@ -116,7 +116,11 @@ export function parseJpegOrientation(bytes: Uint8Array): number {
   return 1;
 }
 
-function readTiffOrientation(bytes: Uint8Array, tiffStart: number, segmentEnd: number): number | null {
+function readTiffOrientation(
+  bytes: Uint8Array,
+  tiffStart: number,
+  segmentEnd: number,
+): number | null {
   if (tiffStart + 8 > segmentEnd) return null;
   const little = bytes[tiffStart] === 0x49 && bytes[tiffStart + 1] === 0x49;
   const big = bytes[tiffStart] === 0x4d && bytes[tiffStart + 1] === 0x4d;

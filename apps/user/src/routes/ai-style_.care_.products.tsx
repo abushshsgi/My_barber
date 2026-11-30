@@ -18,7 +18,11 @@ export const Route = createFileRoute("/ai-style_/care_/products")({
 
 function CareProductsRoute() {
   useEffect(() => {
-    trackEvent("shampoo_product_viewed", { surface: "care_products" }, { dedupeKey: "care-products" });
+    trackEvent(
+      "shampoo_product_viewed",
+      { surface: "care_products" },
+      { dedupeKey: "care-products" },
+    );
   }, []);
   return <MorphAiCareProductsPage />;
 }

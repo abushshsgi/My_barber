@@ -165,7 +165,9 @@ function syncGuideDocumentHead(article: GuideArticle, locale: SeoLocale) {
     document.head.appendChild(canonicalLink);
   }
   canonicalLink.setAttribute("href", canonical);
-  document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
+  document.head
+    .querySelectorAll('link[rel="alternate"][hreflang]')
+    .forEach((node) => node.remove());
   const alternates = published.length
     ? [
         ...published.map((item) => ({
@@ -402,46 +404,49 @@ export function GuideArticlePage({ slug, locale }: { slug: string; locale: SeoLo
       >
         <div className="max-w-[46rem] lg:max-w-none">
           <div className="max-w-[70ch]">
-          {blocks.map((block, index) => {
-            if (block.type === "h2") {
+            {blocks.map((block, index) => {
+              if (block.type === "h2") {
+                return (
+                  <h2
+                    key={block.id}
+                    id={block.id}
+                    className="mt-10 font-display text-2xl font-semibold tracking-tight"
+                  >
+                    {block.text}
+                  </h2>
+                );
+              }
+              if (block.type === "h3") {
+                return (
+                  <h3
+                    key={`${block.id}-${index}`}
+                    id={block.id}
+                    className="mt-6 text-lg font-semibold"
+                  >
+                    {block.text}
+                  </h3>
+                );
+              }
+              if (block.type === "ul") {
+                return (
+                  <ul key={index} className="mt-4 list-disc space-y-2 pl-5 text-[17px] leading-8">
+                    {block.items.map((item, itemIndex) => (
+                      <li key={itemIndex}>
+                        <InlineText parts={item} locale={locale} />
+                      </li>
+                    ))}
+                  </ul>
+                );
+              }
               return (
-                <h2
-                  key={block.id}
-                  id={block.id}
-                  className="mt-10 font-display text-2xl font-semibold tracking-tight"
+                <p
+                  key={index}
+                  className="mt-4 text-[17px] leading-8 text-foreground lg:text-[1.0625rem] lg:leading-[1.75]"
                 >
-                  {block.text}
-                </h2>
+                  <InlineText parts={block.inlines} locale={locale} />
+                </p>
               );
-            }
-            if (block.type === "h3") {
-              return (
-                <h3
-                  key={`${block.id}-${index}`}
-                  id={block.id}
-                  className="mt-6 text-lg font-semibold"
-                >
-                  {block.text}
-                </h3>
-              );
-            }
-            if (block.type === "ul") {
-              return (
-                <ul key={index} className="mt-4 list-disc space-y-2 pl-5 text-[17px] leading-8">
-                  {block.items.map((item, itemIndex) => (
-                    <li key={itemIndex}>
-                      <InlineText parts={item} locale={locale} />
-                    </li>
-                  ))}
-                </ul>
-              );
-            }
-            return (
-              <p key={index} className="mt-4 text-[17px] leading-8 text-foreground lg:text-[1.0625rem] lg:leading-[1.75]">
-                <InlineText parts={block.inlines} locale={locale} />
-              </p>
-            );
-          })}
+            })}
           </div>
 
           <aside className="mt-12 rounded-2xl border border-border bg-surface px-5 py-6">

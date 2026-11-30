@@ -37,7 +37,11 @@ export function UserProfile() {
 
   const quick = [
     { icon: Calendar, label: t("profile.bookings"), to: "/bookings" as const },
-    { icon: Bell, label: t("notifications.title", { defaultValue: "Xabarlar" }), to: "/notifications" as const },
+    {
+      icon: Bell,
+      label: t("notifications.title", { defaultValue: "Xabarlar" }),
+      to: "/notifications" as const,
+    },
     { icon: MapPin, label: t("profile.addresses"), to: "/addresses" as const },
     { icon: Settings, label: t("profile.settings"), to: "/settings" as const },
   ];
@@ -80,7 +84,11 @@ export function UserProfile() {
         {quick.map((item) => {
           const Icon = item.icon;
           return (
-            <Link key={item.to} to={item.to} className="flex flex-col items-center gap-2 py-1 text-center">
+            <Link
+              key={item.to}
+              to={item.to}
+              className="flex flex-col items-center gap-2 py-1 text-center"
+            >
               <span className="grid size-12 place-items-center rounded-2xl bg-surface">
                 <Icon className="size-5" />
               </span>
@@ -132,7 +140,11 @@ export function UserProfile() {
         <ProfileGoMenuGroup
           items={[
             { icon: Shield, title: t("profile.privacy"), to: "/privacy-policy" },
-            { icon: FileText, title: t("profile.terms", { defaultValue: "Foydalanish shartlari" }), to: "/terms-of-use" },
+            {
+              icon: FileText,
+              title: t("profile.terms", { defaultValue: "Foydalanish shartlari" }),
+              to: "/terms-of-use",
+            },
             {
               icon: Bell,
               title: t("notifications.title", { defaultValue: "Bildirishnomalar" }),
@@ -142,7 +154,9 @@ export function UserProfile() {
           ]}
         />
         <ProfileGoMenuGroup
-          items={[{ icon: Info, title: t("profile.about", { defaultValue: "Ma'lumot" }), to: "/support" }]}
+          items={[
+            { icon: Info, title: t("profile.about", { defaultValue: "Ma'lumot" }), to: "/support" },
+          ]}
         />
       </div>
 

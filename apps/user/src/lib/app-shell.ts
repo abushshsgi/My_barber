@@ -10,12 +10,7 @@ export const APP_SHELL_DEFAULT_MYSALOON = "/";
 export const APP_SHELL_DEFAULT_MORPH = "/ai-style";
 
 const MYSALOON_LAST_EXACT = new Set(["/", "/profile"]);
-const MORPH_LAST_EXACT = new Set([
-  "/ai-style",
-  "/ai-style/chat",
-  "/ai-style/care",
-  "/profile",
-]);
+const MORPH_LAST_EXACT = new Set(["/ai-style", "/ai-style/chat", "/ai-style/care", "/profile"]);
 
 export function isMorphPath(pathname: string): boolean {
   return (

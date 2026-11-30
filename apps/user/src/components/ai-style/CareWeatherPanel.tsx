@@ -139,10 +139,7 @@ export function CareWeatherPanel({
     }),
     [conditionKey, current?.temperature_c, current?.humidity_pct, current?.wind_kmh],
   );
-  const summary = useMemo(
-    () => (current ? buildGoOutSummary(ctx) : ""),
-    [ctx, current],
-  );
+  const summary = useMemo(() => (current ? buildGoOutSummary(ctx) : ""), [ctx, current]);
   const kit = useMemo(
     () => buildGoOutKit({ ...ctx, uvIndex, myProducts }),
     [ctx, myProducts, uvIndex],

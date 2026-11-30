@@ -143,7 +143,8 @@ function cleanProps(properties: Props | undefined): Props {
   for (const [key, value] of Object.entries(properties)) {
     if (/password|token|otp|secret|card|cvv|pan/i.test(key)) continue;
     if (typeof value === "string") cleaned[key.slice(0, 40)] = value.slice(0, 120);
-    else if (typeof value === "number" || typeof value === "boolean") cleaned[key.slice(0, 40)] = value;
+    else if (typeof value === "number" || typeof value === "boolean")
+      cleaned[key.slice(0, 40)] = value;
   }
   return cleaned;
 }
