@@ -2,7 +2,8 @@
 
 **Date:** 2026-11-30  
 **Role:** Train C₁ (extended UX) — **C₀ baseline preserved**  
-**Release SHA (pre-acceptance commit):** [`7cb4bc21`](https://github.com/abushshsgi/My_barber/commit/7cb4bc216bc943bb9381602a4e14adc242f8e55e)  
+**Feature baseline SHA:** [`7cb4bc21`](https://github.com/abushshsgi/My_barber/commit/7cb4bc216bc943bb9381602a4e14adc242f8e55e)  
+**Exact release SHA (acceptance + report):** [`358a8043`](https://github.com/abushshsgi/My_barber/commit/358a8043eb853814949b6c0ab0d243732ded5ae1)  
 **C₀ canonical SHA:** [`bc0e9b1d`](https://github.com/abushshsgi/My_barber/commit/bc0e9b1d) (`integration/recovered-clean-morf-lifecycle-rc`)  
 **Branch:** `integration/clean-morf-lifecycle-rc`  
 **Worktree:** `My_barber_integration_clean_morf_lifecycle`
@@ -200,6 +201,6 @@ C₁ acceptance treats **Morf queue + lifecycle + media** as primary; subscripti
 
 ---
 
-## Post-acceptance commit
+## Git
 
-After this report + queue test fix: commit on `integration/clean-morf-lifecycle-rc` and push to `origin` per workspace auto-push. **Exact release SHA** = tip of that branch after push (see `git rev-parse HEAD`).
+Pushed to `origin/integration/clean-morf-lifecycle-rc` @ **`358a8043`** (acceptance report, queue test fix, QA screenshots).
