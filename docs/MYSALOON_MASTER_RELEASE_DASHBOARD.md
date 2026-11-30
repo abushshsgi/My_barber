@@ -58,12 +58,12 @@
 | --- | --- | --- | --- | --- |
 | — | GitHub production target | `origin/main` | **`9c241828`** | unchanged |
 | **0** | **Main CI recovery** | `main` | `9c241828` | **Still red** — see §5 |
-| **A** | Private media security | `release/private-media-security-rc` | **`9355fe18`** (deploy `3a0f19df`) | §14 verification agent; Redis 7 isolated accept **PENDING** |
+| **A** | Private media security | `release/private-media-security-rc` | **`6ad17487`** (deploy `3a0f19df`) | §14 + backup script; Redis 7 isolated accept **PENDING** |
 | **B₀** | HA recovered user | `integration/recovered-clean-ha-user-rc` | **`62e71519`** | unchanged |
 | **B₁** | HA extended fullstack | `integration/clean-hair-advisor-user-rc` | **`fffb84f1`** | Was `b40b59b3` |
 | **C₀** | Morf recovered | `integration/recovered-clean-morf-lifecycle-rc` | **`bc0e9b1d`** | unchanged |
 | **C₁** | Morf extended UX | `integration/clean-morf-lifecycle-rc` | **`7cb4bc21`** | unchanged |
-| **D** | Content Studio P0 | `feat/admin-content-studio-p0` | **`57d453ae`** | E2E still red @ tip |
+| **D** | Content Studio P0 | `feat/admin-content-studio-p0` | **`ba51ebe2`** (code RC **`db16c172`**) | P0 verification **PASS** — owner approval only |
 | **E** | Infrastructure | `feat/production-infrastructure-hardening` | **`67798b8d`** | unchanged |
 | — | Coordination docs | `integration/multi-agent-release-dashboard` | **`8697a51b`** + this commit | |
 | ⚠ | Poisoned ref | `fix/private-media-authorization` (local) | `c623ddfb` | **Never push** |
@@ -76,12 +76,12 @@
 | Train | Candidate SHA | Status | Tests passed | Tests failed / skipped | CI (exact SHA) | Blocker summary |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Main CI** | `9c241828` | **BLOCKED** | — | Backend discovery **ImportError** `accounts/tests`; frontend `setup-node` fail | [#1490](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) @ `9c241828` | No green `main` — **release sequence gate #1** |
-| **A Security** | `9355fe18` / `3a0f19df` | **BLOCKED** (owner gates) | `media_store.tests` **38/38** @ Redis 3.0.504; prod Redis **7.0.15**; reconnect probe **PASS** | No Redis **7** isolated accept (no Docker); mobile device **PENDING**; backup script **ready** — VPS day-of run **PENDING** | No workflow on RC branch | Owner sign-off + CI green + backup run + device soak |
+| **A Security** | `6ad17487` / `3a0f19df` | **BLOCKED** (owner gates) | `media_store.tests` **38/38** @ Redis 3.0.504; prod Redis **7.0.15**; reconnect probe **PASS** | No Redis **7** isolated accept (no Docker); mobile device **PENDING**; backup script **ready** — VPS day-of run **PENDING** | No workflow on RC branch | Owner sign-off + CI green + backup run + device soak |
 | **B₀ HA user** | `62e71519` | **QA IN PROGRESS** | Prior pass: media 25 + HA subset | Full unified gate not re-run @ coordinator | None on SHA | Superseded for review by **B₁** unless minimal merge wanted |
 | **B₁ HA unified** | `fffb84f1` | **QA IN PROGRESS** | HA report: 71/73 Django, Playwright 6/6, resolver 6/6 | User vitest **8 fail** (non-HA); mobile `tsc` fail; **no device QA**; PG CI workflow not green on tip | Branch push only | **Not** silently approved — extended admin+mobile scope needs owner review |
 | **C₀ Morf** | `bc0e9b1d` | **QA IN PROGRESS** | Prior: 23 lifecycle + media | Browser/mobile E2E incomplete | None | Baseline for security review |
 | **C₁ Morf UX** | `7cb4bc21` | **QA IN PROGRESS** | `media_store` diff vs RC **empty** | No live provider / device soak; charging not audited this pass | None | Client-heavy delta only |
-| **D Content Studio** | `57d453ae` | **BLOCKED** | PG unit paths green on earlier SHAs per report | **Content Studio E2E fail** @ tip | [#46280980362](https://github.com/abushshsgi/My_barber/actions/runs/46280980362) @ `57d453ae` | P0 lifecycle not green — **no P1/P2** |
+| **D Content Studio** | `db16c172` (docs `ba51ebe2`) | **READY FOR OWNER APPROVAL** | E2E **13/13**; backend **32/32** local; PG CI #5 @ `c5a35241` (inherited) | PG16 optional re-run @ `db16c172` | E2E [#46367764038](https://github.com/abushshsgi/My_barber/actions/runs/46367764038); PG [#46276361426](https://github.com/abushshsgi/My_barber/actions/runs/46276361426) | Owner sign-off — **no P1/P2** until merged |
 | **E Infra** | `67798b8d` | **QA IN PROGRESS** | VPS audit documented | TS baseline 91 err; off-site backup gap | N/A | Ops approval for prod config changes |
 
 ---
@@ -93,7 +93,9 @@
 | `9c241828` | `main` | CI | [46249019380](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) | **failure** | Backend: `accounts/tests` ImportError (reproduced locally); frontend: `setup-node` failed |
 | `9c241828` | `main` | Deploy VPS | [46249019392](https://github.com/abushshsgi/My_barber/actions/runs/46249019392) | skipped | Docs push |
 | `7c22e117` | (prod user) | CI | [46247714698](https://github.com/abushshsgi/My_barber/actions/runs/46247714698) | failure | Historical |
-| `57d453ae` | `feat/admin-content-studio-p0` | Content Studio E2E | [46280980362](https://github.com/abushshsgi/My_barber/actions/runs/46280980362) | **failure** | Train D blocker |
+| `db16c172` | `feat/admin-content-studio-p0` | Content Studio E2E | [46367764038](https://github.com/abushshsgi/My_barber/actions/runs/46367764038) | **success** | Run **#29** — 13 lifecycle scenarios |
+| `c5a35241` | `feat/admin-content-studio-p0` | Content Studio PostgreSQL QA | [46276361426](https://github.com/abushshsgi/My_barber/actions/runs/46276361426) | **success** | PG **#5** (inherited @ RC) |
+| `57d453ae` | `feat/admin-content-studio-p0` | Content Studio E2E | [46280980362](https://github.com/abushshsgi/My_barber/actions/runs/46280980362) | **failure** | Superseded |
 | `0b533658` | `release/private-media-security-rc` | CI | — | not triggered | `ci.yml` = `main` + PR only |
 | `fffb84f1` / `bc0e9b1d` / `62e71519` | integration | — | — | none | Owner: scoped workflows or PR to trigger |
 
@@ -171,9 +173,9 @@
 - **Extended:** client-only (+1069 LOC web/mobile) atop `bc0e9b1d`; `media_store` unchanged.
 - **Requires:** `0038` migrate, lifecycle regression, billing/charging review (not run here).
 
-### Train D — `57d453ae`
+### Train D — `db16c172` / `ba51ebe2`
 
-- **Independent** — E2E red @ branch tip. Do not merge CS ancestry into B/C.
+- **Independent** — P0 verification **PASS** (E2E #29 @ `db16c172`). **Owner approval** before merge/deploy. Do not merge CS ancestry into B/C.
 
 ### Train E — `67798b8d`
 
@@ -187,11 +189,11 @@
 | --- | --- | --- | --- | --- | --- |
 | **Release coordinator** | `integration/multi-agent-release-dashboard` | 3011 / 8011 | Dashboard + gates | This document | Commit; monitor CI fix |
 | **Main CI recovery** | (unassigned branch) | — | Fix `accounts/tests` discovery + CI Node | **BLOCKED** on `main` | Land fix SHA; green CI |
-| **Private media / Train A** | `release/private-media-security-rc` @ `0b533658` | Primary 3010 / 8010 | Owner staging | 38/38 tests | Owner approval |
+| **Private media / Train A** | `release/private-media-security-rc` @ `6ad17487` | Primary 3010 / 8010 | Owner staging | 38/38 tests | Owner approval |
 | **Hair Advisor unified** | `My_barber_integration_hair_advisor_unified` @ `fffb84f1` | 3012 / **8003** | Extended QA | Report @ `2ea3df22`; dirty `routeTree.gen.ts` | Device + PG CI; clean WIP |
 | **Morf lifecycle** | `My_barber_integration_clean_morf_lifecycle` @ `7cb4bc21` | 3013 / 8013 | UX lifecycle | 23 tests (prior) | E2E + owner review |
 | **Admin studio (source)** | `feat/hair-advisor-admin-studio` @ `8ae7aec2` | 3014 / 8014 | Admin features | Integrated into B₁ | Stay out of B₀ |
-| **Content Studio** | `feat/admin-content-studio-p0` @ `57d453ae` | (agent) | E2E fix | Run 46280980362 fail | Fix lifecycle @ tip |
+| **Content Studio** | `feat/admin-content-studio-p0` @ `ba51ebe2` | (agent) | P0 frozen | E2E 46367764038 pass | **Await owner approval** |
 | **Infrastructure** | `feat/production-infrastructure-hardening` @ `67798b8d` | — | Ops hardening | VPS audit 2026-11-29 | Owner ops sign-off |
 
 **Primary repo:** `My_barber` @ `0b533658` — reserved for Train A verification; untracked QA sqlite only.
@@ -211,7 +213,7 @@
 | **5** | **Train D** | Independent when E2E green — may parallelize after CI fix if gates pass |
 | **∞** | **Train E** | Parallel; no merge coupling |
 
-Content Studio **must not** jump ahead of P0 E2E green.
+Content Studio P0 gates **green** — merge still **after** Main CI + owner sign-off (no P1/P2).
 
 ---
 
@@ -222,7 +224,8 @@ Content Studio **must not** jump ahead of P0 E2E green.
 - [ ] **Train A:** Owner signs RC report; staging Redis grant smoke; deploy order FE→BE documented.
 - [ ] **Train B:** Choose `62e71519` vs `fffb84f1`; device scanner evidence; migrate `0005` plan.
 - [ ] **Train C:** Choose `bc0e9b1d` vs `7cb4bc21`; migrate `0038`; Morf E2E + charging check.
-- [ ] **Train D:** Content Studio E2E green @ `57d453ae` or successor SHA.
+- [x] **Train D:** P0 verification @ `db16c172` ([46367764038](https://github.com/abushshsgi/My_barber/actions/runs/46367764038) **success**).
+- [ ] **Train D:** Owner approval + merge after Main CI green (optional PG16 re-run @ `db16c172`).
 - [ ] **Train E:** Explicit approval for any prod systemd/nginx change.
 - [ ] **No** push from `fix/private-media-authorization` @ `c623ddfb`.
 - [ ] Production inventory re-recorded after **each** deploy (SHAs ≠ branch tips).
@@ -237,7 +240,7 @@ Content Studio **must not** jump ahead of P0 E2E green.
 | Private media RC | `docs/MYSALOON_PRIVATE_MEDIA_SECURITY_RELEASE_REPORT.md` @ `0b533658` tree |
 | HA unified | `docs/MYSALOON_HAIR_ADVISOR_UNIFIED_RELEASE_REPORT.md` (branch `fffb84f1`) |
 | Morf unified lifecycle | `docs/MYSALOON_MORF_AI_UNIFIED_LIFECYCLE_REPORT.md` |
-| Content Studio P0 | `docs/MYSALOON_CONTENT_STUDIO_RELEASE_READINESS_REPORT.md` @ `57d453ae` |
+| Content Studio P0 | `docs/MYSALOON_CONTENT_STUDIO_RELEASE_READINESS_REPORT.md` @ `db16c172` / `ba51ebe2` on `feat/admin-content-studio-p0` |
 | Infrastructure | `docs/MYSALOON_PRODUCTION_INFRASTRUCTURE_HARDENING_REPORT.md` |
 
 **Coordinator stop:** No production deploy or `main` merge performed. Awaiting owner release approval gate.

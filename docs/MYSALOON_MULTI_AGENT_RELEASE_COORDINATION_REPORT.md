@@ -16,13 +16,13 @@
 | --- | --- | --- | --- | --- |
 | **User web (VPS Nitro)** | `main` → `9c241828` | content SEO final deployment docs | **`7c22e117`** (`deployed-sha` + git HEAD, VPS 2026-11-30) | Behind `main`; matches owner-reported FE |
 | **Django API (VPS)** | `main` → `9c241828` | same | **`3caad448`** (VPS 2026-11-30) | **Split-brain** vs user FE — matches owner-reported BE |
-| **Private media RC** | `release/private-media-security-rc` → **`9355fe18`** (deploy **`3a0f19df`**) | staging + Redis 3.0.504 accept; VPS Redis **7.0.15** | **Not on VPS** | BLOCKED: CI, backup script, mobile device |
+| **Private media RC** | `release/private-media-security-rc` → **`6ad17487`** (deploy **`3a0f19df`**) | Redis 3.0.504 accept; VPS Redis **7.0.15**; backup script ready | **Not on VPS** | BLOCKED: CI, day-of backup run, mobile device |
 | **Train B recovered** | `integration/recovered-clean-ha-user-rc` → **`62e71519`** | minimal user integration | — | Minimal merge candidate |
 | **Train B extended** | `integration/clean-hair-advisor-user-rc` → **`fffb84f1`** | unified HA report pinned | — | **QA IN PROGRESS** — not auto-approved |
 | **Train B dirty** | `feat/hair-advisor-user-mobile-integration` → `7b3d8f91` | CS ancestry in history | — | **Do not merge** |
 | **Train C recovered** | `integration/recovered-clean-morf-lifecycle-rc` → **`bc0e9b1d`** | lifecycle backend+client base | — | Morf merge baseline |
 | **Train C extended** | `integration/clean-morf-lifecycle-rc` → **`7cb4bc21`** | unified UX | — | Client delta; `media_store` = RC |
-| **Train D** | `feat/admin-content-studio-p0` → `57d453ae` | article editor routes | Partial SEO on `main` | **Independent gate** |
+| **Train D** | `feat/admin-content-studio-p0` → `ba51ebe2` (RC **`db16c172`**) | P0 Content Studio | Partial SEO on `main` | **READY FOR OWNER APPROVAL** — E2E [#46367764038](https://github.com/abushshsgi/My_barber/actions/runs/46367764038) pass |
 | **Train E** | `feat/production-infrastructure-hardening` → `67798b8d` | ops docs | — | Parallel |
 | **Security fix (remote)** | `origin/fix/private-media-authorization` → `d7aa3c27` | 1 commit | — | **Canonical remote fix** |
 | **Security fix (local poisoned)** | `fix/private-media-authorization` → `c623ddfb` | = Morf gen + CS CI stack | — | **Never push** |
@@ -103,7 +103,7 @@ Use env overrides; **do not** bind production `3000` / `8000` in parallel agents
 | **B HA user** | `integration/recovered-clean-ha-user-rc` `62e71519` | Scanner device QA | Resolver eval dataset path; device evidence | Optional: cherry-pick `b40b59b3` admin only via separate PR after user ship |
 | **B HA admin** | `feat/hair-advisor-admin-studio` `8ae7aec2` | Admin deploy | Not on user clean branch | Keep out of user RC merge |
 | **C Morf** | `integration/recovered-clean-morf-lifecycle-rc` `bc0e9b1d` | Morf E2E | Full browser/mobile E2E not run this pass | Run Morf E2E on `3013`/`8013`; optionally advance to `7cb4bc21` after A on `main` |
-| **D Content Studio** | `feat/admin-content-studio-p0` `57d453ae` | E2E lifecycle | Red/smoke on CS stack | **Block** merges into B/C; never use `feat/hair-advisor-user-mobile-integration` / `feat/morf-ai-generation-backend` for release |
+| **D Content Studio** | `feat/admin-content-studio-p0` `db16c172` | P0 verification complete | Owner sign-off; Main CI gate | E2E [46367764038](https://github.com/abushshsgi/My_barber/actions/runs/46367764038) **pass**; PG [46276361426](https://github.com/abushshsgi/My_barber/actions/runs/46276361426) inherited; **no deploy/merge** until owner |
 | **E Infra** | `67798b8d` | Ops review | — | Parallel; no coupling to A–D |
 | **Contamination** | `fix/private-media-authorization` local | **Hard stop** | Misaligned to `c623ddfb` | Reset local branch to `d7aa3c27` (separate agent); **do not push** |
 
@@ -153,7 +153,7 @@ Use env overrides; **do not** bind production `3000` / `8000` in parallel agents
 | Private media security | `release/private-media-security-rc` | `9f32f941` |
 | Remote security-only fix | `origin/fix/private-media-authorization` | `d7aa3c27` |
 | **Poisoned local fix** | `fix/private-media-authorization` | `c623ddfb` |
-| Content Studio | `feat/admin-content-studio-p0` | `57d453ae` |
+| Content Studio | `feat/admin-content-studio-p0` | `db16c172` / `ba51ebe2` |
 | **Recovered HA user** | `integration/recovered-clean-ha-user-rc` | `62e71519` |
 | **Recovered Morf** | `integration/recovered-clean-morf-lifecycle-rc` | `bc0e9b1d` |
 
@@ -215,7 +215,7 @@ Conflict hotspots, migration numbering, port policy, release gates, safety check
 | VPS production refresh | User/admin/barber **`7c22e117`**, API **`3caad448`**, Redis OK, backup **2026-11-30** |
 | Train A re-verify | `9355fe18` §14 — prod Redis **7.0.15**; 38/13 not re-run; reconnect **PASS** |
 | Main CI root cause | `accounts/tests` ImportError on `9c241828` (local repro) — **BLOCKED** |
-| Content Studio @ `57d453ae` | E2E [46280980362](https://github.com/abushshsgi/My_barber/actions/runs/46280980362) **failure** |
+| Content Studio @ `db16c172` | E2E [46367764038](https://github.com/abushshsgi/My_barber/actions/runs/46367764038) **success** (PG #5 inherited @ `c5a35241`) |
 | HA extended `fffb84f1` | **Not** silently approved — see master dashboard §7 |
 
 Full matrices, agent ownership, and owner checklist: **`docs/MYSALOON_MASTER_RELEASE_DASHBOARD.md`**.
