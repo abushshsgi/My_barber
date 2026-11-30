@@ -10,8 +10,17 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { markPaymeAwaitReturn, storePaymeOrder } from "@/components/subscriptions/PaymeCheckoutStatus";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  markPaymeAwaitReturn,
+  storePaymeOrder,
+} from "@/components/subscriptions/PaymeCheckoutStatus";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSubscriptionCheckout, useSubscriptionPlans } from "@/hooks/use-subscription";
 import { hasValidUserSession } from "@/lib/api/client";
@@ -69,12 +78,7 @@ export function MorphLimitUpsell({ open, onOpenChange, kind, me }: Props) {
             <DrawerTitle>{title}</DrawerTitle>
             <DrawerDescription>{subtitle}</DrawerDescription>
           </DrawerHeader>
-          <MorphPaywallBody
-            open={open}
-            kind={kind}
-            me={me}
-            onClose={() => onOpenChange(false)}
-          />
+          <MorphPaywallBody open={open} kind={kind} me={me} onClose={() => onOpenChange(false)} />
         </DrawerContent>
       </Drawer>
     );
@@ -87,12 +91,7 @@ export function MorphLimitUpsell({ open, onOpenChange, kind, me }: Props) {
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{subtitle}</DialogDescription>
         </DialogHeader>
-        <MorphPaywallBody
-          open={open}
-          kind={kind}
-          me={me}
-          onClose={() => onOpenChange(false)}
-        />
+        <MorphPaywallBody open={open} kind={kind} me={me} onClose={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );
@@ -133,7 +132,7 @@ function paywallHero(
     kicker: "",
     title: t("morph.paywall.titleMonth", { defaultValue: "Morf AI ni bir oyga oching" }),
     subtitle: t("morph.paywall.subtitleMonth", {
-        defaultValue: "Selfie va chat. To‘lov Payme — siz qaror qilasiz",
+      defaultValue: "Selfie va chat. To‘lov Payme — siz qaror qilasiz",
     }),
   };
 }
@@ -161,7 +160,7 @@ function MorphPaywallBody({
   const [payOpen, setPayOpen] = useState(false);
   const prevOpen = useRef(open);
   const hero = paywallHero(kind, t);
-  const activeCode = me?.has_active ? me.subscription?.plan_code ?? null : null;
+  const activeCode = me?.has_active ? (me.subscription?.plan_code ?? null) : null;
 
   const cards = useMemo(() => {
     const catalog = plansQ.data?.length ? plansQ.data : FALLBACK_SUBSCRIPTION_PLANS;
@@ -222,7 +221,11 @@ function MorphPaywallBody({
       window.location.assign(res.checkout_url);
     } catch (error) {
       const raw = error instanceof Error ? error.message : t("subscriptions.genericError");
-      toast.error(/401|credentials|Authentication/i.test(raw) ? t("profile.paymeLogin", { defaultValue: "To‘lov uchun kiring" }) : raw);
+      toast.error(
+        /401|credentials|Authentication/i.test(raw)
+          ? t("profile.paymeLogin", { defaultValue: "To‘lov uchun kiring" })
+          : raw,
+      );
     } finally {
       setFlashBusy(false);
     }
@@ -245,20 +248,29 @@ function MorphPaywallBody({
         return_url: `${origin}/subscriptions/payme`,
       });
       if (!res.checkout_url || !res.order_id) {
-        toast.error(res.message || t("subscriptions.checkoutFailed", { defaultValue: "To‘lov ochilmadi" }));
+        toast.error(
+          res.message || t("subscriptions.checkoutFailed", { defaultValue: "To‘lov ochilmadi" }),
+        );
         return;
       }
       storePaymeOrder(res.order_id);
       markPaymeAwaitReturn();
       setPayOpen(false);
-      trackEvent("checkout_redirect_attempted", { order_id: res.order_id, plan_code: selected.code });
+      trackEvent("checkout_redirect_attempted", {
+        order_id: res.order_id,
+        plan_code: selected.code,
+      });
       window.location.assign(res.checkout_url);
     } catch (error) {
       const raw =
-        error instanceof Error ? error.message : t("subscriptions.genericError", { defaultValue: "Xatolik" });
-      toast.error(/401|credentials|Authentication/i.test(raw)
-        ? t("profile.paymeLogin", { defaultValue: "To‘lov uchun kiring" })
-        : raw);
+        error instanceof Error
+          ? error.message
+          : t("subscriptions.genericError", { defaultValue: "Xatolik" });
+      toast.error(
+        /401|credentials|Authentication/i.test(raw)
+          ? t("profile.paymeLogin", { defaultValue: "To‘lov uchun kiring" })
+          : raw,
+      );
     } finally {
       setBusy(false);
     }
@@ -284,7 +296,9 @@ function MorphPaywallBody({
               {hero.kicker}
             </p>
           ) : null}
-          <h3 className="mt-0.5 text-[22px] font-extrabold leading-7 tracking-tight">{hero.title}</h3>
+          <h3 className="mt-0.5 text-[22px] font-extrabold leading-7 tracking-tight">
+            {hero.title}
+          </h3>
           <p className="mt-0.5 text-[13px] leading-5 text-[#737373]">{hero.subtitle}</p>
         </div>
 
@@ -373,7 +387,9 @@ function MorphPaywallBody({
           </p>
         ) : (
           <p className="py-6 text-center text-sm text-[#737373]">
-            {t("profile.highestPlan", { defaultValue: "Siz Pro tarifidasiz — bu eng yuqori reja." })}
+            {t("profile.highestPlan", {
+              defaultValue: "Siz Pro tarifidasiz — bu eng yuqori reja.",
+            })}
           </p>
         )}
       </div>
@@ -456,7 +472,15 @@ function MorphPaywallBody({
   );
 }
 
-function PaySheet({ busy, onClose, onPay }: { busy: boolean; onClose: () => void; onPay: () => void }) {
+function PaySheet({
+  busy,
+  onClose,
+  onPay,
+}: {
+  busy: boolean;
+  onClose: () => void;
+  onPay: () => void;
+}) {
   const { t } = useTranslation();
   const steps = [
     t("morph.paywall.payStep1", { defaultValue: "Karta raqami va amal qilish muddatini kiriting" }),
@@ -483,7 +507,9 @@ function PaySheet({ busy, onClose, onPay }: { busy: boolean; onClose: () => void
           </button>
         </div>
         <p className="text-lg font-extrabold">
-          {t("morph.paywall.paySheetTitle", { defaultValue: "Uzcard yoki Humo kartasi bilan to‘lov" })}
+          {t("morph.paywall.paySheetTitle", {
+            defaultValue: "Uzcard yoki Humo kartasi bilan to‘lov",
+          })}
         </p>
         <p className="mt-1 text-sm text-[#737373]">
           {t("morph.paywall.paySheetLead", {
@@ -507,7 +533,11 @@ function PaySheet({ busy, onClose, onPay }: { busy: boolean; onClose: () => void
           onClick={onPay}
           className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#111111] text-[15px] font-extrabold text-white disabled:opacity-60"
         >
-          {busy ? <Loader2 className="size-5 animate-spin" /> : t("morph.paywall.paySheetCta", { defaultValue: "To‘lash" })}
+          {busy ? (
+            <Loader2 className="size-5 animate-spin" />
+          ) : (
+            t("morph.paywall.paySheetCta", { defaultValue: "To‘lash" })
+          )}
         </button>
       </div>
     </div>

@@ -30,7 +30,7 @@ function Defer({ children }: { children: ReactNode }) {
 
 export function DeferredClientWidgets() {
   return (
-  <>
+    <>
       <Defer>
         <FirstVisitOnboarding />
       </Defer>

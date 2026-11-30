@@ -212,7 +212,11 @@ export function AiStyleShareSheet({ open, onClose, styleId, title, previewImage 
             }
             className="inline-flex min-h-[clamp(44px,12vw,48px)] items-center justify-center gap-2 rounded-2xl bg-neutral-100 px-2 text-[clamp(13px,3.4vw,14px)] font-bold"
           >
-            {busy === "copy" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />}
+            {busy === "copy" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
             {t("aiStylePage.copyLink", { defaultValue: "Nusxa" })}
           </button>
           <button
@@ -245,7 +249,16 @@ function NetworkIcon({ network }: { network: NetworkKey }) {
   if (network === "instagram") {
     return (
       <svg viewBox="0 0 24 24" className="size-[clamp(20px,5.6vw,26px)]" aria-hidden>
-        <rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <rect
+          x="3.5"
+          y="3.5"
+          width="17"
+          height="17"
+          rx="5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+        />
         <circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
         <circle cx="17.2" cy="6.8" r="1" fill="currentColor" />
       </svg>

@@ -31,8 +31,15 @@ export function HairAdvisor2NotFoundPanel({
           {message?.trim() || t("scanner.productNotFoundBody")}
         </p>
         <div className="mt-5 flex flex-col gap-2">
-          <Action icon={Camera} label={t("scanner.captureProduct")} onClick={onImageSearch} primary />
-          {onGallery ? <Action icon={ImageIcon} label={t("scanner.gallery")} onClick={onGallery} /> : null}
+          <Action
+            icon={Camera}
+            label={t("scanner.captureProduct")}
+            onClick={onImageSearch}
+            primary
+          />
+          {onGallery ? (
+            <Action icon={ImageIcon} label={t("scanner.gallery")} onClick={onGallery} />
+          ) : null}
           <Action icon={Barcode} label={t("scanner.enterCode")} onClick={onManualCode} />
           <Action icon={RotateCcw} label={t("scanner.rescan")} onClick={onRescan} />
         </div>

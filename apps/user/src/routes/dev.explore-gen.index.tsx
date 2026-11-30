@@ -224,12 +224,8 @@ function ExploreGenDevPage() {
   const outputMode = statusQuery.data?.output_mode ?? "media";
 
   const personaJobs = useMemo(() => {
-    const forView = jobs.filter(
-      (job) => job.persona_id === personaId && job.view === viewAngle,
-    );
-    const reference = jobs.find(
-      (job) => job.persona_id === personaId && job.slug === "reference",
-    );
+    const forView = jobs.filter((job) => job.persona_id === personaId && job.view === viewAngle);
+    const reference = jobs.find((job) => job.persona_id === personaId && job.slug === "reference");
     if (reference && viewAngle !== "front") {
       return [reference, ...forView.filter((job) => job.slug !== "reference")];
     }
@@ -402,13 +398,11 @@ function ExploreGenDevPage() {
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-700">
                 Vaqtinchalik
               </p>
-              <h1 className="mt-2 text-2xl font-bold tracking-tight">
-                Ayollar soch turmaklari
-              </h1>
+              <h1 className="mt-2 text-2xl font-bold tracking-tight">Ayollar soch turmaklari</h1>
               <p className="mt-2 max-w-2xl text-sm text-neutral-600">
                 Uchta qiz-model: <strong>Leyla</strong>, <strong>Sofia</strong>,{" "}
-                <strong>Mila</strong>. Avval model rasmini yarating, keyin shu qiz yuzidan
-                12 ta soch turmagini generatsiya qiling.
+                <strong>Mila</strong>. Avval model rasmini yarating, keyin shu qiz yuzidan 12 ta
+                soch turmagini generatsiya qiling.
               </p>
             </div>
             <div className="flex flex-wrap items-start gap-2">
@@ -462,8 +456,8 @@ function ExploreGenDevPage() {
 
           {outputMode === "database" || outputMode === "media" ? (
             <div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
-              <strong>Saqlash:</strong> rasmlar Postgres <code>StoredMedia</code> jadvaliga
-              yoziladi — Railway media papkasiga emas. Tayyor bo&apos;lgach{" "}
+              <strong>Saqlash:</strong> rasmlar Postgres <code>StoredMedia</code> jadvaliga yoziladi
+              — Railway media papkasiga emas. Tayyor bo&apos;lgach{" "}
               <strong>Explore&apos;ga joylash</strong> tugmasini bosing. Yuklab olish ixtiyoriy (
               <code className="rounded bg-white/80 px-1">persona-uslub.webp</code>
               ).
@@ -630,9 +624,7 @@ function ExploreGenDevPage() {
                 const items: QueueItem[] = jobs
                   .filter(
                     (entry) =>
-                      entry.persona_id === personaId &&
-                      entry.view === viewAngle &&
-                      !entry.exists,
+                      entry.persona_id === personaId && entry.view === viewAngle && !entry.exists,
                   )
                   .map((entry) => ({
                     personaId,
@@ -690,10 +682,9 @@ function ExploreGenDevPage() {
             {statusQuery.error instanceof Error
               ? statusQuery.error.message
               : "API xato — kalit noto'g'ri yoki backend sozlanmagan."}{" "}
-            Lokalda Django <code>DEBUG=true</code> (kalitsiz ochiladi). Productionda
-            sahifaga <code>?key=EXPLORE_GEN_SECRET</code> bilan kiring; Vertex uchun{" "}
-            <code>VERTEX_PROJECT_ID</code> va <code>VERTEX_SERVICE_ACCOUNT_JSON</code>{" "}
-            kerak.
+            Lokalda Django <code>DEBUG=true</code> (kalitsiz ochiladi). Productionda sahifaga{" "}
+            <code>?key=EXPLORE_GEN_SECRET</code> bilan kiring; Vertex uchun{" "}
+            <code>VERTEX_PROJECT_ID</code> va <code>VERTEX_SERVICE_ACCOUNT_JSON</code> kerak.
           </div>
         ) : null}
 

@@ -2,7 +2,11 @@ import { useRouter } from "@tanstack/react-router";
 import { ChevronLeft, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { fetchHairIngredientDetail, fetchHairScan, type HairIngredientDetail } from "@/lib/api/hair-advisor";
+import {
+  fetchHairIngredientDetail,
+  fetchHairScan,
+  type HairIngredientDetail,
+} from "@/lib/api/hair-advisor";
 
 type Props = {
   scanId: string;
@@ -48,7 +52,10 @@ export function HairAdvisor2IngredientDetailPage({ scanId, inciEncoded, listPath
   }
 
   return (
-    <div className="min-h-[100dvh] bg-white px-5 pb-16 text-[#111111]" style={{ paddingTop: "max(1rem, env(safe-area-inset-top))" }}>
+    <div
+      className="min-h-[100dvh] bg-white px-5 pb-16 text-[#111111]"
+      style={{ paddingTop: "max(1rem, env(safe-area-inset-top))" }}
+    >
       <button type="button" onClick={() => void router.navigate({ to: listPath(scanId) as never })}>
         <ChevronLeft className="size-6" />
       </button>

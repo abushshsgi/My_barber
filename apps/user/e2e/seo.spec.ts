@@ -50,10 +50,7 @@ test.describe("SEO assets", () => {
   });
 
   test("unknown guide slug returns 404 with noindex in initial HTML", async ({ request }) => {
-    const paths = [
-      "/guides/virtual-soch-turmagini-sinab-korish",
-      "/en/guides/does-not-exist-slug",
-    ];
+    const paths = ["/guides/virtual-soch-turmagini-sinab-korish", "/en/guides/does-not-exist-slug"];
     for (const path of paths) {
       const res = await request.get(path);
       expect(res.status(), path).toBe(404);

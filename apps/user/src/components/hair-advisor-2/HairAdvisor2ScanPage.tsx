@@ -120,7 +120,11 @@ export function HairAdvisor2ScanPage({ resultPath }: Props) {
       setHistory(rows);
     } catch (e) {
       const message = e instanceof Error ? e.message.toLowerCase() : "";
-      if (message.includes("401") || message.includes("unauthorized") || message.includes("kirish")) {
+      if (
+        message.includes("401") ||
+        message.includes("unauthorized") ||
+        message.includes("kirish")
+      ) {
         setHistoryError("unauthorized");
       } else {
         setHistoryError("load");
@@ -220,7 +224,10 @@ export function HairAdvisor2ScanPage({ resultPath }: Props) {
             visible={overlayVisible}
           />
           {lookingUp ? (
-            <div className="absolute inset-0 z-[3] flex flex-col items-center justify-center gap-3 bg-black/55" role="status">
+            <div
+              className="absolute inset-0 z-[3] flex flex-col items-center justify-center gap-3 bg-black/55"
+              role="status"
+            >
               <Loader2 className="size-9 animate-spin text-white" aria-hidden />
               <span className="text-sm font-semibold text-white">{statusText}</span>
               {detectedBarcode ? (
@@ -239,7 +246,10 @@ export function HairAdvisor2ScanPage({ resultPath }: Props) {
 
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/85 via-black/45 to-transparent pb-8 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <header className="flex items-center justify-between px-4">
-            <IconBtn label={t("hairAdvisor.back")} onClick={() => navigateBack(router, "/ai-style/care")}>
+            <IconBtn
+              label={t("hairAdvisor.back")}
+              onClick={() => navigateBack(router, "/ai-style/care")}
+            >
               <ChevronLeft className="size-6" />
             </IconBtn>
             <div className="text-center">
@@ -362,7 +372,11 @@ export function HairAdvisor2ScanPage({ resultPath }: Props) {
       </aside>
 
       {manualOpen ? (
-        <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal>
+        <div
+          className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 p-4 sm:items-center"
+          role="dialog"
+          aria-modal
+        >
           <div className="w-full max-w-md rounded-[20px] bg-white p-5 text-[#111]">
             <h3 className="text-lg font-bold">{t("scanner.enterCode")}</h3>
             <input
@@ -383,7 +397,11 @@ export function HairAdvisor2ScanPage({ resultPath }: Props) {
             >
               {t("scanner.lookingUp")}
             </button>
-            <button type="button" className="mt-2 w-full py-2 text-sm text-[#71717A]" onClick={() => setManualOpen(false)}>
+            <button
+              type="button"
+              className="mt-2 w-full py-2 text-sm text-[#71717A]"
+              onClick={() => setManualOpen(false)}
+            >
               {t("scanner.cancel")}
             </button>
           </div>
@@ -456,7 +474,11 @@ function PermissionBlock({ onEnable }: { onEnable: () => void }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 bg-[#0a0a0a] px-8 text-center">
       <p className="text-[17px] font-semibold">{t("hairAdvisor.cameraDenied")}</p>
-      <button type="button" onClick={onEnable} className="mt-2 rounded-2xl bg-white px-5 py-3 text-sm font-bold text-[#111]">
+      <button
+        type="button"
+        onClick={onEnable}
+        className="mt-2 rounded-2xl bg-white px-5 py-3 text-sm font-bold text-[#111]"
+      >
         {t("hairAdvisor.openBarcodeCamera")}
       </button>
     </div>
@@ -480,7 +502,11 @@ function HistoryModal({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center"
+      role="dialog"
+      aria-modal
+    >
       <div className="max-h-[70vh] w-full max-w-md overflow-y-auto rounded-t-[20px] bg-white p-5 text-[#111] sm:rounded-[20px]">
         <h3 className="text-lg font-bold">{t("scanner.history")}</h3>
         {loading ? (
@@ -520,7 +546,11 @@ function HistoryModal({
             ))}
           </ul>
         )}
-        <button type="button" className="mt-4 w-full rounded-xl border py-2 text-sm font-semibold" onClick={onClose}>
+        <button
+          type="button"
+          className="mt-4 w-full rounded-xl border py-2 text-sm font-semibold"
+          onClick={onClose}
+        >
           {t("scanner.cancel")}
         </button>
       </div>

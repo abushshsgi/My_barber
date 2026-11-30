@@ -130,26 +130,19 @@ export function CareWeatherPanel({
   const steps = recs.slice(5);
   const alert = shieldQ.data?.alerts?.[0];
   const doneCount = recs.filter((row) => done.has(row.id)).length;
-  const ctx = {
-    condition: conditionKey,
-    temp: current?.temperature_c ?? null,
-    humidity: current?.humidity_pct ?? null,
-    wind: current?.wind_kmh ?? null,
-  };
-  const summary = useMemo(
-    () => (current ? buildGoOutSummary(ctx) : ""),
-    [current, conditionKey, current?.temperature_c, current?.humidity_pct, current?.wind_kmh],
+  const ctx = useMemo(
+    () => ({
+      condition: conditionKey,
+      temp: current?.temperature_c ?? null,
+      humidity: current?.humidity_pct ?? null,
+      wind: current?.wind_kmh ?? null,
+    }),
+    [conditionKey, current?.temperature_c, current?.humidity_pct, current?.wind_kmh],
   );
+  const summary = useMemo(() => (current ? buildGoOutSummary(ctx) : ""), [ctx, current]);
   const kit = useMemo(
     () => buildGoOutKit({ ...ctx, uvIndex, myProducts }),
-    [
-      conditionKey,
-      current?.temperature_c,
-      current?.humidity_pct,
-      current?.wind_kmh,
-      uvIndex,
-      myProducts,
-    ],
+    [ctx, myProducts, uvIndex],
   );
 
   const toggle = (item: WeatherShieldRec) => {

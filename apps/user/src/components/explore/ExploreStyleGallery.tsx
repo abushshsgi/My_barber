@@ -114,11 +114,7 @@ export function ExploreStyleGallery({
           <img
             key={active?.url}
             src={active?.url}
-            alt={
-              primaryAlt && activeIndex === 0
-                ? primaryAlt
-                : `${title} — ${active?.label ?? ""}`
-            }
+            alt={primaryAlt && activeIndex === 0 ? primaryAlt : `${title} — ${active?.label ?? ""}`}
             width={768}
             height={1024}
             sizes={

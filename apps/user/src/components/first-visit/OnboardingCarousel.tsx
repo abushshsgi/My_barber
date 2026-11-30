@@ -14,12 +14,7 @@ type Props = {
   onSkip: () => void;
 };
 
-export function OnboardingCarousel({
-  activeMainSlide,
-  onContinue,
-  onComplete,
-  onSkip,
-}: Props) {
+export function OnboardingCarousel({ activeMainSlide, onContinue, onComplete, onSkip }: Props) {
   const reduced = useReducedMotion();
   const directionRef = useRef(1);
   const [slideDirection, setSlideDirection] = useState(1);

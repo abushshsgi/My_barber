@@ -2,9 +2,7 @@ export type CameraAccessReason = "ok" | "insecure" | "no-media-devices";
 
 export function supportsBarcodeDetector(): boolean {
   if (typeof window === "undefined") return false;
-  return Boolean(
-    (window as unknown as { BarcodeDetector?: unknown }).BarcodeDetector,
-  );
+  return Boolean((window as unknown as { BarcodeDetector?: unknown }).BarcodeDetector);
 }
 
 /** Camera / secure context only — not tied to BarcodeDetector. */
@@ -68,9 +66,7 @@ export async function openBarcodeVideoStream(): Promise<MediaStream> {
   const deviceId = await pickPreferredVideoDeviceId();
   const constraints: MediaStreamConstraints = {
     audio: false,
-    video: deviceId
-      ? { deviceId: { ideal: deviceId } }
-      : { facingMode: { ideal: "environment" } },
+    video: deviceId ? { deviceId: { ideal: deviceId } } : { facingMode: { ideal: "environment" } },
   };
   try {
     return await navigator.mediaDevices.getUserMedia(constraints);

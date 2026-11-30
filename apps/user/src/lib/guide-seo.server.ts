@@ -93,8 +93,7 @@ function buildGuideArticleSeo(
     : null;
   const canonicalPath = localizedPath(`/guides/${slug}`, locale);
   const canonical = `${SITE_ORIGIN}${canonicalPath}`;
-  const guidesLabel =
-    locale === "ru" ? "Руководства" : locale === "en" ? "Guides" : "Qo'llanmalar";
+  const guidesLabel = locale === "ru" ? "Руководства" : locale === "en" ? "Guides" : "Qo'llanmalar";
   const publishedLocales = (data.published_locales ?? []).filter(isLocale);
   const isDraftPreview = previewOn || Boolean(data.status && data.status !== "published");
   return {

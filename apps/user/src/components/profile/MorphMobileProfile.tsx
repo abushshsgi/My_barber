@@ -56,7 +56,11 @@ export function MorphMobileProfile() {
             {t("profile.settings", { defaultValue: "Sozlamalar" })}
           </p>
         </Link>
-        <Link to="/settings" aria-label={t("profile.settings")} className="text-[var(--morph-muted,#737373)]">
+        <Link
+          to="/settings"
+          aria-label={t("profile.settings")}
+          className="text-[var(--morph-muted,#737373)]"
+        >
           <ChevronRight className="size-4" />
         </Link>
       </div>
@@ -101,11 +105,20 @@ export function MorphMobileProfile() {
           icon={Images}
           label={t("morph.looks", { defaultValue: "Looklar" })}
         />
-        <Quick to="/ai-style/care" icon={Droplets} label={t("aiStylePage.home.tools.care", { defaultValue: "Uhod" })} />
+        <Quick
+          to="/ai-style/care"
+          icon={Droplets}
+          label={t("aiStylePage.home.tools.care", { defaultValue: "Uhod" })}
+        />
       </div>
 
       <div className="mt-4 overflow-hidden rounded-3xl border border-black/12 bg-[var(--morph-card,#fff)]">
-        <Row to="/settings" icon={Settings} title={t("profile.settings")} subtitle={t("profile.settingsSubtitle", { defaultValue: "Hisob, til, ko‘rinish" })} />
+        <Row
+          to="/settings"
+          icon={Settings}
+          title={t("profile.settings")}
+          subtitle={t("profile.settingsSubtitle", { defaultValue: "Hisob, til, ko‘rinish" })}
+        />
         <Row
           to="/notifications"
           icon={Bell}
@@ -122,8 +135,13 @@ export function MorphMobileProfile() {
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <h2 className="text-sm font-semibold">{t("profile.recentLooks", { defaultValue: "So‘nggi looklar" })}</h2>
-        <Link to="/ai-style/history" className="text-xs font-semibold text-[var(--morph-muted,#737373)]">
+        <h2 className="text-sm font-semibold">
+          {t("profile.recentLooks", { defaultValue: "So‘nggi looklar" })}
+        </h2>
+        <Link
+          to="/ai-style/history"
+          className="text-xs font-semibold text-[var(--morph-muted,#737373)]"
+        >
           {t("profile.all", { defaultValue: "Hammasi" })}
         </Link>
       </div>
@@ -197,7 +215,15 @@ function UsageRing({ pct }: { pct: number }) {
   const dash = (pct / 100) * c;
   return (
     <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden>
-      <circle cx="32" cy="32" r={r} fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="6" />
+      <circle
+        cx="32"
+        cy="32"
+        r={r}
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.12"
+        strokeWidth="6"
+      />
       <circle
         cx="32"
         cy="32"
@@ -231,7 +257,9 @@ function Quick({
       className="relative flex h-full min-h-[4.75rem] min-w-0 items-center justify-center rounded-2xl border border-black/12 bg-[var(--morph-card,#fff)] px-1.5 text-center"
     >
       <Icon className="size-6 -translate-y-1.5" strokeWidth={1.5} />
-      <span className="absolute inset-x-1 bottom-1.5 text-[11px] font-semibold leading-tight">{label}</span>
+      <span className="absolute inset-x-1 bottom-1.5 text-[11px] font-semibold leading-tight">
+        {label}
+      </span>
     </Link>
   );
 }
@@ -263,7 +291,9 @@ function Row({
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold">{title}</span>
         {subtitle ? (
-          <span className="block truncate text-xs text-[var(--morph-muted,#737373)]">{subtitle}</span>
+          <span className="block truncate text-xs text-[var(--morph-muted,#737373)]">
+            {subtitle}
+          </span>
         ) : null}
       </span>
       {badge ? (

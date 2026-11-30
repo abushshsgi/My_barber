@@ -82,7 +82,8 @@ export function HairConditionAsk({ lead, onDone }: Props) {
         defaultValue: "Sochingiz qanday his qilinadi?",
       }),
       sub: t("aiStylePage.care.onboarding.step1Sub", {
-        defaultValue: "AI sizga shaxsiy parvarish rejasi tuzadi — ildiz va uchlarni hisobga olamiz.",
+        defaultValue:
+          "AI sizga shaxsiy parvarish rejasi tuzadi — ildiz va uchlarni hisobga olamiz.",
       }),
       options: CONDITIONS,
       value: condition,
@@ -94,7 +95,8 @@ export function HairConditionAsk({ lead, onDone }: Props) {
         defaultValue: "Soch teksturasi qanday?",
       }),
       sub: t("aiStylePage.care.onboarding.step2Sub", {
-        defaultValue: "To‘g‘ri, to‘lqinsimon yoki jingalak — styling va mahsulot tanloviga ta’sir qiladi.",
+        defaultValue:
+          "To‘g‘ri, to‘lqinsimon yoki jingalak — styling va mahsulot tanloviga ta’sir qiladi.",
       }),
       options: TEXTURES,
       value: texture,
@@ -137,7 +139,11 @@ export function HairConditionAsk({ lead, onDone }: Props) {
         texture,
         color_status: colorStatus,
         scalp:
-          condition === "oily" ? "oily" : condition === "dry" || condition === "damaged" ? "dry" : "normal",
+          condition === "oily"
+            ? "oily"
+            : condition === "dry" || condition === "damaged"
+              ? "dry"
+              : "normal",
       });
       if (!saved.complete) {
         setError("Soch tahlili saqlanmadi. Qayta urinib ko‘ring.");
@@ -163,8 +169,12 @@ export function HairConditionAsk({ lead, onDone }: Props) {
           <p className="text-[12px] font-medium text-[var(--morph-muted,#737373)]">
             {step + 1} / {steps.length}
           </p>
-          <h2 className="mt-2 text-[22px] font-semibold leading-7 tracking-tight">{current.title}</h2>
-          <p className="mt-1.5 text-[14px] leading-5 text-[var(--morph-muted,#737373)]">{current.sub}</p>
+          <h2 className="mt-2 text-[22px] font-semibold leading-7 tracking-tight">
+            {current.title}
+          </h2>
+          <p className="mt-1.5 text-[14px] leading-5 text-[var(--morph-muted,#737373)]">
+            {current.sub}
+          </p>
           <div className="mt-4 flex flex-col gap-2.5">
             {current.options.map((id) => {
               const on = current.value === id;

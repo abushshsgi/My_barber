@@ -86,9 +86,7 @@ function keepMessage(message: ChatMsg) {
 }
 
 function persistable(messages: ChatMsg[]): ChatMsg[] {
-  return messages
-    .filter(keepMessage)
-    .map(({ streaming: _ignored, ...rest }) => rest);
+  return messages.filter(keepMessage).map(({ streaming: _ignored, ...rest }) => rest);
 }
 
 function titleFromMessages(messages: ChatMsg[], fallback: string) {
@@ -137,7 +135,9 @@ function loadLocalThreads(fallbackTitle: string): ChatThread[] {
       const parsed = JSON.parse(raw) as ChatThread[];
       if (Array.isArray(parsed)) {
         return parsed.flatMap((thread) => {
-          const messages = Array.isArray(thread.messages) ? thread.messages.filter(keepMessage) : [];
+          const messages = Array.isArray(thread.messages)
+            ? thread.messages.filter(keepMessage)
+            : [];
           if (!thread?.id || !messages.length) return [];
           return [
             {
@@ -226,7 +226,12 @@ function mergeThreads(local: ChatThread[], remote: ChatThread[]) {
     .slice(0, MAX_THREADS);
 }
 
-function upsertThread(threads: ChatThread[], id: string, messages: ChatMsg[], fallbackTitle: string) {
+function upsertThread(
+  threads: ChatThread[],
+  id: string,
+  messages: ChatMsg[],
+  fallbackTitle: string,
+) {
   const cleaned = messages.filter(keepMessage).slice(-80);
   const rest = threads.filter((thread) => thread.id !== id);
   if (!id || !cleaned.length) return rest;
@@ -448,14 +453,16 @@ export function MorphAiChatPage() {
       const userMsg: ChatMsg = { id: newId(), role: "user", content: trimmed };
       const history = prefs.privacyLocalOnly
         ? []
-        : persistable(messagesRef.current).slice(-24).map((m) => {
-            const styles = historyStyleRefs(m);
-            return {
-              role: m.role,
-              content: m.content,
-              ...(styles.length ? { hairstyles: styles } : {}),
-            };
-          });
+        : persistable(messagesRef.current)
+            .slice(-24)
+            .map((m) => {
+              const styles = historyStyleRefs(m);
+              return {
+                role: m.role,
+                content: m.content,
+                ...(styles.length ? { hairstyles: styles } : {}),
+              };
+            });
       const persist = shouldPersistChatToServer(prefs);
 
       const assistantMsg: ChatMsg = {
@@ -509,9 +516,7 @@ export function MorphAiChatPage() {
               : {}),
           },
         };
-        let limits: MorphChatLimits;
         let hairstyles: ChatHairstyleCard[] | undefined;
-        let blocks: ChatContentBlock[] | undefined;
         const liveBlocks: ChatContentBlock[] = [];
         const pace = !raw;
         stickToBottom.current = true;
@@ -535,7 +540,7 @@ export function MorphAiChatPage() {
               )
             : await sendMorphChatMessage(payload);
 
-        blocks = res.blocks?.length ? res.blocks : liveBlocks.length ? liveBlocks : undefined;
+        const blocks = res.blocks?.length ? res.blocks : liveBlocks.length ? liveBlocks : undefined;
         hairstyles = res.hairstyles?.length ? res.hairstyles : cardsFromBlocks(blocks);
 
         let finalText = res.reply || "";
@@ -574,7 +579,7 @@ export function MorphAiChatPage() {
         paint(
           persistable(messagesRef.current.map((m) => (m.id === assistantMsg.id ? doneMsg : m))),
         );
-        limits = res.limits;
+        const limits = res.limits;
         applyLimits(limits);
         gate.invalidateUsage();
         return finalText;
@@ -614,17 +619,20 @@ export function MorphAiChatPage() {
     [applyLimits, gate, hairQ.data, input, navigate, sending, t],
   );
 
-  const openThread = useCallback((id: string) => {
-    const found = threads.find((thread) => thread.id === id);
-    if (!found) return;
-    activeThreadIdRef.current = id;
-    setActiveThreadId(id);
-    setMessages(found.messages);
-    setHistoryOpen(false);
-    setChatOpen(true);
-    setHairDraft(null);
-    stickToBottom.current = true;
-  }, [threads]);
+  const openThread = useCallback(
+    (id: string) => {
+      const found = threads.find((thread) => thread.id === id);
+      if (!found) return;
+      activeThreadIdRef.current = id;
+      setActiveThreadId(id);
+      setMessages(found.messages);
+      setHistoryOpen(false);
+      setChatOpen(true);
+      setHairDraft(null);
+      stickToBottom.current = true;
+    },
+    [threads],
+  );
 
   const startNewChat = useCallback(() => {
     const id = newId();
@@ -693,186 +701,186 @@ export function MorphAiChatPage() {
 
   return (
     <>
-    {mobileChat}
-    <div className="hidden" aria-hidden>
-      <header className="flex items-center gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
-        <button
-          type="button"
-          onClick={() => navigateBack(router, "/ai-style")}
-          className="hidden size-10 cursor-pointer place-items-center rounded-full bg-[var(--morph-card,#F0F0F0)] transition-transform active:scale-95 lg:grid"
-          aria-label={t("common.back")}
-        >
-          <ChevronLeft className="size-5" strokeWidth={2.25} />
-        </button>
-        <div className="min-w-0 flex-1 text-center">
-          <p className="truncate text-[11px] font-semibold tracking-[0.2em]">
-            {t("aiStylePage.chat.title")}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setHistoryOpen(true)}
-          className="grid size-10 cursor-pointer place-items-center rounded-full bg-[#F0F0F0] active:scale-95 transition-transform"
-          aria-label={t("aiStylePage.chat.history")}
-        >
-          <Menu className="size-[18px]" strokeWidth={2} />
-        </button>
-        <button
-          type="button"
-          onClick={() => setSettingsOpen(true)}
-          className="grid size-10 cursor-pointer place-items-center rounded-full bg-[#F0F0F0]"
-          aria-label={t("aiStylePage.chat.settings")}
-        >
-          <Settings2 className="size-[18px]" strokeWidth={2} />
-        </button>
-      </header>
-
-      {loggedIn && (hairQ.isLoading || hairQ.isPending) ? (
-        <div className="grid flex-1 place-items-center">
-          <Loader2 className="size-6 animate-spin text-[#111111]/40" />
-        </div>
-      ) : (
-        <>
-          {limitWarning ? (
-            <div className="mx-4 mb-2 flex items-start gap-2 rounded-2xl bg-amber-100 px-3 py-2.5 text-sm text-amber-800">
-              <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-              <p className="min-w-0 flex-1 leading-relaxed">{limitWarning}</p>
-              <button
-                type="button"
-                className="cursor-pointer text-xs text-[#111111]/60"
-                onClick={() => setLimitWarning(null)}
-              >
-                {t("common.close")}
-              </button>
-            </div>
-          ) : null}
-
-          <div
-            ref={listRef}
-            className="min-h-0 flex-1 overflow-y-auto px-4 pb-4"
-            onScroll={(event) => {
-              const el = event.currentTarget;
-              stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
-            }}
+      {mobileChat}
+      <div className="hidden" aria-hidden>
+        <header className="flex items-center gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+          <button
+            type="button"
+            onClick={() => navigateBack(router, "/ai-style")}
+            className="hidden size-10 cursor-pointer place-items-center rounded-full bg-[var(--morph-card,#F0F0F0)] transition-transform active:scale-95 lg:grid"
+            aria-label={t("common.back")}
           >
-            {messages.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center text-center">
-                <span className="grid size-11 place-items-center rounded-2xl bg-[#F0F0F0] ring-1 ring-black/10">
-                  <Sparkles className="size-5 text-[#111111]/80" strokeWidth={1.75} />
-                </span>
-                <h1 className="mt-4 text-[1.05rem] font-semibold tracking-tight">
-                  {t("aiStylePage.chat.welcomeTitle")}
-                </h1>
-                <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-[#111111]/50">
-                  {t("aiStylePage.chat.welcomeBody")}
-                </p>
-              </div>
-            ) : (
-              <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 pt-2">
-                {messages.map((msg) => {
-                  const rendered =
-                    msg.role === "assistant"
-                      ? visualBlocks(msg.content, msg.blocks, msg.hairstyles)
-                      : [];
-                  return (
-                  <div
-                    key={msg.id}
-                    className={cn(
-                      "rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed",
-                      msg.role === "user"
-                        ? "ml-auto max-w-[85%] bg-white text-black"
-                        : "mr-auto max-w-full bg-white text-[#111111] dark:bg-[#1C1C1C] dark:text-white",
-                    )}
-                  >
-                    {rendered.length ? (
-                      <ChatContentBlocks blocks={rendered} />
-                    ) : (
-                      msg.content || (msg.streaming && !msg.content ? "…" : "")
-                    )}
-                  </div>
-                  );
-                })}
-              </div>
-            )}
+            <ChevronLeft className="size-5" strokeWidth={2.25} />
+          </button>
+          <div className="min-w-0 flex-1 text-center">
+            <p className="truncate text-[11px] font-semibold tracking-[0.2em]">
+              {t("aiStylePage.chat.title")}
+            </p>
           </div>
-
-          {chatLocked ? (
-            <button
-              type="button"
-              onClick={() => void gate.openFromApiLimit("chat")}
-              className="mx-4 mb-2 flex items-start gap-2 rounded-2xl bg-white px-3 py-2.5 text-left text-sm text-[#111111]/80 ring-1 ring-black/10"
-            >
-              <Lock className="mt-0.5 size-4 shrink-0" strokeWidth={2} />
-              <span className="min-w-0 flex-1 leading-relaxed">
-                {t("aiStylePage.chat.tokenEmpty")}
-              </span>
-              <span className="shrink-0 text-xs font-semibold text-[#111111]">
-                {t("aiStylePage.chat.tokenEmptyCta")}
-              </span>
-            </button>
-          ) : null}
-
-          <form
-            className="mx-auto flex w-full max-w-2xl items-end gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (chatLocked) {
-                void gate.openFromApiLimit("chat");
-                return;
-              }
-              void send();
-            }}
+          <button
+            type="button"
+            onClick={() => setHistoryOpen(true)}
+            className="grid size-10 cursor-pointer place-items-center rounded-full bg-[#F0F0F0] active:scale-95 transition-transform"
+            aria-label={t("aiStylePage.chat.history")}
           >
-            <textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  if (chatLocked) {
-                    void gate.openFromApiLimit("chat");
-                    return;
-                  }
-                  void send();
-                }
+            <Menu className="size-[18px]" strokeWidth={2} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="grid size-10 cursor-pointer place-items-center rounded-full bg-[#F0F0F0]"
+            aria-label={t("aiStylePage.chat.settings")}
+          >
+            <Settings2 className="size-[18px]" strokeWidth={2} />
+          </button>
+        </header>
+
+        {loggedIn && (hairQ.isLoading || hairQ.isPending) ? (
+          <div className="grid flex-1 place-items-center">
+            <Loader2 className="size-6 animate-spin text-[#111111]/40" />
+          </div>
+        ) : (
+          <>
+            {limitWarning ? (
+              <div className="mx-4 mb-2 flex items-start gap-2 rounded-2xl bg-amber-100 px-3 py-2.5 text-sm text-amber-800">
+                <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+                <p className="min-w-0 flex-1 leading-relaxed">{limitWarning}</p>
+                <button
+                  type="button"
+                  className="cursor-pointer text-xs text-[#111111]/60"
+                  onClick={() => setLimitWarning(null)}
+                >
+                  {t("common.close")}
+                </button>
+              </div>
+            ) : null}
+
+            <div
+              ref={listRef}
+              className="min-h-0 flex-1 overflow-y-auto px-4 pb-4"
+              onScroll={(event) => {
+                const el = event.currentTarget;
+                stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
               }}
-              rows={1}
-              disabled={sending || chatLocked}
-              placeholder={
-                chatLocked
-                  ? t("aiStylePage.chat.tokenEmptyShort")
-                  : t("aiStylePage.chat.placeholder")
-              }
-              className="max-h-24 min-h-10 flex-1 resize-none rounded-2xl bg-white px-4 py-2 text-[13px] text-[#111111] outline-none ring-1 ring-black/10 placeholder:text-[#111111]/35 disabled:opacity-50"
-            />
-            {input.trim() ? (
-              <button
-                type="submit"
-                disabled={sending || !input.trim() || chatLocked}
-                className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-2xl bg-white text-black disabled:opacity-40"
-                aria-label={t("aiStylePage.chat.send")}
-              >
-                {sending ? (
-                  <Loader2 className="size-5 animate-spin" />
-                ) : (
-                  <Send className="size-5" strokeWidth={2} />
-                )}
-              </button>
-            ) : (
+            >
+              {messages.length === 0 ? (
+                <div className="flex h-full flex-col items-center justify-center text-center">
+                  <span className="grid size-11 place-items-center rounded-2xl bg-[#F0F0F0] ring-1 ring-black/10">
+                    <Sparkles className="size-5 text-[#111111]/80" strokeWidth={1.75} />
+                  </span>
+                  <h1 className="mt-4 text-[1.05rem] font-semibold tracking-tight">
+                    {t("aiStylePage.chat.welcomeTitle")}
+                  </h1>
+                  <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-[#111111]/50">
+                    {t("aiStylePage.chat.welcomeBody")}
+                  </p>
+                </div>
+              ) : (
+                <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 pt-2">
+                  {messages.map((msg) => {
+                    const rendered =
+                      msg.role === "assistant"
+                        ? visualBlocks(msg.content, msg.blocks, msg.hairstyles)
+                        : [];
+                    return (
+                      <div
+                        key={msg.id}
+                        className={cn(
+                          "rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed",
+                          msg.role === "user"
+                            ? "ml-auto max-w-[85%] bg-white text-black"
+                            : "mr-auto max-w-full bg-white text-[#111111] dark:bg-[#1C1C1C] dark:text-white",
+                        )}
+                      >
+                        {rendered.length ? (
+                          <ChatContentBlocks blocks={rendered} />
+                        ) : (
+                          msg.content || (msg.streaming && !msg.content ? "…" : "")
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {chatLocked ? (
               <button
                 type="button"
-                disabled
-                className="grid size-10 shrink-0 cursor-not-allowed place-items-center rounded-2xl bg-black/5 text-[#111111]/30"
-                aria-label={t("common.soon", { defaultValue: "Tez orada" })}
-                title={t("common.soon", { defaultValue: "Tez orada" })}
+                onClick={() => void gate.openFromApiLimit("chat")}
+                className="mx-4 mb-2 flex items-start gap-2 rounded-2xl bg-white px-3 py-2.5 text-left text-sm text-[#111111]/80 ring-1 ring-black/10"
               >
-                <Mic className="size-4" strokeWidth={2.25} />
+                <Lock className="mt-0.5 size-4 shrink-0" strokeWidth={2} />
+                <span className="min-w-0 flex-1 leading-relaxed">
+                  {t("aiStylePage.chat.tokenEmpty")}
+                </span>
+                <span className="shrink-0 text-xs font-semibold text-[#111111]">
+                  {t("aiStylePage.chat.tokenEmptyCta")}
+                </span>
               </button>
-            )}
-          </form>
-        </>
-      )}
-    </div>
+            ) : null}
+
+            <form
+              className="mx-auto flex w-full max-w-2xl items-end gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (chatLocked) {
+                  void gate.openFromApiLimit("chat");
+                  return;
+                }
+                void send();
+              }}
+            >
+              <textarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    if (chatLocked) {
+                      void gate.openFromApiLimit("chat");
+                      return;
+                    }
+                    void send();
+                  }
+                }}
+                rows={1}
+                disabled={sending || chatLocked}
+                placeholder={
+                  chatLocked
+                    ? t("aiStylePage.chat.tokenEmptyShort")
+                    : t("aiStylePage.chat.placeholder")
+                }
+                className="max-h-24 min-h-10 flex-1 resize-none rounded-2xl bg-white px-4 py-2 text-[13px] text-[#111111] outline-none ring-1 ring-black/10 placeholder:text-[#111111]/35 disabled:opacity-50"
+              />
+              {input.trim() ? (
+                <button
+                  type="submit"
+                  disabled={sending || !input.trim() || chatLocked}
+                  className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-2xl bg-white text-black disabled:opacity-40"
+                  aria-label={t("aiStylePage.chat.send")}
+                >
+                  {sending ? (
+                    <Loader2 className="size-5 animate-spin" />
+                  ) : (
+                    <Send className="size-5" strokeWidth={2} />
+                  )}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="grid size-10 shrink-0 cursor-not-allowed place-items-center rounded-2xl bg-black/5 text-[#111111]/30"
+                  aria-label={t("common.soon", { defaultValue: "Tez orada" })}
+                  title={t("common.soon", { defaultValue: "Tez orada" })}
+                >
+                  <Mic className="size-4" strokeWidth={2.25} />
+                </button>
+              )}
+            </form>
+          </>
+        )}
+      </div>
 
       {historyOpen ? (
         <div className="fixed inset-0 z-50 flex">
@@ -911,8 +919,8 @@ export function MorphAiChatPage() {
                 threads.map((thread) => {
                   const thumb = firstStyleImage(thread);
                   const preview =
-                    [...thread.messages].reverse().find((message) => message.content.trim())?.content ||
-                    thread.title;
+                    [...thread.messages].reverse().find((message) => message.content.trim())
+                      ?.content || thread.title;
                   return (
                     <button
                       key={thread.id}
@@ -920,7 +928,9 @@ export function MorphAiChatPage() {
                       onClick={() => openThread(thread.id)}
                       className={cn(
                         "mb-1 flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left",
-                        thread.id === activeThreadId ? "bg-white ring-1 ring-black/10" : "hover:bg-white",
+                        thread.id === activeThreadId
+                          ? "bg-white ring-1 ring-black/10"
+                          : "hover:bg-white",
                       )}
                     >
                       {thumb ? (
@@ -935,7 +945,9 @@ export function MorphAiChatPage() {
                         </span>
                       )}
                       <span className="min-w-0">
-                        <span className="block truncate text-[13px] font-semibold">{thread.title}</span>
+                        <span className="block truncate text-[13px] font-semibold">
+                          {thread.title}
+                        </span>
                         <span className="mt-0.5 block truncate text-[11px] text-[#111111]/45">
                           {preview}
                         </span>
@@ -1068,7 +1080,6 @@ export function MorphAiChatPage() {
         kind={gate.kind}
         me={gate.me}
       />
-
     </>
   );
 }

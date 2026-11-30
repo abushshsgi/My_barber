@@ -247,9 +247,7 @@ export async function checkoutSubscription(payload: {
   });
 }
 
-export async function checkoutFlashTryon(payload: {
-  return_url?: string;
-}): Promise<{
+export async function checkoutFlashTryon(payload: { return_url?: string }): Promise<{
   ok?: boolean;
   checkout_url?: string | null;
   order_id?: string;

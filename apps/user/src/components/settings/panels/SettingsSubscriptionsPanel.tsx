@@ -3,7 +3,10 @@ import { ArrowRight, CheckCircle2, Loader2, ShieldCheck, X, XCircle } from "luci
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { markPaymeAwaitReturn, storePaymeOrder } from "@/components/subscriptions/PaymeCheckoutStatus";
+import {
+  markPaymeAwaitReturn,
+  storePaymeOrder,
+} from "@/components/subscriptions/PaymeCheckoutStatus";
 import {
   useSubscriptionCancel,
   useSubscriptionCheckout,
@@ -43,8 +46,10 @@ function formatDate(iso: string | null | undefined, lang: string) {
 }
 
 function tagline(code: string, t: (key: string, opts?: { defaultValue?: string }) => string) {
-  if (code === "plus") return t("morph.paywall.taglinePlus", { defaultValue: "Parvarish va Tarkib ochiladi" });
-  if (code === "pro") return t("morph.paywall.taglinePro", { defaultValue: "100 try-on va eng yuqori limitlar" });
+  if (code === "plus")
+    return t("morph.paywall.taglinePlus", { defaultValue: "Parvarish va Tarkib ochiladi" });
+  if (code === "pro")
+    return t("morph.paywall.taglinePro", { defaultValue: "100 try-on va eng yuqori limitlar" });
   return t("morph.paywall.taglineStarter", { defaultValue: "Faqat try-on va chat" });
 }
 
@@ -60,7 +65,10 @@ function RemainRow({ label, used, limit }: { label: string; used: number; limit:
         <span>{t("profile.leftCount", { count: left, defaultValue: "{{count}} qoldi" })}</span>
       </div>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/10">
-        <div className="h-full rounded-full bg-[var(--morph-fg,#111)]" style={{ width: `${Math.round(ratio * 100)}%` }} />
+        <div
+          className="h-full rounded-full bg-[var(--morph-fg,#111)]"
+          style={{ width: `${Math.round(ratio * 100)}%` }}
+        />
       </div>
     </div>
   );
@@ -83,9 +91,10 @@ export function SettingsSubscriptionsPanel() {
   const [cancelView, setCancelView] = useState(false);
   const me = meQ.data;
   const sub = me?.subscription;
-  const activeCode = me?.has_active ? sub?.plan_code ?? null : null;
+  const activeCode = me?.has_active ? (sub?.plan_code ?? null) : null;
   const isCancelled = Boolean(
-    me?.has_active && (me.status === "cancelled" || sub?.status === "cancelled" || sub?.cancelled_at),
+    me?.has_active &&
+    (me.status === "cancelled" || sub?.status === "cancelled" || sub?.cancelled_at),
   );
   const canCancel = Boolean(me?.can_cancel ?? sub?.can_cancel);
   const usage = me?.usage;
@@ -100,7 +109,8 @@ export function SettingsSubscriptionsPanel() {
   const upgradeChoices = useMemo(() => {
     if (!me?.has_active) return shopPlans;
     return shopPlans.filter(
-      (plan) => (plan.code === "plus" || plan.code === "pro") && isPlanUpgrade(plan.code, activeCode),
+      (plan) =>
+        (plan.code === "plus" || plan.code === "pro") && isPlanUpgrade(plan.code, activeCode),
     );
   }, [shopPlans, me?.has_active, activeCode]);
 
@@ -121,8 +131,8 @@ export function SettingsSubscriptionsPanel() {
   const selected =
     upgradeChoices.find((plan) => plan.code === picked) ??
     (me?.has_active
-      ? upgradeChoices.find((plan) => plan.code === focusPlan) ??
-        upgradeChoices.find((plan) => plan.code === nextCode)
+      ? (upgradeChoices.find((plan) => plan.code === focusPlan) ??
+        upgradeChoices.find((plan) => plan.code === nextCode))
       : upgradeChoices.find((plan) => plan.code === "starter")) ??
     upgradeChoices[0] ??
     null;
@@ -155,11 +165,16 @@ export function SettingsSubscriptionsPanel() {
         return_url: `${origin}/subscriptions/payme`,
       });
       const timeout = new Promise<never>((_, reject) => {
-        window.setTimeout(() => reject(new Error(t("subscriptions.genericError", { defaultValue: "Xatolik" }))), 25_000);
+        window.setTimeout(
+          () => reject(new Error(t("subscriptions.genericError", { defaultValue: "Xatolik" }))),
+          25_000,
+        );
       });
       const res = await Promise.race([checkoutPromise, timeout]);
       if (!res.checkout_url || !res.order_id) {
-        toast.error(res.message || t("subscriptions.checkoutFailed", { defaultValue: "To‘lov ochilmadi" }));
+        toast.error(
+          res.message || t("subscriptions.checkoutFailed", { defaultValue: "To‘lov ochilmadi" }),
+        );
         return;
       }
       storePaymeOrder(res.order_id);
@@ -168,8 +183,15 @@ export function SettingsSubscriptionsPanel() {
       trackEvent("checkout_redirect_attempted", { order_id: res.order_id, plan_code: planCode });
       window.location.assign(res.checkout_url);
     } catch (error) {
-      const raw = error instanceof Error ? error.message : t("subscriptions.genericError", { defaultValue: "Xatolik" });
-      toast.error(/401|credentials|Authentication/i.test(raw) ? t("profile.paymeLogin", { defaultValue: "To‘lov uchun kiring" }) : raw);
+      const raw =
+        error instanceof Error
+          ? error.message
+          : t("subscriptions.genericError", { defaultValue: "Xatolik" });
+      toast.error(
+        /401|credentials|Authentication/i.test(raw)
+          ? t("profile.paymeLogin", { defaultValue: "To‘lov uchun kiring" })
+          : raw,
+      );
     } finally {
       setBusyCode(null);
     }
@@ -188,9 +210,17 @@ export function SettingsSubscriptionsPanel() {
           if (!canCancel) return;
           try {
             await cancelSub.mutateAsync();
-            toast.success(t("profile.cancelOk", { defaultValue: "Obuna bekor qilindi. Premium muddati tugaguncha ishlaydi." }));
+            toast.success(
+              t("profile.cancelOk", {
+                defaultValue: "Obuna bekor qilindi. Premium muddati tugaguncha ishlaydi.",
+              }),
+            );
           } catch (error) {
-            toast.error(error instanceof Error ? error.message : t("profile.cancelFail", { defaultValue: "Bekor qilib bo‘lmadi" }));
+            toast.error(
+              error instanceof Error
+                ? error.message
+                : t("profile.cancelFail", { defaultValue: "Bekor qilib bo‘lmadi" }),
+            );
           }
         }}
       />
@@ -205,14 +235,20 @@ export function SettingsSubscriptionsPanel() {
             {t("profile.subCurrent", { defaultValue: "Joriy obuna" })}
           </p>
           {canCancel ? (
-            <button type="button" onClick={() => setCancelView(true)} className="text-sm font-bold text-[var(--morph-muted,#737373)]">
+            <button
+              type="button"
+              onClick={() => setCancelView(true)}
+              className="text-sm font-bold text-[var(--morph-muted,#737373)]"
+            >
               {t("profile.cancelCta", { defaultValue: "Obunani bekor qilish" })}
             </button>
           ) : (
             <p className="text-sm font-bold">
               {me?.has_active
                 ? isCancelled
-                  ? t("profile.subCancelledActive", { defaultValue: "Bekor qilingan — Premium hali faol" })
+                  ? t("profile.subCancelledActive", {
+                      defaultValue: "Bekor qilingan — Premium hali faol",
+                    })
                   : t("profile.subActive", { defaultValue: "Faol" })
                 : t("subscriptions.free", { defaultValue: "Free" })}
             </p>
@@ -246,8 +282,17 @@ export function SettingsSubscriptionsPanel() {
       </section>
 
       {plansQ.isError ? (
-        <button type="button" onClick={() => { void meQ.refetch(); void plansQ.refetch(); }} className="rounded-xl bg-black/5 px-3 py-3 text-left text-sm text-[var(--morph-muted,#737373)]">
-          {t("profile.plansLoadFail", { defaultValue: "Tariflar yuklanmadi. Qayta urinib ko‘ring." })}
+        <button
+          type="button"
+          onClick={() => {
+            void meQ.refetch();
+            void plansQ.refetch();
+          }}
+          className="rounded-xl bg-black/5 px-3 py-3 text-left text-sm text-[var(--morph-muted,#737373)]"
+        >
+          {t("profile.plansLoadFail", {
+            defaultValue: "Tariflar yuklanmadi. Qayta urinib ko‘ring.",
+          })}
         </button>
       ) : null}
 
@@ -264,7 +309,9 @@ export function SettingsSubscriptionsPanel() {
                     onClick={() => setPicked(plan.code)}
                     className={cn(
                       "h-9 flex-1 rounded-full text-base font-semibold",
-                      on ? "bg-[var(--morph-fg,#111)] font-extrabold text-[var(--morph-bg,#fff)]" : "text-[var(--morph-muted,#737373)]",
+                      on
+                        ? "bg-[var(--morph-fg,#111)] font-extrabold text-[var(--morph-bg,#fff)]"
+                        : "text-[var(--morph-muted,#737373)]",
                     )}
                   >
                     {pickPlanName(plan, lang)}
@@ -281,7 +328,11 @@ export function SettingsSubscriptionsPanel() {
             disabled={isCancelled || busyCode === selected.code}
             onClick={() => {
               trackEvent("subscription_plan_selected", { plan_code: selected.code });
-              trackEvent("premium_offer_viewed", { plan_code: selected.code }, { dedupeKey: selected.code });
+              trackEvent(
+                "premium_offer_viewed",
+                { plan_code: selected.code },
+                { dedupeKey: selected.code },
+              );
               setPendingCode(selected.code);
             }}
             className="mt-auto flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--morph-fg,#111)] text-base font-extrabold text-[var(--morph-bg,#fff)] disabled:opacity-45"
@@ -337,7 +388,8 @@ function Offer({ plan, lang }: { plan: SubscriptionPlan; lang: string }) {
           {plan.price_uzs.toLocaleString(moneyLocale(lang))}
         </span>
         <span className="text-[15px] font-semibold text-[var(--morph-muted,#737373)]">
-          {t("morph.paywall.currencyShort", { defaultValue: "so‘m" })} / {t("morph.paywall.monthShort", { defaultValue: "oy" })}
+          {t("morph.paywall.currencyShort", { defaultValue: "so‘m" })} /{" "}
+          {t("morph.paywall.monthShort", { defaultValue: "oy" })}
         </span>
       </p>
       <div className="my-2 h-px bg-black/10" />
@@ -354,7 +406,12 @@ function Offer({ plan, lang }: { plan: SubscriptionPlan; lang: string }) {
               ) : (
                 <XCircle className="size-4 shrink-0 text-[var(--morph-muted,#737373)]" />
               )}
-              <span className={cn("truncate text-[15px] font-medium", !included && "text-[var(--morph-muted,#737373)]")}>
+              <span
+                className={cn(
+                  "truncate text-[15px] font-medium",
+                  !included && "text-[var(--morph-muted,#737373)]",
+                )}
+              >
                 {pickFeatureLabel(feature, lang)}
               </span>
             </li>
@@ -365,11 +422,21 @@ function Offer({ plan, lang }: { plan: SubscriptionPlan; lang: string }) {
   );
 }
 
-function PaySheet({ busy, onClose, onPay }: { busy: boolean; onClose: () => void; onPay: () => void }) {
+function PaySheet({
+  busy,
+  onClose,
+  onPay,
+}: {
+  busy: boolean;
+  onClose: () => void;
+  onPay: () => void;
+}) {
   const { t } = useTranslation();
   const steps = [
     t("morph.paywall.payStep1", { defaultValue: "Karta raqami va amal qilish muddatini kiriting" }),
-    t("morph.paywall.payStep2", { defaultValue: "SMS-kod bilan tasdiqlang — u karta ulangan raqamga keladi" }),
+    t("morph.paywall.payStep2", {
+      defaultValue: "SMS-kod bilan tasdiqlang — u karta ulangan raqamga keladi",
+    }),
     t("morph.paywall.payStep3", { defaultValue: "Ilovaga qayting va Premium oling" }),
   ];
   return (
@@ -380,17 +447,34 @@ function PaySheet({ busy, onClose, onPay }: { busy: boolean; onClose: () => void
       >
         <div className="mb-3 flex items-center justify-between">
           <span className="mx-auto h-1 w-10 rounded-full bg-black/15" />
-          <button type="button" onClick={onClose} aria-label={t("common.close", { defaultValue: "Yopish" })} className="grid size-8 place-items-center rounded-full bg-black/5">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("common.close", { defaultValue: "Yopish" })}
+            className="grid size-8 place-items-center rounded-full bg-black/5"
+          >
             <X className="size-4" />
           </button>
         </div>
-        <p className="text-lg font-extrabold">{t("morph.paywall.paySheetTitle", { defaultValue: "Uzcard yoki Humo kartasi bilan to‘lov" })}</p>
+        <p className="text-lg font-extrabold">
+          {t("morph.paywall.paySheetTitle", {
+            defaultValue: "Uzcard yoki Humo kartasi bilan to‘lov",
+          })}
+        </p>
         <p className="mt-1 text-sm text-[var(--morph-muted,#737373)]">
-          {t("morph.paywall.paySheetLead", { defaultValue: "Hozir xavfsiz Payme sahifasi ochiladi. O‘zbekistondagi istalgan bank kartasi — Uzcard yoki Humo — mos keladi." })}
+          {t("morph.paywall.paySheetLead", {
+            defaultValue:
+              "Hozir xavfsiz Payme sahifasi ochiladi. O‘zbekistondagi istalgan bank kartasi — Uzcard yoki Humo — mos keladi.",
+          })}
         </p>
         <div className="mt-3 flex gap-2">
           {["HUMO", "UZCARD", "VISA"].map((brand) => (
-            <span key={brand} className="rounded-lg bg-[#111] px-2 py-1 text-[11px] font-extrabold text-white">{brand}</span>
+            <span
+              key={brand}
+              className="rounded-lg bg-[#111] px-2 py-1 text-[11px] font-extrabold text-white"
+            >
+              {brand}
+            </span>
           ))}
           <span className="inline-flex items-center gap-1 rounded-lg bg-black/5 px-2 py-1 text-[11px] font-bold text-[#2563EB]">
             <ShieldCheck className="size-3.5" />
@@ -400,7 +484,9 @@ function PaySheet({ busy, onClose, onPay }: { busy: boolean; onClose: () => void
         <ol className="mt-3 space-y-2 rounded-2xl bg-black/5 p-3">
           {steps.map((line, index) => (
             <li key={line} className="flex items-center gap-2 text-sm font-medium">
-              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[var(--morph-fg,#111)] text-[11px] font-bold text-[var(--morph-bg,#fff)]">{index + 1}</span>
+              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[var(--morph-fg,#111)] text-[11px] font-bold text-[var(--morph-bg,#fff)]">
+                {index + 1}
+              </span>
               {line}
             </li>
           ))}
@@ -411,7 +497,11 @@ function PaySheet({ busy, onClose, onPay }: { busy: boolean; onClose: () => void
           onClick={onPay}
           className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--morph-fg,#111)] text-base font-extrabold text-[var(--morph-bg,#fff)] disabled:opacity-60"
         >
-          {busy ? <Loader2 className="size-5 animate-spin" /> : t("morph.paywall.paySheetCta", { defaultValue: "To‘lash" })}
+          {busy ? (
+            <Loader2 className="size-5 animate-spin" />
+          ) : (
+            t("morph.paywall.paySheetCta", { defaultValue: "To‘lash" })
+          )}
         </button>
       </div>
     </div>
@@ -440,8 +530,14 @@ function CancelView({
     ? t("profile.subCancelledActive", { defaultValue: "Bekor qilingan — Premium hali faol" })
     : t("profile.cancelTitle", { defaultValue: "Obunani bekor qilasizmi?" });
   const body = isCancelled
-    ? t("profile.subCancelledBody", { date: endsAt, defaultValue: "Obunangiz bekor qilindi. Premium imkoniyatlari {{date}} gacha ishlaydi." })
-    : t("profile.cancelBody", { defaultValue: "Obunani bekor qilsangiz ham, to‘langan muddat tugaguncha AI Premium ishlaydi. To‘lov qaytarilmaydi." });
+    ? t("profile.subCancelledBody", {
+        date: endsAt,
+        defaultValue: "Obunangiz bekor qilindi. Premium imkoniyatlari {{date}} gacha ishlaydi.",
+      })
+    : t("profile.cancelBody", {
+        defaultValue:
+          "Obunani bekor qilsangiz ham, to‘langan muddat tugaguncha AI Premium ishlaydi. To‘lov qaytarilmaydi.",
+      });
   const facts = [
     `${t("profile.premiumName", { defaultValue: "AI Premium" })} · ${planLabel}`,
     t("profile.cancelKeepUntil", { date: endsAt, defaultValue: "Premium {{date}} gacha ishlaydi" }),
@@ -468,10 +564,19 @@ function CancelView({
           onClick={() => void onConfirm()}
           className="mt-5 flex h-12 w-full items-center justify-center rounded-2xl bg-[var(--morph-fg,#111)] text-sm font-extrabold text-[var(--morph-bg,#fff)] disabled:opacity-60"
         >
-          {busy ? <Loader2 className="size-4 animate-spin" /> : t("profile.cancelConfirm", { defaultValue: "Obunani bekor qilish" })}
+          {busy ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            t("profile.cancelConfirm", { defaultValue: "Obunani bekor qilish" })
+          )}
         </button>
       ) : null}
-      <button type="button" disabled={busy} onClick={onBack} className="mt-2 flex h-11 w-full items-center justify-center text-sm font-bold">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={onBack}
+        className="mt-2 flex h-11 w-full items-center justify-center text-sm font-bold"
+      >
         {t("profile.cancelBack", { defaultValue: "Ortga qaytish" })}
       </button>
     </div>

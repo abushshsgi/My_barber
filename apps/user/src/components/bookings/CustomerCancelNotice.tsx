@@ -21,7 +21,7 @@ export function useLiveCustomerCancelPolicy(
     if (booking.status !== "pending" && booking.status !== "accepted") return;
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
-  }, [booking?.status, booking?.createdAt, booking?.checkedInAt]);
+  }, [booking]);
 
   const createdAt = booking?.createdAt ?? new Date().toISOString();
   const status = booking ? bookingLifecycleStatus(booking) : "pending";

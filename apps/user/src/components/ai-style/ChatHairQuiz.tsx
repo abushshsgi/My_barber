@@ -97,7 +97,12 @@ export function ChatHairQuiz({ draft, onSaved }: Props) {
         condition,
         texture,
         color_status: colorStatus,
-        scalp: condition === "oily" ? "oily" : condition === "dry" || condition === "damaged" ? "dry" : "normal",
+        scalp:
+          condition === "oily"
+            ? "oily"
+            : condition === "dry" || condition === "damaged"
+              ? "dry"
+              : "normal",
       });
       saveCareQuiz({ condition, texture, colorStatus });
       await onSaved(answers);
