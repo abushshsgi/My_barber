@@ -10,6 +10,31 @@ export const Route = createFileRoute("/admin/content/translations/$slug")({
   component: ContentTranslationStudioPage,
 });
 
+function TranslateAiButton({
+  articleId,
+  targetLocale,
+  onDone,
+}: {
+  articleId: string;
+  targetLocale: string;
+  onDone: () => void;
+}) {
+  const translate = useMutation({
+    mutationFn: () =>
+      postAdminContentAiJob(articleId, "translate", { target_locale: targetLocale }),
+    onSuccess: () => {
+      toast.success("AI tarjima job yaratildi — maqolada qo'llashdan oldin tekshiring.");
+      onDone();
+    },
+    onError: () => toast.error("AI tarjima mavjud emas yoki provayder ulanmagan."),
+  });
+  return (
+    <Button size="sm" variant="outline" disabled={translate.isPending} onClick={() => translate.mutate()}>
+      AI tarjima (job)
+    </Button>
+  );
+}
+
 function ContentTranslationStudioPage() {
   const { slug } = Route.useParams();
   const qc = useQueryClient();
@@ -41,7 +66,7 @@ function ContentTranslationStudioPage() {
             <h2 className="mt-3 font-heading text-lg font-semibold">{row.title}</h2>
             <p className="mt-2 line-clamp-4 text-sm text-muted-foreground">{row.excerpt}</p>
             <p className="mt-2 text-xs text-muted-foreground">Meta: {row.meta_description}</p>
-            <motion className="mt-4 flex flex-col gap-2">
+            <div className="mt-4 flex flex-col gap-2">
               <Button asChild size="sm" className="w-full" variant="secondary">
                 <Link to="/admin/content/articles/$articleId" params={{ articleId: row.id }}>
                   Tahrirlash
@@ -52,7 +77,7 @@ function ContentTranslationStudioPage() {
                 targetLocale={row.locale}
                 onDone={() => void qc.invalidateQueries({ queryKey: ["admin", "content", "translation", slug] })}
               />
-            </motion>
+            </div>
           </article>
         ))}
       </div>

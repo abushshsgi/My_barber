@@ -1,6 +1,6 @@
 # MySaloon — Functional inventory (authoritative)
 
-**Updated:** 2026-11-30 · **Git baseline:** `7d74c73d` + this implementation pass  
+**Updated:** 2026-11-30 · **Git baseline:** `f4c93402` + continue pass (pending push)  
 **Production probe:** API health OK · User `version.json` buildId **`b4408b1`** · Device QA **NOT RUN**
 
 Legend: **IV** verified (automated) · **IU** implemented unverified live · **LP** reported live · **EC** needs credentials · **OA** owner approval · **MI** missing/incomplete
@@ -30,7 +30,7 @@ Legend: **IV** verified (automated) · **IU** implemented unverified live · **L
 | --- | --- | --- |
 | Connection snapshot (GSC/GA4) | **IV** | `google_integrations.integration_snapshot` |
 | Disconnected when no creds | **IV** | env `GOOGLE_*` |
-| Live Search Console / GA4 API pulls | **MI** (credential gate + sync stub) | `sync_*` returns pending_api |
+| Live Search Console / GA4 API pulls | **IV** when creds set; **EC** otherwise | `google_api_client.py`, `sync_*` |
 | Admin dashboard | **IU** | `admin.content.seo-analytics` |
 
 ## Product guides & academy
@@ -50,7 +50,7 @@ Legend: **IV** verified (automated) · **IU** implemented unverified live · **L
 | Men catalog 50 | **IV** | `HairstyleApiTests` |
 | Women catalog 12 seed | **IV** migration 0035 | DB |
 | Women list when no persona refs | **IV** fix | `HairstyleListView` fallback `image_path` |
-| Persona asset files | **MI/EC** | `/hairstyles/women/...` on disk |
+| Women persona webp (12×3) | **IU** | `ensure_women_explore_assets` + `PUBLIC` tree |
 
 ## Hair Advisor / Scanner
 

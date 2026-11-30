@@ -25,6 +25,7 @@ else
 fi
 chown -R mysaloon:mysaloon "$ROOT"
 sudo -u mysaloon bash -lc "cd ${ROOT}/backend && ${VENV}/bin/python manage.py migrate --noinput"
+sudo -u mysaloon bash -lc "cd ${ROOT}/backend && ${VENV}/bin/python manage.py seed_product_guides --noinput" || true
 
 echo "=== Try-on systemd units (VPS paths) ==="
 install -m 644 "${ROOT}/backend/deploy/mysaloon-tryon-worker.service" /etc/systemd/system/mysaloon-tryon-worker.service

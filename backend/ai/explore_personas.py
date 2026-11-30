@@ -214,9 +214,9 @@ PERSONA_READY_ASSETS: dict[str, frozenset[str]] = {
     "irland": frozenset({"reference", *IRLAND_READY_SLUGS}),
     "slavyan": frozenset({"reference"}),
     "niki": frozenset({"reference"}),
-    "leyla": frozenset(),
-    "sofia": frozenset(),
-    "mila": frozenset(),
+    "leyla": frozenset({"reference", *WOMEN_CATALOG_STYLE_SLUGS}),
+    "sofia": frozenset({"reference", *WOMEN_CATALOG_STYLE_SLUGS}),
+    "mila": frozenset({"reference", *WOMEN_CATALOG_STYLE_SLUGS}),
 }
 
 # Git (public) ga qo'yilgan qo'shimcha ko'rinishlar. Front doim ready deb hisoblanadi;
