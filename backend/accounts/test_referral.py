@@ -129,6 +129,12 @@ class ReferralServiceTests(TestCase):
 class ReferralApiTests(TestCase):
     def setUp(self):
         self.client = APIClient()
+        from ai.models import MorphAiSettings
+
+        settings_row = MorphAiSettings.load()
+        if not settings_row.referral_generation_enabled:
+            settings_row.referral_generation_enabled = True
+            settings_row.save(update_fields=["referral_generation_enabled"])
 
     def test_me_referral_returns_code_and_link(self):
         user = _make_user("1112210")
@@ -152,6 +158,7 @@ class ReferralApiTests(TestCase):
             referee.save(update_fields=["full_name"])
             apply_referral(new_user=referee, code=code)
 
+        referrer.refresh_from_db()
         self.client.force_authenticate(user=referrer)
         before = self.client.get("/api/v1/users/me/referral/")
         self.assertEqual(before.status_code, 200)

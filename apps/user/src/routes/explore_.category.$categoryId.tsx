@@ -4,10 +4,7 @@ import { DesktopPageSplit } from "@/components/desktop/DesktopPageSplit";
 import { ExploreStyleGrid } from "@/components/explore/ExploreStyleGrid";
 import { PageHeader } from "@/components/PageHeader";
 import { useHairstyles } from "@/hooks/use-hairstyles";
-import {
-  EXPLORE_CATEGORIES,
-  type ExploreCategoryId,
-} from "@/seo/hairstyles/categories";
+import { EXPLORE_CATEGORIES, type ExploreCategoryId } from "@/seo/hairstyles/categories";
 import { filterHairstyles, mapApiHairstyle } from "@/lib/hairstyles/catalog";
 import { trackEvent } from "@/lib/analytics";
 

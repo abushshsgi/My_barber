@@ -1,0 +1,160 @@
+name: Content Studio Admin E2E
+
+on:
+  push:
+    branches: [main, feat/admin-content-studio-p0]
+    paths:
+      - "apps/admin/**"
+      - "backend/content_seo/**"
+      - "backend/accounts/**"
+      - ".github/workflows/content-studio-e2e.yml"
+      - "package-lock.json"
+  pull_request:
+    paths:
+      - "apps/admin/**"
+      - "backend/content_seo/**"
+      - "backend/accounts/**"
+      - ".github/workflows/content-studio-e2e.yml"
+      - "package-lock.json"
+  workflow_dispatch:
+
+jobs:
+  playwright-lifecycle:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      NODE_ENV: development
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        working-directory: backend
+        timeout-minutes: 5
+        run: pip install -r requirements.txt
+
+      - name: Migrate isolated Content Studio DB
+        working-directory: backend
+        timeout-minutes: 5
+        env:
+          DATABASE_URL: sqlite:///./content_studio_playwright_ci.sqlite3
+          MYSALOON_FORCE_SQLITE_TESTS: "1"
+          MYSALOON_QA_ISOLATED: "1"
+          CONTENT_AI_MOCK_ONLY: "true"
+          DJANGO_DEBUG: "true"
+        run: python manage.py migrate --noinput
+
+      - name: Seed Content Studio Playwright fixtures
+        working-directory: backend
+        timeout-minutes: 5
+        env:
+          DATABASE_URL: sqlite:///./content_studio_playwright_ci.sqlite3
+          MYSALOON_FORCE_SQLITE_TESTS: "1"
+          MYSALOON_QA_ISOLATED: "1"
+          CONTENT_AI_MOCK_ONLY: "true"
+          DJANGO_DEBUG: "true"
+        run: python manage.py seed_content_studio_e2e
+
+      - name: Start Django on :8001
+        working-directory: backend
+        env:
+          DATABASE_URL: sqlite:///./content_studio_playwright_ci.sqlite3
+          MYSALOON_FORCE_SQLITE_TESTS: "1"
+          MYSALOON_QA_ISOLATED: "1"
+          CONTENT_AI_MOCK_ONLY: "true"
+          DJANGO_DEBUG: "true"
+        run: |
+          python manage.py runserver 127.0.0.1:8001 &
+          sleep 3
+          curl -sf http://127.0.0.1:8001/health/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install monorepo dependencies
+        env:
+          NODE_ENV: development
+        run: |
+          npm ci --include=dev
+          test -f node_modules/playwright/cli.js
+          node node_modules/playwright/cli.js --version
+
+      - name: Install Playwright Chromium (lockfile 1.52)
+        env:
+          NODE_ENV: development
+        run: |
+          set -euxo pipefail
+          npx --no playwright install --with-deps chromium
+
+      - name: Start admin Vite on :5174
+        env:
+          DEV_API_TARGET: http://127.0.0.1:8001
+        run: |
+          npm run dev -w admin-web -- --port 5174 --host 127.0.0.1 &
+          for i in $(seq 1 90); do
+            if curl -sf -o /dev/null http://127.0.0.1:5174/; then
+              echo "Vite ready after ${i} attempts"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Vite failed to become ready on :5174"
+          exit 1
+
+      - name: Smoke admin API token (isolated DB)
+        run: |
+          curl -sf -X POST http://127.0.0.1:8001/api/v1/admin/auth/token/ \
+            -H "Content-Type: application/json" \
+            -d '{"email":"content-e2e@mysaloon.test","password":"ContentE2eTest1!"}' \
+            | head -c 120
+          echo
+
+      - name: Preflight Playwright (list tests)
+        working-directory: apps/admin
+        env:
+          CI: "true"
+          CONTENT_API_URL: http://127.0.0.1:8001
+          PLAYWRIGHT_ADMIN_BASE_URL: http://127.0.0.1:5174
+          PLAYWRIGHT_SKIP_WEB_SERVER: "1"
+        run: npx playwright test e2e/content-studio.spec.ts --list
+
+      - name: Run Content Studio lifecycle
+        env:
+          CI: "true"
+          CONTENT_API_URL: http://127.0.0.1:8001
+          PLAYWRIGHT_ADMIN_BASE_URL: http://127.0.0.1:5174
+          PLAYWRIGHT_SKIP_WEB_SERVER: "1"
+          CONTENT_STUDIO_SCREENSHOT_DIR: docs/mysaloon-v3-qa/screenshots/content-studio
+        run: |
+          mkdir -p docs/mysaloon-v3-qa/screenshots/content-studio
+          set -o pipefail
+          npm run test:e2e:content -w admin-web 2>&1 | tee content-studio-e2e.log
+          if [ -f apps/admin/test-results/junit.xml ]; then
+            echo "=== JUnit summary ==="
+            grep -E 'testsuite name=|testcase name=' apps/admin/test-results/junit.xml | head -60
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: content-studio-e2e-log
+          path: |
+            content-studio-e2e.log
+            apps/admin/test-results/junit.xml
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: content-studio-playwright
+          path: |
+            apps/admin/test-results/
+            apps/admin/playwright-report/
+            docs/mysaloon-v3-qa/screenshots/content-studio/
+          if-no-files-found: ignore

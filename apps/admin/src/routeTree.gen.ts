@@ -23,6 +23,7 @@ import { Route as AdminBazaRouteImport } from './routes/admin.baza'
 import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
 import { Route as AdminBroadcastRouteImport } from './routes/admin.broadcast'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminFinanceRouteImport } from './routes/admin.finance'
 import { Route as AdminHisobRaqamRouteImport } from './routes/admin.hisob-raqam'
 import { Route as AdminLedgerRouteImport } from './routes/admin.ledger'
@@ -56,6 +57,11 @@ import { Route as AdminAnalyticsVisitorsRouteImport } from './routes/admin.analy
 import { Route as AdminAylanmaIndexRouteImport } from './routes/admin.aylanma.index'
 import { Route as AdminBarbersBarberIdRouteImport } from './routes/admin.barbers.$barberId'
 import { Route as AdminBookingsBookingIdRouteImport } from './routes/admin.bookings.$bookingId'
+import { Route as AdminContentIndexRouteImport } from './routes/admin.content.index'
+import { Route as AdminContentArticlesRouteImport } from './routes/admin.content.articles'
+import { Route as AdminContentCalendarRouteImport } from './routes/admin.content.calendar'
+import { Route as AdminContentSeoAnalyticsRouteImport } from './routes/admin.content.seo-analytics'
+import { Route as AdminContentTranslationsRouteImport } from './routes/admin.content.translations'
 import { Route as AdminFinanceIndexRouteImport } from './routes/admin.finance.index'
 import { Route as AdminFinanceDepositsRouteImport } from './routes/admin.finance.deposits'
 import { Route as AdminFinanceDepositsOverdueRouteImport } from './routes/admin.finance.deposits-overdue'
@@ -115,6 +121,10 @@ import { Route as AdminBarbersBarberIdIndexRouteImport } from './routes/admin.ba
 import { Route as AdminBarbersBarberIdBookingsRouteImport } from './routes/admin.barbers.$barberId.bookings'
 import { Route as AdminBarbersBarberIdReviewsRouteImport } from './routes/admin.barbers.$barberId.reviews'
 import { Route as AdminBarbersBarberIdStatsRouteImport } from './routes/admin.barbers.$barberId.stats'
+import { Route as AdminContentArticlesIndexRouteImport } from './routes/admin.content.articles.index'
+import { Route as AdminContentArticlesArticleIdRouteImport } from './routes/admin.content.articles.$articleId'
+import { Route as AdminContentTranslationsIndexRouteImport } from './routes/admin.content.translations.index'
+import { Route as AdminContentTranslationsSlugRouteImport } from './routes/admin.content.translations.$slug'
 import { Route as AdminMorphAiListKindRouteImport } from './routes/admin.morph-ai.list.$kind'
 import { Route as AdminMorphAiSupportTicketIdRouteImport } from './routes/admin.morph-ai.support_.$ticketId'
 import { Route as AdminSalonsSalonIdIndexRouteImport } from './routes/admin.salons.$salonId.index'
@@ -193,6 +203,11 @@ const AdminBroadcastRoute = AdminBroadcastRouteImport.update({
 const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentRoute = AdminContentRouteImport.update({
+  id: '/content',
+  path: '/content',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminFinanceRoute = AdminFinanceRouteImport.update({
@@ -360,6 +375,33 @@ const AdminBookingsBookingIdRoute = AdminBookingsBookingIdRouteImport.update({
   path: '/$bookingId',
   getParentRoute: () => AdminBookingsRoute,
 } as any)
+const AdminContentIndexRoute = AdminContentIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminContentRoute,
+} as any)
+const AdminContentArticlesRoute = AdminContentArticlesRouteImport.update({
+  id: '/articles',
+  path: '/articles',
+  getParentRoute: () => AdminContentRoute,
+} as any)
+const AdminContentCalendarRoute = AdminContentCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AdminContentRoute,
+} as any)
+const AdminContentSeoAnalyticsRoute =
+  AdminContentSeoAnalyticsRouteImport.update({
+    id: '/seo-analytics',
+    path: '/seo-analytics',
+    getParentRoute: () => AdminContentRoute,
+  } as any)
+const AdminContentTranslationsRoute =
+  AdminContentTranslationsRouteImport.update({
+    id: '/translations',
+    path: '/translations',
+    getParentRoute: () => AdminContentRoute,
+  } as any)
 const AdminFinanceIndexRoute = AdminFinanceIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -668,6 +710,30 @@ const AdminBarbersBarberIdStatsRoute =
     path: '/stats',
     getParentRoute: () => AdminBarbersBarberIdRoute,
   } as any)
+const AdminContentArticlesIndexRoute =
+  AdminContentArticlesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AdminContentArticlesRoute,
+  } as any)
+const AdminContentArticlesArticleIdRoute =
+  AdminContentArticlesArticleIdRouteImport.update({
+    id: '/$articleId',
+    path: '/$articleId',
+    getParentRoute: () => AdminContentArticlesRoute,
+  } as any)
+const AdminContentTranslationsIndexRoute =
+  AdminContentTranslationsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AdminContentTranslationsRoute,
+  } as any)
+const AdminContentTranslationsSlugRoute =
+  AdminContentTranslationsSlugRouteImport.update({
+    id: '/$slug',
+    path: '/$slug',
+    getParentRoute: () => AdminContentTranslationsRoute,
+  } as any)
 const AdminMorphAiListKindRoute = AdminMorphAiListKindRouteImport.update({
   id: '/list/$kind',
   path: '/list/$kind',
@@ -733,6 +799,7 @@ export interface FileRoutesByFullPath {
   '/admin/bookings': typeof AdminBookingsRouteWithChildren
   '/admin/broadcast': typeof AdminBroadcastRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/content': typeof AdminContentRouteWithChildren
   '/admin/finance': typeof AdminFinanceRouteWithChildren
   '/admin/hisob-raqam': typeof AdminHisobRaqamRouteWithChildren
   '/admin/ledger': typeof AdminLedgerRoute
@@ -764,6 +831,10 @@ export interface FileRoutesByFullPath {
   '/admin/analytics/visitors': typeof AdminAnalyticsVisitorsRoute
   '/admin/barbers/$barberId': typeof AdminBarbersBarberIdRouteWithChildren
   '/admin/bookings/$bookingId': typeof AdminBookingsBookingIdRoute
+  '/admin/content/articles': typeof AdminContentArticlesRouteWithChildren
+  '/admin/content/calendar': typeof AdminContentCalendarRoute
+  '/admin/content/seo-analytics': typeof AdminContentSeoAnalyticsRoute
+  '/admin/content/translations': typeof AdminContentTranslationsRouteWithChildren
   '/admin/finance/deposits': typeof AdminFinanceDepositsRoute
   '/admin/finance/deposits-overdue': typeof AdminFinanceDepositsOverdueRoute
   '/admin/finance/deposits-stats': typeof AdminFinanceDepositsStatsRoute
@@ -815,6 +886,7 @@ export interface FileRoutesByFullPath {
   '/admin/agents/': typeof AdminAgentsIndexRoute
   '/admin/analytics/': typeof AdminAnalyticsIndexRoute
   '/admin/aylanma/': typeof AdminAylanmaIndexRoute
+  '/admin/content/': typeof AdminContentIndexRoute
   '/admin/finance/': typeof AdminFinanceIndexRoute
   '/admin/hisob-raqam/': typeof AdminHisobRaqamIndexRoute
   '/admin/morph-ai/': typeof AdminMorphAiIndexRoute
@@ -825,11 +897,15 @@ export interface FileRoutesByFullPath {
   '/admin/barbers/$barberId/bookings': typeof AdminBarbersBarberIdBookingsRoute
   '/admin/barbers/$barberId/reviews': typeof AdminBarbersBarberIdReviewsRoute
   '/admin/barbers/$barberId/stats': typeof AdminBarbersBarberIdStatsRouteWithChildren
+  '/admin/content/articles/$articleId': typeof AdminContentArticlesArticleIdRoute
+  '/admin/content/translations/$slug': typeof AdminContentTranslationsSlugRoute
   '/admin/morph-ai/list/$kind': typeof AdminMorphAiListKindRoute
   '/admin/morph-ai/support/$ticketId': typeof AdminMorphAiSupportTicketIdRoute
   '/admin/salons/$salonId/stats': typeof AdminSalonsSalonIdStatsRouteWithChildren
   '/admin/salons/$salonId/team': typeof AdminSalonsSalonIdTeamRoute
   '/admin/barbers/$barberId/': typeof AdminBarbersBarberIdIndexRoute
+  '/admin/content/articles/': typeof AdminContentArticlesIndexRoute
+  '/admin/content/translations/': typeof AdminContentTranslationsIndexRoute
   '/admin/salons/$salonId/': typeof AdminSalonsSalonIdIndexRoute
   '/admin/barbers/$barberId/stats/graphs': typeof AdminBarbersBarberIdStatsGraphsRoute
   '/admin/salons/$salonId/stats/graphs': typeof AdminSalonsSalonIdStatsGraphsRoute
@@ -870,6 +946,8 @@ export interface FileRoutesByTo {
   '/admin/analytics/users': typeof AdminAnalyticsUsersRouteWithChildren
   '/admin/analytics/visitors': typeof AdminAnalyticsVisitorsRoute
   '/admin/bookings/$bookingId': typeof AdminBookingsBookingIdRoute
+  '/admin/content/calendar': typeof AdminContentCalendarRoute
+  '/admin/content/seo-analytics': typeof AdminContentSeoAnalyticsRoute
   '/admin/finance/deposits': typeof AdminFinanceDepositsRoute
   '/admin/finance/deposits-overdue': typeof AdminFinanceDepositsOverdueRoute
   '/admin/finance/deposits-stats': typeof AdminFinanceDepositsStatsRoute
@@ -920,6 +998,7 @@ export interface FileRoutesByTo {
   '/admin/agents': typeof AdminAgentsIndexRoute
   '/admin/analytics': typeof AdminAnalyticsIndexRoute
   '/admin/aylanma': typeof AdminAylanmaIndexRoute
+  '/admin/content': typeof AdminContentIndexRoute
   '/admin/finance': typeof AdminFinanceIndexRoute
   '/admin/hisob-raqam': typeof AdminHisobRaqamIndexRoute
   '/admin/morph-ai': typeof AdminMorphAiIndexRoute
@@ -929,10 +1008,14 @@ export interface FileRoutesByTo {
   '/admin/analytics/users/$userId': typeof AdminAnalyticsUsersUserIdRoute
   '/admin/barbers/$barberId/bookings': typeof AdminBarbersBarberIdBookingsRoute
   '/admin/barbers/$barberId/reviews': typeof AdminBarbersBarberIdReviewsRoute
+  '/admin/content/articles/$articleId': typeof AdminContentArticlesArticleIdRoute
+  '/admin/content/translations/$slug': typeof AdminContentTranslationsSlugRoute
   '/admin/morph-ai/list/$kind': typeof AdminMorphAiListKindRoute
   '/admin/morph-ai/support/$ticketId': typeof AdminMorphAiSupportTicketIdRoute
   '/admin/salons/$salonId/team': typeof AdminSalonsSalonIdTeamRoute
   '/admin/barbers/$barberId': typeof AdminBarbersBarberIdIndexRoute
+  '/admin/content/articles': typeof AdminContentArticlesIndexRoute
+  '/admin/content/translations': typeof AdminContentTranslationsIndexRoute
   '/admin/salons/$salonId': typeof AdminSalonsSalonIdIndexRoute
   '/admin/barbers/$barberId/stats/graphs': typeof AdminBarbersBarberIdStatsGraphsRoute
   '/admin/salons/$salonId/stats/graphs': typeof AdminSalonsSalonIdStatsGraphsRoute
@@ -954,6 +1037,7 @@ export interface FileRoutesById {
   '/admin/bookings': typeof AdminBookingsRouteWithChildren
   '/admin/broadcast': typeof AdminBroadcastRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/content': typeof AdminContentRouteWithChildren
   '/admin/finance': typeof AdminFinanceRouteWithChildren
   '/admin/hisob-raqam': typeof AdminHisobRaqamRouteWithChildren
   '/admin/ledger': typeof AdminLedgerRoute
@@ -985,6 +1069,10 @@ export interface FileRoutesById {
   '/admin/analytics/visitors': typeof AdminAnalyticsVisitorsRoute
   '/admin/barbers/$barberId': typeof AdminBarbersBarberIdRouteWithChildren
   '/admin/bookings/$bookingId': typeof AdminBookingsBookingIdRoute
+  '/admin/content/articles': typeof AdminContentArticlesRouteWithChildren
+  '/admin/content/calendar': typeof AdminContentCalendarRoute
+  '/admin/content/seo-analytics': typeof AdminContentSeoAnalyticsRoute
+  '/admin/content/translations': typeof AdminContentTranslationsRouteWithChildren
   '/admin/finance/deposits': typeof AdminFinanceDepositsRoute
   '/admin/finance/deposits-overdue': typeof AdminFinanceDepositsOverdueRoute
   '/admin/finance/deposits-stats': typeof AdminFinanceDepositsStatsRoute
@@ -1036,6 +1124,7 @@ export interface FileRoutesById {
   '/admin/agents/': typeof AdminAgentsIndexRoute
   '/admin/analytics/': typeof AdminAnalyticsIndexRoute
   '/admin/aylanma/': typeof AdminAylanmaIndexRoute
+  '/admin/content/': typeof AdminContentIndexRoute
   '/admin/finance/': typeof AdminFinanceIndexRoute
   '/admin/hisob-raqam/': typeof AdminHisobRaqamIndexRoute
   '/admin/morph-ai/': typeof AdminMorphAiIndexRoute
@@ -1046,11 +1135,15 @@ export interface FileRoutesById {
   '/admin/barbers/$barberId/bookings': typeof AdminBarbersBarberIdBookingsRoute
   '/admin/barbers/$barberId/reviews': typeof AdminBarbersBarberIdReviewsRoute
   '/admin/barbers/$barberId/stats': typeof AdminBarbersBarberIdStatsRouteWithChildren
+  '/admin/content/articles/$articleId': typeof AdminContentArticlesArticleIdRoute
+  '/admin/content/translations/$slug': typeof AdminContentTranslationsSlugRoute
   '/admin/morph-ai/list/$kind': typeof AdminMorphAiListKindRoute
   '/admin/morph-ai/support_/$ticketId': typeof AdminMorphAiSupportTicketIdRoute
   '/admin/salons/$salonId/stats': typeof AdminSalonsSalonIdStatsRouteWithChildren
   '/admin/salons/$salonId/team': typeof AdminSalonsSalonIdTeamRoute
   '/admin/barbers/$barberId/': typeof AdminBarbersBarberIdIndexRoute
+  '/admin/content/articles/': typeof AdminContentArticlesIndexRoute
+  '/admin/content/translations/': typeof AdminContentTranslationsIndexRoute
   '/admin/salons/$salonId/': typeof AdminSalonsSalonIdIndexRoute
   '/admin/barbers/$barberId/stats/graphs': typeof AdminBarbersBarberIdStatsGraphsRoute
   '/admin/salons/$salonId/stats/graphs': typeof AdminSalonsSalonIdStatsGraphsRoute
@@ -1073,6 +1166,7 @@ export interface FileRouteTypes {
     | '/admin/bookings'
     | '/admin/broadcast'
     | '/admin/categories'
+    | '/admin/content'
     | '/admin/finance'
     | '/admin/hisob-raqam'
     | '/admin/ledger'
@@ -1104,6 +1198,10 @@ export interface FileRouteTypes {
     | '/admin/analytics/visitors'
     | '/admin/barbers/$barberId'
     | '/admin/bookings/$bookingId'
+    | '/admin/content/articles'
+    | '/admin/content/calendar'
+    | '/admin/content/seo-analytics'
+    | '/admin/content/translations'
     | '/admin/finance/deposits'
     | '/admin/finance/deposits-overdue'
     | '/admin/finance/deposits-stats'
@@ -1155,6 +1253,7 @@ export interface FileRouteTypes {
     | '/admin/agents/'
     | '/admin/analytics/'
     | '/admin/aylanma/'
+    | '/admin/content/'
     | '/admin/finance/'
     | '/admin/hisob-raqam/'
     | '/admin/morph-ai/'
@@ -1165,11 +1264,15 @@ export interface FileRouteTypes {
     | '/admin/barbers/$barberId/bookings'
     | '/admin/barbers/$barberId/reviews'
     | '/admin/barbers/$barberId/stats'
+    | '/admin/content/articles/$articleId'
+    | '/admin/content/translations/$slug'
     | '/admin/morph-ai/list/$kind'
     | '/admin/morph-ai/support/$ticketId'
     | '/admin/salons/$salonId/stats'
     | '/admin/salons/$salonId/team'
     | '/admin/barbers/$barberId/'
+    | '/admin/content/articles/'
+    | '/admin/content/translations/'
     | '/admin/salons/$salonId/'
     | '/admin/barbers/$barberId/stats/graphs'
     | '/admin/salons/$salonId/stats/graphs'
@@ -1210,6 +1313,8 @@ export interface FileRouteTypes {
     | '/admin/analytics/users'
     | '/admin/analytics/visitors'
     | '/admin/bookings/$bookingId'
+    | '/admin/content/calendar'
+    | '/admin/content/seo-analytics'
     | '/admin/finance/deposits'
     | '/admin/finance/deposits-overdue'
     | '/admin/finance/deposits-stats'
@@ -1260,6 +1365,7 @@ export interface FileRouteTypes {
     | '/admin/agents'
     | '/admin/analytics'
     | '/admin/aylanma'
+    | '/admin/content'
     | '/admin/finance'
     | '/admin/hisob-raqam'
     | '/admin/morph-ai'
@@ -1269,10 +1375,14 @@ export interface FileRouteTypes {
     | '/admin/analytics/users/$userId'
     | '/admin/barbers/$barberId/bookings'
     | '/admin/barbers/$barberId/reviews'
+    | '/admin/content/articles/$articleId'
+    | '/admin/content/translations/$slug'
     | '/admin/morph-ai/list/$kind'
     | '/admin/morph-ai/support/$ticketId'
     | '/admin/salons/$salonId/team'
     | '/admin/barbers/$barberId'
+    | '/admin/content/articles'
+    | '/admin/content/translations'
     | '/admin/salons/$salonId'
     | '/admin/barbers/$barberId/stats/graphs'
     | '/admin/salons/$salonId/stats/graphs'
@@ -1293,6 +1403,7 @@ export interface FileRouteTypes {
     | '/admin/bookings'
     | '/admin/broadcast'
     | '/admin/categories'
+    | '/admin/content'
     | '/admin/finance'
     | '/admin/hisob-raqam'
     | '/admin/ledger'
@@ -1324,6 +1435,10 @@ export interface FileRouteTypes {
     | '/admin/analytics/visitors'
     | '/admin/barbers/$barberId'
     | '/admin/bookings/$bookingId'
+    | '/admin/content/articles'
+    | '/admin/content/calendar'
+    | '/admin/content/seo-analytics'
+    | '/admin/content/translations'
     | '/admin/finance/deposits'
     | '/admin/finance/deposits-overdue'
     | '/admin/finance/deposits-stats'
@@ -1375,6 +1490,7 @@ export interface FileRouteTypes {
     | '/admin/agents/'
     | '/admin/analytics/'
     | '/admin/aylanma/'
+    | '/admin/content/'
     | '/admin/finance/'
     | '/admin/hisob-raqam/'
     | '/admin/morph-ai/'
@@ -1385,11 +1501,15 @@ export interface FileRouteTypes {
     | '/admin/barbers/$barberId/bookings'
     | '/admin/barbers/$barberId/reviews'
     | '/admin/barbers/$barberId/stats'
+    | '/admin/content/articles/$articleId'
+    | '/admin/content/translations/$slug'
     | '/admin/morph-ai/list/$kind'
     | '/admin/morph-ai/support_/$ticketId'
     | '/admin/salons/$salonId/stats'
     | '/admin/salons/$salonId/team'
     | '/admin/barbers/$barberId/'
+    | '/admin/content/articles/'
+    | '/admin/content/translations/'
     | '/admin/salons/$salonId/'
     | '/admin/barbers/$barberId/stats/graphs'
     | '/admin/salons/$salonId/stats/graphs'
@@ -1501,6 +1621,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/admin/categories'
       preLoaderRoute: typeof AdminCategoriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content': {
+      id: '/admin/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AdminContentRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/finance': {
@@ -1733,6 +1860,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/bookings/$bookingId'
       preLoaderRoute: typeof AdminBookingsBookingIdRouteImport
       parentRoute: typeof AdminBookingsRoute
+    }
+    '/admin/content/': {
+      id: '/admin/content/'
+      path: '/'
+      fullPath: '/admin/content/'
+      preLoaderRoute: typeof AdminContentIndexRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
+    '/admin/content/articles': {
+      id: '/admin/content/articles'
+      path: '/articles'
+      fullPath: '/admin/content/articles'
+      preLoaderRoute: typeof AdminContentArticlesRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
+    '/admin/content/calendar': {
+      id: '/admin/content/calendar'
+      path: '/calendar'
+      fullPath: '/admin/content/calendar'
+      preLoaderRoute: typeof AdminContentCalendarRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
+    '/admin/content/seo-analytics': {
+      id: '/admin/content/seo-analytics'
+      path: '/seo-analytics'
+      fullPath: '/admin/content/seo-analytics'
+      preLoaderRoute: typeof AdminContentSeoAnalyticsRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
+    '/admin/content/translations': {
+      id: '/admin/content/translations'
+      path: '/translations'
+      fullPath: '/admin/content/translations'
+      preLoaderRoute: typeof AdminContentTranslationsRouteImport
+      parentRoute: typeof AdminContentRoute
     }
     '/admin/finance/': {
       id: '/admin/finance/'
@@ -2147,6 +2309,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBarbersBarberIdStatsRouteImport
       parentRoute: typeof AdminBarbersBarberIdRoute
     }
+    '/admin/content/articles/': {
+      id: '/admin/content/articles/'
+      path: '/'
+      fullPath: '/admin/content/articles/'
+      preLoaderRoute: typeof AdminContentArticlesIndexRouteImport
+      parentRoute: typeof AdminContentArticlesRoute
+    }
+    '/admin/content/articles/$articleId': {
+      id: '/admin/content/articles/$articleId'
+      path: '/$articleId'
+      fullPath: '/admin/content/articles/$articleId'
+      preLoaderRoute: typeof AdminContentArticlesArticleIdRouteImport
+      parentRoute: typeof AdminContentArticlesRoute
+    }
+    '/admin/content/translations/': {
+      id: '/admin/content/translations/'
+      path: '/'
+      fullPath: '/admin/content/translations/'
+      preLoaderRoute: typeof AdminContentTranslationsIndexRouteImport
+      parentRoute: typeof AdminContentTranslationsRoute
+    }
+    '/admin/content/translations/$slug': {
+      id: '/admin/content/translations/$slug'
+      path: '/$slug'
+      fullPath: '/admin/content/translations/$slug'
+      preLoaderRoute: typeof AdminContentTranslationsSlugRouteImport
+      parentRoute: typeof AdminContentTranslationsRoute
+    }
     '/admin/morph-ai/list/$kind': {
       id: '/admin/morph-ai/list/$kind'
       path: '/list/$kind'
@@ -2341,6 +2531,55 @@ const AdminBookingsRouteChildren: AdminBookingsRouteChildren = {
 
 const AdminBookingsRouteWithChildren = AdminBookingsRoute._addFileChildren(
   AdminBookingsRouteChildren,
+)
+
+interface AdminContentArticlesRouteChildren {
+  AdminContentArticlesArticleIdRoute: typeof AdminContentArticlesArticleIdRoute
+  AdminContentArticlesIndexRoute: typeof AdminContentArticlesIndexRoute
+}
+
+const AdminContentArticlesRouteChildren: AdminContentArticlesRouteChildren = {
+  AdminContentArticlesArticleIdRoute: AdminContentArticlesArticleIdRoute,
+  AdminContentArticlesIndexRoute: AdminContentArticlesIndexRoute,
+}
+
+const AdminContentArticlesRouteWithChildren =
+  AdminContentArticlesRoute._addFileChildren(AdminContentArticlesRouteChildren)
+
+interface AdminContentTranslationsRouteChildren {
+  AdminContentTranslationsSlugRoute: typeof AdminContentTranslationsSlugRoute
+  AdminContentTranslationsIndexRoute: typeof AdminContentTranslationsIndexRoute
+}
+
+const AdminContentTranslationsRouteChildren: AdminContentTranslationsRouteChildren =
+  {
+    AdminContentTranslationsSlugRoute: AdminContentTranslationsSlugRoute,
+    AdminContentTranslationsIndexRoute: AdminContentTranslationsIndexRoute,
+  }
+
+const AdminContentTranslationsRouteWithChildren =
+  AdminContentTranslationsRoute._addFileChildren(
+    AdminContentTranslationsRouteChildren,
+  )
+
+interface AdminContentRouteChildren {
+  AdminContentArticlesRoute: typeof AdminContentArticlesRouteWithChildren
+  AdminContentCalendarRoute: typeof AdminContentCalendarRoute
+  AdminContentSeoAnalyticsRoute: typeof AdminContentSeoAnalyticsRoute
+  AdminContentTranslationsRoute: typeof AdminContentTranslationsRouteWithChildren
+  AdminContentIndexRoute: typeof AdminContentIndexRoute
+}
+
+const AdminContentRouteChildren: AdminContentRouteChildren = {
+  AdminContentArticlesRoute: AdminContentArticlesRouteWithChildren,
+  AdminContentCalendarRoute: AdminContentCalendarRoute,
+  AdminContentSeoAnalyticsRoute: AdminContentSeoAnalyticsRoute,
+  AdminContentTranslationsRoute: AdminContentTranslationsRouteWithChildren,
+  AdminContentIndexRoute: AdminContentIndexRoute,
+}
+
+const AdminContentRouteWithChildren = AdminContentRoute._addFileChildren(
+  AdminContentRouteChildren,
 )
 
 interface AdminFinanceRouteChildren {
@@ -2606,6 +2845,7 @@ interface AdminRouteChildren {
   AdminBookingsRoute: typeof AdminBookingsRouteWithChildren
   AdminBroadcastRoute: typeof AdminBroadcastRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
+  AdminContentRoute: typeof AdminContentRouteWithChildren
   AdminFinanceRoute: typeof AdminFinanceRouteWithChildren
   AdminHisobRaqamRoute: typeof AdminHisobRaqamRouteWithChildren
   AdminLedgerRoute: typeof AdminLedgerRoute
@@ -2635,6 +2875,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBookingsRoute: AdminBookingsRouteWithChildren,
   AdminBroadcastRoute: AdminBroadcastRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
+  AdminContentRoute: AdminContentRouteWithChildren,
   AdminFinanceRoute: AdminFinanceRouteWithChildren,
   AdminHisobRaqamRoute: AdminHisobRaqamRouteWithChildren,
   AdminLedgerRoute: AdminLedgerRoute,

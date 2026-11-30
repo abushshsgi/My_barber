@@ -73,8 +73,12 @@ export function ExploreMobilePage() {
               <Sparkles className="size-3" strokeWidth={2.2} />
               Morf AI
             </span>
-            <p className="mt-1 line-clamp-2 text-sm font-bold leading-snug">{t("explorePage.aiStyleCtaTitle")}</p>
-            <span className="mt-1 inline-block text-xs font-bold text-background/90">{t("explorePage.tryAiStyle")}</span>
+            <p className="mt-1 line-clamp-2 text-sm font-bold leading-snug">
+              {t("explorePage.aiStyleCtaTitle")}
+            </p>
+            <span className="mt-1 inline-block text-xs font-bold text-background/90">
+              {t("explorePage.tryAiStyle")}
+            </span>
           </div>
         </Link>
 

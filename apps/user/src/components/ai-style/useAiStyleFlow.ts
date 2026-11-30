@@ -441,7 +441,16 @@ export function useAiStyleFlow(options: UseAiStyleFlowOptions = {}) {
         setTryOnLoadingId(null);
       }
     },
-    [photo, tryOnByStyle, menPersonaId, result, tryOnGate, onPlanLimit, onTryOnSuccess, allowAction],
+    [
+      photo,
+      tryOnByStyle,
+      menPersonaId,
+      result,
+      tryOnGate,
+      onPlanLimit,
+      onTryOnSuccess,
+      allowAction,
+    ],
   );
 
   const updateTryOnPreview = useCallback(
@@ -465,7 +474,7 @@ export function useAiStyleFlow(options: UseAiStyleFlowOptions = {}) {
         void refreshMorphAiGenerationsCache();
       }, 1200);
     },
-    [photo, result, menPersonaId],
+    [result, menPersonaId],
   );
 
   const acceptSummary = useCallback(() => {
@@ -475,7 +484,8 @@ export function useAiStyleFlow(options: UseAiStyleFlowOptions = {}) {
   }, [result]);
 
   useEffect(() => {
-    if (!photo || !audience || analyzing || done || summaryReady || analyzeTriggeredRef.current) return;
+    if (!photo || !audience || analyzing || done || summaryReady || analyzeTriggeredRef.current)
+      return;
     analyzeTriggeredRef.current = true;
     void analyze(audience);
   }, [photo, audience, analyzing, done, summaryReady, analyze]);

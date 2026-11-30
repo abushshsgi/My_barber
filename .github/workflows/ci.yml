@@ -2,12 +2,14 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/main-ci-recovery]
   pull_request:
 
 jobs:
   backend:
     runs-on: ubuntu-latest
+    env:
+      MYSALOON_FORCE_SQLITE_TESTS: "1"
     defaults:
       run:
         working-directory: backend
@@ -17,21 +19,22 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python manage.py test ai accounts wallet chat notifications salons control_panel geo analytics --verbosity=1
+      - name: Backend unit tests (SQLite)
+        env:
+          MYSALOON_FORCE_SQLITE_TESTS: "1"
+          CONTENT_AI_MOCK_ONLY: "true"
+        run: python manage.py test ai accounts wallet chat notifications salons control_panel geo analytics content_seo --verbosity=1
 
   frontend-user:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/user
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: apps/user/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
-      - run: npm run test
-      - run: npm run lint
-      - run: npm run build
+      - run: npm run test -w user-web
+      - run: npm run lint -w user-web
+      - run: npm run build -w user-web

@@ -1,19 +1,6 @@
-import {
-  CreditCard,
-  Gift,
-  LayoutGrid,
-  Receipt,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
+import { CreditCard, Gift, LayoutGrid, Receipt, Sparkles, type LucideIcon } from "lucide-react";
 
-export const WALLET_SECTIONS = [
-  "overview",
-  "transactions",
-  "payments",
-  "gift",
-  "loyalty",
-] as const;
+export const WALLET_SECTIONS = ["overview", "transactions", "payments", "gift", "loyalty"] as const;
 export type WalletSection = (typeof WALLET_SECTIONS)[number];
 
 const LEGACY_SECTIONS: Record<string, WalletSection> = {

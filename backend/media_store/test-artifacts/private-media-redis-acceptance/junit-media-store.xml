@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuite name="media_store.tests" tests="38" failures="0" errors="0" skipped="0" time="37.518">
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_append_auth_adds_query_params" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_cross_user_signed_query_denied_without_grant" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_ephemeral_grant_via_append_auth" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_expired_signed_query_denied" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_generation_api_urls_include_signature" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_generation_path_is_private" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_other_user_bearer_denied" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_owner_bearer_allowed" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_revoked_share_media_denied" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_salon_cover_is_public" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_serve_media_returns_404_without_auth" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_serve_media_returns_bytes_for_owner_signed_url" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_share_media_public_when_row_exists" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_signed_query_authorizes" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_tryon_card_webp_private" time="0"/>
+  <testcase classname="media_store.tests.test_private_auth.PrivateMediaAuthTests" name="test_unauthorized_private_media_denied" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingGenerationHistoryRefreshTests" name="test_expired_signature_returns_404_until_refresh" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingGenerationHistoryRefreshTests" name="test_generation_list_resigns_fresh_pexp" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingGrantAndMultiWorkerTests" name="test_redis_grant_expiration_denies_cross_user_hmac" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingGrantAndMultiWorkerTests" name="test_shared_grant_store_visible_across_workers" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingMobileSignedUrlContractTests" name="test_match_api_media_keeps_query" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingPrivateMediaPrefixMatrix" name="test_care_scans_prefix" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingPrivateMediaPrefixMatrix" name="test_face_history_prefix" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingPrivateMediaPrefixMatrix" name="test_generations_prefix" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingPrivateMediaPrefixMatrix" name="test_hair_advisor_scans_prefix" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingPrivateMediaPrefixMatrix" name="test_hair_advisor_submissions_prefix" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingPrivateMediaPrefixMatrix" name="test_tryon_jobs_prefix" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingPrivateMediaPrefixMatrix" name="test_tryon_results_prefix" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingPrivateMediaPrefixMatrix" name="test_uploads_prefix" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingPrivateMediaPrefixMatrix" name="test_wallet_receipts_prefix" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingTryOnMockedFlowTests" name="test_style_history_photo_url_signed" time="0"/>
+  <testcase classname="media_store.tests.test_staging_private_media_smoke.StagingTryOnMockedFlowTests" name="test_tryon_poll_urls_carry_pmac" time="0"/>
+  <testcase classname="media_store.tests.test_serve_helpers.ServeHelpersTests" name="test_etag_stable" time="0"/>
+  <testcase classname="media_store.tests.test_serve_helpers.ServeHelpersTests" name="test_face_history_private" time="0"/>
+  <testcase classname="media_store.tests.test_serve_helpers.ServeHelpersTests" name="test_private_tryon_path" time="0"/>
+  <testcase classname="media_store.tests.test_serve_helpers.ServeHelpersTests" name="test_public_salon_cover" time="0"/>
+  <testcase classname="media_store.tests.test_serve_helpers.ServeHelpersTests" name="test_share_path_private_cache_bucket" time="0"/>
+  <testcase classname="media_store.tests.test_serve_helpers.ServeHelpersTests" name="test_wallet_receipts_private" time="0"/>
+</testsuite>

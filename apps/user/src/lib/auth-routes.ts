@@ -68,7 +68,10 @@ function isMorfAiMarketingPath(path: string): boolean {
 
 /** Hair Advisor natija UI demo (statik, APIsiz). */
 function isHairAdvisorResultDemoPath(path: string): boolean {
-  return path === "/ai-style/care/ingredient/result/demo" || path === "/ai-style/care/ingredient/result/preview";
+  return (
+    path === "/ai-style/care/ingredient/result/demo" ||
+    path === "/ai-style/care/ingredient/result/preview"
+  );
 }
 
 function normalizePath(pathname: string): string {

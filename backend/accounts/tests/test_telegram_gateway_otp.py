@@ -1,10 +1,23 @@
 import json
 from unittest.mock import patch
 
+from django.conf import settings as django_settings
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from accounts.sms_otp import is_sms_provider_configured, otp_delivery_channel
+
+_TEST_THROTTLE_RATES = {
+    **django_settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"],
+    "auth": "10000/minute",
+    "phone_send": "10000/minute",
+    "phone_send_per_number": "10000/minute",
+    "phone_verify": "10000/minute",
+    "phone_verify_per_number": "10000/minute",
+    "phone_check": "10000/minute",
+    "anon": "10000/minute",
+    "user": "10000/minute",
+}
 
 
 @override_settings(
@@ -13,7 +26,11 @@ from accounts.sms_otp import is_sms_provider_configured, otp_delivery_channel
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
             "LOCATION": "telegram-otp-tests",
         }
-    }
+    },
+    REST_FRAMEWORK={
+        **django_settings.REST_FRAMEWORK,
+        "DEFAULT_THROTTLE_RATES": _TEST_THROTTLE_RATES,
+    },
 )
 class TelegramGatewayOtpTests(TestCase):
     def setUp(self):

@@ -1,9 +1,24 @@
+from django.conf import settings as django_settings
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from accounts.models import User
 from accounts.phone_auth import normalize_uz_phone, store_otp
 from barbers.models import Barber
+
+_TEST_THROTTLE_RATES = {
+    **django_settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"],
+    "auth": "10000/minute",
+    "barber_check": "10000/minute",
+    "anon": "10000/minute",
+    "user": "10000/minute",
+    "phone_send": "10000/minute",
+    "phone_send_per_number": "10000/minute",
+    "phone_verify": "10000/minute",
+    "phone_verify_per_number": "10000/minute",
+    "phone_check": "10000/minute",
+}
 
 
 @override_settings(
@@ -12,11 +27,19 @@ from barbers.models import Barber
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
             "LOCATION": "phone-auth-tests",
         }
-    }
+    },
+    REST_FRAMEWORK={
+        **django_settings.REST_FRAMEWORK,
+        "DEFAULT_THROTTLE_RATES": _TEST_THROTTLE_RATES,
+    },
 )
 class PhoneAuthTests(TestCase):
     def setUp(self):
         self.client = APIClient()
+        cache.clear()
+
+    def tearDown(self):
+        cache.clear()
 
     def test_normalize_uz_phone(self):
         self.assertEqual(normalize_uz_phone("901234567"), "+998901234567")

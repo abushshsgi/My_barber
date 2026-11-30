@@ -47,12 +47,15 @@ def get_redis_url() -> str:
 
 def redis_client_kwargs() -> dict:
     """Cache va qisqa HTTP operatsiyalar uchun — uzoq kutish bloklamasligi kerak."""
-    return {
+    kwargs: dict = {
         "socket_connect_timeout": 3,
         "socket_timeout": 3,
         "retry_on_timeout": True,
         "health_check_interval": 30,
     }
+    if os.environ.get("REDIS_RESP2") == "1":
+        kwargs["protocol"] = 2
+    return kwargs
 
 
 def redis_blocking_client_kwargs() -> dict:

@@ -373,18 +373,16 @@ export function StyleTryOnFlow({ flow, entry }: Props) {
 
   useEffect(() => {
     if (flow.error && !flow.generating && !flow.validating) {
-      toast.error(presentSelfieError(flow.error, (key, fallback) => t(key, { defaultValue: fallback })));
+      toast.error(
+        presentSelfieError(flow.error, (key, fallback) => t(key, { defaultValue: fallback })),
+      );
     }
   }, [flow.error, flow.generating, flow.validating, t]);
 
   if (flow.tryOnPreview) {
     return (
       <>
-        <ResultView
-          entry={entry}
-          preview={flow.tryOnPreview}
-          onReset={flow.reset}
-        />
+        <ResultView entry={entry} preview={flow.tryOnPreview} onReset={flow.reset} />
         <AiStylePhotoInput fileRef={flow.fileRef} onFile={flow.onFile} />
         <AiStyleCamera
           open={flow.cameraOpen}

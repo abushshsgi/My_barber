@@ -40,7 +40,8 @@ export function isScannerServiceError(scan: HairScan): boolean {
   return (
     scan.status === "failed" &&
     (scan.error_code === "service_unavailable" ||
-      (scan.recognition_meta as RecognitionMeta | undefined)?.recognition_status === "service_unavailable")
+      (scan.recognition_meta as RecognitionMeta | undefined)?.recognition_status ===
+        "service_unavailable")
   );
 }
 
@@ -48,7 +49,8 @@ export function isInsufficientImageQuality(scan: HairScan): boolean {
   return (
     scan.status === "failed" &&
     (scan.error_code === "insufficient_image_quality" ||
-      (scan.recognition_meta as RecognitionMeta | undefined)?.recognition_status === "insufficient_image_quality")
+      (scan.recognition_meta as RecognitionMeta | undefined)?.recognition_status ===
+        "insufficient_image_quality")
   );
 }
 
@@ -129,7 +131,11 @@ export function canShowActiveScanAnimation(ctx: ScannerSessionContext): boolean 
 }
 
 export function statusI18nKey(phase: ScannerUiPhase, mode: ScannerMode): string {
-  if (phase === "permission_denied" || phase === "camera_unavailable" || phase === "requesting_permission") {
+  if (
+    phase === "permission_denied" ||
+    phase === "camera_unavailable" ||
+    phase === "requesting_permission"
+  ) {
     return LEGACY_STATUS_KEYS[phase];
   }
   if (phase === "scanning") {
@@ -156,7 +162,9 @@ export function statusForPhase(phase: ScannerUiPhase, mode: ScannerMode): string
     case "barcode_detected":
       return "Shtrix-kod aniqlandi!";
     case "looking_up":
-      return mode === "product_image" ? "Mahsulot aniqlanmoqda…" : "Mahsulot ma’lumotlari qidirilmoqda";
+      return mode === "product_image"
+        ? "Mahsulot aniqlanmoqda…"
+        : "Mahsulot ma’lumotlari qidirilmoqda";
     case "analyzing":
       return "Soch profilingiz bilan solishtirilmoqda";
     case "not_found":

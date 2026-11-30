@@ -6267,3 +6267,259 @@ export async function deleteAdminWeatherShieldProduct(productId: number): Promis
   }
 }
 
+export type AdminContentOverview = {
+  article_topics: number;
+  locale_versions: number;
+  published_locale_versions: number;
+  draft_locale_versions: number;
+  in_review: number;
+  approved: number;
+  scheduled: number;
+  archived: number;
+  pending_ai_reviews: number;
+  topics_missing_translation: number;
+  locale_rows_with_seo_issues: number;
+  recent_updates: Array<{
+    id: string;
+    slug: string;
+    locale: string;
+    title: string;
+    status: string;
+    workflow_status: string;
+    updated_at: string;
+  }>;
+  data_source: string;
+  generated_at: string;
+};
+
+export async function fetchAdminContentOverview(): Promise<AdminContentOverview> {
+  return apiJson("/api/v1/admin/content/overview/");
+}
+
+export type AdminContentLocaleCell = {
+  id: string;
+  title: string;
+  status: string;
+  workflow_status: string;
+  ai_review_status: string;
+  seo_errors: number;
+  seo_warnings: number;
+  updated_at: string;
+  published_at: string | null;
+  scheduled_publish_at: string | null;
+};
+
+export type AdminContentArticleGroup = {
+  slug: string;
+  category: string;
+  title_primary: string;
+  locales: Record<string, AdminContentLocaleCell>;
+  missing_locales: string[];
+  seo_errors: number;
+  seo_warnings: number;
+  workflow_summary: string;
+  updated_at: string;
+  published_locales: string[];
+};
+
+export type AdminContentArticleList = {
+  count: number;
+  page: number;
+  page_size: number;
+  results: AdminContentArticleGroup[];
+};
+
+export async function fetchAdminContentArticles(params?: {
+  search?: string;
+  category?: string;
+  locale?: string;
+  status?: string;
+  workflow?: string;
+  page?: number;
+}): Promise<AdminContentArticleList> {
+  const sp = new URLSearchParams();
+  if (params?.search) sp.set("search", params.search);
+  if (params?.category) sp.set("category", params.category);
+  if (params?.locale) sp.set("locale", params.locale);
+  if (params?.status) sp.set("status", params.status);
+  if (params?.workflow) sp.set("workflow", params.workflow);
+  if (params?.page) sp.set("page", String(params.page));
+  const q = sp.toString();
+  const suffix = q ? `?${q}` : "";
+  return apiJson(`/api/v1/admin/content/articles/${suffix}`);
+}
+
+export type AdminContentArticle = {
+  id: string;
+  slug: string;
+  locale: string;
+  category: string;
+  title: string;
+  seo_title: string;
+  meta_description: string;
+  excerpt: string;
+  content: string;
+  cover_image_path: string;
+  cover_image_url: string;
+  cover_alt: string;
+  cover_width: number;
+  cover_height: number;
+  author: string;
+  reviewed_by: string;
+  sources: Array<{ title?: string; url?: string }>;
+  status: string;
+  workflow_status: string;
+  scheduled_publish_at: string | null;
+  content_revision: number;
+  ai_review_status: string;
+  related_morf_service: string;
+  related_style_ids: string[];
+  related_slugs: string[];
+  conversion_cta_href: string;
+  conversion_cta_label: string;
+  conversion_event: string;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+  published_locales: string[];
+  seo_validation: {
+    errors: number;
+    warnings: number;
+    passed: boolean;
+    checks: Array<{
+      code: string;
+      kind: string;
+      message: string;
+      section: string;
+      excerpt: string;
+    }>;
+  };
+  preview_path: string;
+  published_snapshot: Record<string, unknown>;
+  pending_public_changes: boolean;
+};
+
+export async function fetchAdminContentArticle(id: string): Promise<AdminContentArticle> {
+  return apiJson(`/api/v1/admin/content/articles/${id}/`);
+}
+
+export async function patchAdminContentArticle(
+  id: string,
+  body: Partial<AdminContentArticle> & { expected_revision?: number },
+): Promise<AdminContentArticle> {
+  return apiJson(`/api/v1/admin/content/articles/${id}/`, { method: "PATCH", body: JSON.stringify(body) });
+}
+
+export async function postAdminContentWorkflow(
+  id: string,
+  action: string,
+  extra?: Record<string, unknown>,
+): Promise<AdminContentArticle> {
+  return apiJson(`/api/v1/admin/content/articles/${id}/workflow/`, {
+    method: "POST",
+    body: JSON.stringify({ action, ...extra }),
+  });
+}
+
+export async function postAdminContentPublish(id: string): Promise<AdminContentArticle> {
+  return apiJson(`/api/v1/admin/content/articles/${id}/publish/`, { method: "POST" });
+}
+
+export async function postAdminContentUnpublish(id: string): Promise<AdminContentArticle> {
+  return apiJson(`/api/v1/admin/content/articles/${id}/unpublish/`, { method: "POST" });
+}
+
+export async function fetchAdminContentSlugLocales(slug: string): Promise<AdminContentArticle[]> {
+  return apiJson(`/api/v1/admin/content/topics/${encodeURIComponent(slug)}/locales/`);
+}
+
+export type AdminContentRevision = {
+  id: string;
+  revision_number: number;
+  summary: string;
+  snapshot: Record<string, unknown>;
+  created_by_admin_id: number | null;
+  created_at: string;
+};
+
+export async function fetchAdminContentRevisions(id: string): Promise<AdminContentRevision[]> {
+  return apiJson(`/api/v1/admin/content/articles/${id}/revisions/`);
+}
+
+export async function restoreAdminContentRevision(
+  articleId: string,
+  revisionId: string,
+): Promise<AdminContentArticle> {
+  return apiJson(
+    `/api/v1/admin/content/articles/${articleId}/revisions/${revisionId}/restore/`,
+    { method: "POST" },
+  );
+}
+
+export type AdminContentSeoRun = {
+  id: string;
+  article_content_revision: number;
+  error_count: number;
+  warning_count: number;
+  passed: boolean;
+  created_at: string;
+  issues: Array<{ code: string; kind: string; message: string; section: string; excerpt: string }>;
+};
+
+export async function postAdminContentSeoRun(articleId: string): Promise<AdminContentSeoRun> {
+  return apiJson(`/api/v1/admin/content/articles/${articleId}/seo/run/`, { method: "POST" });
+}
+
+export async function fetchAdminContentSeoRuns(articleId: string): Promise<AdminContentSeoRun[]> {
+  return apiJson(`/api/v1/admin/content/articles/${articleId}/seo/runs/`);
+}
+
+export type AdminContentAiIssue = {
+  id: string;
+  category: string;
+  severity: string;
+  section: string;
+  excerpt: string;
+  explanation: string;
+  suggested_correction: string;
+  requires_human: boolean;
+  resolution_status: string;
+  created_at: string;
+};
+
+export type AdminContentAiJob = {
+  id: string;
+  operation: string;
+  status: string;
+  provider: string;
+  model_name: string;
+  source_revision: number;
+  is_stale: boolean;
+  error_message: string;
+  input_tokens: number;
+  output_tokens: number;
+  estimated_cost_usd: string;
+  result_payload: Record<string, unknown>;
+  created_at: string;
+  completed_at: string | null;
+  review_issues: AdminContentAiIssue[];
+};
+
+export async function postAdminContentAiReview(articleId: string): Promise<AdminContentAiJob> {
+  return apiJson(`/api/v1/admin/content/articles/${articleId}/ai/review/`, { method: "POST" });
+}
+
+export async function fetchAdminContentAiJobs(articleId: string): Promise<AdminContentAiJob[]> {
+  return apiJson(`/api/v1/admin/content/articles/${articleId}/ai/jobs/`);
+}
+
+export async function postAdminContentAiIssueAction(
+  issueId: string,
+  action: "accept" | "reject",
+): Promise<AdminContentAiIssue> {
+  return apiJson(`/api/v1/admin/content/ai/issues/${issueId}/action/`, {
+    method: "POST",
+    body: JSON.stringify({ action }),
+  });
+}
+

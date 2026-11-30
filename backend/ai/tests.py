@@ -45,6 +45,7 @@ class AiStyleAnalyzeTests(TestCase):
             latitude="41.2995",
             longitude="69.2401",
             is_published=True,
+            subscription_status=Salon.SubscriptionStatus.ACTIVE,
         )
         mock_analyze.return_value = {
             "face_shape": "oval",

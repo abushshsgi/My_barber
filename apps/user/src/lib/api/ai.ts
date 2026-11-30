@@ -98,7 +98,8 @@ export type AiStyleTryOnResponse = {
 export type AiStyleTryOnJobResponse = {
   job_id: string;
   status: "queued" | "pending" | "processing" | "retrying" | "completed" | "failed" | "cancelled";
-  phase?: "waiting" | "processing" | "generating" | "delayed" | "completed" | "failed" | "cancelled";
+  phase?:
+    "waiting" | "processing" | "generating" | "delayed" | "completed" | "failed" | "cancelled";
   message?: string;
   retryable?: boolean;
   style_id: string;
@@ -114,9 +115,9 @@ function presentTryOnImage(value: string | undefined): string {
   return resolveMediaUrl(value) || value;
 }
 
-function presentTryOnResult<T extends { preview_image: string; views?: Partial<Record<TryOnViewId, string>> }>(
-  body: T,
-): T {
+function presentTryOnResult<
+  T extends { preview_image: string; views?: Partial<Record<TryOnViewId, string>> },
+>(body: T): T {
   const views = body.views
     ? (Object.fromEntries(
         Object.entries(body.views).map(([key, value]) => [
@@ -866,15 +867,10 @@ export type ChatHairstyleCard = {
 };
 
 export type ChatImageLayout =
-  | "single_image"
-  | "image_pair"
-  | "image_grid"
-  | "image_carousel"
-  | "comparison";
+  "single_image" | "image_pair" | "image_grid" | "image_carousel" | "comparison";
 
 export type ChatContentBlock =
-  | { type: "text"; content: string }
-  | { type: ChatImageLayout; items: ChatHairstyleCard[] };
+  { type: "text"; content: string } | { type: ChatImageLayout; items: ChatHairstyleCard[] };
 
 export type MorphChatStoredMessage = {
   id: string;
@@ -916,13 +912,15 @@ export type MorphChatTurn = {
   blocks?: ChatContentBlock[];
 };
 
-function chatTurnFromBody(body: {
-  reply?: string;
-  limits?: MorphChatLimits;
-  type?: string;
-  hairstyles?: ChatHairstyleCard[];
-  blocks?: ChatContentBlock[];
-} | null): MorphChatTurn {
+function chatTurnFromBody(
+  body: {
+    reply?: string;
+    limits?: MorphChatLimits;
+    type?: string;
+    hairstyles?: ChatHairstyleCard[];
+    blocks?: ChatContentBlock[];
+  } | null,
+): MorphChatTurn {
   return {
     reply: body?.reply || "",
     limits: body?.limits ?? { daily_limit: 10000, daily_used: null, daily_remaining: null },
@@ -932,9 +930,7 @@ function chatTurnFromBody(body: {
   };
 }
 
-export async function sendMorphChatMessage(
-  payload: MorphChatSendPayload,
-): Promise<MorphChatTurn> {
+export async function sendMorphChatMessage(payload: MorphChatSendPayload): Promise<MorphChatTurn> {
   const res = await apiFetch("/api/v1/ai/chat/", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -1037,7 +1033,8 @@ export async function streamMorphChatMessage(
     }
   };
   const applyBuffer = (buffer: string, flush: boolean) => {
-    const normalized = flush && buffer.trim() && !buffer.endsWith("\n\n") ? `${buffer}\n\n` : buffer;
+    const normalized =
+      flush && buffer.trim() && !buffer.endsWith("\n\n") ? `${buffer}\n\n` : buffer;
     const parsed = parseSseBuffer(normalized);
     for (const event of parsed.events) applyEvent(event);
     return parsed.rest;

@@ -5,7 +5,11 @@ describe("resolveApiUpstream", () => {
   const originalEnv = process.env;
 
   it("prefers API_UPSTREAM_URL when set", () => {
-    process.env = { ...originalEnv, API_UPSTREAM_URL: "http://127.0.0.1:9001", NODE_ENV: "development" };
+    process.env = {
+      ...originalEnv,
+      API_UPSTREAM_URL: "http://127.0.0.1:9001",
+      NODE_ENV: "development",
+    };
     expect(resolveApiUpstream()).toBe("http://127.0.0.1:9001");
     process.env = originalEnv;
   });

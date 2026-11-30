@@ -1,11 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-  AnimatePresence,
-  animate,
-  motion,
-  useMotionValue,
-  type PanInfo,
-} from "framer-motion";
+import { AnimatePresence, animate, motion, useMotionValue, type PanInfo } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, Clock, Images, Loader2, X } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -82,7 +76,9 @@ function StepRail({ step }: { step: 1 | 2 | 3 }) {
               <div
                 className={cn(
                   "grid size-6 place-items-center rounded-full text-[11px] font-bold transition-all",
-                  reached ? "bg-foreground text-background" : "bg-foreground/[0.08] text-muted-foreground",
+                  reached
+                    ? "bg-foreground text-background"
+                    : "bg-foreground/[0.08] text-muted-foreground",
                 )}
               >
                 {done ? <Check className="size-3.5" strokeWidth={2.5} /> : n}
@@ -137,13 +133,38 @@ function TryOnHero() {
 function FaceScanMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden>
-      <path d="M4.5 9.2V6.8A2.3 2.3 0 0 1 6.8 4.5H9.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M18.8 4.5h2.4A2.3 2.3 0 0 1 23.5 6.8V9.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M4.5 18.8v2.4A2.3 2.3 0 0 0 6.8 23.5H9.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M23.5 18.8v2.4a2.3 2.3 0 0 1-2.3 2.3H18.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path
+        d="M4.5 9.2V6.8A2.3 2.3 0 0 1 6.8 4.5H9.2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M18.8 4.5h2.4A2.3 2.3 0 0 1 23.5 6.8V9.2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M4.5 18.8v2.4A2.3 2.3 0 0 0 6.8 23.5H9.2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M23.5 18.8v2.4a2.3 2.3 0 0 1-2.3 2.3H18.8"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
       <circle cx="11" cy="12.2" r="1.35" fill="currentColor" />
       <circle cx="17" cy="12.2" r="1.35" fill="currentColor" />
-      <path d="M10.4 16.1c.9 1.7 2.1 2.5 3.6 2.5s2.7-.8 3.6-2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path
+        d="M10.4 16.1c.9 1.7 2.1 2.5 3.6 2.5s2.7-.8 3.6-2.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -401,7 +422,10 @@ export function AiStyleSplitLayout(props: AiStyleSplitLayoutProps) {
           <ChevronLeft className="h-[18px] w-[18px] text-[#0A0A0A]" strokeWidth={2.4} />
         </button>
         <div className="absolute inset-x-0 bottom-0 z-10">
-          <FaceAnalysisSummarySheet result={props.result} onStartGenerate={() => props.onAcceptSummary?.()} />
+          <FaceAnalysisSummarySheet
+            result={props.result}
+            onStartGenerate={() => props.onAcceptSummary?.()}
+          />
         </div>
       </div>
     );
@@ -456,9 +480,7 @@ export function AiStyleSplitLayout(props: AiStyleSplitLayoutProps) {
 
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-white">
-      <div
-        className={cn("relative shrink-0 overflow-hidden", isUploadStep && "absolute inset-0")}
-      >
+      <div className={cn("relative shrink-0 overflow-hidden", isUploadStep && "absolute inset-0")}>
         {isGalleryValidating ? (
           <GalleryValidatingHero previewUrl={props.validatingPreview!} />
         ) : (

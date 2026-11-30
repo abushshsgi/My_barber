@@ -13,17 +13,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-const deletionFormSchema = z.object({
-  email: z.string().email("Please enter a valid email address").optional().or(z.literal("")),
-  phone: z.string().min(10, "Phone number must be at least 10 digits").optional().or(z.literal("")),
-  explanation: z.string().max(500, "Explanation must be less than 500 characters").optional(),
-  confirmation: z.boolean().refine((val) => val === true, {
-    message: "You must confirm this deletion request",
-  }),
-}).refine(
-  (data) => data.email || data.phone,
-  "Please provide either email or phone number"
-);
+const deletionFormSchema = z
+  .object({
+    email: z.string().email("Please enter a valid email address").optional().or(z.literal("")),
+    phone: z
+      .string()
+      .min(10, "Phone number must be at least 10 digits")
+      .optional()
+      .or(z.literal("")),
+    explanation: z.string().max(500, "Explanation must be less than 500 characters").optional(),
+    confirmation: z.boolean().refine((val) => val === true, {
+      message: "You must confirm this deletion request",
+    }),
+  })
+  .refine((data) => data.email || data.phone, "Please provide either email or phone number");
 
 type DeletionFormValues = z.infer<typeof deletionFormSchema>;
 
@@ -105,8 +108,8 @@ function DeleteAccountPage() {
                 <Clock className="h-4 w-4" />
                 <AlertTitle>Processing Time</AlertTitle>
                 <AlertDescription>
-                  We will verify your identity and process your request within 7-14 business days. You will
-                  receive a confirmation email once the deletion is complete.
+                  We will verify your identity and process your request within 7-14 business days.
+                  You will receive a confirmation email once the deletion is complete.
                 </AlertDescription>
               </Alert>
 
@@ -116,7 +119,9 @@ function DeleteAccountPage() {
                 <AlertDescription>
                   <ul className="mt-2 space-y-1 list-disc list-inside text-sm">
                     <li>We will send a verification code to your provided email or phone</li>
-                    <li>Once verified, your account and personal data will be permanently deleted</li>
+                    <li>
+                      Once verified, your account and personal data will be permanently deleted
+                    </li>
                     <li>Bookings and transactions may be retained for legal compliance</li>
                   </ul>
                 </AlertDescription>
@@ -186,16 +191,17 @@ function DeleteAccountPage() {
               <Shield className="h-4 w-4" />
               <AlertTitle>Identity Verification Required</AlertTitle>
               <AlertDescription>
-                We will send a verification code to your provided email or phone number to confirm your
-                identity before processing the deletion. This prevents unauthorized deletion requests.
+                We will send a verification code to your provided email or phone number to confirm
+                your identity before processing the deletion. This prevents unauthorized deletion
+                requests.
               </AlertDescription>
             </Alert>
 
             <div className="rounded-lg bg-muted/50 p-3">
               <p className="text-xs text-muted-foreground">
-                <strong>Processing Time:</strong> Once verified, your account deletion will be processed
-                within 7-14 business days. You will receive a confirmation email when the deletion is
-                complete.
+                <strong>Processing Time:</strong> Once verified, your account deletion will be
+                processed within 7-14 business days. You will receive a confirmation email when the
+                deletion is complete.
               </p>
             </div>
           </CardContent>
@@ -265,13 +271,15 @@ function DeleteAccountPage() {
                   className="text-sm font-normal leading-relaxed cursor-pointer"
                 >
                   I understand that this action is irreversible. I request permanent deletion of my
-                  MySaloon account and all associated personal data. I acknowledge that some data may be
-                  retained for legal compliance.
+                  MySaloon account and all associated personal data. I acknowledge that some data
+                  may be retained for legal compliance.
                 </Label>
               </div>
 
               {form.formState.errors.confirmation && (
-                <p className="text-sm text-destructive">{form.formState.errors.confirmation.message}</p>
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.confirmation.message}
+                </p>
               )}
 
               <Button

@@ -1296,7 +1296,8 @@ def process_next_tryon_job(*, block_seconds: int = 5) -> bool:
             timeout_cap = int(getattr(settings, "TRYON_TIMEOUT_MAX_ATTEMPTS", 2) or 2)
             max_attempts = min(max_attempts, max(1, timeout_cap))
         retryable = bool(getattr(exc, "retryable", exc.status in (429, 502, 503, 504)))
-        if retryable and attempts < max_attempts:
+        may_retry = attempts < max_attempts or exc.status == 429
+        if retryable and may_retry:
             delay = _provider_backoff_seconds(attempts, getattr(exc, "retry_after", None))
             if exc.status == 429:
                 set_provider_cooldown(client, provider, delay)
