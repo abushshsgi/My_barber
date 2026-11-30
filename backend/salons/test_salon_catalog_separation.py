@@ -1,6 +1,10 @@
 """Salon katalogi (barber=null) va barber shaxsiy xizmatlarini ajratish testlari."""
 
+from datetime import timedelta
+from decimal import Decimal
+
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 from django.test import TestCase
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -8,7 +12,11 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from accounts.uz_regions import UzRegion
 from barbers.barber_auth import encode_barber_tokens
 from barbers.models import Barber, BarberProfile, BarberService
+from barbers.shop_plans import PLAN_START
+from barbers.shop_subscription_services import activate_subscription
 from salons.models import CatalogService, Salon, SalonMembership, Service
+from salons.owner_setup import sync_owner_region_from_salon
+from testing.cache_clear import clear_http_response_cache
 
 User = get_user_model()
 
@@ -17,8 +25,26 @@ def _customer_token(user) -> str:
     return str(RefreshToken.for_user(user).access_token)
 
 
+def _entitle_salon_trial(salon: Salon) -> None:
+    now = timezone.now()
+    salon.subscription_status = Salon.SubscriptionStatus.TRIAL
+    salon.trial_started_at = now
+    salon.trial_ends_at = now + timedelta(days=21)
+    salon.trial_value_uzs = 99_990
+    salon.save(
+        update_fields=[
+            "subscription_status",
+            "trial_started_at",
+            "trial_ends_at",
+            "trial_value_uzs",
+            "updated_at",
+        ]
+    )
+
+
 class SalonCatalogSeparationTests(TestCase):
     def setUp(self):
+        clear_http_response_cache()
         self.owner = Barber.objects.create(
             email="sep-owner@test.uz",
             username="sep-owner@test.uz",
@@ -55,6 +81,10 @@ class SalonCatalogSeparationTests(TestCase):
         )
 
         self.salon_id = self._create_salon("Separation Salon")
+        salon = Salon.objects.get(pk=self.salon_id)
+        _entitle_salon_trial(salon)
+        sync_owner_region_from_salon(self.owner, salon)
+        self.owner.refresh_from_db()
 
     def _create_salon(self, name: str) -> int:
         payload = {
@@ -285,7 +315,14 @@ class SalonCatalogSeparationTests(TestCase):
             )
         from barbers.salon_service_sync import sync_all_barber_services_for_barber
 
+        activate_subscription(
+            barber=worker,
+            plan_code=PLAN_START,
+            source="admin",
+            price_uzs=Decimal("99990"),
+        )
         sync_all_barber_services_for_barber(worker)
+        clear_http_response_cache()
 
         detail = self.customer_client.get(f"/api/v1/salons/{self.salon_id}/")
         self.assertEqual(detail.status_code, 200)

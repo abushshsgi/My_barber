@@ -94,10 +94,7 @@ export function installSiteTelemetry(): () => void {
     if (!(el instanceof HTMLElement)) return;
     if (el.closest("input,textarea,select")) return;
     const label =
-      el.getAttribute("aria-label") ||
-      el.innerText ||
-      el.getAttribute("title") ||
-      el.tagName;
+      el.getAttribute("aria-label") || el.innerText || el.getAttribute("title") || el.tagName;
     trackSiteEvent("click", window.location.pathname, label);
   };
 

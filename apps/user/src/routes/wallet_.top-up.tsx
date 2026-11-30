@@ -5,7 +5,10 @@ export const Route = createFileRoute("/wallet_/top-up")({
   head: () => ({
     meta: [
       { title: "To'ldirish — mysaloon.uz" },
-      { name: "description", content: "Karta/chek to'ldirish o'chirilgan. AI Premium Payme orqali." },
+      {
+        name: "description",
+        content: "Karta/chek to'ldirish o'chirilgan. AI Premium Payme orqali.",
+      },
     ],
   }),
   component: TopUpPage,
@@ -13,7 +16,11 @@ export const Route = createFileRoute("/wallet_/top-up")({
 
 function TopUpPage() {
   return (
-    <ProfileSubpageLayout title="To'ldirish" subtitle="Karta va chek oqimi o'chirilgan" backTo="/wallet">
+    <ProfileSubpageLayout
+      title="To'ldirish"
+      subtitle="Karta va chek oqimi o'chirilgan"
+      backTo="/wallet"
+    >
       <div className="rounded-2xl border border-border bg-card p-5">
         <p className="text-sm font-bold">Karta ma'lumotlari va chek yuklash yo'q</p>
         <p className="mt-2 text-sm text-muted-foreground">

@@ -4,6 +4,10 @@ _vendor/
 __pycache__/
 *.pyc
 db.sqlite3
+*_content_studio*.sqlite3
+content_studio_*.sqlite3
+qa_verify_*.sqlite3
+test_content_studio.sqlite3
 media/
 staticfiles/
 node_modules/

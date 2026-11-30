@@ -44,14 +44,23 @@ export function HairAdvisor2ProductHeader({
       <div className="overflow-hidden rounded-[20px] bg-[#F7F7F8] ring-1 ring-[#E8E8EB]">
         <div className="flex aspect-square w-full items-center justify-center p-3">
           {img ? (
-            <img src={img} alt={name} className="max-h-full max-w-full object-contain" loading="lazy" />
+            <img
+              src={img}
+              alt={name}
+              className="max-h-full max-w-full object-contain"
+              loading="lazy"
+            />
           ) : (
             <motionSvgPlug />
           )}
         </div>
       </div>
       <div className="min-w-0 space-y-2 pt-1">
-        {brand ? <p className="text-[26px] font-semibold leading-tight tracking-tight text-[#111111]">{brand}</p> : null}
+        {brand ? (
+          <p className="text-[26px] font-semibold leading-tight tracking-tight text-[#111111]">
+            {brand}
+          </p>
+        ) : null}
         <p className="text-[18px] font-medium leading-snug text-[#111111]">{name}</p>
         {isVerified ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF7ED] px-2.5 py-1 text-xs font-semibold text-[#16803C]">
@@ -68,7 +77,10 @@ export function HairAdvisor2ProductHeader({
           value={country?.trim() ? country : t("hairAdvisor.metaUnknown")}
         />
         {volume ? (
-          <MetaRow label={t("hairAdvisor.metaVolume")} value={t("hairAdvisor.metaVolumeMl", { volume })} />
+          <MetaRow
+            label={t("hairAdvisor.metaVolume")}
+            value={t("hairAdvisor.metaVolumeMl", { volume })}
+          />
         ) : null}
         <MetaRow label={t("hairAdvisor.metaBarcode")} value={code} />
       </div>

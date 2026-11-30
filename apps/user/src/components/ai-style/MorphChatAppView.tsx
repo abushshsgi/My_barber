@@ -141,7 +141,8 @@ export function MorphChatAppView({
     );
     if (!q) return rows.slice(0, 40);
     return rows.filter((thread) => {
-      const preview = [...thread.messages].reverse().find((message) => message.content.trim())?.content || "";
+      const preview =
+        [...thread.messages].reverse().find((message) => message.content.trim())?.content || "";
       return `${thread.title} ${preview}`.toLowerCase().includes(q);
     });
   }, [query, threads]);
@@ -164,7 +165,9 @@ export function MorphChatAppView({
           maxLength={600}
           disabled={sending || chatLocked || Boolean(hairDraft)}
           placeholder={
-            chatLocked ? t("aiStylePage.chat.tokenEmptyShort") : t("aiStylePage.chat.home.askAnything")
+            chatLocked
+              ? t("aiStylePage.chat.tokenEmptyShort")
+              : t("aiStylePage.chat.home.askAnything")
           }
           onChange={(event) => onInput(event.target.value)}
           onKeyDown={(event) => {
@@ -185,7 +188,11 @@ export function MorphChatAppView({
             onClick={() => onSend()}
             className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-[#111111] text-white disabled:bg-[#D4D4D8]"
           >
-            {sending ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" strokeWidth={2.5} />}
+            {sending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <ArrowUp className="size-4" strokeWidth={2.5} />
+            )}
           </button>
         ) : (
           <button
@@ -217,7 +224,12 @@ export function MorphChatAppView({
           <p className="text-[13px] font-semibold">{t("aiStylePage.chat.errorTitle")}</p>
           <p className="mt-0.5 text-[12px] leading-relaxed text-[#52525B]">{sendError}</p>
         </div>
-        <button type="button" aria-label={t("common.close")} onClick={onDismissError} className="cursor-pointer text-[#71717A]">
+        <button
+          type="button"
+          aria-label={t("common.close")}
+          onClick={onDismissError}
+          className="cursor-pointer text-[#71717A]"
+        >
           <X className="size-4" />
         </button>
       </div>
@@ -236,12 +248,21 @@ export function MorphChatAppView({
       className="mb-3 w-full cursor-pointer rounded-2xl bg-[#111111] px-3 py-3 text-left text-white"
     >
       <p className="text-[13px] font-semibold">{t("aiStylePage.chat.tokenEmptyCta")}</p>
-      <p className="mt-0.5 text-[12px] leading-relaxed text-white/70">{t("aiStylePage.chat.tokenEmpty")}</p>
+      <p className="mt-0.5 text-[12px] leading-relaxed text-white/70">
+        {t("aiStylePage.chat.tokenEmpty")}
+      </p>
     </button>
   ) : limitWarning ? (
     <div className="mb-3 flex items-start gap-2 rounded-2xl border border-black/10 bg-white px-3 py-3 dark:border-white/15 dark:bg-[#141414]">
-      <p className="min-w-0 flex-1 text-[12px] leading-relaxed text-[var(--morph-muted,#737373)]">{limitWarning}</p>
-      <button type="button" aria-label={t("common.close")} onClick={onDismissLimit} className="cursor-pointer">
+      <p className="min-w-0 flex-1 text-[12px] leading-relaxed text-[var(--morph-muted,#737373)]">
+        {limitWarning}
+      </p>
+      <button
+        type="button"
+        aria-label={t("common.close")}
+        onClick={onDismissLimit}
+        className="cursor-pointer"
+      >
         <X className="size-4" />
       </button>
     </div>
@@ -249,7 +270,12 @@ export function MorphChatAppView({
 
   const menu = menuOpen ? (
     <div className="fixed inset-0 z-50 flex">
-      <button type="button" className="absolute inset-0 cursor-pointer bg-black/30" aria-label={t("common.close")} onClick={() => setMenuOpen(false)} />
+      <button
+        type="button"
+        className="absolute inset-0 cursor-pointer bg-black/30"
+        aria-label={t("common.close")}
+        onClick={() => setMenuOpen(false)}
+      />
       <div className="relative flex h-full w-[min(86vw,380px)] flex-col border-r border-black/10 bg-[#FAFAFA] px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[#111111]">
         <div className="mb-4 flex items-center justify-between">
           <p className="text-[18px] font-bold tracking-tight">{t("aiStylePage.chat.menu.brand")}</p>
@@ -316,9 +342,13 @@ export function MorphChatAppView({
           {t("aiStylePage.chat.menu.library")}
         </button>
         <div className="no-scrollbar mt-2 min-h-0 flex-1 overflow-y-auto">
-          <p className="px-2 text-[12px] font-semibold text-[#737373]">{t("aiStylePage.chat.menu.history")}</p>
+          <p className="px-2 text-[12px] font-semibold text-[#737373]">
+            {t("aiStylePage.chat.menu.history")}
+          </p>
           {recent.length === 0 ? (
-            <p className="px-2 py-3 text-[13px] text-[#737373]">{t("aiStylePage.chat.historyEmpty")}</p>
+            <p className="px-2 py-3 text-[13px] text-[#737373]">
+              {t("aiStylePage.chat.historyEmpty")}
+            </p>
           ) : (
             recent.map((thread) => (
               <button
@@ -356,7 +386,9 @@ export function MorphChatAppView({
             className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
           >
             <UserAvatar name={user.name} src={user.avatar} size={36} />
-            <span className="truncate text-[14px] font-medium">{user.name || userInitials(user.name)}</span>
+            <span className="truncate text-[14px] font-medium">
+              {user.name || userInitials(user.name)}
+            </span>
           </div>
           <button
             type="button"
@@ -507,7 +539,10 @@ export function MorphChatAppView({
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto py-3">
         {messages.map((msg) => {
           const pending =
-            msg.role === "assistant" && Boolean(msg.streaming) && !msg.content && !msg.blocks?.length;
+            msg.role === "assistant" &&
+            Boolean(msg.streaming) &&
+            !msg.content &&
+            !msg.blocks?.length;
           if (pending) {
             return (
               <div key={msg.id} className="px-4 py-2">

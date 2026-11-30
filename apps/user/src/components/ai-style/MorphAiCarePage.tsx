@@ -68,7 +68,9 @@ export function MorphAiCarePage() {
     if (typeof sessionStorage === "undefined") return false;
     return sessionStorage.getItem("mysaloon.care.retake") === "1";
   });
-  const [panel, setPanel] = useState<"hub" | "routine" | "shelf" | "weather" | "growth" | "mine">("hub");
+  const [panel, setPanel] = useState<"hub" | "routine" | "shelf" | "weather" | "growth" | "mine">(
+    "hub",
+  );
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [busyProductId, setBusyProductId] = useState<number | null>(null);
@@ -228,9 +230,7 @@ export function MorphAiCarePage() {
             </p>
             <button
               type="button"
-              onClick={() =>
-                void navigate({ to: "/auth", search: { redirect: "/ai-style/care" } })
-              }
+              onClick={() => void navigate({ to: "/auth", search: { redirect: "/ai-style/care" } })}
               className="mt-6 h-12 cursor-pointer rounded-full bg-[#111111] px-6 text-sm font-semibold text-white"
             >
               Kirish
@@ -273,7 +273,6 @@ export function MorphAiCarePage() {
     );
   }
 
-
   const weather = weatherQ.data;
   const weatherKey = weather?.current?.condition_key || "unknown";
   const weatherName =
@@ -310,7 +309,11 @@ export function MorphAiCarePage() {
       <div
         className={cn(
           "relative z-[1] mx-auto w-full px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] md:px-8",
-          panel === "hub" ? "max-w-[430px] px-3" : panel === "weather" ? "max-w-lg" : "max-w-lg md:max-w-2xl",
+          panel === "hub"
+            ? "max-w-[430px] px-3"
+            : panel === "weather"
+              ? "max-w-lg"
+              : "max-w-lg md:max-w-2xl",
         )}
         style={
           panel === "weather" ? undefined : { paddingTop: "max(0.75rem, env(safe-area-inset-top))" }
@@ -364,9 +367,9 @@ export function MorphAiCarePage() {
                   ? "Javon"
                   : panel === "mine"
                     ? "Mening mahsulotlarim"
-                  : panel === "growth"
-                    ? "O‘sish · Tez orada"
-                    : "Parvarish"}
+                    : panel === "growth"
+                      ? "O‘sish · Tez orada"
+                      : "Parvarish"}
             </span>
           )}
           {panel === "routine" ? <span /> : null}
@@ -426,13 +429,11 @@ export function MorphAiCarePage() {
             </button>
 
             <div className="mt-3 grid h-[92px] grid-cols-3 gap-2">
-              {(
-                [
-                  { key: "sos" as const, label: "SOS" },
-                  { key: "shelf" as const, label: "Javon" },
-                  { key: "growth" as const, label: "O‘sish" },
-                ]
-              ).map((card) => (
+              {[
+                { key: "sos" as const, label: "SOS" },
+                { key: "shelf" as const, label: "Javon" },
+                { key: "growth" as const, label: "O‘sish" },
+              ].map((card) => (
                 <button
                   key={card.key}
                   type="button"
@@ -455,7 +456,9 @@ export function MorphAiCarePage() {
                       Tez orada
                     </span>
                   ) : null}
-                  <span className="absolute bottom-2 left-2 text-[12px] font-bold text-white">{card.label}</span>
+                  <span className="absolute bottom-2 left-2 text-[12px] font-bold text-white">
+                    {card.label}
+                  </span>
                 </button>
               ))}
             </div>
@@ -478,7 +481,10 @@ export function MorphAiCarePage() {
             <div className="no-scrollbar mt-3 flex gap-2.5 overflow-x-auto pb-1">
               {catalogQ.isLoading
                 ? [0, 1, 2].map((i) => (
-                    <div key={i} className="h-[168px] w-[132px] shrink-0 animate-pulse rounded-2xl bg-white" />
+                    <div
+                      key={i}
+                      className="h-[168px] w-[132px] shrink-0 animate-pulse rounded-2xl bg-white"
+                    />
                   ))
                 : featured.slice(0, 8).map((product) => {
                     const mine = (myQ.data || []).some((row) => row.id === product.id);
@@ -496,7 +502,11 @@ export function MorphAiCarePage() {
                         className="relative h-[168px] w-[132px] shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-[#111111] text-left text-white"
                       >
                         {product.image_url ? (
-                          <img src={product.image_url} alt="" className="absolute inset-0 size-full object-cover" />
+                          <img
+                            src={product.image_url}
+                            alt=""
+                            className="absolute inset-0 size-full object-cover"
+                          />
                         ) : null}
                         <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
                         <span
@@ -508,7 +518,10 @@ export function MorphAiCarePage() {
                           className="absolute top-2 right-2 grid size-8 place-items-center rounded-full bg-white text-[#111111]"
                         >
                           <Heart
-                            className={cn("size-4", product.liked_by_me && "fill-red-500 text-red-500")}
+                            className={cn(
+                              "size-4",
+                              product.liked_by_me && "fill-red-500 text-red-500",
+                            )}
                           />
                         </span>
                         {typeof product.match_percent === "number" ? (
@@ -536,7 +549,9 @@ export function MorphAiCarePage() {
                           <span className="block truncate text-[10px] font-medium text-white/75">
                             {product.brand || "MORF Care"}
                           </span>
-                          <span className="block truncate text-[13px] font-semibold">{product.name}</span>
+                          <span className="block truncate text-[13px] font-semibold">
+                            {product.name}
+                          </span>
                         </span>
                       </button>
                     );
@@ -569,7 +584,9 @@ export function MorphAiCarePage() {
                   <span className="absolute inset-x-2.5 bottom-2.5 text-white">
                     <span className="block text-[15px] font-bold">Parvarish</span>
                     <span className="block text-[12px]">
-                      {t(`aiStylePage.care.conditions.${plan.condition}`, { defaultValue: plan.condition })}
+                      {t(`aiStylePage.care.conditions.${plan.condition}`, {
+                        defaultValue: plan.condition,
+                      })}
                     </span>
                   </span>
                 </button>
@@ -648,7 +665,11 @@ export function MorphAiCarePage() {
                   className="overflow-hidden rounded-2xl bg-white text-left ring-1 ring-black/5"
                 >
                   {row.image_url ? (
-                    <img src={row.image_url} alt="" className="aspect-square w-full object-contain p-3" />
+                    <img
+                      src={row.image_url}
+                      alt=""
+                      className="aspect-square w-full object-contain p-3"
+                    />
                   ) : (
                     <span className="block aspect-square bg-[#F4F4F5]" />
                   )}
@@ -738,11 +759,17 @@ export function MorphAiCarePage() {
                     className="overflow-hidden rounded-2xl bg-white text-left ring-1 ring-black/5"
                   >
                     {item.image_url ? (
-                      <img src={item.image_url} alt="" className="aspect-square w-full object-contain p-2" />
+                      <img
+                        src={item.image_url}
+                        alt=""
+                        className="aspect-square w-full object-contain p-2"
+                      />
                     ) : (
                       <span className="block aspect-square bg-[#F4F4F5]" />
                     )}
-                    <span className="block px-2.5 pt-1 text-[13px] font-semibold leading-snug">{item.name}</span>
+                    <span className="block px-2.5 pt-1 text-[13px] font-semibold leading-snug">
+                      {item.name}
+                    </span>
                     {typeof item.match_percent === "number" ? (
                       <span className="block px-2.5 text-[12px] font-bold text-[#111111]/70">
                         {item.match_percent}% mos

@@ -35,6 +35,7 @@ class SalonAmenitiesTests(TestCase):
             latitude="41.2995",
             longitude="69.2401",
             is_published=True,
+            subscription_status=Salon.SubscriptionStatus.ACTIVE,
         )
         for code, icon, labels, _scope in DEFAULT_AMENITIES[:3]:
             amenity = Amenity.objects.create(code=code, icon=icon, labels=labels)
@@ -81,6 +82,7 @@ class BarberSalonAmenitiesPermissionTests(TestCase):
             latitude="41.2995",
             longitude="69.2401",
             is_published=True,
+            subscription_status=Salon.SubscriptionStatus.ACTIVE,
         )
         SalonMembership.objects.create(
             barber=self.owner,
@@ -140,6 +142,7 @@ class AmenityScopeFilterTests(TestCase):
             latitude="41.2995",
             longitude="69.2401",
             is_published=True,
+            subscription_status=Salon.SubscriptionStatus.ACTIVE,
         )
         for code, icon, labels, scope in DEFAULT_AMENITIES:
             Amenity.objects.update_or_create(
@@ -178,6 +181,7 @@ class SalonRatingSummaryTests(TestCase):
             latitude="41.2995",
             longitude="69.2401",
             is_published=True,
+            subscription_status=Salon.SubscriptionStatus.ACTIVE,
         )
 
     def test_rating_summary_empty(self):

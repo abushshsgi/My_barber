@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-30",
+  "verification_agent": "private-media-security-release",
+  "branch": "release/private-media-security-rc",
+  "commit": "9355fe185e0a286510fc94fc575497554a75dd33",
+  "code_deploy_pin": "3a0f19dfa40a0bc3131569996c00919c63bb73fa",
+  "redis_url": "redis://127.0.0.1:6380/15",
+  "redis_version": "3.0.504",
+  "note": "Pool disconnect/reconnect only; does not replace 13-case acceptance (not re-run; code unchanged since 3a0f19df).",
+  "steps": {
+    "after_grant": true,
+    "after_cache_pool_disc": true,
+    "after_redis_py_disc": true
+  },
+  "reconnect_pass": true
+}

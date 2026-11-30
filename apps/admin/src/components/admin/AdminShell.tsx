@@ -47,6 +47,10 @@ import {
   Activity,
   Share2,
   Package,
+  FileText,
+  Languages,
+  Calendar,
+  LineChart,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MysaloonLogo } from "@/components/brand/MysaloonLogo";
@@ -176,6 +180,19 @@ const SECTIONS: Section[] = [
       { to: "/admin/statistics/customer-invites", label: "Chaqirishlar", icon: UserPlus },
       { to: "/admin/statistics/salons", label: "Salonlar", icon: Building2 },
       { to: "/admin/statistics/bookings", label: "Bronlar", icon: CalendarClock },
+    ],
+  },
+  {
+    key: "content",
+    label: "Content Studio",
+    icon: FileText,
+    matchPrefixes: ["/admin/content"],
+    items: [
+      { to: "/admin/content", label: "Umumiy", icon: LayoutDashboard },
+      { to: "/admin/content/articles", label: "Maqolalar", icon: FileText },
+      { to: "/admin/content/calendar", label: "Kalendar", icon: Calendar },
+      { to: "/admin/content/translations", label: "Tarjimalar", icon: Languages },
+      { to: "/admin/content/seo-analytics", label: "SEO analitika", icon: LineChart },
     ],
   },
   {

@@ -136,7 +136,10 @@ export async function confirmHairScanIngredients(
   return postJson(`/api/v1/hair-advisor/scans/${scanId}/confirm-ingredients/`, { ingredients });
 }
 
-export async function confirmHairScanProduct(scanId: string, careProductId: number): Promise<HairScan> {
+export async function confirmHairScanProduct(
+  scanId: string,
+  careProductId: number,
+): Promise<HairScan> {
   return postJson(`/api/v1/hair-advisor/scans/${scanId}/confirm-product/`, {
     care_product_id: careProductId,
   });
@@ -162,7 +165,10 @@ export type HairIngredientDetail = {
   known_curated: boolean;
 };
 
-export async function fetchHairIngredientDetail(inci: string, productName?: string): Promise<HairIngredientDetail> {
+export async function fetchHairIngredientDetail(
+  inci: string,
+  productName?: string,
+): Promise<HairIngredientDetail> {
   const q = new URLSearchParams({ inci });
   if (productName) q.set("product_name", productName);
   return apiJson(`/api/v1/hair-advisor/ingredients/detail/?${q.toString()}`);

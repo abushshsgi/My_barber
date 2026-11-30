@@ -136,10 +136,12 @@ export function AiStyleCamera({ open, onClose, onCapture }: Props) {
         const maxWidth = caps?.width?.max;
         const maxHeight = caps?.height?.max;
         if (track && maxWidth && maxHeight) {
-          await track.applyConstraints({
-            width: { ideal: maxWidth },
-            height: { ideal: maxHeight },
-          }).catch(() => undefined);
+          await track
+            .applyConstraints({
+              width: { ideal: maxWidth },
+              height: { ideal: maxHeight },
+            })
+            .catch(() => undefined);
         }
         const video = videoRef.current;
         if (video) {

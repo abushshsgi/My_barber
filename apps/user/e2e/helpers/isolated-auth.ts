@@ -69,10 +69,7 @@ export async function obtainIsolatedTokens(
   }
 }
 
-export async function seedIsolatedAuth(
-  page: Page,
-  tokens: TokenResponse,
-): Promise<void> {
+export async function seedIsolatedAuth(page: Page, tokens: TokenResponse): Promise<void> {
   await page.addInitScript(
     ({ access, refresh, sessionId, user }) => {
       localStorage.setItem("mybarber_user_access", access);

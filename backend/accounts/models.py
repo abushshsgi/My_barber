@@ -273,8 +273,22 @@ class UserSession(models.Model):
 class AdminAccount(models.Model):
     """Platform admin login — alohida jadval; User jadvalidagi mijoz/sartarosh bilan aralashmaydi."""
 
+    class ContentRole(models.TextChoices):
+        SUPER_ADMIN = "super_admin", "Super admin"
+        CONTENT_EDITOR = "content_editor", "Content editor"
+        TRANSLATOR = "translator", "Translator"
+        EDITORIAL_REVIEWER = "editorial_reviewer", "Editorial reviewer"
+        PUBLISHER = "publisher", "Publisher"
+        SEO_MANAGER = "seo_manager", "SEO manager"
+
     email = models.EmailField(unique=True, db_index=True)
     password = models.CharField(max_length=128)
+    content_role = models.CharField(
+        max_length=32,
+        choices=ContentRole.choices,
+        default=ContentRole.SUPER_ADMIN,
+        db_index=True,
+    )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     last_login = models.DateTimeField(null=True, blank=True)

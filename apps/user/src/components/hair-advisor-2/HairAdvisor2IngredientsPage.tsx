@@ -47,11 +47,17 @@ export function HairAdvisor2IngredientsPage({ scanId, resultPath, detailPath }: 
   return (
     <div className="min-h-[100dvh] bg-white text-[#111111]">
       <header className="px-5 pt-4" style={{ paddingTop: "max(1rem, env(safe-area-inset-top))" }}>
-        <button type="button" onClick={() => void router.navigate({ to: resultPath(scanId) as never })} className="mb-3">
+        <button
+          type="button"
+          onClick={() => void router.navigate({ to: resultPath(scanId) as never })}
+          className="mb-3"
+        >
           <ChevronLeft className="size-6" />
         </button>
         <h1 className="text-[26px] font-semibold tracking-tight">Mahsulot tarkibi</h1>
-        <p className="mt-1 text-[15px] text-[#71717A]">Barcha ingredientlar va ularning vazifalari</p>
+        <p className="mt-1 text-[15px] text-[#71717A]">
+          Barcha ingredientlar va ularning vazifalari
+        </p>
         <div className="relative mt-4">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#71717A]" />
           <input
@@ -70,7 +76,9 @@ export function HairAdvisor2IngredientsPage({ scanId, resultPath, detailPath }: 
           </li>
         ) : (
           list.map((inci, idx) => {
-            const roleRow = roles?.find((r) => String(r.inci ?? "").toLowerCase() === inci.toLowerCase());
+            const roleRow = roles?.find(
+              (r) => String(r.inci ?? "").toLowerCase() === inci.toLowerCase(),
+            );
             const role = String(roleRow?.note ?? roleRow?.role_uz ?? "—");
             const token = resolutionMap.get(inci.trim().toLowerCase());
             return (
@@ -78,7 +86,11 @@ export function HairAdvisor2IngredientsPage({ scanId, resultPath, detailPath }: 
                 <button
                   type="button"
                   className="flex w-full items-center justify-between py-3.5 text-left"
-                  onClick={() => void router.navigate({ to: detailPath(scanId, encodeURIComponent(inci)) as never })}
+                  onClick={() =>
+                    void router.navigate({
+                      to: detailPath(scanId, encodeURIComponent(inci)) as never,
+                    })
+                  }
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">

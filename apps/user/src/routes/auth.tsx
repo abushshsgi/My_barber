@@ -452,7 +452,9 @@ function Auth() {
             <h1 className="mt-2.5 font-display text-[2rem] font-bold leading-[1.08] tracking-tight sm:text-[2.2rem]">
               {header.title}
             </h1>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground">{header.desc}</p>
+            <p className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground">
+              {header.desc}
+            </p>
 
             <div className="mt-7">
               {!phoneAuthEnabled ? (

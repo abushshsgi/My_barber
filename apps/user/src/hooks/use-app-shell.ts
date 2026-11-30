@@ -34,7 +34,8 @@ export function useAppShell() {
     if (pathname === "/auth" || pathname === "/onboarding") return;
 
     const search = location.search || "";
-    const href = search && !search.startsWith("?") ? `${pathname}?${search}` : `${pathname}${search}`;
+    const href =
+      search && !search.startsWith("?") ? `${pathname}?${search}` : `${pathname}${search}`;
     recordRouteVisit(href);
 
     if (isMorphPath(pathname)) {

@@ -44,7 +44,9 @@ describe("buildRegistryHead", () => {
     const uz = buildRegistryHead("explore", "uz");
     const en = buildRegistryHead("explore", "en");
     expect(uz.links.some((l) => l.rel === "canonical" && l.href.endsWith("/explore"))).toBe(true);
-    expect(en.links.some((l) => l.rel === "canonical" && l.href.endsWith("/en/explore"))).toBe(true);
+    expect(en.links.some((l) => l.rel === "canonical" && l.href.endsWith("/en/explore"))).toBe(
+      true,
+    );
     const alts = buildHreflangAlternates("explore");
     expect(alts.some((l) => l.href.includes("/ru/explore"))).toBe(true);
     expect(alts.some((l) => l.hrefLang === "x-default")).toBe(true);
@@ -100,10 +102,7 @@ describe("sitemap", () => {
       { loc: `${SITE_ORIGIN}/hairstyles/men/personas/irland/french-crop.webp`, title: "B" },
     ]);
     expect(images).toHaveLength(2);
-    const xml = renderUrlSet(
-      [{ loc: `${SITE_ORIGIN}/explore/men-textured-crop`, images }],
-      true,
-    );
+    const xml = renderUrlSet([{ loc: `${SITE_ORIGIN}/explore/men-textured-crop`, images }], true);
     expect(xml.match(/<image:loc>/g)).toHaveLength(2);
   });
 });

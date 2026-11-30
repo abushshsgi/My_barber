@@ -92,7 +92,9 @@ export function useSettingsPage() {
     try {
       const raw = localStorage.getItem(getPrefsStorageKey());
       if (raw) setPrefs({ ...SETTINGS_DEFAULTS, ...JSON.parse(raw) });
-    } catch {}
+    } catch {
+      /* localStorage unavailable */
+    }
   }, [authUserId]);
 
   const updatePref = (key: SettingsBoolPref, value: boolean) => {
@@ -100,7 +102,9 @@ export function useSettingsPage() {
     setPrefs(next);
     try {
       localStorage.setItem(getPrefsStorageKey(), JSON.stringify(next));
-    } catch {}
+    } catch {
+      /* localStorage quota */
+    }
     if (key === "reduceMotion") {
       document.documentElement.classList.toggle("reduce-motion", value);
     }
@@ -110,7 +114,9 @@ export function useSettingsPage() {
     setPrefs(SETTINGS_DEFAULTS);
     try {
       localStorage.setItem(getPrefsStorageKey(), JSON.stringify(SETTINGS_DEFAULTS));
-    } catch {}
+    } catch {
+      /* localStorage quota */
+    }
     setAudience(SETTINGS_DEFAULTS.preferredAudience);
     document.documentElement.classList.toggle("reduce-motion", SETTINGS_DEFAULTS.reduceMotion);
   };

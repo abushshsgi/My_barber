@@ -9,7 +9,20 @@ SVC="${MYSALOON_API_SERVICE:-mysaloon.service}"
 
 cd "$ROOT"
 git fetch origin
-git pull --ff-only origin main
+DEPLOY_SHA="${MYSALOON_DEPLOY_SHA:-}"
+if [ -n "$DEPLOY_SHA" ]; then
+  git checkout --detach "$DEPLOY_SHA"
+  ACTUAL="$(git rev-parse HEAD)"
+  WANTED="$(git rev-parse "${DEPLOY_SHA}^{commit}")"
+  if [ "$ACTUAL" != "$WANTED" ]; then
+    echo "FATAL: MYSALOON_DEPLOY_SHA=$DEPLOY_SHA resolved to $ACTUAL (wanted $WANTED)" >&2
+    exit 1
+  fi
+  echo "Pinned backend checkout: $ACTUAL"
+else
+  git pull --ff-only origin main
+  echo "WARNING: no MYSALOON_DEPLOY_SHA — deployed $(git rev-parse --short HEAD) from origin/main" >&2
+fi
 chown -R mysaloon:mysaloon "$ROOT"
 sudo -u mysaloon bash -lc "cd ${ROOT}/backend && ${VENV}/bin/python manage.py migrate --noinput"
 

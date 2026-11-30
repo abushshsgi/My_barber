@@ -150,7 +150,9 @@ export function loadFaceProfileHistory(userId?: number): FaceProfileHistoryEntry
   return readFaceHistoryUrlCache(uid);
 }
 
-function compactFaceHistoryForStorage(entries: FaceProfileHistoryEntry[]): FaceProfileHistoryEntry[] {
+function compactFaceHistoryForStorage(
+  entries: FaceProfileHistoryEntry[],
+): FaceProfileHistoryEntry[] {
   return entries.slice(0, FACE_HISTORY_MAX).map((entry) => ({
     ...entry,
     photoDataUrl: stripDataUrlForStorage(entry.photoDataUrl) ?? "",

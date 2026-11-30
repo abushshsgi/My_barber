@@ -14,7 +14,10 @@ import { addMyCareProduct, fetchMyCareProducts } from "@/lib/api/care-products";
 import { useHairCareProfile } from "@/hooks/use-hair-care-profile";
 import { useCareProducts } from "@/hooks/use-care-products";
 import { navigateBack } from "@/lib/mobile-back";
-import { HAIR_ADVISOR_RESULT_DEMO, isHairAdvisorResultDemoScanId } from "./hair-advisor-result-demo";
+import {
+  HAIR_ADVISOR_RESULT_DEMO,
+  isHairAdvisorResultDemoScanId,
+} from "./hair-advisor-result-demo";
 import { HairAdvisor2ProductHeader } from "./HairAdvisor2ProductHeader";
 import { compatibilityLabel, compatibilityState } from "./scan-flow";
 import { HairAdvisorDataQualityBanner, HairAdvisorExplanationProvenance } from "./HairAdvisorIntelligencePanels";
@@ -104,7 +107,9 @@ export function HairAdvisor2ResultPage({ scanId, inciListPath, scanPath }: Props
   const bullets = analysis?.result?.explanation?.summary_bullets_uz ?? [];
   const cautions = analysis?.result?.explanation?.cautions_uz ?? [];
   const benefits = bullets.slice(0, 2);
-  const concerns = (cautions.length ? cautions : bullets.filter((b) => /ehtiyot|noqulay|ta'sir/i.test(b))).slice(0, 2);
+  const concerns = (
+    cautions.length ? cautions : bullets.filter((b) => /ehtiyot|noqulay|ta'sir/i.test(b))
+  ).slice(0, 2);
   const keyIng = (analysis?.result?.key_ingredients ?? []).slice(0, 3);
   const fitState = compatibilityState(analysis?.recommendation);
   const fitLabel = compatibilityLabel(analysis?.recommendation);
@@ -139,7 +144,9 @@ export function HairAdvisor2ResultPage({ scanId, inciListPath, scanPath }: Props
             if (!product?.id) return;
             try {
               await addMyCareProduct({ product_id: product.id, source: "scan" });
-              await addHairRoutineProduct({ care_product_id: product.id, slot: "shampoo" }).catch(() => undefined);
+              await addHairRoutineProduct({ care_product_id: product.id, slot: "shampoo" }).catch(
+                () => undefined,
+              );
               setSaved(true);
               toast.success(t("hairAdvisor.addedToRoutine"));
             } catch (e) {
@@ -172,12 +179,16 @@ export function HairAdvisor2ResultPage({ scanId, inciListPath, scanPath }: Props
 
         <section className="rounded-[20px] bg-[#F7F7F8] p-4 ring-1 ring-[#E8E8EB]">
           <p className="text-[16px] font-semibold">{t("hairAdvisor.resultCompatibility")}</p>
-          <p className={`mt-2 inline-flex rounded-full px-3 py-1 text-sm font-semibold ${fitTone}`}>{fitLabel}</p>
+          <p className={`mt-2 inline-flex rounded-full px-3 py-1 text-sm font-semibold ${fitTone}`}>
+            {fitLabel}
+          </p>
           {!analysis || !profileQ.data?.complete ? (
             <button
               type="button"
               className="mt-2 text-left text-sm font-medium text-[#111111] underline"
-              onClick={() => void router.navigate({ to: `/ai-style/care/ingredient/recover/${scanId}` as never })}
+              onClick={() =>
+                void router.navigate({ to: `/ai-style/care/ingredient/recover/${scanId}` as never })
+              }
             >
               {t("hairAdvisor.fillProfileCta")}
             </button>
@@ -186,12 +197,24 @@ export function HairAdvisor2ResultPage({ scanId, inciListPath, scanPath }: Props
 
         <section className="grid gap-3 sm:grid-cols-2">
           <Card title={t("hairAdvisor.resultBenefits")}>
-            {benefits.length ? benefits.map((b) => <p key={b} className="text-sm leading-snug text-[#111111]/85">{b}</p>) : (
+            {benefits.length ? (
+              benefits.map((b) => (
+                <p key={b} className="text-sm leading-snug text-[#111111]/85">
+                  {b}
+                </p>
+              ))
+            ) : (
               <p className="text-sm text-[#71717A]">—</p>
             )}
           </Card>
           <Card title={t("hairAdvisor.resultCautions")}>
-            {concerns.length ? concerns.map((b) => <p key={b} className="text-sm leading-snug text-[#111111]/85">{b}</p>) : (
+            {concerns.length ? (
+              concerns.map((b) => (
+                <p key={b} className="text-sm leading-snug text-[#111111]/85">
+                  {b}
+                </p>
+              ))
+            ) : (
               <p className="text-sm text-[#71717A]">—</p>
             )}
           </Card>
@@ -204,10 +227,18 @@ export function HairAdvisor2ResultPage({ scanId, inciListPath, scanPath }: Props
         >
           <div>
             <p className="text-[16px] font-semibold">{t("hairAdvisor.resultInci")}</p>
-            <p className="mt-1 text-sm text-[#71717A]">{t("hairAdvisor.ingredientCount", { count: ingredients.length })}</p>
+            <p className="mt-1 text-sm text-[#71717A]">
+              {t("hairAdvisor.ingredientCount", { count: ingredients.length })}
+            </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {(keyIng.length ? keyIng.map((k) => String(k.inci ?? "")) : ingredients.slice(0, 3)).map((chip) => (
-                <span key={chip} className="rounded-full bg-white px-2 py-0.5 text-xs text-[#111111]/80 ring-1 ring-[#E8E8EB]">
+              {(keyIng.length
+                ? keyIng.map((k) => String(k.inci ?? ""))
+                : ingredients.slice(0, 3)
+              ).map((chip) => (
+                <span
+                  key={chip}
+                  className="rounded-full bg-white px-2 py-0.5 text-xs text-[#111111]/80 ring-1 ring-[#E8E8EB]"
+                >
                   {chip}
                 </span>
               ))}
@@ -223,7 +254,11 @@ export function HairAdvisor2ResultPage({ scanId, inciListPath, scanPath }: Props
             {(analysis?.explanation_uz?.length ?? 0) > 160 ? "…" : ""}
           </p>
           {(analysis?.explanation_uz?.length ?? 0) > 160 ? (
-            <button type="button" className="mt-2 text-sm font-semibold text-[#111111]" onClick={() => setExpandedAi((v) => !v)}>
+            <button
+              type="button"
+              className="mt-2 text-sm font-semibold text-[#111111]"
+              onClick={() => setExpandedAi((v) => !v)}
+            >
               {expandedAi ? t("hairAdvisor.collapse") : t("hairAdvisor.expand")}
             </button>
           ) : null}
