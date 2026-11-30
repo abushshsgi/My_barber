@@ -123,6 +123,7 @@ INSTALLED_APPS = [
     "agents.apps.AgentsConfig",
     "hair_advisor.apps.HairAdvisorConfig",
     "content_seo.apps.ContentSeoConfig",
+    "product_guides.apps.ProductGuidesConfig",
 ]
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -408,6 +409,23 @@ CONTENT_AI_MOCK_ONLY = os.environ.get("CONTENT_AI_MOCK_ONLY", "true").lower() in
     "true",
     "yes",
 )
+CONTENT_AI_PROVIDER = (os.environ.get("CONTENT_AI_PROVIDER", "gemini") or "gemini").strip().lower()
+CONTENT_AI_MODEL = (os.environ.get("CONTENT_AI_MODEL", "gemini-2.5-flash-lite") or "gemini-2.5-flash-lite").strip()
+CONTENT_AI_DAILY_BUDGET_USD = os.environ.get("CONTENT_AI_DAILY_BUDGET_USD", "5").strip() or "5"
+CONTENT_AI_FIXTURE_MODE = os.environ.get("CONTENT_AI_FIXTURE_MODE", "false").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+CONTENT_AI_JOB_TIMEOUT_SEC = int(os.environ.get("CONTENT_AI_JOB_TIMEOUT_SEC", "90") or "90")
+
+GOOGLE_GSC_PROPERTY_URL = (os.environ.get("GOOGLE_GSC_PROPERTY_URL", "") or "").strip()
+GOOGLE_GSC_SERVICE_ACCOUNT_JSON = (os.environ.get("GOOGLE_GSC_SERVICE_ACCOUNT_JSON", "") or "").strip()
+GOOGLE_GSC_SERVICE_ACCOUNT_FILE = (os.environ.get("GOOGLE_GSC_SERVICE_ACCOUNT_FILE", "") or "").strip()
+
+GOOGLE_GA4_PROPERTY_ID = (os.environ.get("GOOGLE_GA4_PROPERTY_ID", "") or "").strip()
+GOOGLE_GA4_SERVICE_ACCOUNT_JSON = (os.environ.get("GOOGLE_GA4_SERVICE_ACCOUNT_JSON", "") or "").strip()
+GOOGLE_GA4_SERVICE_ACCOUNT_FILE = (os.environ.get("GOOGLE_GA4_SERVICE_ACCOUNT_FILE", "") or "").strip()
 
 CONTENT_DRAFT_PREVIEW = os.environ.get("CONTENT_DRAFT_PREVIEW", "false").lower() in (
     "1",

@@ -6701,8 +6701,55 @@ export type AdminContentAiJob = {
   review_issues: AdminContentAiIssue[];
 };
 
+export type AdminContentAiProviderStatus = {
+  state: "ready" | "unavailable" | "fixture";
+  provider: string;
+  model: string;
+  reason: string;
+};
+
+export async function fetchAdminContentAiProviderStatus(): Promise<AdminContentAiProviderStatus> {
+  return apiJson("/api/v1/admin/content/ai/status/");
+}
+
 export async function postAdminContentAiReview(articleId: string): Promise<AdminContentAiJob> {
   return apiJson(`/api/v1/admin/content/articles/${articleId}/ai/review/`, { method: "POST" });
+}
+
+export async function postAdminContentAiJob(
+  articleId: string,
+  operation: string,
+  input?: Record<string, unknown>,
+): Promise<AdminContentAiJob> {
+  return apiJson(`/api/v1/admin/content/articles/${articleId}/ai/jobs/create/`, {
+    method: "POST",
+    body: JSON.stringify({ operation, input }),
+  });
+}
+
+export async function postAdminContentAiApply(jobId: string): Promise<AdminContentArticle> {
+  return apiJson(`/api/v1/admin/content/ai/jobs/${jobId}/apply/`, { method: "POST" });
+}
+
+export type AdminContentSeoAnalyticsOverview = {
+  connections: {
+    gsc: { state: string; property: string; reason: string };
+    ga4: { state: string; property: string; reason: string };
+  };
+  gsc_metrics: unknown[];
+  ga4_metrics: unknown[];
+  last_updated: string;
+};
+
+export async function fetchAdminContentSeoAnalytics(): Promise<AdminContentSeoAnalyticsOverview> {
+  return apiJson("/api/v1/admin/content/analytics/overview/");
+}
+
+export async function postAdminContentSeoAnalyticsSync(target: "gsc" | "ga4" | "all" = "all"): Promise<unknown> {
+  return apiJson("/api/v1/admin/content/analytics/sync/", {
+    method: "POST",
+    body: JSON.stringify({ target }),
+  });
 }
 
 export async function fetchAdminContentAiJobs(articleId: string): Promise<AdminContentAiJob[]> {

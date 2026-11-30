@@ -25,6 +25,8 @@ import { AudienceProvider } from "../hooks/use-audience";
 import { CurrencyProvider } from "../hooks/use-currency";
 import { AuthSessionGuard } from "../components/AuthSessionGuard";
 import { OnboardingGuard } from "../components/OnboardingGuard";
+import { InteractiveGuidesBridge } from "@/components/guides/InteractiveGuidesBridge";
+import { RouteGuideAutostart } from "@/components/guides/RouteGuideAutostart";
 import { MaintenanceBanner } from "../components/MaintenanceBanner";
 import { MorphLcpRouteGuard } from "../components/MorphLcpRouteGuard";
 function NotFoundComponent() {
@@ -204,9 +206,12 @@ function AppShell() {
         <CurrencyProvider>
           <AuthSessionGuard>
             <OnboardingGuard>
-              <UserLayout>
-                <LangAwareOutlet />
-              </UserLayout>
+              <InteractiveGuidesBridge>
+                <RouteGuideAutostart />
+                <UserLayout>
+                  <LangAwareOutlet />
+                </UserLayout>
+              </InteractiveGuidesBridge>
             </OnboardingGuard>
           </AuthSessionGuard>
           <ClientOnly>

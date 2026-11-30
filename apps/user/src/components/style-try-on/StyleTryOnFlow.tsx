@@ -185,7 +185,9 @@ function GeneratingOverlay({
           </div>
           <div className="px-5 pb-4">
             {tryOnJob ? (
-              <MorfTryOnJobStatus job={tryOnJob} compact onCancel={onCancel} />
+              <motion.div data-guide-target="morf.try-on.queue">
+                <MorfTryOnJobStatus job={tryOnJob} compact onCancel={onCancel} />
+              </motion.div>
             ) : (
               <div className="h-1 overflow-hidden rounded-full bg-[#F0F0F0]">
                 <motion.div
@@ -481,12 +483,14 @@ export function StyleTryOnFlow({ flow, entry }: Props) {
       </div>
 
       <div className="mt-5 px-5">
-        <StylePreviewCard entry={entry} />
+        <div data-guide-target="morf.try-on.styles">
+          <StylePreviewCard entry={entry} />
+        </div>
       </div>
 
       <div className="mt-6 flex-1 px-5">
         <StepRail step={step} />
-        <div className="mt-8 space-y-2">
+        <div className="mt-8 space-y-2" data-guide-target="morf.try-on.upload">
           <button
             type="button"
             onClick={flow.openCamera}

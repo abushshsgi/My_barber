@@ -23,6 +23,7 @@ jobs:
         env:
           MYSALOON_FORCE_SQLITE_TESTS: "1"
           CONTENT_AI_MOCK_ONLY: "true"
+          CONTENT_AI_FIXTURE_MODE: "true"
         run: python manage.py test ai accounts wallet chat notifications salons control_panel geo analytics content_seo --verbosity=1
 
   frontend-user:

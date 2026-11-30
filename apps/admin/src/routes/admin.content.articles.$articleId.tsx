@@ -32,6 +32,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { saveStateLabel, useArticleSaveState } from "@/features/content-studio/use-article-save-state";
+import { ContentAiWizard } from "@/components/content/ContentAiWizard";
 
 export const Route = createFileRoute("/admin/content/articles/$articleId")({
   component: ContentArticleEditorPage,
@@ -299,29 +300,19 @@ function ContentArticleEditorPage() {
           </section>
 
           <section className="rounded-2xl border border-border bg-card p-4">
-            <h2 className="font-heading text-sm font-semibold">AI tahrir (mock)</h2>
+            <h2 className="font-heading text-sm font-semibold">Content AI</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Maslahat xarakteri. Faktlarni mustaqil tekshiring. To&apos;lovli provider o&apos;chirilgan.
+              Generatsiya faqat serverda. Nashr va to&apos;lovli provayder owner tasdigisiz yoqilmaydi.
             </p>
-            <Button
-              size="sm"
-              className="mt-2"
-              variant="secondary"
-              disabled={aiReview.isPending}
-              onClick={() => aiReview.mutate()}
-            >
-              AI tahlil
-            </Button>
-            <ul className="mt-3 max-h-40 space-y-1 overflow-y-auto text-xs">
-              {(aiJobs.data?.[0]?.review_issues ?? []).map((issue) => (
-                <li key={issue.id} className="text-muted-foreground">
-                  [{issue.severity}] {issue.explanation}
-                </li>
-              ))}
-            </ul>
-            {aiJobs.data?.[0]?.is_stale ? (
-              <p className="mt-2 text-xs text-amber-600">Eskirgan tahlil — qayta ishga tushiring.</p>
-            ) : null}
+            <div className="mt-3">
+              <ContentAiWizard
+                articleId={articleId}
+                onApplied={() => {
+                  void article.refetch();
+                  void qc.invalidateQueries({ queryKey: ["admin", "content", "article", articleId] });
+                }}
+              />
+            </div>
             {article.data.pending_public_changes ? (
               <p className="mt-2 text-xs text-amber-600">
                 Nashr qilingan versiyada kutilmagan o&apos;zgarishlar bor — qayta tasdiqlang.

@@ -215,7 +215,7 @@ class HairstyleApiTests(TestCase):
         res = self.client.get("/api/v1/hairstyles/", {"audience": "women"})
         self.assertEqual(res.status_code, 200)
         body = res.json()
-        self.assertEqual(len(body), 0)
+        self.assertEqual(len(body), 12)
 
     def test_hairstyles_list_men_catalog(self):
         res = self.client.get("/api/v1/hairstyles/", {"audience": "men"})

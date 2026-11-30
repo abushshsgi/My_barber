@@ -156,6 +156,12 @@ class ContentAiJob(models.Model):
     class Operation(models.TextChoices):
         EDITORIAL_REVIEW = "editorial_review", "Editorial review"
         GENERATE_DRAFT = "generate_draft", "Generate draft"
+        GENERATE_OUTLINE = "generate_outline", "Generate outline"
+        GENERATE_SECTION = "generate_section", "Generate section"
+        REWRITE = "rewrite", "Rewrite"
+        EXPAND = "expand", "Expand"
+        SUMMARIZE = "summarize", "Summarize"
+        INTERNAL_LINKS = "internal_links", "Internal links"
         TRANSLATE = "translate", "Translate"
         SEO_ASSIST = "seo_assist", "SEO assist"
 
@@ -173,8 +179,9 @@ class ContentAiJob(models.Model):
         default=Status.QUEUED,
         db_index=True,
     )
-    provider = models.CharField(max_length=32, default="mock")
-    model_name = models.CharField(max_length=64, default="mock-content-v1")
+    provider = models.CharField(max_length=32, default="unavailable")
+    model_name = models.CharField(max_length=64, default="")
+    idempotency_key = models.CharField(max_length=96, blank=True, default="", db_index=True)
     prompt_version = models.CharField(max_length=16, default="1")
     input_payload = models.JSONField(default=dict, blank=True)
     result_payload = models.JSONField(default=dict, blank=True)
@@ -186,9 +193,85 @@ class ContentAiJob(models.Model):
     created_by_admin_id = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     completed_at = models.DateTimeField(null=True, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class ContentTranslationGlossaryTerm(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    source_locale = models.CharField(max_length=8, choices=SeoArticle.Locale.choices)
+    target_locale = models.CharField(max_length=8, choices=SeoArticle.Locale.choices)
+    source_term = models.CharField(max_length=120)
+    preferred_translation = models.CharField(max_length=200)
+    notes = models.CharField(max_length=240, blank=True, default="")
+    is_active = models.BooleanField(default=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["source_locale", "target_locale", "source_term"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source_locale", "target_locale", "source_term"],
+                name="uniq_glossary_term",
+            ),
+        ]
+
+
+class SeoAnalyticsConnection(models.Model):
+    class Provider(models.TextChoices):
+        GSC = "gsc", "Google Search Console"
+        GA4 = "ga4", "Google Analytics 4"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    provider = models.CharField(max_length=8, choices=Provider.choices, unique=True)
+    is_connected = models.BooleanField(default=False, db_index=True)
+    property_identifier = models.CharField(max_length=320, blank=True, default="")
+    last_sync_at = models.DateTimeField(null=True, blank=True)
+    last_sync_status = models.CharField(max_length=32, blank=True, default="")
+    last_sync_error = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class SeoSearchConsoleDailyMetric(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    metric_date = models.DateField(db_index=True)
+    query = models.CharField(max_length=512, blank=True, default="", db_index=True)
+    page_path = models.CharField(max_length=512, blank=True, default="", db_index=True)
+    country = models.CharField(max_length=8, blank=True, default="")
+    device = models.CharField(max_length=16, blank=True, default="")
+    clicks = models.PositiveIntegerField(default=0)
+    impressions = models.PositiveIntegerField(default=0)
+    ctr = models.DecimalField(max_digits=8, decimal_places=6, default=0)
+    position = models.DecimalField(max_digits=8, decimal_places=3, default=0)
+    synced_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["metric_date", "query"]),
+            models.Index(fields=["metric_date", "page_path"]),
+        ]
+
+
+class SeoGa4DailyMetric(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    metric_date = models.DateField(db_index=True)
+    page_path = models.CharField(max_length=512, blank=True, default="", db_index=True)
+    event_name = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    sessions = models.PositiveIntegerField(default=0)
+    active_users = models.PositiveIntegerField(default=0)
+    engaged_sessions = models.PositiveIntegerField(default=0)
+    conversions = models.PositiveIntegerField(default=0)
+    synced_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["metric_date", "page_path"]),
+            models.Index(fields=["metric_date", "event_name"]),
+        ]
 
 
 class ContentAiReviewIssue(models.Model):

@@ -1,0 +1,220 @@
+from __future__ import annotations
+
+import json
+import logging
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from decimal import Decimal
+from typing import Any
+
+from django.conf import settings
+
+logger = logging.getLogger(__name__)
+
+
+class ContentAiProviderError(Exception):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+@dataclass
+class ContentAiProviderResult:
+    provider: str
+    model_name: str
+    input_tokens: int
+    output_tokens: int
+    estimated_cost_usd: Decimal
+    payload: dict[str, Any]
+
+
+def content_ai_provider_status() -> dict[str, Any]:
+    if getattr(settings, "CONTENT_AI_FIXTURE_MODE", False):
+        return {
+            "state": "fixture",
+            "provider": "fixture",
+            "model": settings.CONTENT_AI_MODEL,
+            "reason": "test_fixture",
+        }
+    key = (getattr(settings, "GEMINI_API_KEY", None) or "").strip()
+    if settings.CONTENT_AI_PROVIDER == "gemini" and key:
+        return {
+            "state": "ready",
+            "provider": "gemini",
+            "model": settings.CONTENT_AI_MODEL,
+            "reason": "",
+        }
+    return {
+        "state": "unavailable",
+        "provider": settings.CONTENT_AI_PROVIDER,
+        "model": settings.CONTENT_AI_MODEL,
+        "reason": "missing_credentials",
+    }
+
+
+def _gemini_generate_json(*, system: str, user: str, schema_hint: str) -> ContentAiProviderResult:
+    api_key = (getattr(settings, "GEMINI_API_KEY", None) or "").strip()
+    if not api_key:
+        raise ContentAiProviderError("unavailable", "Gemini API key yo'q.")
+    model = settings.CONTENT_AI_MODEL
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{model}:generateContent?key={api_key}"
+    )
+    body = {
+        "systemInstruction": {"parts": [{"text": system}]},
+        "contents": [{"role": "user", "parts": [{"text": user}]}],
+        "generationConfig": {
+            "temperature": 0.35,
+            "maxOutputTokens": 4096,
+            "responseMimeType": "application/json",
+        },
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=max(15, settings.CONTENT_AI_JOB_TIMEOUT_SEC)) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:400]
+        raise ContentAiProviderError("provider_http", detail) from exc
+    except urllib.error.URLError as exc:
+        raise ContentAiProviderError("provider_network", str(exc)) from exc
+
+    text = ""
+    for candidate in raw.get("candidates") or []:
+        for part in (candidate.get("content") or {}).get("parts") or []:
+            text += part.get("text") or ""
+    text = text.strip()
+    if not text:
+        raise ContentAiProviderError("empty_response", "Model javob bermadi.")
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ContentAiProviderError("invalid_json", f"JSON emas: {text[:120]}") from exc
+    if not isinstance(payload, dict):
+        raise ContentAiProviderError("invalid_schema", schema_hint)
+    usage = raw.get("usageMetadata") or {}
+    in_tok = int(usage.get("promptTokenCount") or 0)
+    out_tok = int(usage.get("candidatesTokenCount") or 0)
+    cost = Decimal(str(round((in_tok * 0.00000015) + (out_tok * 0.0000006), 6)))
+    return ContentAiProviderResult(
+        provider="gemini",
+        model_name=model,
+        input_tokens=in_tok,
+        output_tokens=out_tok,
+        estimated_cost_usd=cost,
+        payload=payload,
+    )
+
+
+def _fixture_json(operation: str, article_snapshot: dict[str, Any], extra: dict[str, Any]) -> ContentAiProviderResult:
+    locale = article_snapshot.get("locale") or "uz"
+    title = article_snapshot.get("title") or "Maqola"
+    if operation == "editorial_review":
+        payload = {
+            "issues": [
+                {
+                    "category": "structure",
+                    "severity": "low",
+                    "section": "body",
+                    "excerpt": (article_snapshot.get("content") or "")[:80],
+                    "explanation": "Fixture: tuzilmani tekshiring.",
+                    "suggested_correction": "# " + title,
+                    "requires_human": True,
+                }
+            ]
+        }
+    elif operation == "generate_outline":
+        payload = {
+            "outline": [
+                {"heading": title, "summary": "Kirish"},
+                {"heading": "Asosiy maslahatlar", "summary": "Amaliy qadamlar"},
+                {"heading": "Xulosa", "summary": "Qisqa yakun"},
+            ]
+        }
+    elif operation == "translate":
+        payload = {
+            "title": title,
+            "seo_title": article_snapshot.get("seo_title") or title,
+            "meta_description": article_snapshot.get("meta_description") or "",
+            "excerpt": article_snapshot.get("excerpt") or "",
+            "content": article_snapshot.get("content") or "# " + title,
+        }
+    elif operation == "seo_assist":
+        payload = {
+            "seo_title": title[:60],
+            "meta_description": f"{title} — MySaloon qo'llanmasi ({locale}).",
+            "internal_links": [{"slug": "virtual-soch-turmagini-sinab-korish", "anchor": "Virtual try-on"}],
+        }
+    else:
+        section = extra.get("section_heading") or "Asosiy bo'lim"
+        payload = {
+            "content": f"## {section}\n\nFixture matn — {title} uchun qoralama ({operation}).",
+            "section": section,
+        }
+    return ContentAiProviderResult(
+        provider="fixture",
+        model_name="fixture-content-v1",
+        input_tokens=64,
+        output_tokens=128,
+        estimated_cost_usd=Decimal("0"),
+        payload=payload,
+    )
+
+
+def run_provider_operation(
+    operation: str,
+    *,
+    article_snapshot: dict[str, Any],
+    extra: dict[str, Any] | None = None,
+) -> ContentAiProviderResult:
+    extra = extra or {}
+    status = content_ai_provider_status()
+    if status["state"] == "fixture":
+        return _fixture_json(operation, article_snapshot, extra)
+
+    if status["state"] != "ready":
+        raise ContentAiProviderError("unavailable", "AI provayder sozlanmagan.")
+
+    locale = article_snapshot.get("locale") or "uz"
+    glossary = extra.get("glossary_terms") or []
+    glossary_block = ""
+    if glossary:
+        glossary_block = "Glossary (qat'iy):\n" + "\n".join(
+            f"- {g['source']} → {g['target']}" for g in glossary[:40]
+        )
+
+    system = (
+        "You are MySaloon Content Studio. Respond ONLY with valid JSON. "
+        "Never invent medical claims. Preserve Markdown links. "
+        f"Article locale: {locale}."
+    )
+    user = json.dumps(
+        {
+            "operation": operation,
+            "article": article_snapshot,
+            "params": extra,
+            "glossary": glossary_block,
+        },
+        ensure_ascii=False,
+    )
+    schema = {
+        "editorial_review": '{"issues":[{"category","severity","section","excerpt","explanation","suggested_correction","requires_human"}]}',
+        "generate_draft": '{"title","seo_title","meta_description","excerpt","content"}',
+        "generate_outline": '{"outline":[{"heading","summary"}]}',
+        "generate_section": '{"section","content"}',
+        "rewrite": '{"content"}',
+        "expand": '{"content"}',
+        "summarize": '{"summary","content"}',
+        "seo_assist": '{"seo_title","meta_description","internal_links":[{"slug","anchor"}]}',
+        "internal_links": '{"links":[{"slug","anchor","reason"}]}',
+        "translate": '{"title","seo_title","meta_description","excerpt","content"}',
+    }.get(operation, '{"content"}')
+    return _gemini_generate_json(system=system, user=user, schema_hint=schema)

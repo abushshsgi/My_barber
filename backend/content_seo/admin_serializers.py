@@ -204,6 +204,8 @@ class AdminContentAiJobSerializer(serializers.ModelSerializer):
             "result_payload",
             "created_at",
             "completed_at",
+            "cancelled_at",
+            "idempotency_key",
             "review_issues",
         )
         read_only_fields = fields

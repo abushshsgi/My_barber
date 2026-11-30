@@ -636,6 +636,8 @@ api_routes = [
     path("admin/marketing/promotions/<int:pk>/reject/", AdminBarberPromotionRejectView.as_view()),
     path("admin/reports/<str:report_type>/", AdminReportExportView.as_view()),
     path("admin/content/", include("content_seo.admin_urls")),
+    path("admin/product-guides/", include("product_guides.admin_urls")),
+    path("product-guides/", include("product_guides.urls")),
     path("admin/audit/", AdminAuditLogListView.as_view()),
     path("admin/support/tickets/", AdminSupportTicketListView.as_view()),
     path("admin/support/tickets/<int:pk>/", AdminSupportTicketDetailView.as_view()),

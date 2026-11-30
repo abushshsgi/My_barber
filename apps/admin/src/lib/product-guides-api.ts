@@ -1,0 +1,24 @@
+import { apiJson } from "@/lib/admin-api";
+
+export async function fetchProductGuidesHelp() {
+  return apiJson<{
+    categories: { id: string; guides: Array<{ stable_id: string; title: string; description: string }> }[];
+  }>("/api/v1/product-guides/help-center/?audience=admin&locale=uz");
+}
+
+export async function fetchProductGuidesAdminList() {
+  return apiJson<{ guides: Array<Record<string, unknown>> }>("/api/v1/admin/product-guides/");
+}
+
+export type SeoAnalyticsOverview = {
+  connections: {
+    gsc: { state: string; property: string; reason: string };
+    ga4: { state: string; property: string; reason: string };
+  };
+  gsc_recent: unknown[];
+  ga4_recent: unknown[];
+};
+
+export async function fetchSeoAnalyticsOverview(): Promise<SeoAnalyticsOverview> {
+  return apiJson("/api/v1/admin/content/analytics/overview/");
+}

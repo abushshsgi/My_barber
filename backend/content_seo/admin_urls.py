@@ -2,9 +2,15 @@ from django.urls import path
 
 from content_seo.ai_admin_views import (
     AdminContentAiIssueActionView,
+    AdminContentAiJobApplyView,
+    AdminContentAiJobCancelView,
+    AdminContentAiJobCreateView,
     AdminContentAiJobsListView,
+    AdminContentAiProviderStatusView,
     AdminContentAiReviewView,
 )
+from content_seo.glossary_views import AdminContentGlossaryListView
+from content_seo.seo_analytics_views import AdminContentSeoAnalyticsOverviewView, AdminContentSeoAnalyticsSyncView
 from content_seo.admin_views import (
     AdminContentArticleCreateView,
     AdminContentArticleDetailView,
@@ -42,7 +48,14 @@ urlpatterns = [
     path("articles/<uuid:article_id>/seo/runs/", AdminContentArticleSeoRunsListView.as_view()),
     path("articles/<uuid:article_id>/preview/", AdminContentArticlePreviewView.as_view()),
     path("topics/<slug:slug>/locales/", AdminContentSlugLocalesView.as_view()),
+    path("analytics/overview/", AdminContentSeoAnalyticsOverviewView.as_view()),
+    path("analytics/sync/", AdminContentSeoAnalyticsSyncView.as_view()),
+    path("glossary/", AdminContentGlossaryListView.as_view()),
+    path("ai/status/", AdminContentAiProviderStatusView.as_view()),
     path("articles/<uuid:article_id>/ai/review/", AdminContentAiReviewView.as_view()),
     path("articles/<uuid:article_id>/ai/jobs/", AdminContentAiJobsListView.as_view()),
+    path("articles/<uuid:article_id>/ai/jobs/create/", AdminContentAiJobCreateView.as_view()),
+    path("ai/jobs/<uuid:job_id>/cancel/", AdminContentAiJobCancelView.as_view()),
+    path("ai/jobs/<uuid:job_id>/apply/", AdminContentAiJobApplyView.as_view()),
     path("ai/issues/<uuid:issue_id>/action/", AdminContentAiIssueActionView.as_view()),
 ]

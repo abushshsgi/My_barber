@@ -180,12 +180,13 @@ class HairstyleListView(UnthrottledAPIView):
                 ]
             if audience in {"men", "women"} and not persona_id:
                 ready_persona_ids = [p["id"] for p in list_explore_personas(audience)]
-                # Manifest bir marta — har style×persona uchun DB EXISTS emas
-                styles = [
-                    style
-                    for style in styles
-                    if any(has_persona_style_asset(pid, style.slug) for pid in ready_persona_ids)
-                ]
+                if ready_persona_ids:
+                    styles = [
+                        style
+                        for style in styles
+                        if any(has_persona_style_asset(pid, style.slug) for pid in ready_persona_ids)
+                        or bool((style.image_path or "").strip())
+                    ]
             if persona_id:
                 styles = [
                     style

@@ -12,7 +12,7 @@ from content_seo.seo_validation import validate_seo_article
 from content_seo.services.revision_service import save_revision
 from content_seo.services.seo_validation_service import persist_validation_run
 from content_seo.public_content import build_public_snapshot
-from content_seo.services.content_ai_service import mark_article_ai_jobs_stale
+from content_seo.services.content_ai.stale import mark_article_ai_jobs_stale
 from content_seo.services.snapshot import article_snapshot
 
 WRITE_FIELDS = frozenset(
