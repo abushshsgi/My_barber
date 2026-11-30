@@ -1,5 +1,5 @@
 Redis isolation verification — 2026-11-30 (local acceptance)
-Branch: release/private-media-security-rc @ 35a0b103
+Branch: release/private-media-security-rc @ 3a0f19df (compatibility gate)
 
 PROCESS
   PID: 2456

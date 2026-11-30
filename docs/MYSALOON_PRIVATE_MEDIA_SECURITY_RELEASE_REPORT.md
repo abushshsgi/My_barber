@@ -2,10 +2,10 @@
 
 **Status:** **BLOCKED — NOT READY FOR DEPLOYMENT APPROVAL** (see §11)  
 **Canonical branch:** `release/private-media-security-rc`  
-**Release candidate SHA (deploy tag):** `689a60ba` — *Private media RC: real Redis acceptance and deploy SHA pins*  
-**RC security implementation:** `d8f5bca3` (security delta) · **Security baseline:** `d7aa3c27` · **Hardening:** `82ee714a`  
+**Release candidate SHA (deploy tag):** `3a0f19df` — *Record isolated Redis acceptance and RESP2 for Redis 3.x*  
+**Prior deploy pin:** `689a60ba` (SHA-pinned deploy scripts) · **RC security implementation:** `d8f5bca3` · **Baseline:** `d7aa3c27` · **Hardening:** `82ee714a`  
 **Compared to `origin/main`:** `9c241828` (2026-11-30 fetch) · **Production VPS (live):** user `7c22e117` / backend `3caad448`  
-**Local preflight (2026-11-30, second pass):** real Redis acceptance **13/13 PASS** · `media_store.tests` **38/38 OK** (Redis `db15` @ `127.0.0.1:6380`) · user-web build **`buildId=35a0b10`**
+**Local preflight (2026-11-30, compatibility gate):** real Redis acceptance **13/13 PASS** · `media_store.tests` **38/38 OK** (Redis `db15` @ `127.0.0.1:6380`, **3.0.504**) · mobile contract **`test_match_api_media_keeps_query` OK**
 
 **Do not use:** `fix/private-media-authorization` (contaminated with Content Studio, Morf lifecycle, favorites, and unrelated CI — **never push or deploy from that branch**).
 
@@ -69,7 +69,7 @@ Do **not** merge, deploy, or weaken authorization. RC implementation at `0b53365
 | Artifact | SHA |
 | --- | --- |
 | Deploy from branch | `release/private-media-security-rc` |
-| Tag / record | **`689a60ba`** (deploy with `MYSALOON_DEPLOY_SHA=689a60ba`) |
+| Tag / record | **`3a0f19df`** (deploy with `MYSALOON_DEPLOY_SHA=3a0f19df`) |
 | `origin/main` (pre-merge) | `9c241828` |
 | Production user / backend | `7c22e117` / `3caad448` |
 
@@ -116,7 +116,7 @@ After RC user deploy, re-run this check; expect **`private, no-store, must-reval
 
 ## 12. Real Redis acceptance (2026-11-30, isolated)
 
-**Branch / SHA:** `release/private-media-security-rc` @ **`35a0b103`** (re-verified same day).
+**Branch / SHA:** `release/private-media-security-rc` @ **`3a0f19df`** (compatibility gate re-run, same day).
 
 **Isolation verdict:** **CONFIRMED** — reuse **`127.0.0.1:6380`** (no `6381` instance). Redis **PID 2456** (`redis-server.exe --port 6380 --bind 127.0.0.1`); `DB 0` empty; `DB 15` only synthetic `priv_media_grant:v1:…` keys. No repo config points production at `6380` (VPS staging docs: `6379/15`). Harness uses **pattern delete** on synthetic keys only — **no `FLUSHALL` / `FLUSHDB`**.
 
@@ -150,6 +150,109 @@ python scripts/run_private_media_redis_acceptance.py
 | Redis failure: verify fail-closed, record fail-open | **PASS** |
 
 **Suite with real Redis backend:** `python manage.py test media_store.tests` → **38/38 OK**.
+
+---
+
+## 13. Final compatibility gate (2026-11-30, `3a0f19df`)
+
+**Operator verdict:** **Pre-prod gates PASS** · **Production deploy BLOCKED** (unchanged — owner + CI + backup + device soak).
+
+### 13.1 Production Redis version (read-only repo / docs)
+
+| Surface | Evidence in repo | Version |
+| --- | --- | --- |
+| **VPS** | `docs/MYSALOON_VPS_POSTGRESQL_STAGING_VALIDATION.md` §2: Ubuntu **24.04.5 LTS**, `redis-server` **active**; staging `REDIS_URL=redis://127.0.0.1:6379/15` (`backend/deploy/vps/setup-hair-staging-db.sh`) | **Not recorded in git** — distro default on noble is **`redis-server` 7.0.x** (confirm pre-deploy: read-only `redis-cli -p 6379 INFO server \| grep redis_version` on VPS; **no FLUSH***) |
+| **Railway API** | `backend/railway.toml` — managed Redis plugin → `REDIS_URL`; no image pin | **Not in repo** (managed service; typically **7.x**) |
+| **Local acceptance** | `redis-cli -p 6380 INFO server` | **`3.0.504`** (Windows isolated instance; **not** production) |
+
+**Parity note:** Acceptance intentionally targets **Redis 3.0.504** (worst-case for **redis-py 8.2.0** RESP3 `HELLO`). Production VPS is **expected ≥ 7.0** on Ubuntu 24.04 — grant/TTL/HMAC semantics validated on 3.x; **post-deploy** synthetic re-run on VPS `6379/15` still required (§11.2 #5).
+
+### 13.2 Re-run acceptance (this gate)
+
+**Commands (workstation, isolated Redis only):**
+
+```powershell
+cd backend
+$env:REDIS_URL="redis://127.0.0.1:6380/15"
+$env:REDIS_RESP2="1"
+$env:MYSALOON_FORCE_SQLITE_TESTS="1"
+$env:DJANGO_SECRET_KEY="redis-acceptance-private-media-key"
+python scripts/run_private_media_redis_acceptance.py
+python manage.py test media_store.tests -v 1
+```
+
+| Result | Count |
+| --- | --- |
+| `run_private_media_redis_acceptance.py` | **13/13 PASS** |
+| `python manage.py test media_store.tests` | **38/38 OK** (~49s) |
+| `StagingMobileSignedUrlContractTests` + `test_cross_user_signed_query_denied_without_grant` | **2/2 OK** |
+
+**Artifacts:** `backend/media_store/test-artifacts/private-media-redis-acceptance/redis-acceptance-summary.json` (`commit=3a0f19df`).
+
+### 13.3 `REDIS_RESP2` — production behavior
+
+| Location | Behavior |
+| --- | --- |
+| `backend/config/redis_url.py` → `redis_client_kwargs()` | Sets `protocol=2` **only when** `REDIS_RESP2=1` (opt-in env; **unset in** `backend/.env.example`) |
+| `backend/config/settings.py` → `CACHES["default"].OPTIONS` | Uses `redis_client_kwargs()` → production **default RESP3** on Redis ≥ 6 |
+| `backend/scripts/run_private_media_redis_acceptance.py` | Forces `REDIS_RESP2=1` + subprocess `protocol=2` (acceptance only) |
+| `redis_blocking_client_kwargs()` / `redis_channel_layer_kwargs()` | **Do not** read `REDIS_RESP2` — acceptable on prod **Redis 7**; if legacy Redis &lt; 6.0 on VPS, set `REDIS_RESP2=1` **and** audit try-on / Channels clients separately (out of RC scope) |
+
+**Conclusion:** Local workaround does **not** alter production unless ops sets `REDIS_RESP2=1` on VPS/Railway.
+
+### 13.4 Grant-record failure → unauthorized access
+
+| Path | Code | Test / evidence |
+| --- | --- | --- |
+| Verify (cross-user HMAC, no DB row) | `_has_private_media_grant` → `False` on `cache.get` exception → `verify_private_media_query` → **deny** | Acceptance `redis_failure_fail_closed_verify` **PASS** |
+| Record (ephemeral) | `record_private_media_grant` swallows `cache.set` errors (fail-open **record only**) | `redis_failure_fail_open_record` **PASS** — does **not** bypass HMAC+grant check on verify |
+| HTTP gate | `serve_media` → **404** when `authorize_private_media_request` false | `test_cross_user_signed_query_denied_without_grant` **OK** |
+
+**Security property:** Grant **write** failure cannot create a grant; verify **read** failure → **deny** ephemeral cross-user paths.
+
+### 13.5 Redis reconnect / recovery
+
+| Mechanism | Detail |
+| --- | --- |
+| `redis_client_kwargs()` | `retry_on_timeout=True`, `health_check_interval=30`, connect/socket timeouts **3s** |
+| Grant layer | No bespoke reconnect — relies on django-redis / redis-py pool; outage → verify **fail-closed** (§13.4) |
+| Ephemeral UX | Owner JWT/DB paths still authorized without Redis grant |
+
+No automated chaos test for live reconnect; behavior documented + mocked in acceptance.
+
+### 13.6 Mobile signed URL QA (`apps/mobile` only)
+
+| Check | Result |
+| --- | --- |
+| `resolveMediaUrl` keeps `?pmac=&puid=&pexp=` on API `/media/` URLs (`apps/mobile/src/api/media.ts`) | **Code +** Django mirror `test_match_api_media_keeps_query` **PASS** |
+| `withWidthParam` | Pexels/covers only — **does not** strip private query params |
+| Device soak (history, try-on poll, face album) | **BLOCKED** — no Android SDK/emulator on gate workstation |
+
+### 13.7 Main CI recovery
+
+| Item | Status |
+| --- | --- |
+| `origin/main` @ `9c241828` | Last known **failed** CI ([Actions run 1490](https://github.com/abushshigi/My_barber/actions/runs/46249019380)) per §11 |
+| `gh` on gate workstation | **Not installed** — status **not re-polled** this gate; treat as **still blocked** until green merge SHA |
+| RC on `main` | **Not merged** — deploy remains `MYSALOON_DEPLOY_SHA=3a0f19df` from branch |
+
+### 13.8 RC vs deployed configs (repo-visible)
+
+| Config | RC (`3a0f19df`) | Live prod (§10.3) |
+| --- | --- | --- |
+| `media_store/private_signing.py` | Present | **Absent** on backend `3caad448` |
+| `deploy/vps/deploy-*.sh` | `MYSALOON_DEPLOY_SHA` pin | Live not on RC SHA |
+| Nginx `/media/` | `deploy/vps/nginx/mysaloon-user.conf` — no `proxy_cache` | Matches live audit |
+
+### 13.9 Fresh backup + coordinated deploy (document only)
+
+**Before owner-approved deploy:**
+
+1. `sudo bash deploy/vps/pre-release-backup.sh` → record `BACKUP_DIR` (currently **no** `postgres-full.dump` in script — add `pg_dump -Fc` per §11.2).
+2. Verify backup: `sha256sum`, `pg_restore -l` on new dump **same day** as deploy.
+3. `MYSALOON_DEPLOY_SHA=3a0f19df bash deploy/vps/deploy-frontends.sh user` → within **≤15 min** → `deploy-backend.sh` same SHA.
+4. Smoke §11.5 + VPS Redis synthetic acceptance on **`6379/15`** only.
+5. Rollback: restore `BACKUP_DIR/user-dist.tar.gz` + prior backend git SHA; do not leave mixed FE/BE &gt;15 min.
 
 ---
 
@@ -484,7 +587,7 @@ Multi-agent coordination doc: see stash / `main` tip if needed — not shipped o
 
 **BLOCKED — NOT READY FOR DEPLOYMENT APPROVAL**
 
-Security RC at **`689a60ba`** is **pre-prod complete** (38/38 tests, **13/13 real Redis**, isolated diff vs `origin/main`). Production deploy remains **blocked** until owner sign-off, **`main` CI recovery** (`9c241828`), **fresh verified PostgreSQL backup**, **mobile device soak**, and commit of deploy SHA pin + acceptance script.
+Security RC at **`3a0f19df`** is **pre-prod complete** (38/38 tests, **13/13 real Redis** @ **3.0.504** isolated, §13 compatibility gate). Production deploy remains **blocked** until owner sign-off, **`main` CI recovery** (`9c241828`), **fresh verified PostgreSQL backup**, **mobile device soak**, and VPS post-deploy Redis synthetic acceptance on **6379/15**.
 
 ---
 

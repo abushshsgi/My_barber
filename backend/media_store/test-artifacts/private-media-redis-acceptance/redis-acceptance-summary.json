@@ -1,7 +1,8 @@
 {
   "date": "2026-11-30",
   "branch": "release/private-media-security-rc",
-  "commit": "35a0b103fa9c2652758a7f935efc601cebe10cab",
+  "commit": "3a0f19dfa40a0bc3131569996c00919c63bb73fa",
+  "gate": "private-media-final-compatibility",
   "redis_url": "redis://127.0.0.1:6380/15",
   "redis_version": "3.0.504",
   "redis_pid": 2456,
