@@ -27,6 +27,7 @@ class SalonApiTests(TestCase):
             latitude="41.2995",
             longitude="69.2401",
             is_published=True,
+            subscription_status=Salon.SubscriptionStatus.ACTIVE,
         )
 
     def test_salon_list_returns_published(self):

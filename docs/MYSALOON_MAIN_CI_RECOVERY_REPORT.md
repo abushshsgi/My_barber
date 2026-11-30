@@ -120,7 +120,7 @@ Baseline run **never executed** Vitest or Django tests (failed at discovery / se
 | **Baseline** | `9c241828` |
 | **First fix commit** | `b77cc338` |
 | **Prior docs** | `f0198dfe`, `2a596a24` |
-| **Tip (post-push)** | Record `git rev-parse HEAD` after push — see §6 |
+| **Candidate SHA** | **`644f1c16`** (subsequent fix pushes may advance tip) |
 | **Workflow trigger** | Push to `fix/main-ci-recovery` + `pull_request` to `main` |
 
 ### CI run URLs
@@ -128,7 +128,20 @@ Baseline run **never executed** Vitest or Django tests (failed at discovery / se
 | Run | SHA | Status |
 | --- | --- | --- |
 | Baseline failure | `9c241828` | [46249019380](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) — **failure** |
-| Recovery branch | *(pending)* | Paste Actions URL after push completes |
+| Recovery @ `644f1c16` | [46379049606](https://github.com/abushshsgi/My_barber/actions/runs/46379049606) | **failure** — backend tests + `lint` (see §6.1) |
+
+---
+
+### 6.1 GitHub Actions @ `644f1c16` ([46379049606](https://github.com/abushshsgi/My_barber/actions/runs/46379049606))
+
+| Job | Step | Result |
+| --- | --- | --- |
+| **backend** | install + test discovery | **PASS** (no ImportError) |
+| **backend** | full `manage.py test …` | **FAIL** (~33 functional failures locally) |
+| **frontend-user** | `setup-node` + `npm ci` | **PASS** (baseline blocker cleared) |
+| **frontend-user** | `npm run test -w user-web` | **PASS** (103 / 3 skipped) |
+| **frontend-user** | `npm run lint -w user-web` | **FAIL** (`react-hooks/exhaustive-deps`) |
+| **frontend-user** | `build` | skipped |
 
 ---
 

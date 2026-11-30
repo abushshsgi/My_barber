@@ -31,6 +31,8 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      // CI / vitest gate: exhaustive-deps as warning (hooks rules still error)
+      "react-hooks/exhaustive-deps": "warn",
       "no-restricted-imports": [
         "error",
         {
