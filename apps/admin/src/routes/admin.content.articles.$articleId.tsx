@@ -284,7 +284,11 @@ function ContentArticleEditorPage() {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Bekor</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => publish.mutate()}>Nashr qilish</AlertDialogAction>
+                    <AlertDialogAction asChild>
+                      <Button size="sm" onClick={() => publish.mutate()}>
+                        Nashr qilish
+                      </Button>
+                    </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>

@@ -172,7 +172,10 @@ test.describe("Content Studio admin lifecycle", () => {
     await page.getByRole("button", { name: "Tekshiruvga" }).click();
     await page.getByRole("button", { name: "Tasdiqlash" }).click();
     await page.getByRole("button", { name: "Nashr", exact: true }).click();
-    await page.getByRole("button", { name: "Nashr qilish" }).click();
+    const publishDialog = page.getByRole("alertdialog", { name: "Nashr qilish" });
+    await expect(publishDialog).toBeVisible();
+    await publishDialog.getByRole("button", { name: "Nashr qilish" }).click();
+    await expect(publishDialog).toBeHidden({ timeout: 15_000 });
     await maybeShot(page, "06-publish-dialog");
 
     const publicRes = await request.get(`${API}/api/v1/content/articles/${FIXTURE_SLUG}/?locale=uz`);

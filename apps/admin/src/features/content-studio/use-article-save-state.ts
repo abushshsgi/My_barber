@@ -62,7 +62,8 @@ export function useArticleSaveState({
 
   useEffect(() => {
     if (!dirty) {
-      setSaveState("idle");
+      // Keep "saved" visible after a successful write; only clear in-flight / stale dirty labels.
+      setSaveState((prev) => (prev === "dirty" || prev === "saving" ? "idle" : prev));
       return;
     }
     setSaveState("dirty");
