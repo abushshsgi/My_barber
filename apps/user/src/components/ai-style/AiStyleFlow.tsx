@@ -199,7 +199,7 @@ export function AiStyleFlow({ audience, menPersonaId: menPersonaIdProp, focusSty
       setSaved((prev) => (prev.includes(id) ? prev : [...prev, id]));
       toast.success(t("aiStylePage.savedToast"));
     },
-    [saved, flow.tryOnByStyle, t, allowAction],
+    [saved, flow.tryOnByStyle, menPersonaId, t, allowAction],
   );
 
   const layoutProps = {

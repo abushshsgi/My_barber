@@ -10,7 +10,10 @@ import { obtainIsolatedTokens, seedIsolatedAuth } from "./helpers/isolated-auth"
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SHOT_DIR = path.resolve(__dirname, "../../../docs/mysaloon-v3-qa/screenshots/polish");
 
-async function seedAuth(page: import("@playwright/test").Page, request: import("@playwright/test").APIRequestContext) {
+async function seedAuth(
+  page: import("@playwright/test").Page,
+  request: import("@playwright/test").APIRequestContext,
+) {
   const tokens = await obtainIsolatedTokens(request);
   await seedIsolatedAuth(page, tokens);
 }
@@ -38,7 +41,9 @@ test.describe("V3 polish after screenshots", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/ai-style/care/ingredient", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Tarix|History|История/i }).click();
-    await expect(page.getByText(/Hali mahsulot skanerlanmagan|No products scanned yet|нет отсканированных/i)).toBeVisible({
+    await expect(
+      page.getByText(/Hali mahsulot skanerlanmagan|No products scanned yet|нет отсканированных/i),
+    ).toBeVisible({
       timeout: 15_000,
     });
     await shot(page, "after-history-empty.png");
@@ -65,7 +70,9 @@ test.describe("V3 polish after screenshots", () => {
     await seedAuth(page, request);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/ai-style", { waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: /Galereyadan|gallery|Галере/i }).first()).toBeVisible({
+    await expect(
+      page.getByRole("button", { name: /Galereyadan|gallery|Галере/i }).first(),
+    ).toBeVisible({
       timeout: 20_000,
     });
     await shot(page, "after-morf-gallery.png");
@@ -84,7 +91,9 @@ test.describe("V3 polish after screenshots", () => {
     await page.goto("/explore", { waitUntil: "networkidle" });
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(400);
-    const overflowX = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+    const overflowX = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 2,
+    );
     expect(overflowX).toBe(false);
     await shot(page, "after-explore-836.png");
   });
@@ -107,7 +116,9 @@ test.describe("V3 polish after screenshots", () => {
       test.skip(true, "Draft preview unavailable — use guides shell only");
     }
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto("/guides/virtual-soch-turmagini-sinab-korish?preview=1", { waitUntil: "networkidle" });
+    await page.goto("/guides/virtual-soch-turmagini-sinab-korish?preview=1", {
+      waitUntil: "networkidle",
+    });
     const prose = page.locator(".max-w-\\[70ch\\]").first();
     if (await prose.count()) {
       const box = await prose.boundingBox();
@@ -124,7 +135,9 @@ test.describe("Scanner regression (simulated)", () => {
     const page = await context.newPage();
     await seedAuth(page, request);
     await page.goto("/ai-style/care/ingredient");
-    await expect(page.getByText(/Avtomatik skanerlash faol|Automatic scanning active/i)).toHaveCount(0);
+    await expect(
+      page.getByText(/Avtomatik skanerlash faol|Automatic scanning active/i),
+    ).toHaveCount(0);
     await context.close();
   });
 });

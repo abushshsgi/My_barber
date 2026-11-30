@@ -16,6 +16,7 @@ from barbers.shop_plans import PLAN_START
 from barbers.shop_subscription_services import activate_subscription
 from salons.models import Salon, SalonMembership
 from salons.owner_setup import ensure_owner_membership_active, sync_owner_region_from_salon
+from testing.cache_clear import clear_http_response_cache
 
 User = get_user_model()
 
@@ -43,6 +44,7 @@ def _entitle_salon_trial(salon: Salon) -> None:
 
 class OwnerCatalogVisibilityTests(TestCase):
     def setUp(self):
+        clear_http_response_cache()
         self.barber = Barber.objects.create(
             email="owner-catalog@test.uz",
             username="owner-catalog@test.uz",

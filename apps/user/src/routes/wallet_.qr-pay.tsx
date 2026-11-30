@@ -171,7 +171,7 @@ function QrPayPanel() {
       streamRef.current?.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     };
-  }, [scanning]);
+  }, [resolveMut, scanning]);
 
   const lockedAmount =
     resolved?.request && Number(resolved.request.amount) > 0

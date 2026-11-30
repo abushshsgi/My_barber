@@ -6,6 +6,7 @@ from django.test import TestCase, override_settings
 from ai.explore_published import (
     explore_asset_available,
     is_explore_asset_published,
+    live_media_exists,
     publish_explore_asset,
     resolve_explore_asset_url,
 )
@@ -36,13 +37,14 @@ class ExplorePublishedTests(TestCase):
         draft.write_bytes(b"fake-webp")
 
         # PUBLIC_ROOT mavjud bo'lsa live shu yerga yoziladi — test uchun MEDIA ga majburan.
-        live_under_media = self.media_root / "hairstyles" / "men" / "personas" / "irland" / "old-money-loose-curl.webp"
         with patch("ai.explore_published.PUBLIC_ROOT", Path("/tmp/mybarber-explore-missing-public")):
             result = publish_explore_asset(persona_id="irland", slug="old-money-loose-curl")
 
             self.assertTrue(result["published"])
             self.assertTrue(is_explore_asset_published("irland", "old-money-loose-curl"))
-            self.assertTrue(live_under_media.is_file())
+            self.assertTrue(
+                live_media_exists(persona_id="irland", slug="old-money-loose-curl", view="front")
+            )
             # Front view — DB/media da bo'lsa /media URL
             self.assertEqual(
                 resolve_explore_asset_url(

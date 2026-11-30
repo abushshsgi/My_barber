@@ -252,7 +252,17 @@ export function HairAdvisorBarcodeCamera({
       streamRef.current = null;
       lockedRef.current = false;
     };
-  }, [active, embedded, enableDecode, onClose, onDecodeFailed, onDetected, stableReadCount, t]);
+  }, [
+    active,
+    embedded,
+    enableDecode,
+    onCameraLifecycle,
+    onClose,
+    onDecodeFailed,
+    onDetected,
+    stableReadCount,
+    t,
+  ]);
 
   useEffect(() => {
     if (!active) return;

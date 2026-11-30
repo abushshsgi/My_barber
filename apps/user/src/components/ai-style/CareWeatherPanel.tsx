@@ -138,18 +138,11 @@ export function CareWeatherPanel({
   };
   const summary = useMemo(
     () => (current ? buildGoOutSummary(ctx) : ""),
-    [current, conditionKey, current?.temperature_c, current?.humidity_pct, current?.wind_kmh],
+    [ctx, current],
   );
   const kit = useMemo(
     () => buildGoOutKit({ ...ctx, uvIndex, myProducts }),
-    [
-      conditionKey,
-      current?.temperature_c,
-      current?.humidity_pct,
-      current?.wind_kmh,
-      uvIndex,
-      myProducts,
-    ],
+    [ctx, myProducts, uvIndex],
   );
 
   const toggle = (item: WeatherShieldRec) => {
