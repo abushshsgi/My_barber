@@ -218,6 +218,8 @@ class MorphAiGenerationSerializer(serializers.ModelSerializer):
             "persona_id",
             "before_url",
             "after_url",
+            "is_favorite",
+            "favorited_at",
             "created_at",
         )
         read_only_fields = fields

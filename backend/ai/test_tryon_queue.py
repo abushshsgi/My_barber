@@ -284,6 +284,15 @@ class TryOnQueueSettingsTests(SimpleTestCase):
     TRYON_DEDUPE_SECONDS=30,
 )
 class TryOnQueueOpsTests(SimpleTestCase):
+    def setUp(self):
+        super().setUp()
+        self._close_db_patcher = patch("django.db.close_old_connections")
+        self._close_db_patcher.start()
+
+    def tearDown(self):
+        self._close_db_patcher.stop()
+        super().tearDown()
+
     def _mock_redis(self):
         client = MagicMock()
         client.llen.return_value = 0
@@ -393,7 +402,14 @@ class TryOnQueueOpsTests(SimpleTestCase):
 )
 class TryOnReliableQueueTests(SimpleTestCase):
     def setUp(self):
+        super().setUp()
+        self._close_db_patcher = patch("django.db.close_old_connections")
+        self._close_db_patcher.start()
         self.redis = FakeRedis()
+
+    def tearDown(self):
+        self._close_db_patcher.stop()
+        super().tearDown()
 
     def _enqueue_n(self, n, user_id=1, image="data:image/png;base64,abc"):
         ids = []

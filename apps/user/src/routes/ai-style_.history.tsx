@@ -1,6 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
-import { ChevronLeft, Download, Loader2, Share2, Sparkles, X } from "lucide-react";
+import { needsPrivateMediaRefresh } from "@mybarber/shared/private-media-url";
+import {
+  ChevronLeft,
+  Download,
+  Heart,
+  Loader2,
+  Share2,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -16,9 +26,15 @@ import { resolveMediaUrl, toShareImageSource, tryOnCardImageUrl } from "@/lib/me
 import { buildTelegramShareUrl, pickMorphShareText } from "@/lib/morph-share-copy";
 import { publicAppUrl } from "@/lib/public-origin";
 import {
+  deleteMorphAiGeneration,
+  fetchMorphAiFavoriteGenerations,
+  setMorphAiGenerationFavorite,
+} from "@/lib/api/ai";
+import {
   loadMorphAiGenerations,
   MORPH_AI_GALLERY_UPDATED_EVENT,
   refreshMorphAiGenerationsCache,
+  removeMorphAiGeneration,
   type MorphAiGeneration,
 } from "@/lib/morf-ai-gallery";
 
@@ -52,13 +68,30 @@ function AiStyleHistoryPage() {
   const [active, setActive] = useState<HistoryCard | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const { sharing: igSharing, shareToStory, storyModal } = useMorfAiStoryShare("history");
   const userId = getActiveUserId();
 
   useEffect(() => {
     let cancelled = false;
     const refresh = async () => {
-      const list = await refreshMorphAiGenerationsCache();
+      const list = favoritesOnly && userId
+        ? (await fetchMorphAiFavoriteGenerations())
+            .map((row) => ({
+              id: String(row.id),
+              styleId: row.style_id,
+              title: row.title || row.style_id,
+              previewImage: resolveMediaUrl(row.after_url ?? "") ?? row.after_url ?? "",
+              beforeImage: row.before_url
+                ? resolveMediaUrl(row.before_url) ?? row.before_url
+                : undefined,
+              createdAt: row.created_at,
+              isFavorite: row.is_favorite,
+              serverId: row.id,
+            }))
+            .filter((g) => g.previewImage)
+        : await refreshMorphAiGenerationsCache();
       if (!cancelled) {
         setGens(list);
         setLoading(false);
@@ -74,7 +107,7 @@ function AiStyleHistoryPage() {
       cancelled = true;
       window.removeEventListener(MORPH_AI_GALLERY_UPDATED_EVENT, onUpdate);
     };
-  }, [userId]);
+  }, [userId, favoritesOnly]);
 
   const cards = useMemo((): HistoryCard[] => {
     const seen = new Set<string>();
@@ -151,6 +184,69 @@ function AiStyleHistoryPage() {
     }
   };
 
+  const handleToggleFavorite = async (gen: MorphAiGeneration) => {
+    const serverId = gen.serverId ?? (/^\d+$/.test(gen.id) ? Number(gen.id) : null);
+    if (!serverId || !userId) {
+      toast.error(t("aiStylePage.loginForFavorite", { defaultValue: "Sevimlilar uchun tizimga kiring" }));
+      return;
+    }
+    const next = !gen.isFavorite;
+    try {
+      await setMorphAiGenerationFavorite(serverId, next);
+      setGens((prev) =>
+        prev.map((item) => (item.id === gen.id ? { ...item, isFavorite: next } : item)),
+      );
+      if (active) {
+        const activeGen = gens.find((g) => `gen-${g.id}` === active.id);
+        if (activeGen?.id === gen.id) {
+          setActive({ ...active });
+        }
+      }
+      toast.success(
+        next
+          ? t("aiStylePage.savedToast", { defaultValue: "Saqlandi" })
+          : t("aiStylePage.unsaved", { defaultValue: "Olib tashlandi" }),
+      );
+    } catch {
+      toast.error(t("aiStylePage.favoriteError", { defaultValue: "Saqlab bo'lmadi" }));
+    }
+  };
+
+  const handleDelete = async (gen: MorphAiGeneration) => {
+    const serverId = gen.serverId ?? (/^\d+$/.test(gen.id) ? Number(gen.id) : null);
+    if (!serverId || !userId) {
+      removeMorphAiGeneration(gen.id);
+      setGens((prev) => prev.filter((item) => item.id !== gen.id));
+      setActive(null);
+      return;
+    }
+    if (
+      !window.confirm(
+        t("aiStylePage.deleteGenerationConfirm", {
+          defaultValue: "Bu try-on natijasini butunlay o‘chirasizmi?",
+        }),
+      )
+    ) {
+      return;
+    }
+    setDeleting(true);
+    try {
+      await deleteMorphAiGeneration(serverId);
+      removeMorphAiGeneration(gen.id);
+      setGens((prev) => prev.filter((item) => item.id !== gen.id));
+      setActive(null);
+      toast.success(t("aiStylePage.deleted", { defaultValue: "O‘chirildi" }));
+    } catch {
+      toast.error(t("aiStylePage.deleteFailed", { defaultValue: "O‘chirib bo‘lmadi" }));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const onThumbError = (url: string) => {
+    if (needsPrivateMediaRefresh(url)) void refreshMorphAiGenerationsCache().then(setGens);
+  };
+
   const handleInstagramShare = () => {
     if (!active?.after) {
       toast.error(t("aiStylePage.previewNoImage"));
@@ -222,6 +318,25 @@ function AiStyleHistoryPage() {
             defaultValue: "Faqat generatsiya natijalari — before/after uchun bosing",
           })}
         </p>
+        {userId ? (
+          <div className="mx-auto mt-3 flex max-w-5xl gap-2">
+            <button
+              type="button"
+              onClick={() => setFavoritesOnly(false)}
+              className={`rounded-full px-3 py-1.5 text-[12px] font-bold ${!favoritesOnly ? "bg-foreground text-background" : "border border-border"}`}
+            >
+              {t("aiStylePage.historyAll", { defaultValue: "Hammasi" })}
+            </button>
+            <button
+              type="button"
+              onClick={() => setFavoritesOnly(true)}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-bold ${favoritesOnly ? "bg-foreground text-background" : "border border-border"}`}
+            >
+              <Heart className="h-3.5 w-3.5" />
+              {t("aiStylePage.favoritesFilter", { defaultValue: "Sevimlilar" })}
+            </button>
+          </div>
+        ) : null}
       </div>
 
       <div className="mx-auto max-w-5xl px-4 pt-4 md:px-6">
@@ -261,6 +376,7 @@ function AiStyleHistoryPage() {
                     decoding="async"
                     fetchPriority={index < 4 ? "high" : "auto"}
                     className="h-full w-full object-cover object-top transition-transform duration-300 group-active:scale-[1.02]"
+                    onError={() => onThumbError(card.thumb)}
                   />
                 </div>
                 <div className="px-2 py-1.5">
@@ -331,6 +447,19 @@ function AiStyleHistoryPage() {
                   className="w-full"
                 />
                 <div className="grid w-full grid-cols-2 gap-2">
+                  {userId && active ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const gen = gens.find((g) => `gen-${g.id}` === active.id);
+                        if (gen) void handleToggleFavorite(gen);
+                      }}
+                      className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-border bg-surface text-[13px] font-bold touch-manipulation"
+                    >
+                      <Heart className="h-4 w-4" />
+                      {t("aiStylePage.save", { defaultValue: "Sevimlilarga" })}
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     disabled={downloading}
@@ -356,6 +485,22 @@ function AiStyleHistoryPage() {
                       <Share2 className="h-4 w-4" />
                     )}
                     {t("aiStylePage.share")}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={() => {
+                      const gen = gens.find((g) => `gen-${g.id}` === active.id);
+                      if (gen) void handleDelete(gen);
+                    }}
+                    className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-destructive/40 text-[13px] font-bold text-destructive touch-manipulation disabled:opacity-50"
+                  >
+                    {deleting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
+                    {t("common.delete", { defaultValue: "O‘chirish" })}
                   </button>
                 </div>
               </div>

@@ -19,8 +19,11 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { safeBottom, safeTop } from "../../lib/safe-area";
 import {
+  deleteMorphAiGenerationById,
+  fetchMorphAiFavoriteGenerations,
   fetchMorphAiGenerations,
   formatMorphUserError,
+  setMorphAiGenerationFavorite,
   type MorphAiGeneration,
 } from "../../api/ai";
 import { BeforeAfterSlider } from "../../components/morph/BeforeAfterSlider";
@@ -80,13 +83,16 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<MorphAiGeneration | null>(null);
-  const [busyAction, setBusyAction] = useState<"share" | "download" | null>(null);
+  const [busyAction, setBusyAction] = useState<"share" | "download" | "delete" | null>(null);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const rows = await fetchMorphAiGenerations();
+      const rows = favoritesOnly
+        ? await fetchMorphAiFavoriteGenerations()
+        : await fetchMorphAiGenerations();
       setItems(rows);
       if (focusId != null) {
         const hit = rows.find((r) => r.id === focusId) ?? null;
@@ -97,7 +103,7 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [focusId]);
+  }, [focusId, favoritesOnly]);
 
   useEffect(() => {
     void load();
@@ -125,6 +131,43 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
       setBusyAction(null);
     }
   }, [selected]);
+
+  const onToggleFavorite = useCallback(async () => {
+    if (!selected) return;
+    try {
+      const next = !selected.is_favorite;
+      const updated = await setMorphAiGenerationFavorite(selected.id, next);
+      setSelected(updated);
+      setItems((prev) => prev.map((row) => (row.id === updated.id ? updated : row)));
+    } catch (err) {
+      Alert.alert("Xato", err instanceof Error ? err.message : "Saqlab bo‘lmadi");
+    }
+  }, [selected]);
+
+  const onDelete = useCallback(async () => {
+    if (!selected) return;
+    Alert.alert("O‘chirish", "Bu look butunlay o‘chirilsinmi?", [
+      { text: "Bekor", style: "cancel" },
+      {
+        text: "O‘chirish",
+        style: "destructive",
+        onPress: () => {
+          void (async () => {
+            setBusyAction("delete");
+            try {
+              await deleteMorphAiGenerationById(selected.id);
+              setItems((prev) => prev.filter((row) => row.id !== selected.id));
+              closeDetail();
+            } catch (err) {
+              Alert.alert("Xato", err instanceof Error ? err.message : "O‘chirib bo‘lmadi");
+            } finally {
+              setBusyAction(null);
+            }
+          })();
+        },
+      },
+    ]);
+  }, [selected, closeDetail]);
 
   const onDownload = useCallback(async () => {
     const url = selected?.after_url || selected?.before_url;
@@ -211,6 +254,16 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
             )}
           </Pressable>
           <View style={styles.actionRow}>
+            <Pressable style={styles.secondaryAction} onPress={() => void onToggleFavorite()}>
+              <Ionicons
+                name={selected.is_favorite ? "heart" : "heart-outline"}
+                size={16}
+                color="#111111"
+              />
+              <Text style={styles.secondaryActionText}>
+                {selected.is_favorite ? "Sevimli" : "Saqlash"}
+              </Text>
+            </Pressable>
             <Pressable
               style={styles.secondaryAction}
               onPress={() => void onShare()}
@@ -226,6 +279,20 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
               )}
             </Pressable>
           </View>
+          <Pressable
+            style={styles.deleteAction}
+            onPress={() => void onDelete()}
+            disabled={busyAction === "delete"}
+          >
+            {busyAction === "delete" ? (
+              <ActivityIndicator color="#B91C1C" />
+            ) : (
+              <>
+                <Ionicons name="trash-outline" size={16} color="#B91C1C" />
+                <Text style={styles.deleteActionText}>O‘chirish</Text>
+              </>
+            )}
+          </Pressable>
         </View>
       </View>
     );
@@ -251,6 +318,30 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
           </Text>
         </View>
         <NativeBackSpacer />
+      </View>
+
+      <View style={styles.filterRow}>
+        <Pressable
+          style={[styles.filterChip, !favoritesOnly && styles.filterChipActive]}
+          onPress={() => setFavoritesOnly(false)}
+        >
+          <Text style={[styles.filterChipText, !favoritesOnly && styles.filterChipTextActive]}>
+            Hammasi
+          </Text>
+        </Pressable>
+        <Pressable
+          style={[styles.filterChip, favoritesOnly && styles.filterChipActive]}
+          onPress={() => setFavoritesOnly(true)}
+        >
+          <Ionicons
+            name="heart-outline"
+            size={12}
+            color={favoritesOnly ? "#FFF" : "#111"}
+          />
+          <Text style={[styles.filterChipText, favoritesOnly && styles.filterChipTextActive]}>
+            Sevimlilar
+          </Text>
+        </Pressable>
       </View>
 
       {loading ? (
@@ -337,6 +428,26 @@ const styles = StyleSheet.create({
   topCenter: { alignItems: "center", gap: moderateScale(2) },
   topTitle: { color: "#111111", fontWeight: "800", letterSpacing: -0.3 },
   topSub: { color: "#737373", fontSize: fontSize(11), fontWeight: "600" },
+  filterRow: {
+    flexDirection: "row",
+    gap: moderateScale(8),
+    paddingHorizontal: scale(20),
+    paddingBottom: verticalScale(8),
+  },
+  filterChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: moderateScale(4),
+    paddingHorizontal: scale(12),
+    paddingVertical: verticalScale(8),
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(17,17,17,0.12)",
+    backgroundColor: "#FFF",
+  },
+  filterChipActive: { backgroundColor: "#111111", borderColor: "#111111" },
+  filterChipText: { fontSize: fontSize(12), fontWeight: "700", color: "#111111" },
+  filterChipTextActive: { color: "#FFFFFF" },
   iconRound: {
     width: scale(40),
     height: scale(40),
@@ -510,4 +621,15 @@ const styles = StyleSheet.create({
     gap: moderateScale(6),
   },
   secondaryActionText: { color: "#111111", fontWeight: "700", fontSize: fontSize(13) },
+  deleteAction: {
+    minHeight: verticalScale(46),
+    borderRadius: moderateScale(14),
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(185,28,28,0.35)",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: moderateScale(6),
+  },
+  deleteActionText: { color: "#B91C1C", fontWeight: "700", fontSize: fontSize(13) },
 });

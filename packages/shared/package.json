@@ -10,6 +10,8 @@
     "./hair-advisor-intelligence": "./src/hair-advisor-intelligence.ts",
     "./geolocation": "./src/geolocation.ts",
     "./http-errors": "./src/http-errors.ts",
+    "./morf-tryon-job": "./src/morf-tryon-job.ts",
+    "./private-media-url": "./src/private-media-url.ts",
     "./types": "./src/types/index.ts",
     "./ws-url": "./src/ws-url.ts"
   },

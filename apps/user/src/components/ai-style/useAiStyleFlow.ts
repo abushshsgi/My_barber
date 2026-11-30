@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { analyzeAiStyle, generateAiStyleTryOn, persistAiStyleHistory } from "@/lib/api";
+import {
+  analyzeAiStyle,
+  generateAiStyleTryOn,
+  persistAiStyleHistory,
+  postAiStyleTryOnJobAction,
+  resumeAiStyleTryOnJob,
+  type AiStyleTryOnJobResponse,
+} from "@/lib/api";
 import type { CameraCapturePayload } from "@/components/ai-style/AiStyleCamera";
 import {
   mapAiStyleResponse,
@@ -14,6 +21,11 @@ import {
 } from "@/lib/face-profile";
 import type { FaceShapeKey } from "@/components/ai-style/ai-style-shared";
 import { refreshMorphAiGenerationsCache, saveMorphAiGeneration } from "@/lib/morf-ai-gallery";
+import {
+  forgetTryOnJob,
+  listStoredTryOnJobs,
+  rememberTryOnJob,
+} from "@/lib/morf-tryon-job-session";
 import { markMorphAiOnboarded } from "@/lib/morf-ai-session";
 import type { ExplorePersonaId } from "@/lib/explore-personas";
 import { detectFaceMetricsFromDataUrl } from "@/components/ai-style/useFaceLandmarker";
@@ -84,6 +96,10 @@ export function useAiStyleFlow(options: UseAiStyleFlowOptions = {}) {
   const [faceHint, setFaceHint] = useState<AiFaceHint | null>(null);
   const [tryOnByStyle, setTryOnByStyle] = useState<Record<string, string>>({});
   const [tryOnLoadingId, setTryOnLoadingId] = useState<string | null>(null);
+  const [tryOnJobByKey, setTryOnJobByKey] = useState<Record<string, AiStyleTryOnJobResponse | null>>(
+    {},
+  );
+  const tryOnAbortRef = useRef<Map<string, AbortController>>(new Map());
   const fileRef = useRef<HTMLInputElement>(null);
   const analyzeTriggeredRef = useRef(false);
   /** Avto try-on bir marta (cacheKey) — tahlil tugagach. */
@@ -332,11 +348,27 @@ export function useAiStyleFlow(options: UseAiStyleFlowOptions = {}) {
           }
           trackEvent("ai_style_selected", { style_id: styleId, source });
           trackEvent("ai_generation_requested", { style_id: styleId, source });
+          const abort = new AbortController();
+          tryOnAbortRef.current.set(cacheKey, abort);
           const data = await generateAiStyleTryOn(
             photo,
             styleId,
             effectivePersona,
             inputSourceRef.current,
+            {
+              signal: abort.signal,
+              onJobStarted: (jobId) => {
+                rememberTryOnJob({
+                  jobId,
+                  cacheKey,
+                  styleId,
+                  startedAt: new Date().toISOString(),
+                });
+              },
+              onUpdate: (job) => {
+                setTryOnJobByKey((prev) => ({ ...prev, [cacheKey]: job }));
+              },
+            },
           );
           const preview = data.preview_image;
           if (!preview || preview === photo || preview === (photo || "").split("?")[0]) {
@@ -351,6 +383,13 @@ export function useAiStyleFlow(options: UseAiStyleFlowOptions = {}) {
 
       try {
         const previewImage = await run;
+        forgetTryOnJob(cacheKey);
+        setTryOnJobByKey((prev) => {
+          const next = { ...prev };
+          delete next[cacheKey];
+          return next;
+        });
+        tryOnAbortRef.current.delete(cacheKey);
         setTryOnByStyle((prev) => ({ ...prev, [cacheKey]: previewImage }));
         setTryOnLoadingId(null);
         if (!joinedExisting) {
@@ -376,10 +415,20 @@ export function useAiStyleFlow(options: UseAiStyleFlowOptions = {}) {
           onTryOnSuccess?.();
         }
       } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") {
+          forgetTryOnJob(cacheKey);
+          setTryOnJobByKey((prev) => {
+            const next = { ...prev };
+            delete next[cacheKey];
+            return next;
+          });
+          return;
+        }
         if (e instanceof Error && e.message === "__tryon_gate_blocked__") {
           return;
         }
         if (joinedExisting) return;
+        forgetTryOnJob(cacheKey);
         tryOnFailedRef.current.add(cacheKey);
         if (isMorphPlanLimitError(e)) {
           onPlanLimit?.();
@@ -441,10 +490,112 @@ export function useAiStyleFlow(options: UseAiStyleFlowOptions = {}) {
     void analyze(audience);
   }, [photo, audience, analyzing, done, summaryReady, analyze]);
 
+  const cancelTryOn = useCallback(
+    async (cacheKey: string) => {
+      const job = tryOnJobByKey[cacheKey];
+      tryOnAbortRef.current.get(cacheKey)?.abort();
+      if (job?.job_id) {
+        try {
+          await postAiStyleTryOnJobAction(job.job_id, "cancel");
+        } catch {
+          /* ignore */
+        }
+      }
+      forgetTryOnJob(cacheKey);
+      setTryOnLoadingId((id) => (id === cacheKey ? null : id));
+      setTryOnJobByKey((prev) => {
+        const next = { ...prev };
+        delete next[cacheKey];
+        return next;
+      });
+    },
+    [tryOnJobByKey],
+  );
+
+  const retryTryOn = useCallback(
+    async (cacheKey: string) => {
+      const job = tryOnJobByKey[cacheKey];
+      if (!job?.job_id || !photo) return;
+      const styleId = job.style_id || cacheKey.split(":").pop() || cacheKey;
+      setTryOnLoadingId(cacheKey);
+      setError(null);
+      try {
+        const retried = await postAiStyleTryOnJobAction(job.job_id, "retry");
+        setTryOnJobByKey((prev) => ({ ...prev, [cacheKey]: retried }));
+        const abort = new AbortController();
+        tryOnAbortRef.current.set(cacheKey, abort);
+        const data = await resumeAiStyleTryOnJob(retried.job_id, {
+          signal: abort.signal,
+          onUpdate: (j) => setTryOnJobByKey((prev) => ({ ...prev, [cacheKey]: j })),
+        });
+        setTryOnByStyle((prev) => ({ ...prev, [cacheKey]: data.preview_image }));
+        forgetTryOnJob(cacheKey);
+        setTryOnJobByKey((prev) => {
+          const next = { ...prev };
+          delete next[cacheKey];
+          return next;
+        });
+        saveMorphAiGeneration({
+          styleId,
+          title: data.style_title || styleId,
+          previewImage: data.preview_image,
+          personaId: menPersonaId ?? undefined,
+          syncRemote: false,
+        });
+        void refreshMorphAiGenerationsCache();
+        onTryOnSuccess?.();
+      } catch (e) {
+        setError(formatAiRequestError(e, "Rasm yaratishda xatolik"));
+      } finally {
+        setTryOnLoadingId(null);
+      }
+    },
+    [tryOnJobByKey, photo, menPersonaId, onTryOnSuccess],
+  );
+
+  const resumeStoredTryOnJobs = useCallback(async () => {
+    if (!photo) return;
+    for (const stored of listStoredTryOnJobs()) {
+      if (tryOnByStyle[stored.cacheKey]) {
+        forgetTryOnJob(stored.cacheKey);
+        continue;
+      }
+      setTryOnLoadingId(stored.cacheKey);
+      try {
+        const abort = new AbortController();
+        tryOnAbortRef.current.set(stored.cacheKey, abort);
+        const data = await resumeAiStyleTryOnJob(stored.jobId, {
+          signal: abort.signal,
+          onUpdate: (job) =>
+            setTryOnJobByKey((prev) => ({ ...prev, [stored.cacheKey]: job })),
+        });
+        forgetTryOnJob(stored.cacheKey);
+        setTryOnByStyle((prev) => ({ ...prev, [stored.cacheKey]: data.preview_image }));
+        setTryOnJobByKey((prev) => {
+          const next = { ...prev };
+          delete next[stored.cacheKey];
+          return next;
+        });
+        void refreshMorphAiGenerationsCache();
+      } catch {
+        forgetTryOnJob(stored.cacheKey);
+      } finally {
+        setTryOnLoadingId((id) => (id === stored.cacheKey ? null : id));
+      }
+    }
+  }, [photo, tryOnByStyle]);
+
+  useEffect(() => {
+    void resumeStoredTryOnJobs();
+  }, [resumeStoredTryOnJobs]);
+
   const reset = () => {
     analyzeTriggeredRef.current = false;
     autoTryOnStartedRef.current = null;
     tryOnFailedRef.current.clear();
+    for (const ac of tryOnAbortRef.current.values()) ac.abort();
+    tryOnAbortRef.current.clear();
+    setTryOnJobByKey({});
     setPhoto(null);
     setDone(false);
     setSummaryReady(false);
@@ -473,6 +624,9 @@ export function useAiStyleFlow(options: UseAiStyleFlowOptions = {}) {
     faceHint,
     tryOnByStyle,
     tryOnLoadingId,
+    tryOnJobByKey,
+    cancelTryOn,
+    retryTryOn,
     fileRef,
     onFile,
     onCameraCapture,

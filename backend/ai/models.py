@@ -259,6 +259,8 @@ class MorphAiGenerationEntry(models.Model):
         null=True,
     )
     after_photo = models.ImageField(upload_to="ai-style/generations/%Y/%m/")
+    is_favorite = models.BooleanField(default=False, db_index=True)
+    favorited_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
@@ -267,6 +269,10 @@ class MorphAiGenerationEntry(models.Model):
             models.Index(
                 fields=["user", "-created_at"],
                 name="ai_morphgen_user_created_idx",
+            ),
+            models.Index(
+                fields=["user", "is_favorite", "-favorited_at"],
+                name="ai_morphgen_user_fav_idx",
             ),
         ]
 

@@ -95,7 +95,7 @@ export type AiStyleTryOnResponse = {
   views?: Partial<Record<TryOnViewId, string>>;
 };
 
-type AiStyleTryOnJobResponse = {
+export type AiStyleTryOnJobResponse = {
   job_id: string;
   status: "queued" | "pending" | "processing" | "retrying" | "completed" | "failed" | "cancelled";
   phase?:
@@ -154,16 +154,40 @@ async function decodeTryOnImage(url: string): Promise<string> {
   return url;
 }
 
+export async function fetchAiStyleTryOnJob(jobId: string): Promise<AiStyleTryOnJobResponse> {
+  return apiJson<AiStyleTryOnJobResponse>(`/api/v1/ai/style-tryon/${encodeURIComponent(jobId)}/`);
+}
+
+export async function postAiStyleTryOnJobAction(
+  jobId: string,
+  action: "cancel" | "retry",
+): Promise<AiStyleTryOnJobResponse> {
+  return apiJson(`/api/v1/ai/style-tryon/${encodeURIComponent(jobId)}/`, {
+    method: "POST",
+    body: JSON.stringify({ action }),
+  });
+}
+
+export type PollAiStyleTryOnJobOptions = {
+  timeoutMs?: number;
+  onUpdate?: (job: AiStyleTryOnJobResponse) => void;
+  onJobStarted?: (jobId: string) => void;
+  signal?: AbortSignal;
+};
+
 async function pollAiStyleTryOnJob(
   jobId: string,
-  options?: { timeoutMs?: number },
+  options?: PollAiStyleTryOnJobOptions,
 ): Promise<AiStyleTryOnResponse> {
   const timeoutMs = options?.timeoutMs ?? TRYON_POLL_TIMEOUT_MS;
   const deadline = Date.now() + timeoutMs;
   let delay = 0;
+  let ticks = 0;
   while (Date.now() < deadline) {
+    if (options?.signal?.aborted) throw new DOMException("Try-on bekor qilindi", "AbortError");
     if (delay > 0) await sleep(delay);
-    const job = await apiJson<AiStyleTryOnJobResponse>(`/api/v1/ai/style-tryon/${jobId}/`);
+    const job = await fetchAiStyleTryOnJob(jobId);
+    options?.onUpdate?.(job);
     if (job.status === "completed") {
       if (!job.preview_image) {
         throw new Error(job.detail ?? job.message ?? "Rasm yaratishda xatolik");
@@ -180,9 +204,18 @@ async function pollAiStyleTryOnJob(
     if (job.status === "failed" || job.status === "cancelled") {
       throw new Error(job.detail ?? job.message ?? "Rasm yaratishda xatolik");
     }
-    delay = delay === 0 ? TRYON_POLL_MS : Math.min(1200, Math.round(delay * 1.35));
+    ticks += 1;
+    delay = delay === 0 ? TRYON_POLL_MS : Math.min(1200, Math.round(TRYON_POLL_MS * 1.35 ** ticks));
   }
   throw new Error("Rasm yaratish juda uzoq davom etdi. Qayta urinib ko'ring.");
+}
+
+export async function resumeAiStyleTryOnJob(
+  jobId: string,
+  pollOptions?: PollAiStyleTryOnJobOptions,
+): Promise<AiStyleTryOnResponse> {
+  pollOptions?.onJobStarted?.(jobId);
+  return pollAiStyleTryOnJob(jobId, pollOptions);
 }
 
 export async function generateAiStyleTryOn(
@@ -190,6 +223,7 @@ export async function generateAiStyleTryOn(
   styleId: string,
   personaId?: ExplorePersonaId,
   inputSource?: "camera" | "gallery",
+  pollOptions?: PollAiStyleTryOnJobOptions,
 ): Promise<AiStyleTryOnResponse> {
   const res = await apiFetch("/api/v1/ai/style-tryon/", {
     method: "POST",
@@ -214,7 +248,8 @@ export async function generateAiStyleTryOn(
     "job_id" in body &&
     typeof body.job_id === "string"
   ) {
-    return pollAiStyleTryOnJob(body.job_id);
+    pollOptions?.onJobStarted?.(body.job_id);
+    return pollAiStyleTryOnJob(body.job_id, pollOptions);
   }
 
   if (
@@ -232,10 +267,10 @@ export async function generateAiStyleTryOn(
 }
 
 /** Front try-on → left/right/back (foydalanuvchi yuzi 360°). */
-export async function generateAiStyleTryOnViews(payload: {
-  image: string;
-  style_id: string;
-}): Promise<AiStyleTryOnResponse> {
+export async function generateAiStyleTryOnViews(
+  payload: { image: string; style_id: string },
+  pollOptions?: PollAiStyleTryOnJobOptions,
+): Promise<AiStyleTryOnResponse> {
   const res = await apiFetch("/api/v1/ai/style-tryon-views/", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -254,7 +289,10 @@ export async function generateAiStyleTryOnViews(payload: {
     "job_id" in body &&
     typeof body.job_id === "string"
   ) {
-    return pollAiStyleTryOnJob(body.job_id, { timeoutMs: MULTIVIEW_POLL_TIMEOUT_MS });
+    return pollAiStyleTryOnJob(body.job_id, {
+      ...pollOptions,
+      timeoutMs: pollOptions?.timeoutMs ?? MULTIVIEW_POLL_TIMEOUT_MS,
+    });
   }
 
   if (
@@ -425,6 +463,8 @@ export type MorphAiGenerationApi = {
   persona_id: string;
   before_url: string | null;
   after_url: string | null;
+  is_favorite: boolean;
+  favorited_at: string | null;
   created_at: string;
 };
 
@@ -438,6 +478,24 @@ export type SaveMorphAiGenerationPayload = {
 
 export async function fetchMorphAiGenerations(): Promise<MorphAiGenerationApi[]> {
   return apiJson<MorphAiGenerationApi[]>("/api/v1/ai/generations/");
+}
+
+export async function fetchMorphAiFavoriteGenerations(): Promise<MorphAiGenerationApi[]> {
+  return apiJson<MorphAiGenerationApi[]>("/api/v1/ai/generations/?favorites=true");
+}
+
+export async function setMorphAiGenerationFavorite(
+  id: number,
+  is_favorite: boolean,
+): Promise<MorphAiGenerationApi> {
+  return apiJson<MorphAiGenerationApi>(`/api/v1/ai/generations/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify({ is_favorite }),
+  });
+}
+
+export async function deleteMorphAiGeneration(id: number): Promise<void> {
+  await apiJson<void>(`/api/v1/ai/generations/${id}/`, { method: "DELETE" });
 }
 
 export async function saveMorphAiGenerationRemote(

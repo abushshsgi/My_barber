@@ -1565,9 +1565,13 @@ class MorphAiGenerationListCreateView(UnthrottledAPIView):
         user = _require_customer_user(request)
         if isinstance(user, Response):
             return user
-        entries = MorphAiGenerationEntry.objects.filter(user=user).order_by("-created_at")[
-            :GENERATION_HISTORY_MAX_PER_USER
-        ]
+        qs = MorphAiGenerationEntry.objects.filter(user=user)
+        fav = str(request.query_params.get("favorites") or "").strip().lower()
+        if fav in ("1", "true", "yes"):
+            qs = qs.filter(is_favorite=True).order_by("-favorited_at", "-created_at")
+        else:
+            qs = qs.order_by("-created_at")
+        entries = qs[:GENERATION_HISTORY_MAX_PER_USER]
         out = MorphAiGenerationSerializer(entries, many=True, context={"request": request})
         return Response(out.data)
 
@@ -1610,6 +1614,47 @@ class MorphAiGenerationListCreateView(UnthrottledAPIView):
             return user
         deleted = wipe_user_morph_data(user_id=user.pk, kind="looks")
         return Response({"ok": True, "deleted": deleted["looks"]})
+
+
+class MorphAiGenerationDetailView(UnthrottledAPIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, generation_id: int):
+        user = _require_customer_user(request)
+        if isinstance(user, Response):
+            return user
+        entry = MorphAiGenerationEntry.objects.filter(pk=generation_id, user=user).first()
+        if not entry:
+            return Response({"detail": "Topilmadi."}, status=status.HTTP_404_NOT_FOUND)
+        return Response(MorphAiGenerationSerializer(entry, context={"request": request}).data)
+
+    def patch(self, request, generation_id: int):
+        user = _require_customer_user(request)
+        if isinstance(user, Response):
+            return user
+        from ai.generation_lifecycle import set_generation_favorite
+        from ai.generation_serializers import MorphAiGenerationFavoriteSerializer
+
+        ser = MorphAiGenerationFavoriteSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        entry = set_generation_favorite(
+            user=user,
+            generation_id=generation_id,
+            is_favorite=ser.validated_data["is_favorite"],
+        )
+        if not entry:
+            return Response({"detail": "Topilmadi."}, status=status.HTTP_404_NOT_FOUND)
+        return Response(MorphAiGenerationSerializer(entry, context={"request": request}).data)
+
+    def delete(self, request, generation_id: int):
+        user = _require_customer_user(request)
+        if isinstance(user, Response):
+            return user
+        from ai.generation_lifecycle import delete_generation_for_user
+
+        if not delete_generation_for_user(user=user, generation_id=generation_id):
+            return Response({"detail": "Topilmadi."}, status=status.HTTP_404_NOT_FOUND)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class MorphAiPrivacyView(UnthrottledAPIView):
