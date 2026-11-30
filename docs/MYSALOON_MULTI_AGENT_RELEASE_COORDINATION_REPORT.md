@@ -16,14 +16,14 @@
 | --- | --- | --- | --- | --- |
 | **User web (VPS Nitro)** | `main` → `9c241828` | content SEO final deployment docs | **`7c22e117`** (`deployed-sha` + git HEAD, VPS 2026-11-30) | Behind `main`; matches owner-reported FE |
 | **Django API (VPS)** | `main` → `9c241828` | same | **`3caad448`** (VPS 2026-11-30) | **Split-brain** vs user FE — matches owner-reported BE |
-| **Private media RC** | `release/private-media-security-rc` → **`0b533658`** | staging acceptance + smoke tests | **Not on VPS** | Staging passed per RC report; prod unsigned |
+| **Private media RC** | tip **`42ffc25a`** · code **`6ad17487`** · deploy **`3a0f19df`** · verify docs **`9355fe18`** | Redis **13/13** @ 3.0.504; prod **7.0.15**; backup script ready | **Not on VPS** | BLOCKED: Redis 7 accept, CI, day-of backup, mobile device |
 | **Train B recovered** | `integration/recovered-clean-ha-user-rc` → **`62e71519`** | minimal user integration | — | Minimal merge candidate |
-| **Train B extended** | `integration/clean-hair-advisor-user-rc` → **`fffb84f1`** | unified HA report pinned | — | **QA IN PROGRESS** — not auto-approved |
+| **Train B extended** | `integration/clean-hair-advisor-user-rc` → **`c7722bf7`** (gate **`7ec51f4b`**) | B1 acceptance report | — | **QA IN PROGRESS** — not auto-approved |
 | **Train B dirty** | `feat/hair-advisor-user-mobile-integration` → `7b3d8f91` | CS ancestry in history | — | **Do not merge** |
 | **Train C recovered** | `integration/recovered-clean-morf-lifecycle-rc` → **`bc0e9b1d`** | lifecycle backend+client base | — | Morf merge baseline |
-| **Train C extended** | `integration/clean-morf-lifecycle-rc` → **`7cb4bc21`** | unified UX | — | Client delta; `media_store` = RC |
-| **Train D** | `feat/admin-content-studio-p0` → `57d453ae` | article editor routes | Partial SEO on `main` | **Independent gate** |
-| **Train E** | `feat/production-infrastructure-hardening` → `67798b8d` | ops docs | — | Parallel |
+| **Train C extended** | `integration/clean-morf-lifecycle-rc` → **`b7622c8b`** (gate **`358a8043`**) | C1 lifecycle UX | — | Client delta; `media_store` = RC |
+| **Train D** | `feat/admin-content-studio-p0` → `ba51ebe2` (RC **`db16c172`**) | P0 frozen | Partial SEO on `main` | **READY FOR OWNER APPROVAL** — E2E [#46367764038](https://github.com/abushshsgi/My_barber/actions/runs/46367764038) **success**; PG inherited @ `c5a35241` |
+| **Train E** | `feat/production-infrastructure-hardening` → **`370df00f`** | PG restore drill | — | Parallel ops |
 | **Security fix (remote)** | `origin/fix/private-media-authorization` → `d7aa3c27` | 1 commit | — | **Canonical remote fix** |
 | **Security fix (local poisoned)** | `fix/private-media-authorization` → `c623ddfb` | = Morf gen + CS CI stack | — | **Never push** |
 
@@ -35,8 +35,8 @@
 | `integration/cab07e85-preserved` | `cab07e85` | Pushed | Orphan 1-file export preserved |
 | `integration/recovered-clean-ha-user-rc` | `62e71519` | Pushed | **Canonical Train B user integration** (no CS `0006+`) |
 | `integration/recovered-clean-morf-lifecycle-rc` | `bc0e9b1d` | Pushed | **Canonical Train C** (`media_store` = RC) |
-| `integration/clean-hair-advisor-user-rc` | `fffb84f1` | On origin | Extended fullstack — review `MYSALOON_HAIR_ADVISOR_UNIFIED_RELEASE_REPORT.md` |
-| `integration/clean-morf-lifecycle-rc` | `7cb4bc21` | On origin | Extended UX atop `bc0e9b1d` |
+| `integration/clean-hair-advisor-user-rc` | `c7722bf7` | On origin | B1 gate `7ec51f4b` — `MYSALOON_HAIR_ADVISOR_UNIFIED_RELEASE_REPORT.md` |
+| `integration/clean-morf-lifecycle-rc` | `b7622c8b` | On origin | C1 gate `358a8043` — `MYSALOON_MORF_AI_UNIFIED_LIFECYCLE_REPORT.md` |
 
 **Critical:** Do **not** force-push `integration/clean-*` to rewind origin. Treat **`integration/recovered-clean-*`** as audited merge sources until owner retags.
 
@@ -83,30 +83,28 @@ Use env overrides; **do not** bind production `3000` / `8000` in parallel agents
 
 | Worktree path | Branch / HEAD | Train | User `PLAYWRIGHT_BASE_URL` / dev | Backend API |
 | --- | --- | --- | --- | --- |
-| `My_barber` | `release/private-media-security-rc` @ `0b533658` | A | `3010` | `8010` |
-| `My_barber_coord_clean_integration` | `integration/multi-agent-release-dashboard` @ `a07c6707`† | Coord | `3011` | `8011` |
-| `My_barber_integration_hair_advisor_unified` | `integration/clean-hair-advisor-user-rc` @ `fffb84f1`*‡ | B | `3012` | **`8003`** (scanner JWT spec) |
-| `My_barber_integration_clean_morf_lifecycle` | `integration/clean-morf-lifecycle-rc` @ `7cb4bc21`* | C | `3013` | `8013` |
+| `My_barber` | `release/private-media-security-rc` @ `9f32f941` | A | `3010` | `8010` |
+| `My_barber_coord_clean_integration` | `integration/multi-agent-release-dashboard` @ `567d79fe` | Coord | `3011` | `8011` |
+| `My_barber_integration_hair_advisor_unified` | `integration/clean-hair-advisor-user-rc` @ `c7722bf7`* | B | `3012` | **`8003`** (scanner JWT spec) |
+| `My_barber_integration_clean_morf_lifecycle` | `integration/clean-morf-lifecycle-rc` @ `b7622c8b`* | C | `3013` | `8013` |
 | `My_barber_feat_hair_advisor_admin_studio` | `8ae7aec2` | B-admin | `3014` | `8014` |
 | `My_barber_feat_hair_advisor_backend_intelligence` | `256ce7a0` | B | `3015` | `8015` |
 | `My_barber_feat_scanner_hair_advisor` | `b486e6a2` | B | `3016` | `8016` |
 | `My_barber_feat_morf_ai_ecosystem_quality` | `f78fa410` | C-UX | `3017` | `8017` |
-| `My_barber-feat-production-infrastructure-hardening` | `67798b8d` | E | — (ops) | — |
+| `My_barber-feat-production-infrastructure-hardening` | `370df00f` | E | — (ops) | — |
 
-\*Worktree branch tips are **extended** descendants; cherry-pick audit baseline remains `62e71519` / `bc0e9b1d` on `integration/recovered-clean-*`.  
-†Pushed dashboard tip advances with each coordination commit (see §13).  
-‡HA unified worktree has **local WIP** (`routeTree.gen.ts`, `package-lock.json`) — not pushed; do not reset.
+\*Worktree branch tips are **extended** descendants; cherry-pick audit baseline remains `62e71519` / `bc0e9b1d` on `integration/recovered-clean-*`.
 
 ### 11.7 Independent release gates & blockers
 
 | Train | Merge source (approved) | Gate | Blocker | Next action |
 | --- | --- | --- | --- | --- |
-| **A Security** | `release/private-media-security-rc` `0b533658` | Owner + staging smoke | No VPS RC deploy; no TestFlight soak on RC SHA | Owner sign-off; staged `media_store` smoke on `8010` |
+| **A Security** | `release/private-media-security-rc` deploy `3a0f19df` / code `6ad17487` | Owner + staging smoke | Redis **7.0.15** isolated accept; mobile device; VPS backup day-of | Owner sign-off; see RC report @ `9355fe18` |
 | **B HA user** | `integration/recovered-clean-ha-user-rc` `62e71519` | Scanner device QA | Resolver eval dataset path; device evidence | Optional: cherry-pick `b40b59b3` admin only via separate PR after user ship |
 | **B HA admin** | `feat/hair-advisor-admin-studio` `8ae7aec2` | Admin deploy | Not on user clean branch | Keep out of user RC merge |
 | **C Morf** | `integration/recovered-clean-morf-lifecycle-rc` `bc0e9b1d` | Morf E2E | Full browser/mobile E2E not run this pass | Run Morf E2E on `3013`/`8013`; optionally advance to `7cb4bc21` after A on `main` |
-| **D Content Studio** | `feat/admin-content-studio-p0` `57d453ae` | E2E lifecycle | Red/smoke on CS stack | **Block** merges into B/C; never use `feat/hair-advisor-user-mobile-integration` / `feat/morf-ai-generation-backend` for release |
-| **E Infra** | `67798b8d` | Ops review | — | Parallel; no coupling to A–D |
+| **D Content Studio** | `feat/admin-content-studio-p0` `db16c172` / docs `ba51ebe2` | P0 frozen — owner approval | Main CI gate; optional PG16 @ `db16c172` | E2E [46367764038](https://github.com/abushshsgi/My_barber/actions/runs/46367764038) **success**; backend **32/32**; E2E **13/13**; PG #5 @ `c5a35241` inherited |
+| **E Infra** | `370df00f` | Ops review | hair-aggregation worker on prod | Parallel; no coupling to A–D |
 | **Contamination** | `fix/private-media-authorization` local | **Hard stop** | Misaligned to `c623ddfb` | Reset local branch to `d7aa3c27` (separate agent); **do not push** |
 
 ### 11.8 Protected operations checklist
@@ -127,9 +125,9 @@ Use env overrides; **do not** bind production `3000` / `8000` in parallel agents
 | Finding | Severity | Status |
 | --- | --- | --- |
 | **Dedicated coordination worktree** | — | `My_barber_coord_clean_integration` on `integration/multi-agent-release-dashboard` |
-| **Canonical private media** | High | `release/private-media-security-rc` @ **`0b533658`** (RC code `d8f5bca3` + staging smoke + report) |
+| **Canonical private media** | High | `release/private-media-security-rc` @ **`9f32f941`** (`d8f5bca3` + docs gate) |
 | **Recovered clean integrations** | High | **`62e71519` / `bc0e9b1d` on `integration/recovered-clean-*`** |
-| **Origin `integration/clean-*` tips** | Medium | Extended commits `fffb84f1` / `7cb4bc21` — still RC-based, not CS-contaminated |
+| **Origin `integration/clean-*` tips** | Medium | Extended commits `b40b59b3` / `7cb4bc21` — still RC-based, not CS-contaminated |
 | **Local `fix/private-media-authorization`** @ `c623ddfb` | **Critical** | **Do not push** |
 | **Dirty HA / Morf feature branches** | High | Use **recovered** refs only |
 
@@ -141,9 +139,9 @@ Use env overrides; **do not** bind production `3000` / `8000` in parallel agents
 
 | Path | HEAD / branch | Notes |
 | --- | --- | --- |
-| `My_barber` | `0b533658` `release/private-media-security-rc` | Primary |
-| `My_barber_coord_clean_integration` | `integration/multi-agent-release-dashboard` @ `a07c6707`+ | Dashboard branch |
-| `My_barber_integration_hair_advisor_unified` | `fffb84f1` (dirty gen routes) | Extended HA stack |
+| `My_barber` | `9f32f941` `release/private-media-security-rc` | Primary |
+| `My_barber_coord_clean_integration` | `integration/multi-agent-release-dashboard` @ `d8f5bca3` | Dashboard branch |
+| `My_barber_integration_hair_advisor_unified` | `b40b59b3` | Extended HA stack |
 | `My_barber_integration_clean_morf_lifecycle` | `7cb4bc21` | Extended Morf UX |
 | Agent feature worktrees | unchanged | See §11.6 |
 
@@ -152,10 +150,10 @@ Use env overrides; **do not** bind production `3000` / `8000` in parallel agents
 | Role | Branch / ref | Tip SHA |
 | --- | --- | --- |
 | Production (GitHub) | `origin/main` | `9c241828` |
-| Private media security | `release/private-media-security-rc` | `0b533658` |
+| Private media security | `release/private-media-security-rc` | `9f32f941` |
 | Remote security-only fix | `origin/fix/private-media-authorization` | `d7aa3c27` |
 | **Poisoned local fix** | `fix/private-media-authorization` | `c623ddfb` |
-| Content Studio | `feat/admin-content-studio-p0` | `57d453ae` |
+| Content Studio | `feat/admin-content-studio-p0` | `db16c172` / `ba51ebe2` |
 | **Recovered HA user** | `integration/recovered-clean-ha-user-rc` | `62e71519` |
 | **Recovered Morf** | `integration/recovered-clean-morf-lifecycle-rc` | `bc0e9b1d` |
 
@@ -186,7 +184,7 @@ Orphan export; equivalent on `62e71519`.
 ```mermaid
 flowchart TD
   main["main 9c241828"]
-  pm_rc["release/private-media-security-rc 0b533658"]
+  pm_rc["release/private-media-security-rc 9f32f941"]
   ha_clean["recovered-clean-ha-user-rc 62e71519"]
   morf_clean["recovered-clean-morf-lifecycle-rc bc0e9b1d"]
   cs["feat/admin-content-studio-p0 57d453ae"]
@@ -207,40 +205,35 @@ Conflict hotspots, migration numbering, port policy, release gates, safety check
 
 | Document | Location |
 | --- | --- |
-| Private media RC | `docs/MYSALOON_PRIVATE_MEDIA_SECURITY_RELEASE_REPORT.md` (implementation through `d8f5bca3`; report HEAD may trail `0b533658`) |
-| Production split-brain audit | `docs/MYSALOON_FULL_DEPLOYMENT_STATUS_REPORT.md` (superseded for live SHAs by master dashboard §1) |
-| Disaster recovery / backups | `docs/MYSALOON_PRODUCTION_INFRASTRUCTURE_HARDENING_REPORT.md` §3 (`feat/production-infrastructure-hardening`) |
+| Private media RC | `docs/MYSALOON_PRIVATE_MEDIA_SECURITY_RELEASE_REPORT.md` @ verify docs **`9355fe18`** on Train A branch |
+| Production split-brain audit | `docs/MYSALOON_FULL_DEPLOYMENT_STATUS_REPORT.md` (2026-11-28 VPS SHAs) |
 
-## 12. Master orchestration (2026-11-30)
+## 12. Master orchestration (pass 3, 2026-11-30)
 
 | Item | Result |
 | --- | --- |
-| VPS production refresh | User/admin/barber **`7c22e117`**, API **`3caad448`**, Redis OK, backup **2026-11-30** |
-| Train A re-verify | `media_store.tests` **38/38** @ `0b533658` |
-| Main CI root cause | `accounts/tests` ImportError on `9c241828` (local repro) — **BLOCKED** |
-| Content Studio @ `57d453ae` | E2E [46280980362](https://github.com/abushshsgi/My_barber/actions/runs/46280980362) **failure** |
-| HA extended `fffb84f1` | **Not** silently approved — see master dashboard §7 |
+| **Dashboard authority** | Pass 3 publishes on `integration/multi-agent-release-dashboard` only; duplicate @ Train A `42ffc25a` flagged as drift |
+| VPS production | User **`7c22e117`**, API **`3caad448`**, Redis **7.0.15**, dump **`mysaloon_2026-11-30_03-00-01.dump`** |
+| **Train A** | Deploy pin **`3a0f19df`**; code **`6ad17487`**; verify docs **`9355fe18`**; Redis **13/13** + media **38/38**; Redis **7** isolated + mobile + backup **PENDING** |
+| **Train D** | RC **`db16c172`**; docs **`ba51ebe2`**; E2E [#46367764038](https://github.com/abushshsgi/My_barber/actions/runs/46367764038) **success** (13/13); backend **32/32**; PG #5 @ `c5a35241` **inherited** — **P0 frozen** |
+| **Train B₁** | Tip **`c7722bf7`**, gate **`7ec51f4b`** — staging-ready pending device + PG CI |
+| **Train C₁** | Tip **`b7622c8b`**, gate **`358a8043`** — lifecycle report + queue fix |
+| **Train E** | Tip **`370df00f`** — isolated PG restore drill evidence |
+| **Main CI** | `9c241828` [#1490](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) **failure** — **BLOCKED** |
 
-Full matrices, agent ownership, and owner checklist: **`docs/MYSALOON_MASTER_RELEASE_DASHBOARD.md`**.
+Full matrices: **`docs/MYSALOON_MASTER_RELEASE_DASHBOARD.md`**.
 
-## 13. Master release orchestration (pass 2, 2026-11-30)
+**Not performed:** merge, deploy, feature implementation changes. **Stop:** owner approval gate.
 
-Continuation from `integration/multi-agent-release-dashboard` @ `8697a51b`; prior dashboard push `a07c6707`.
+**Report updated:** master orchestration pass 3, 2026-11-30.
 
-| Verification | Result (this pass) |
-| --- | --- |
-| `git fetch origin` | **No divergence** — `origin/main` = local `main` @ **`9c241828`** |
-| RC branch | `release/private-media-security-rc` **`0b533658`** = `origin` |
-| Coordination branch | `integration/multi-agent-release-dashboard` **`a07c6707`** on origin (docs-only atop `8697a51b`) |
-| VPS SSH read-only | FE/API git **`7c22e117`** / **`3caad448`**; `deployed-sha` **`7c22e117`**; services **active**; dump **`mysaloon_2026-11-30_03-00-01.dump`** |
-| Public HTTP | `version.json` **`7c22e11`**; `api.mysaloon.uz/health/` **200**, Redis ready |
-| Train A | `manage.py test media_store.tests` **38/38 OK** @ `0b533658` (~41s) |
-| Main CI @ `9c241828` | Run [46249019380](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) — **backend + frontend-user failure**; local repro: `test ai accounts …` → `ImportError` on `accounts/tests` package layout |
-| Train D @ `57d453ae` | Content Studio E2E [46280980362](https://github.com/abushshsgi/My_barber/actions/runs/46280980362) **failure** (latest on branch tip) |
-| `media_store` diff `d8f5bca3` → `fffb84f1` / `7cb4bc21` | **Empty** (B₁/C₁ preserve Train A auth) |
-| Open PRs | [#9](https://github.com/abushshsgi/My_barber/pull/9) only — **not** a release train |
-| Performed | **No** deploy, merge, force-push, prod DB write, or agent worktree reset |
+## 13. Release diff audit — unrelated documentation (this pass)
 
-**Authoritative owner view:** `docs/MYSALOON_MASTER_RELEASE_DASHBOARD.md`. **Stop:** owner release approval gate.
+| Branch | Commit range | Unrelated / drift files | Action |
+| --- | --- | --- | --- |
+| `release/private-media-security-rc` | `3a0f19df` → `42ffc25a` | Master dashboard, coordination report, CS readiness @ `42ffc25a` | **Not authoritative** — use coord branch only |
+| `release/private-media-security-rc` | `3a0f19df` → `6ad17487` | `pre-release-backup.sh` + redis test artifacts | **In scope** — deploy gate code |
+| `feat/admin-content-studio-p0` | `db16c172` → `ba51ebe2` | docs only | **Expected** — verification agent |
+| B₁/C₁/E tips | latest | docs-only pins | **Expected** — subsystem reports on owning branches |
 
-**Report updated:** master orchestration pass 2, 2026-11-30. Recovered baselines remain **`integration/recovered-clean-*`**; extended tips require explicit owner choice.
+**Coordinator:** no revert on feature branches (read-only audit).
