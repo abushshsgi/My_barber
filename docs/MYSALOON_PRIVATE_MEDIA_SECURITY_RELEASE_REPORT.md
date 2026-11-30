@@ -116,13 +116,20 @@ After RC user deploy, re-run this check; expect **`private, no-store, must-reval
 
 ## 12. Real Redis acceptance (2026-11-30, isolated)
 
-**Environment:** Redis **3.0.504** on Windows, `127.0.0.1:6380`, logical DB **15** only (production Redis untouched). Django `REDIS_URL=redis://127.0.0.1:6380/15`, `MYSALOON_FORCE_SQLITE_TESTS=1`, synthetic paths only.
+**Branch / SHA:** `release/private-media-security-rc` @ **`35a0b103`** (re-verified same day).
+
+**Isolation verdict:** **CONFIRMED** — reuse **`127.0.0.1:6380`** (no `6381` instance). Redis **PID 2456** (`redis-server.exe --port 6380 --bind 127.0.0.1`); `DB 0` empty; `DB 15` only synthetic `priv_media_grant:v1:…` keys. No repo config points production at `6380` (VPS staging docs: `6379/15`). Harness uses **pattern delete** on synthetic keys only — **no `FLUSHALL` / `FLUSHDB`**.
+
+**Environment:** Redis **3.0.504** on Windows, logical DB **15** only (production Redis untouched). Django `REDIS_URL=redis://127.0.0.1:6380/15`, `REDIS_RESP2=1` (redis-py 8 RESP3 `HELLO` incompatible with Redis 3.x), `MYSALOON_FORCE_SQLITE_TESTS=1`, synthetic paths only.
+
+**Artifacts:** `backend/media_store/test-artifacts/private-media-redis-acceptance/` — `redis-verification.txt`, `redis-acceptance-stdout.txt`, `redis-acceptance-summary.json`, `django-media-store-tests-stdout.txt`, `junit-media-store.xml`.
 
 **Command:**
 
 ```bash
 cd backend
 set REDIS_URL=redis://127.0.0.1:6380/15
+set REDIS_RESP2=1
 set MYSALOON_FORCE_SQLITE_TESTS=1
 set MYSALOON_PYTEST=1
 set DJANGO_SECRET_KEY=redis-acceptance-private-media-key
