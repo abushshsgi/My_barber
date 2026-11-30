@@ -31,18 +31,32 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Backend deps and isolated DB
+      - name: Install backend dependencies
         working-directory: backend
+        timeout-minutes: 5
+        run: pip install -r requirements.txt
+
+      - name: Migrate isolated Content Studio DB
+        working-directory: backend
+        timeout-minutes: 5
         env:
           DATABASE_URL: sqlite:///./content_studio_playwright_ci.sqlite3
           MYSALOON_FORCE_SQLITE_TESTS: "1"
           MYSALOON_QA_ISOLATED: "1"
           CONTENT_AI_MOCK_ONLY: "true"
           DJANGO_DEBUG: "true"
-        run: |
-          pip install -r requirements.txt
-          python manage.py migrate --noinput
-          python manage.py seed_content_studio_e2e
+        run: python manage.py migrate --noinput
+
+      - name: Seed Content Studio Playwright fixtures
+        working-directory: backend
+        timeout-minutes: 5
+        env:
+          DATABASE_URL: sqlite:///./content_studio_playwright_ci.sqlite3
+          MYSALOON_FORCE_SQLITE_TESTS: "1"
+          MYSALOON_QA_ISOLATED: "1"
+          CONTENT_AI_MOCK_ONLY: "true"
+          DJANGO_DEBUG: "true"
+        run: python manage.py seed_content_studio_e2e
 
       - name: Start Django on :8001
         working-directory: backend
