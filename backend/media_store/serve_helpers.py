@@ -19,13 +19,23 @@ _PRIVATE_PREFIXES = (
     "ai-style/tryon-results/",
     "ai-style/generations/",
     "ai-style/uploads/",
+    "ai-style/tryon-jobs/",
+    "ai-style/history/",
+    "care/scans/",
+    "hair-advisor/scans/",
+    "hair-advisor/submissions/",
 )
+
+# Viral share assets: authorized without login when a MorphAiLookShare row exists.
+_SHARE_PREFIX = "ai-style/shares/"
 
 
 def is_private_media_path(rel: str) -> bool:
-    """Paths that must not use shared CDN / public edge caches."""
+    """Paths that must not use shared CDN / public edge caches without authorization."""
     normalized = (rel or "").replace("\\", "/").lstrip("/")
-    return any(normalized.startswith(prefix) for prefix in _PRIVATE_PREFIXES)
+    if any(normalized.startswith(prefix) for prefix in _PRIVATE_PREFIXES):
+        return True
+    return normalized.startswith(_SHARE_PREFIX)
 
 
 def media_etag(size: int, updated_at: datetime | None) -> str:

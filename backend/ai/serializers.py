@@ -109,17 +109,9 @@ class AiStyleHistoryEntrySerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_photo_url(self, obj: AiStyleHistoryEntry) -> str | None:
-        if not obj.photo:
-            return None
-        from media_store.utils import media_field_exists
+        from media_store.media_urls import sign_authenticated_field_url
 
-        if not media_field_exists(obj.photo):
-            return None
-        request = self.context.get("request")
-        url = obj.photo.url
-        if request is not None:
-            return request.build_absolute_uri(url)
-        return url
+        return sign_authenticated_field_url(self.context.get("request"), obj.photo)
 
 
 class AiStyleHistoryCreateSerializer(serializers.Serializer):
@@ -230,8 +222,22 @@ class MorphAiGenerationSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
+    def _signed_generation_url(self, obj: MorphAiGenerationEntry, field) -> str | None:
+        request = self.context.get("request")
+        url = _media_absolute_url(request, field)
+        if not url or request is None:
+            return url
+        user = getattr(request, "user", None)
+        if user is None or not getattr(user, "is_authenticated", False):
+            return url
+        if not field or not getattr(field, "name", None):
+            return url
+        from media_store.private_signing import append_private_media_auth
+
+        return append_private_media_auth(url, rel=field.name, user_id=int(user.pk))
+
     def get_before_url(self, obj: MorphAiGenerationEntry) -> str | None:
-        return _media_absolute_url(self.context.get("request"), obj.before_photo)
+        return self._signed_generation_url(obj, obj.before_photo)
 
     def get_after_url(self, obj: MorphAiGenerationEntry) -> str | None:
-        return _media_absolute_url(self.context.get("request"), obj.after_photo)
+        return self._signed_generation_url(obj, obj.after_photo)

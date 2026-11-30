@@ -105,6 +105,17 @@ def _require_customer_user(request) -> User | Response:
     return user
 
 
+def _sign_tryon_media_for_user(payload, user: User):
+    from media_store.media_urls import sign_tryon_payload_urls
+
+    uid = int(user.pk)
+    if isinstance(payload, list):
+        return [sign_tryon_payload_urls(item, user_id=uid) for item in payload]
+    if isinstance(payload, dict):
+        return sign_tryon_payload_urls(payload, user_id=uid)
+    return payload
+
+
 def _resolve_age_group(request) -> str | None:
     explicit = normalize_age_group(request.query_params.get("age_group"))
     if explicit:
@@ -318,7 +329,7 @@ class AiStyleTryOnView(UnthrottledAPIView):
         if isinstance(user, Response):
             return user
         jobs = list_user_tryon_jobs(user_id=user.pk, limit=15)
-        return Response({"results": jobs})
+        return Response({"results": _sign_tryon_media_for_user(jobs, user)})
 
     def post(self, request):
         user = _require_customer_user(request)
@@ -411,11 +422,14 @@ class AiStyleTryOnView(UnthrottledAPIView):
                 persona_id=persona_id or "",
             )
             return Response(
-                {
-                    "preview_image": result.preview_image,
-                    "style_id": style.style_id,
-                    "style_title": style.title_uz,
-                }
+                _sign_tryon_media_for_user(
+                    {
+                        "preview_image": result.preview_image,
+                        "style_id": style.style_id,
+                        "style_title": style.title_uz,
+                    },
+                    user,
+                )
             )
         except AiStyleError as exc:
             record_ai_generation(
@@ -448,7 +462,7 @@ class AiStyleTryOnJobView(UnthrottledAPIView):
         job = get_tryon_job(job_id.strip(), user_id=user.pk)
         if job is None:
             return Response({"detail": "Topilmadi yoki muddati tugagan."}, status=404)
-        return Response(job)
+        return Response(_sign_tryon_media_for_user(job, user))
 
     def post(self, request, job_id: str):
         user = _require_customer_user(request)
@@ -464,7 +478,7 @@ class AiStyleTryOnJobView(UnthrottledAPIView):
             return Response({"detail": "Unknown action"}, status=status.HTTP_400_BAD_REQUEST)
         if job is None:
             return Response({"detail": "Topilmadi yoki muddati tugagan."}, status=404)
-        return Response(job)
+        return Response(_sign_tryon_media_for_user(job, user))
 
 
 class AiStyleTryOnViewsView(UnthrottledAPIView):
@@ -537,12 +551,15 @@ class AiStyleTryOnViewsView(UnthrottledAPIView):
             )
             views = multi.get("views") or {}
             return Response(
-                {
-                    "preview_image": views.get("front") or str(image),
-                    "views": views,
-                    "style_id": style.style_id,
-                    "style_title": style.title_uz,
-                }
+                _sign_tryon_media_for_user(
+                    {
+                        "preview_image": views.get("front") or str(image),
+                        "views": views,
+                        "style_id": style.style_id,
+                        "style_title": style.title_uz,
+                    },
+                    user,
+                )
             )
         except AiStyleError as exc:
             record_ai_generation(
@@ -1733,13 +1750,16 @@ class AiStyleStudioEditView(UnthrottledAPIView):
                 latency_ms=result.latency_ms,
             )
             return Response(
-                {
-                    "preview_image": result.preview_image,
-                    "preset_id": result.preset_id,
-                    "preset_label": result.preset_label,
-                    "style_id": style_id,
-                    "style_title": title_for_log,
-                }
+                _sign_tryon_media_for_user(
+                    {
+                        "preview_image": result.preview_image,
+                        "preset_id": result.preset_id,
+                        "preset_label": result.preset_label,
+                        "style_id": style_id,
+                        "style_title": title_for_log,
+                    },
+                    user,
+                )
             )
         except AiStyleError as exc:
             record_ai_generation(

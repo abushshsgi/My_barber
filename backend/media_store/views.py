@@ -16,12 +16,14 @@ from media_store.serve_helpers import (
     media_etag,
     read_cached_media_body,
 )
+from media_store.private_auth import authorize_private_media_request
 from media_store.utils import ingest_disk_file_to_db, normalize_media_name
 
 
 def _apply_cache_headers(response: HttpResponse, *, private: bool) -> None:
     if private:
-        response["Cache-Control"] = "private, max-age=3600"
+        response["Cache-Control"] = "private, no-store, must-revalidate"
+        response["Pragma"] = "no-cache"
     else:
         response["Cache-Control"] = "public, max-age=604800, immutable"
 
@@ -98,6 +100,8 @@ def serve_media(request, path: str):
         raise Http404()
 
     private = is_private_media_path(rel)
+    if private and not authorize_private_media_request(request, rel):
+        raise Http404()
 
     loaded = _load_db_media(rel)
     if loaded is not None:
