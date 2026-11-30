@@ -1,7 +1,7 @@
 # MySaloon — Infrastructure recovery & monitoring implementation
 
-**Date:** 2026-11-29 (UTC+5)  
-**Continues:** `feat/production-infrastructure-hardening` @ `1afcaf3c`  
+**Date:** 2026-11-29 (initial), **2026-11-30** (final recovery-readiness pass)  
+**Continues:** `feat/production-infrastructure-hardening` @ `67798b8d`  
 **Prior audit:** [`MYSALOON_PRODUCTION_INFRASTRUCTURE_HARDENING_REPORT.md`](MYSALOON_PRODUCTION_INFRASTRUCTURE_HARDENING_REPORT.md)  
 **Mode:** Repo artifacts + workstation checks only. **No** production deploy, **no** service restart, **no** off-site data transfer, **no** production-derived restore executed in this pass.
 
@@ -242,5 +242,58 @@ deploy/vps/monitoring/
 deploy/vps/pg-backup-once.sh       (BACKUP_MANIFEST.json)
 docs/MYSALOON_INFRASTRUCTURE_RECOVERY_MONITORING_REPORT.md  (this file)
 ```
+
+---
+
+## 9. Task completion matrix (2026-11-30 pass)
+
+| # | Task | Result |
+| ---: | --- | --- |
+| 1 | Daily PostgreSQL backup success & retention | **Verified** — `mysaloon_2026-11-30_03-00-01.dump`, 90 d retention, 20-day success streak in log |
+| 2 | Checksums & archive readability | **Verified** — daily `pg_restore -l` OK; release `release-20261128-192013` sha256 **OK** |
+| 3 | Isolated PostgreSQL restore environment | **Ready** — Docker compose + verify script (unchanged) |
+| 4 | Owner approval before production-derived restore | **Requested** — see §9.1; **no restore run** |
+| 5 | Recovery duration & app compatibility | **Blocked** — awaiting authorized drill; RTO **estimated** in DR runbook |
+| 6 | Encrypted off-site options | **Reviewed** — procedure doc; restic recommended; **not enabled** |
+| 7 | External monitoring (HTTP, API, Redis, PG, disk, mem, TLS, backups) | **Prepared** — health sweep + [`EXTERNAL_UPTIME_OPTIONS.md`](../deploy/vps/monitoring/EXTERNAL_UPTIME_OPTIONS.md); **not activated** |
+| 8 | systemd recovery behavior | **Verified** — API/user `Restart=always`; aggregation `on-failure` |
+| 9 | Worker health & queue backlog | **Verified** — 0 pending; **2 stale `processing`** jobs since 2026-11-19; worker **active**, 0 journal err/24h |
+| 10 | Hair aggregation vs verified publication policy | **Aligned** — worker runs `aggregate_submission` only (candidates/alerts); **does not** set `CareProduct.is_published` / `is_verified` ([`verified_catalog.py`](../backend/hair_advisor/services/verified_catalog.py) gates public catalog) |
+| 11 | npm audit classification | **42** triaged by exposure/severity/exploitability (§4 + §9.2) |
+| 12 | Avoid breaking dependency upgrades | **Honored** — no `npm audit fix --force` |
+| 13 | Production security without credentials | **Verified** — read-only SSH audit + public TLS/health |
+| 14 | Rollback & DR runbooks | **Added** — [`DISASTER_RECOVERY_RUNBOOK.md`](../deploy/vps/recovery/DISASTER_RECOVERY_RUNBOOK.md), [`ROLLBACK_RUNBOOK.md`](../deploy/vps/recovery/ROLLBACK_RUNBOOK.md) |
+| 15 | RPO/RTO from measured evidence | **RPO measured** (daily backup); **RTO estimated** pending drill |
+
+### 9.1 Owner approval request — isolated restore drill
+
+To measure **RTO** and Django compatibility, ops requests **written owner approval** to:
+
+1. Create **`mysaloon_restore_test_20261130`** on VPS (isolated).
+2. `pg_restore` from **`/var/backups/mysaloon/mysaloon_2026-11-30_03-00-01.dump`** into that DB only.
+3. Run [`pg-isolated-restore-verify.sh`](../deploy/vps/recovery/pg-isolated-restore-verify.sh) (timing + table smoke).
+4. Drop test DB within **24 h**.
+
+**Without this approval, task 5 remains blocked.** Production `mysaloon_db` will not be touched.
+
+### 9.2 npm exploitability addendum (2026-11-30)
+
+| Chain | Severity | Exploitability in MySaloon context |
+| --- | --- | --- |
+| sharp / libvips / libheif | High / Critical | **Low runtime** — build toolchain; attacker needs poisoned image in build |
+| firebase → @grpc/grpc-js | High | **Low–medium** — client auth path; advisory notes **high** attack complexity |
+| vitest / esbuild / wrangler | Moderate | **None in prod** — dev/CI |
+| brace-expansion / tar | High | **Low** — install/CI only |
+
+---
+
+## 10. Verification log (pass 2)
+
+| Check | Result |
+| --- | --- |
+| VPS read-only audit | **2026-11-30T06:07:59Z** |
+| Service restart / restore / off-site | **None** |
+| Monitoring cron install | **None** |
+| New runbooks & external monitoring doc | **Yes** |
 
 **Sign-off:** Recovery and monitoring **implementation artifacts complete**; production restore and monitoring **activation** await owner authorization.

@@ -1,7 +1,7 @@
 # MySaloon — Production infrastructure, security & reliability audit
 
-**Date:** 2026-11-29 (UTC+5 operator session)  
-**Branch:** `feat/production-infrastructure-hardening` (isolated worktree from `main` @ `9c241828`)  
+**Date:** 2026-11-29 (initial), **2026-11-30** (recovery-readiness pass)  
+**Branch:** `feat/production-infrastructure-hardening` @ `67798b8d` (+ pass 2 doc delta)  
 **Mode:** Read-only production inspection + repo-only hardening artifacts. **No** deploy, merge, service restarts, or production data changes.
 
 ---
@@ -263,12 +263,77 @@ No credentials exposed; `.env` not read.
 
 | Step | Result |
 | --- | --- |
-| VPS SSH read-only audit | **Completed** 2026-11-29 |
+| VPS SSH read-only audit | **Completed** 2026-11-29, **re-run 2026-11-30T06:07:59Z** |
 | Production service restarts | **None** |
 | Production DB restore | **None** |
 | Off-site upload | **None** |
-| `pip-audit` | **Clean** |
-| `npm audit` | **42 issues** — documented |
+| `pip-audit` | **Clean** on 2026-11-29 pass |
+| `npm audit` | **42 issues** — documented (recount 2026-11-30) |
 | TypeScript | **91 baseline** — unchanged, not modified |
 
-**Sign-off:** Infrastructure audit **complete**; hardening scripts ready for owner review before any VPS install.
+---
+
+## 13. Pass 2 — recovery readiness (2026-11-30)
+
+### 13.1 Daily PostgreSQL backup & retention (verified on VPS)
+
+| Item | Evidence (2026-11-30) |
+| --- | --- |
+| Cron | `/etc/cron.d/mysaloon-backup` → **03:00** daily as `postgres` |
+| Script | `/usr/local/bin/mysaloon-backup.sh` — `pg_dump -Fc mysaloon_db`, `pg_restore -l` gate, **90 d** retention (`mtime +89`) |
+| Latest success | **`mysaloon_2026-11-30_03-00-01.dump`** (~**274 MiB**); log line `Backup muvaffaqiyatli` |
+| Streak | Continuous daily success logged **2026-11-11 → 2026-11-30** (20 consecutive days in tail) |
+| Archive readability | `pg_restore -l` on **2026-11-30** dump → **OK** (archive header `2026-11-30 03:00:01 +05`) |
+| Total local size | **`/var/backups/mysaloon` ~8.9 GiB** (39% root disk used) |
+
+### 13.2 Release bundle checksums
+
+| Bundle | `postgres-full.dump` | sha256 | `pg_restore -l` |
+| --- | --- | --- | --- |
+| `release-20261128-192013` | **272 MiB** | **`postgres-full.dump.sha256` OK** | OK (prior pass) |
+| `release-20261129-143119` (latest) | **Absent** | — | Frontend-only rollback |
+
+### 13.3 Isolated restore & owner approval
+
+- Environment prepared: [`docker-compose.pg-restore-isolated.yml`](../deploy/vps/recovery/docker-compose.pg-restore-isolated.yml), [`pg-isolated-restore-verify.sh`](../deploy/vps/recovery/pg-isolated-restore-verify.sh).
+- **Production-derived restore not executed** — awaits owner sign-off per [`OWNER_AUTHORIZATION_RESTORE.md`](../deploy/vps/recovery/OWNER_AUTHORIZATION_RESTORE.md).
+
+### 13.4 RPO / RTO (evidence-based)
+
+| Metric | Value | Confidence |
+| --- | --- | --- |
+| **RPO** | ≤ **~24 h** DB (daily 03:00); **~8 h** at audit time since last dump | **Measured** backup schedule + success |
+| **RPO media** | Unbounded vs cron — media **not** in dump | **Documented gap** |
+| **RTO** | **30–90 min** service rollback; **1–3 h** est. full `pg_restore` on same VPS | **Estimated** — no timed drill |
+| Runbooks | [`DISASTER_RECOVERY_RUNBOOK.md`](../deploy/vps/recovery/DISASTER_RECOVERY_RUNBOOK.md), [`ROLLBACK_RUNBOOK.md`](../deploy/vps/recovery/ROLLBACK_RUNBOOK.md) | Repo-ready |
+
+### 13.5 systemd recovery behavior (verified)
+
+| Unit | `Restart` | `RestartUSec` | `NRestarts` (since boot) |
+| --- | --- | --- | --- |
+| `mysaloon.service` | **always** | 5 s | 0 |
+| `mysaloon-user.service` | **always** | 3 s | 0 |
+| `mysaloon-hair-aggregation-worker` | **on-failure** | 8 s | 0; `PartOf=mysaloon.service` |
+
+Journal `err` (24 h): **none** for API and user Nitro.
+
+### 13.6 Production security (no credential exposure)
+
+- Public checks 2026-11-30: API `/health/` **200** (~0.74 s), user/admin **200**; Redis realtime ready in JSON payload.
+- TLS: certbot certs **61–67 d** remaining; nginx `syntax ok` (ssl listen redefine warn only).
+- `.env` / DB passwords **not** read or logged.
+
+### 13.7 Worker & queue (read-only SQL)
+
+`hair_advisor_productaggregationjob`: **0 pending**; **2** rows stuck in **`processing`** since **2026-11-19** (ids 2–3); **1** `done`. Investigate on next backend ops window — not auto-reset in this pass.
+
+### 13.8 npm audit (42) — exploitability snapshot
+
+No `npm audit fix --force`. **42** (2 low, 16 moderate, 22 high, 2 critical). High/critical chains (**sharp**/libvips/libheif, **firebase**→grpc) are **build-time or client SDK** — not nginx edge; practical exploitability **low–medium** without attacker supplying malicious images or compromising build host. **firebase** grpc advisory CVSS 7.4 requires **high attack complexity** per advisory metadata.
+
+### 13.9 Off-site & external monitoring
+
+- Encrypted off-site: options in [`offsite-encrypted-backup.procedure.md`](../deploy/vps/backup/offsite-encrypted-backup.procedure.md) — **not activated**.
+- External uptime matrix: [`EXTERNAL_UPTIME_OPTIONS.md`](../deploy/vps/monitoring/EXTERNAL_UPTIME_OPTIONS.md); VPS sweep [`operator-health-sweep.example.sh`](../deploy/vps/monitoring/operator-health-sweep.example.sh) — **not installed**.
+
+**Sign-off:** Pass 2 **complete**; isolated restore drill and RTO measurement **blocked on owner authorization** only.
