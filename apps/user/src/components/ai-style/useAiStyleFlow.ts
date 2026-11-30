@@ -416,7 +416,7 @@ export function useAiStyleFlow(options: UseAiStyleFlowOptions = {}) {
         void refreshMorphAiGenerationsCache();
       }, 1200);
     },
-    [photo, result, menPersonaId],
+    [result, menPersonaId],
   );
 
   const acceptSummary = useCallback(() => {

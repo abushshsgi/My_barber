@@ -170,7 +170,7 @@ export function MorphAiStudioPage() {
 
   useEffect(() => {
     void limitGate.ensureStudio();
-  }, [limitGate.ensureStudio]);
+  }, [limitGate]);
 
   const categories = catalogQ.data?.categories?.length
     ? catalogQ.data.categories

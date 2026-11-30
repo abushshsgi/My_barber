@@ -107,7 +107,6 @@ export function AiStyleFlow({ audience, menPersonaId: menPersonaIdProp, focusSty
   const { data: focusHairstyle } = useHairstyle(focusStyleId ?? "", menPersonaId);
   const [saved, setSaved] = useState<string[]>(() => loadSavedAiStyleIds());
 
-
   const displayResult = useMemo(() => {
     if (!result || !focusStyleId || !focusHairstyle) return result;
     return mergeFocusSuggestion(

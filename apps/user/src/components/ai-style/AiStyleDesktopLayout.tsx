@@ -353,8 +353,8 @@ export function AiStyleDesktopLayout(props: AiStyleSplitLayoutProps) {
                     : showSummary
                       ? t("aiStylePage.analysisTitle")
                       : isPhotoPreview
-                      ? t("aiStylePage.photoReadyTitle")
-                      : t("aiStylePage.uploadTitle")}
+                        ? t("aiStylePage.photoReadyTitle")
+                        : t("aiStylePage.uploadTitle")}
                 </h1>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                   {showResults
@@ -362,8 +362,8 @@ export function AiStyleDesktopLayout(props: AiStyleSplitLayoutProps) {
                     : showSummary
                       ? t("aiStylePage.resultDesc")
                       : isPhotoPreview
-                      ? t("aiStylePage.photoReadyDesc")
-                      : t("aiStylePage.uploadHint")}
+                        ? t("aiStylePage.photoReadyDesc")
+                        : t("aiStylePage.uploadHint")}
                 </p>
               </div>
               {showResults ? (
