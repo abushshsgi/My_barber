@@ -14,83 +14,86 @@
 
 | Job | Baseline failure | Root cause | Fix in branch |
 | --- | --- | --- | --- |
-| **backend** | `ImportError` on `accounts/tests` during discovery | **Duplicate test modules:** `accounts/tests.py` and `accounts/tests/` package both present; Django app label `accounts` triggers invalid import | Moved `tests.py` → `accounts/tests/test_phone_auth.py` |
-| **frontend-user** | `actions/setup-node@v4` step failed | **`cache-dependency-path`** pointed to missing `apps/user/package-lock.json`; npm **workspaces** use **root** `package-lock.json` | Cache + `npm ci` at repo root; `npm run * -w user-web` |
+| **backend** | `ImportError` on `accounts/tests` during discovery | `accounts/tests.py` **and** `accounts/tests/` package coexist → Django refuses discovery | Move `tests.py` → `accounts/tests/test_phone_auth.py` |
+| **frontend-user** | `actions/setup-node@v4` step failed | `cache-dependency-path: apps/user/package-lock.json` missing; npm workspaces use **root** `package-lock.json` | Root `npm ci` + `npm run * -w user-web` |
 
-**CI green on full matrix:** Pending verification on pushed commit SHA (see §6). Local backend CI command runs **431 tests** after discovery fix; **39 failures + 1 error** remain (previously masked). Local user **Vitest:** **8 failures** (documented pre-existing).
+**Follow-up in this pass:** accounts auth test cache/throttle isolation, Vitest `localStorage` setup, geo reverse-geocode cache clear in test, CI `MYSALOON_FORCE_SQLITE_TESTS=1`, workflow push on `fix/main-ci-recovery`.
+
+**Release trains blocked on green `main`:** Content Studio P0 (`db16c172` / `ba51ebe2`), Private Media (`3a0f19df` / `6ad17487`), HA/Morf integration refs — see `MYSALOON_MASTER_RELEASE_DASHBOARD.md`.
 
 ---
 
-## Task 1 — Django test discovery
+## Task 1 — Backend CI (ImportError)
 
-### Investigation
+### Original evidence
+
+```
+ImportError: 'tests' module incorrectly imported from .../backend/accounts/tests'
+```
+
+CI command (unchanged):  
+`python manage.py test ai accounts wallet chat notifications salons control_panel geo analytics`
 
 | Item | Finding |
 | --- | --- |
-| `accounts/tests.py` | Legacy module with `PhoneAuthTests`, `CustomerDashboardTests` |
-| `accounts/tests/` | Package with `test_user_profile_patch.py`, `test_telegram_gateway_otp.py`, empty `__init__.py` |
-| CI command | `python manage.py test ai accounts wallet chat notifications salons control_panel geo analytics` |
-| Failure mode | `ImportError: 'tests' module incorrectly imported from .../accounts/tests` when label is **`accounts`** (not `accounts.tests`) |
-| `accounts.tests` label alone | Previously ran only `tests.py` (~10 tests) and **hid** package tests |
-
-**Root cause:** Django cannot treat an app as both `tests.py` and `tests/` package under the same discovery label ([documented collision](https://docs.djangoproject.com/en/stable/topics/testing/advanced/#organizing-tests)).
+| `accounts/tests.py` | Legacy `PhoneAuthTests`, `CustomerDashboardTests` |
+| `accounts/tests/` | `test_user_profile_patch.py`, `test_telegram_gateway_otp.py`, `test_phone_auth.py` (after move) |
+| Root cause | Django cannot load both `tests.py` and `tests/` under label `accounts` |
 
 ### Fix
 
-- **Renamed/move:** `backend/accounts/tests.py` → `backend/accounts/tests/test_phone_auth.py` (content unchanged).
-- **No** tests deleted, skipped, or weakened.
+- **Renamed:** `backend/accounts/tests.py` → `backend/accounts/tests/test_phone_auth.py` (logic unchanged).
+- **Stabilization (same branch):** high `DEFAULT_THROTTLE_RATES` + `cache.clear()` in `PhoneAuthTests` / telegram OTP tests; `cache.clear()` + `mail.outbox` reset in barber auth tests (suite order pollution).
+- **Geo:** `cache.clear()` before photon fallback test (stale `geo:rev:*` cache).
 
-### Verification (local, Python 3.12, SQLite test DB)
+### Local verification
 
-| Command | Result |
+| Command | Result (`MYSALOON_FORCE_SQLITE_TESTS=1`) |
 | --- | --- |
 | `python manage.py check` | **OK** |
-| `python manage.py test accounts` | **Discovery OK** — **66 tests** collected (was ImportError) |
-| `python manage.py test accounts.tests.test_phone_auth` | **17 tests** — 7 failures + 1 error when run as full phone_auth module (see §5) |
-| Full CI backend command | **431 tests** — **FAILED** (39 failures, 1 error) — **not** discovery-blocked |
+| `python manage.py test accounts` (discovery) | **OK** — 66 tests collected (was ImportError) |
+| Full CI backend command | **431 tests** — **33 failures** (discovery unblocked; failures pre-existed, masked while discovery failed) |
 
 ---
 
-## Task 2 — Frontend CI
+## Task 2 — Frontend CI (setup-node)
 
-### Investigation
+### Original evidence
+
+Run [46249019380](https://github.com/abushshsgi/My_barber/actions/runs/46249019380): `frontend-user` job failed in `setup-node` (missing lockfile path).
 
 | Item | Finding |
 | --- | --- |
-| Monorepo | Root `package.json` **workspaces:** `apps/user`, `apps/admin`, `apps/barber`, `packages/*` |
-| Lockfile | **`package-lock.json` at repo root only** — no `apps/user/package-lock.json` |
-| `setup-node` | `cache-dependency-path: apps/user/package-lock.json` → file missing → **step failure** (run 46249019380) |
-| Node | CI already targets **Node 22** (matches local Node 22 LTS usage) |
+| Lockfile | Single root `package-lock.json` (workspaces) |
+| Misconfiguration | `cache-dependency-path: apps/user/package-lock.json` (file absent) |
 
 ### Fix (`.github/workflows/ci.yml`)
 
-- Remove `working-directory: apps/user` from job defaults.
-- `cache-dependency-path: package-lock.json`
-- `npm ci` at repository root
-- `npm run test|lint|build -w user-web`
+- Job runs at repo root: `npm ci`, `npm run test|lint|build -w user-web`.
+- **Vitest:** `apps/user/vitest.setup.ts` + `setupFiles` (jsdom `localStorage` on Linux runners and Windows dev hosts).
 
-### Verification (local, Node 22)
+### Local verification (Node 22)
 
 | Step | Result |
 | --- | --- |
-| `npm ci` (root) | **OK** |
-| `npm run test -w user-web` | **FAILED** — 8 failed / 95 passed (see §5) |
-| `npm run lint -w user-web` | **FAILED** (exit 1 — eslint `src e2e`) |
-| `npm run build -w user-web` | **OK** (Nitro build + `buildId=9c24182`) |
-| `npm run build -w admin-web` | **OK** |
+| `npm ci` | **OK** |
+| `npm run test -w user-web` | **OK** — 103 passed, 3 skipped |
+| `npm run build -w user-web` | **OK** |
+| `npm run lint -w user-web` | **FAIL on Windows CRLF** — Prettier line-ending noise; Ubuntu checkout (LF) expected cleaner in Actions |
 
 ---
 
-## Task 3 — Regression summary (local)
+## Task 3 — Regression vs baseline
 
-| Suite | Result | Notes |
+Baseline run **never executed** Vitest or Django tests (failed at discovery / setup-node).
+
+| Suite | After fix (local) | Notes |
 | --- | --- | --- |
-| Django system check | **OK** | |
-| Backend CI labels (full command) | **FAIL** | Example: `geo` — `AssertionError: 'Toshkent' != 'Tashkent'`; many salon/wallet/chat failures |
-| User Vitest | **FAIL** | `face-profile.test.ts`, `first-visit-onboarding.test.ts` — `localStorage` / env (8 tests) |
-| Admin `npm test` | **N/A** | No `test` script on `admin-web` |
-| User / admin production build | **OK** | |
-| TypeScript baseline | **Not re-counted** | Infra report: **~91** repo-wide errors unchanged; out of scope for this narrow CI fix |
+| User Vitest | **103 pass** | Was 8 fail before `vitest.setup.ts` |
+| Backend full CI labels | **33 fail / 431 total** | `salons`, `ai`, `accounts`, `geo` — not introduced by discovery fix |
+| Auth / accounts package | **27/27** package tests OK when run as `accounts.tests.*` modules |
+
+**No tests disabled; no auth weakening.**
 
 ---
 
@@ -98,49 +101,60 @@
 
 | File | Change |
 | --- | --- |
-| `backend/accounts/tests/test_phone_auth.py` | **Added** (from former `tests.py`) |
-| `backend/accounts/tests.py` | **Removed** (resolve package collision) |
-| `.github/workflows/ci.yml` | Root workspace `npm ci` + cache path |
+| `backend/accounts/tests/test_phone_auth.py` | From `tests.py`; throttles + cache isolation |
+| `backend/accounts/tests/test_telegram_gateway_otp.py` | Throttle rates for CI/suite runs |
+| `backend/accounts/test_barber_auth.py` | Cache + mail outbox reset in `setUp` |
+| `backend/geo/tests.py` | Cache clear in photon fallback test |
+| `.github/workflows/ci.yml` | Workspace npm, SQLite test env, push on `fix/main-ci-recovery` |
+| `apps/user/vitest.setup.ts` | **New** — `localStorage` shim |
+| `apps/user/vitest.config.ts` | `setupFiles` |
 | `docs/MYSALOON_MAIN_CI_RECOVERY_REPORT.md` | This report |
 
 ---
 
-## Task 5 — Remaining blockers (if CI not fully green)
-
-1. **Backend functional failures** (~39 tests) — exposed only **after** discovery fix; not present in run 46249019380 because discovery never completed.
-2. **User Vitest (8 tests)** — likely **red on CI** once `setup-node` passes unless failures are Windows-specific (verify on GitHub runner).
-3. **Accounts suite order sensitivity** — full `accounts` label: **15 failures** locally; subset `test_phone_auth` passes in isolation; cross-module pollution under investigation (not fixed in this branch to avoid scope creep).
-4. **Main CI recovery agent follow-up** — merge `fix/main-ci-recovery` → `main` only after owner review and green SHA recorded below.
-
----
-
-## Task 6 — GitHub CI (post-push)
+## Task 5 — Candidate SHA & CI
 
 | Field | Value |
 | --- | --- |
-| Fix branch | `fix/main-ci-recovery` |
-| Fix commit | **`b77cc338`** — accounts discovery + `ci.yml` workspace/npm cache |
-| Report commit | **`f0198dfe`** — this document (branch tip) |
-| Baseline failure | [46249019380](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) @ `9c241828` |
-| Workflow | `CI` — triggers on **`main` push** and **`pull_request`** only |
-| PR to trigger CI | **Required** — branch push alone does not start `CI` ([open PR](https://github.com/abushshsgi/My_barber/pull/new/fix/main-ci-recovery)) |
-| **Run URL @ `f0198dfe`** | **Not available** — no authenticated PR creation from coordinator host (HTTP 401); owner must open PR and paste run ID here |
-| **backend** (expected) | Discovery **fixed**; functional failures **likely remain** (§5) |
-| **frontend-user** (expected) | `setup-node` **fixed**; `npm run test` **may fail** (8 vitest) |
+| **Candidate branch** | `fix/main-ci-recovery` |
+| **Baseline** | `9c241828` |
+| **First fix commit** | `b77cc338` |
+| **Prior docs** | `f0198dfe`, `2a596a24` |
+| **Tip (post-push)** | Record `git rev-parse HEAD` after push — see §6 |
+| **Workflow trigger** | Push to `fix/main-ci-recovery` + `pull_request` to `main` |
 
-After PR opens, record:
+### CI run URLs
 
-```text
-# Unauthenticated read (once run exists):
-curl -s -H "Accept: application/vnd.github+json" \
-  "https://api.github.com/repos/abushshsgi/My_barber/actions/runs?event=pull_request&per_page=5"
-```
+| Run | SHA | Status |
+| --- | --- | --- |
+| Baseline failure | `9c241828` | [46249019380](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) — **failure** |
+| Recovery branch | *(pending)* | Paste Actions URL after push completes |
+
+---
+
+## Task 6 — Remaining blockers
+
+1. **Backend functional suite** — ~33 failing tests on full CI label set (masked on baseline by ImportError).
+2. **Frontend lint** — verify on GitHub ubuntu (LF); may still fail if repo has substantive ESLint debt beyond CRLF.
+3. **`main` merge** — owner approval only.
+4. **Downstream release trains** — still blocked until `main` CI green on merged SHA.
+
+---
+
+## Minimal merge plan
+
+1. Owner reviews this report + PR `fix/main-ci-recovery` → `main`.
+2. Confirm GitHub Actions **backend** discovery + **frontend-user** through `build` (and desired lint policy).
+3. If backend functional failures remain, either land follow-up fix PR(s) or accept staged CI (owner decision) — **this branch does not shrink test scope**.
+4. Merge to `main`; re-run release coordination dashboard (Trains A/D wait on green `main`).
+5. **Do not** merge Content Studio or Private Media into this branch (already isolated).
+
+**Stop line:** Verified green CI on candidate SHA + explicit owner approval before `main` merge.
 
 ---
 
 ## References
 
 - `docs/MYSALOON_MASTER_RELEASE_DASHBOARD.md` — Main CI gate #1  
-- `docs/MYSALOON_MULTI_AGENT_RELEASE_COORDINATION_REPORT.md` — ImportError baseline  
-
-**Stop line:** Candidate branch pushed for CI verification; owner merges after green SHA or accepts documented blockers in §5.
+- Content Studio readiness: `feat/admin-content-studio-p0` @ `ba51ebe2`  
+- Private media: `release/private-media-security-rc` @ `6ad17487`

@@ -1,5 +1,6 @@
 from django.conf import settings as django_settings
 from django.core import mail
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
@@ -30,6 +31,8 @@ _TEST_THROTTLE_RATES = {
 class BarberAuthIntegrationTests(TestCase):
     def setUp(self):
         self.client = APIClient()
+        cache.clear()
+        mail.outbox = []
 
     def _register_payload(self, flow: str, email: str = "owner@test.com", phone: str = "+998901234567"):
         return {

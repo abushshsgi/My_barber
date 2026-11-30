@@ -2,12 +2,14 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/main-ci-recovery]
   pull_request:
 
 jobs:
   backend:
     runs-on: ubuntu-latest
+    env:
+      MYSALOON_FORCE_SQLITE_TESTS: "1"
     defaults:
       run:
         working-directory: backend
