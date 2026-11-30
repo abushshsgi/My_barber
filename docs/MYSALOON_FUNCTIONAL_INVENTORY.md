@@ -1,6 +1,6 @@
 # MySaloon — Functional inventory (authoritative)
 
-**Updated:** 2026-11-30 · **Git baseline:** `f4c93402` + continue pass (pending push)  
+**Updated:** 2026-11-30 · **Production deploy:** backend **`5f5bcbb2`**, user FE **`2f299a5`** (frontends pin pending rebuild)  
 **Production probe:** API health OK · User `version.json` buildId **`b4408b1`** · Device QA **NOT RUN**
 
 Legend: **IV** verified (automated) · **IU** implemented unverified live · **LP** reported live · **EC** needs credentials · **OA** owner approval · **MI** missing/incomplete
