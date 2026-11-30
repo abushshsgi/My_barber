@@ -1,9 +1,9 @@
 # MySaloon — Infrastructure recovery & monitoring implementation
 
-**Date:** 2026-11-29 (initial), **2026-11-30** (final recovery-readiness pass)  
-**Continues:** `feat/production-infrastructure-hardening` @ `67798b8d`  
+**Date:** 2026-11-29 (initial), **2026-11-30** (readiness pass + **authorized isolated restore drill**)  
+**Continues:** `feat/production-infrastructure-hardening` @ **`6578c7ca`**  
 **Prior audit:** [`MYSALOON_PRODUCTION_INFRASTRUCTURE_HARDENING_REPORT.md`](MYSALOON_PRODUCTION_INFRASTRUCTURE_HARDENING_REPORT.md)  
-**Mode:** Repo artifacts + workstation checks only. **No** production deploy, **no** service restart, **no** off-site data transfer, **no** production-derived restore executed in this pass.
+**Mode (drill):** Owner-authorized isolated `pg_restore` on VPS only. **No** deploy, **no** service restart, **no** off-site transfer, **`mysaloon_db` unmodified**.
 
 ---
 
@@ -11,7 +11,7 @@
 
 | Area | Outcome |
 | --- | --- |
-| **Isolated PostgreSQL restore** | Docker Compose + verify script + owner authorization gate prepared; **full restore not executed** (blockers below) |
+| **Isolated PostgreSQL restore** | **Drill completed** 2026-11-30 — target `mysaloon_restore_test_20261130`; evidence §11 |
 | **Backup hardening** | Release DB gate, artifact taxonomy, off-site procedure, manifest on `pg-backup-once.sh` |
 | **Monitoring** | Extended health sweep (HTTP/API/PG/Redis/disk/memory/backup/AI/worker/scheduler) + alert routing template |
 | **npm audit (42)** | Triaged by severity, path, and runtime; compatible fix plan **without** `npm audit fix --force` |
@@ -36,28 +36,35 @@ On VPS **2026-11-29**, release `release-20261128-192013` had `postgres-full.dump
 
 Daily cron dump **2026-11-29 03:00** ~272 MiB under `/var/backups/mysaloon` — archive readability verified on-server in prior pass (`pg_restore -l` in daily job).
 
-### 1.3 Restore execution this pass
+### 1.3 Restore execution
 
-| Step | Result |
+| Step | Pass 1 (repo / read-only) | Pass 2 — authorized VPS drill |
+| --- | --- | --- |
+| Checksum + `pg_restore -l` | Prior audit only | **Verified** — sha256 `cc2b7be66ee2199a08913952ef858574da9b6f8a85d0e2238291a983e57622c2`; **1704** TOC lines (**pg_restore 17**) |
+| Isolated `pg_restore` | Blocked | **Done** → `mysaloon_restore_test_20261130` |
+| Schema / migration smoke | Blocked | **194** migrations; **578** public constraints; aggregate row counts only (§11) |
+| Django `manage.py check` | Blocked | **Pass** on isolated DB (prod `.env` unchanged) |
+| Recovery duration | Blocked | **29 s** `pg_restore` (+ **1 s** `createdb`); **32 s** drill wall time |
+
+### 1.4 Isolation gates (drill)
+
+| Gate | Result |
 | --- | --- |
-| Checksum + `pg_restore -l` on production paths | **Not re-run** (SSH not in scope for this pass; prior audit captured OK on full release artifact) |
-| Isolated `pg_restore` into test DB | **Blocked** |
-| Schema / migration SQL smoke | **Blocked** (depends on restore) |
-| Django `manage.py check` against restored DB | **Blocked** |
-| Recovery duration measurement | **Blocked** |
+| Target ≠ `mysaloon_db` | **Pass** — only `mysaloon_restore_test_20261130` created |
+| Target pre-existed | **Pass** — absent at preflight |
+| `DATABASE_URL` still `mysaloon_db` | **Pass** — production apps unchanged |
+| No service restarts / no deploy | **Pass** |
+| Dump not copied off VPS | **Pass** |
 
-### 1.4 Explicit blockers
+### 1.5 Cleanup (drill)
 
-1. **Owner authorization** — policy requires written approval before copying or loading production-derived dumps off restricted VPS paths ([`OWNER_AUTHORIZATION_RESTORE.md`](../deploy/vps/recovery/OWNER_AUTHORIZATION_RESTORE.md)).
-2. **Operator workstation** — Docker not installed; `pg_dump` / `pg_restore` not on PATH (cannot run local Docker drill without tooling install).
-3. **Staging safety** — instructions forbid overwriting `mysaloon_hair_staging` or `mysaloon_db`; isolated names only.
-4. **Sensitive data** — no production dump copied to git or operator disk in this pass.
-
-### 1.5 Approved next steps (requires authorization)
-
-1. On VPS: `createdb mysaloon_restore_test_YYYYMMDD` → run [`pg-isolated-restore-verify.sh`](../deploy/vps/recovery/pg-isolated-restore-verify.sh) against **latest daily dump** (not production connection switch).
-2. Or on approved DR host: `docker compose -f deploy/vps/recovery/docker-compose.pg-restore-isolated.yml up -d` then verify script with owner-approved artifact path.
-3. Archive evidence log path in ops ticket (not git).
+| Item | Status |
+| --- | --- |
+| Verified isolated name | `mysaloon_restore_test_20261130` |
+| Drop deadline | **By 2026-12-01 ~06:38 Z** (24 h) |
+| Post-drill state | DB **retained** for evidence (~**296 MiB**); `SKIP_DROP=1` |
+| VPS ops log (not git) | `/tmp/mysaloon_restore_drill_20261130.log` |
+| Backup archives | **Untouched** |
 
 ---
 
@@ -253,7 +260,7 @@ docs/MYSALOON_INFRASTRUCTURE_RECOVERY_MONITORING_REPORT.md  (this file)
 | 2 | Checksums & archive readability | **Verified** — daily `pg_restore -l` OK; release `release-20261128-192013` sha256 **OK** |
 | 3 | Isolated PostgreSQL restore environment | **Ready** — Docker compose + verify script (unchanged) |
 | 4 | Owner approval before production-derived restore | **Requested** — see §9.1; **no restore run** |
-| 5 | Recovery duration & app compatibility | **Blocked** — awaiting authorized drill; RTO **estimated** in DR runbook |
+| 5 | Recovery duration & app compatibility | **Measured** — §11; `manage.py check` OK |
 | 6 | Encrypted off-site options | **Reviewed** — procedure doc; restic recommended; **not enabled** |
 | 7 | External monitoring (HTTP, API, Redis, PG, disk, mem, TLS, backups) | **Prepared** — health sweep + [`EXTERNAL_UPTIME_OPTIONS.md`](../deploy/vps/monitoring/EXTERNAL_UPTIME_OPTIONS.md); **not activated** |
 | 8 | systemd recovery behavior | **Verified** — API/user `Restart=always`; aggregation `on-failure` |
@@ -263,18 +270,11 @@ docs/MYSALOON_INFRASTRUCTURE_RECOVERY_MONITORING_REPORT.md  (this file)
 | 12 | Avoid breaking dependency upgrades | **Honored** — no `npm audit fix --force` |
 | 13 | Production security without credentials | **Verified** — read-only SSH audit + public TLS/health |
 | 14 | Rollback & DR runbooks | **Added** — [`DISASTER_RECOVERY_RUNBOOK.md`](../deploy/vps/recovery/DISASTER_RECOVERY_RUNBOOK.md), [`ROLLBACK_RUNBOOK.md`](../deploy/vps/recovery/ROLLBACK_RUNBOOK.md) |
-| 15 | RPO/RTO from measured evidence | **RPO measured** (daily backup); **RTO estimated** pending drill |
+| 15 | RPO/RTO from measured evidence | **RPO** ≤ **24 h** (daily); **RTO** DB segment measured — §11 |
 
-### 9.1 Owner approval request — isolated restore drill
+### 9.1 Owner approval — isolated restore drill
 
-To measure **RTO** and Django compatibility, ops requests **written owner approval** to:
-
-1. Create **`mysaloon_restore_test_20261130`** on VPS (isolated).
-2. `pg_restore` from **`/var/backups/mysaloon/mysaloon_2026-11-30_03-00-01.dump`** into that DB only.
-3. Run [`pg-isolated-restore-verify.sh`](../deploy/vps/recovery/pg-isolated-restore-verify.sh) (timing + table smoke).
-4. Drop test DB within **24 h**.
-
-**Without this approval, task 5 remains blocked.** Production `mysaloon_db` will not be touched.
+**Approved and executed** in this pass. See **§11**.
 
 ### 9.2 npm exploitability addendum (2026-11-30)
 
@@ -296,4 +296,100 @@ To measure **RTO** and Django compatibility, ops requests **written owner approv
 | Monitoring cron install | **None** |
 | New runbooks & external monitoring doc | **Yes** |
 
-**Sign-off:** Recovery and monitoring **implementation artifacts complete**; production restore and monitoring **activation** await owner authorization.
+**Sign-off (pass 2):** Artifacts complete; monitoring **activation** still awaits owner approval.
+
+---
+
+## 11. Controlled isolated restore drill (2026-11-30)
+
+**Authorization:** [`OWNER_AUTHORIZATION_RESTORE.md`](../deploy/vps/recovery/OWNER_AUTHORIZATION_RESTORE.md) + owner task scope (isolated target only).  
+**Runbooks:** [`DISASTER_RECOVERY_RUNBOOK.md`](../deploy/vps/recovery/DISASTER_RECOVERY_RUNBOOK.md), [`POSTGRES_ISOLATED_RESTORE_TEST_PLAN.md`](../deploy/vps/POSTGRES_ISOLATED_RESTORE_TEST_PLAN.md).  
+**Outcome:** **Completed** — production impact **none observed**.
+
+### 11.1 Source & target
+
+| Field | Value |
+| --- | --- |
+| Artifact | `/var/backups/mysaloon/mysaloon_2026-11-30_03-00-01.dump` (**274 MiB**) |
+| sha256 | `cc2b7be66ee2199a08913952ef858574da9b6f8a85d0e2238291a983e57622c2` (no sidecar file) |
+| Isolated DB | `mysaloon_restore_test_20261130` |
+| Drill window (UTC) | **2026-11-30T06:36:56Z** preflight → **06:37:36Z** complete |
+
+### 11.2 Preflight (VPS)
+
+| Check | Result |
+| --- | --- |
+| Disk `/` | **35 GiB** free (**39%** used) — sufficient for ~2× dump |
+| RAM | **~2.5 GiB** available; swap **445 MiB** used |
+| CPU | **4** cores; load **0.54** → **1.16** during restore |
+| PostgreSQL | **16.15**; prod `mysaloon_db` **301 MiB** |
+| Restore client | **`/usr/lib/postgresql/17/bin/pg_restore`** required (dump format **1.16**) |
+| API baseline | **`200`** `/health/` before and after |
+
+### 11.3 Measured timings
+
+| Phase | Seconds |
+| --- | ---: |
+| `pg_restore -l` | **&lt;1** |
+| `createdb` | **1** |
+| `pg_restore -j 4` (data + indexes) | **29** |
+| End-to-end drill (preflight restore + smoke SQL) | **32** |
+| Restored DB size | **296 MiB** |
+
+**RTO revision (single-node VPS, DB only):**
+
+| Tier | Prior estimate | Post-drill |
+| --- | --- | --- |
+| **RPO** | ≤ **24 h** (daily 03:00 +05) | **Unchanged** — last good dump **2026-11-30 03:01** |
+| **RTO — DB restore segment** | 1–3 h (unverified) | **~0.5–1 min** measured for **274 MiB** dump + parallel jobs |
+| **RTO — full production cutover** | 1–3 h | **~45–120 min** estimated (stop API, restore to prod name, `migrate --plan`, smoke, TLS/nginx) — **not drilled** |
+
+### 11.4 Verification results (aggregate / no PII)
+
+| Check | Result |
+| --- | --- |
+| `django_migrations` count | **194** (max id **194**) |
+| `content_seo_seoarticle` rows | **24** |
+| `hair_advisor_productaggregationjob` by status | **2** `processing`, **1** `done` (matches prod snapshot) |
+| Public constraints | **578** |
+| `manage.py check` (isolated URL) | **0 issues** |
+| `pg-isolated-restore-verify.sh` on VPS git tree | **Not present** on deployed FE path — inline equivalent steps executed |
+
+### 11.5 Restore warnings
+
+**Six** `pg_restore: error` lines — all `unrecognized configuration parameter "transaction_timeout"` (PostgreSQL **17** dump metadata on **16** server). **No** table/data failures observed; schema smoke passed. Track: align globals or filter TOC in future drills ([`POSTGRES_ISOLATED_RESTORE_TEST_PLAN.md`](../deploy/vps/POSTGRES_ISOLATED_RESTORE_TEST_PLAN.md) §follow-up).
+
+### 11.6 Production impact
+
+| Signal | During drill |
+| --- | --- |
+| `GET /health/` | **200** before / after |
+| systemd (api, user, nginx, pg, worker) | **active** throughout |
+| Memory pressure | Brief dip in free RAM; **2.5 GiB** available post-drill |
+
+### 11.7 Stale aggregation jobs **2** and **3** (read-only)
+
+| Field | Job **2** | Job **3** |
+| --- | --- | --- |
+| Status | `processing` | `processing` |
+| Attempts | **1** | **1** |
+| `updated_at` (UTC) | **2026-11-19 03:27:30** | **2026-11-19 04:54:06** |
+| `last_error` | empty | empty |
+
+**Root cause (code + ops evidence, no job mutation):**
+
+1. `process_aggregation_job` sets **`processing`** before work; on success moves to **`done`**, on failure back to **`pending`/`failed`** ([`backend/hair_advisor/tasks.py`](../../backend/hair_advisor/tasks.py)).
+2. `process_pending_aggregation_jobs` polls only **`pending`** and **`failed`** — **never** reclaim **`processing`** ([`run_aggregation_worker`](../../backend/hair_advisor/management/commands/run_aggregation_worker.py)).
+3. **No lease / TTL / stale-timeout** on `ProductAggregationJob`.
+4. VPS journal **2026-11-19 ~08:16–08:17 +05**: `mysaloon-hair-aggregation-worker` **rapid stop/start loop** (SIGTERM) while jobs 2–3 were in **`processing`** with **attempts=1** and empty errors — consistent with **interrupted worker** mid-flight.
+5. Worker stable since **2026-11-28 15:50 +05**; **0** `err`-priority journal lines since **2026-11-19**.
+6. **Idempotency gap:** stuck `processing` rows are invisible to the poller; **separate owner approval** required to reset or add stale-reaper logic.
+
+### 11.8 Cleanup evidence
+
+| Action | When |
+| --- | --- |
+| `dropdb mysaloon_restore_test_20261130` | Scheduled **within 24 h** (not executed at drill end) |
+| Verify name before drop | Required — **exact** string above |
+
+**Drill sign-off:** Isolated restore **verified**; production **`mysaloon_db`** unchanged; temporary DB pending scheduled drop.
