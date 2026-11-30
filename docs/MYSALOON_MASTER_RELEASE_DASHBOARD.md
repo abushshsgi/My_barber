@@ -3,7 +3,7 @@
 **Coordinator:** Principal release engineering pass  
 **Date:** 2026-11-30 (UTC+5)  
 **Coordination branch:** `integration/multi-agent-release-dashboard`  
-**Base coordination commit:** `8697a51b` (prior) → this document extends  
+**Base coordination commit:** `8697a51b` → `a07c6707` (dashboard publish) → **this commit**  
 **Mode:** Read-only production + repo audit. **No** deploy, merge, force-push, or prod DB writes.
 
 ---
@@ -24,11 +24,12 @@
 
 | Check | Result |
 | --- | --- |
-| `mysaloon.service` | **active** |
+| `mysaloon.service` | **active** (VPS SSH 2026-11-30) |
 | `mysaloon-user.service` | **active** |
-| `GET https://api.mysaloon.uz/health/` | **200** — Redis ping, channel layer, cache **ready** |
-| `GET https://mysaloon.uz/version.json` | **200** |
+| `GET https://api.mysaloon.uz/health/` | **200** — Redis ping, channel layer, cache **ready** (re-check 2026-11-30) |
+| `GET https://mysaloon.uz/version.json` | **200** — `buildId` **`7c22e11`**, `builtAt` **2026-11-29T09:31:41Z** |
 | Redis `PONG` | **OK** |
+| Git on VPS | FE **`/opt/mysaloon/Mybarber`** = BE tree **split** — API **`/var/www/mysaloon/source`** |
 
 ### 1.2 PostgreSQL migrations on production (applied)
 
@@ -64,7 +65,7 @@
 | **C₁** | Morf extended UX | `integration/clean-morf-lifecycle-rc` | **`7cb4bc21`** | unchanged |
 | **D** | Content Studio P0 | `feat/admin-content-studio-p0` | **`57d453ae`** | E2E still red @ tip |
 | **E** | Infrastructure | `feat/production-infrastructure-hardening` | **`67798b8d`** | unchanged |
-| — | Coordination docs | `integration/multi-agent-release-dashboard` | **`8697a51b`** + this commit | |
+| — | Coordination docs | `integration/multi-agent-release-dashboard` | **`a07c6707`** + this commit | Was `8697a51b` at task start |
 | ⚠ | Poisoned ref | `fix/private-media-authorization` (local) | `c623ddfb` | **Never push** |
 | ✓ | Remote security fix | `origin/fix/private-media-authorization` | `d7aa3c27` | |
 
@@ -75,7 +76,7 @@
 | Train | Candidate SHA | Status | Tests passed | Tests failed / skipped | CI (exact SHA) | Blocker summary |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Main CI** | `9c241828` | **BLOCKED** | — | Backend discovery **ImportError** `accounts/tests`; frontend `setup-node` fail | [#1490](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) @ `9c241828` | No green `main` — **release sequence gate #1** |
-| **A Security** | `0b533658` | **READY FOR OWNER APPROVAL** | `media_store.tests` **38/38** local (2026-11-30); staging smoke in RC report | Redis multi-proc soak not re-run this pass; no VPS deploy | No workflow on RC branch | Owner sign-off + coordinated FE/BE deploy plan; prod still unsigned media |
+| **A Security** | `0b533658` | **READY FOR OWNER APPROVAL** | `media_store.tests` **38/38** local (2026-11-30, ~41s on primary worktree); staging smoke in RC report | Redis multi-proc soak **not** re-run this pass; synthetic authorized HTTP on prod **not** re-run; no VPS RC deploy | No workflow on RC branch | Owner sign-off + coordinated FE/BE deploy plan; prod still unsigned media |
 | **B₀ HA user** | `62e71519` | **QA IN PROGRESS** | Prior pass: media 25 + HA subset | Full unified gate not re-run @ coordinator | None on SHA | Superseded for review by **B₁** unless minimal merge wanted |
 | **B₁ HA unified** | `fffb84f1` | **QA IN PROGRESS** | HA report: 71/73 Django, Playwright 6/6, resolver 6/6 | User vitest **8 fail** (non-HA); mobile `tsc` fail; **no device QA**; PG CI workflow not green on tip | Branch push only | **Not** silently approved — extended admin+mobile scope needs owner review |
 | **C₀ Morf** | `bc0e9b1d` | **QA IN PROGRESS** | Prior: 23 lifecycle + media | Browser/mobile E2E incomplete | None | Baseline for security review |
@@ -187,7 +188,7 @@
 | **Release coordinator** | `integration/multi-agent-release-dashboard` | 3011 / 8011 | Dashboard + gates | This document | Commit; monitor CI fix |
 | **Main CI recovery** | (unassigned branch) | — | Fix `accounts/tests` discovery + CI Node | **BLOCKED** on `main` | Land fix SHA; green CI |
 | **Private media / Train A** | `release/private-media-security-rc` @ `0b533658` | Primary 3010 / 8010 | Owner staging | 38/38 tests | Owner approval |
-| **Hair Advisor unified** | `My_barber_integration_hair_advisor_unified` @ `fffb84f1` | 3012 / **8003** | Extended QA | Report @ `2ea3df22`; dirty `routeTree.gen.ts` | Device + PG CI; clean WIP |
+| **Hair Advisor unified** | `My_barber_integration_hair_advisor_unified` @ `fffb84f1` | 3012 / **8003** | Extended QA | Report lineage `2ea3df22` → tip `fffb84f1`; **dirty** `routeTree.gen.ts`, `package-lock.json` | Device + PG CI; commit or stash WIP before push |
 | **Morf lifecycle** | `My_barber_integration_clean_morf_lifecycle` @ `7cb4bc21` | 3013 / 8013 | UX lifecycle | 23 tests (prior) | E2E + owner review |
 | **Admin studio (source)** | `feat/hair-advisor-admin-studio` @ `8ae7aec2` | 3014 / 8014 | Admin features | Integrated into B₁ | Stay out of B₀ |
 | **Content Studio** | `feat/admin-content-studio-p0` @ `57d453ae` | (agent) | E2E fix | Run 46280980362 fail | Fix lifecycle @ tip |
@@ -237,6 +238,20 @@ Content Studio **must not** jump ahead of P0 E2E green.
 | HA unified | `docs/MYSALOON_HAIR_ADVISOR_UNIFIED_RELEASE_REPORT.md` (branch `fffb84f1`) |
 | Morf unified lifecycle | `docs/MYSALOON_MORF_AI_UNIFIED_LIFECYCLE_REPORT.md` |
 | Content Studio P0 | `docs/MYSALOON_CONTENT_STUDIO_RELEASE_READINESS_REPORT.md` @ `57d453ae` |
-| Infrastructure | `docs/MYSALOON_PRODUCTION_INFRASTRUCTURE_HARDENING_REPORT.md` |
+| Infrastructure + DR | `docs/MYSALOON_PRODUCTION_INFRASTRUCTURE_HARDENING_REPORT.md` §3 (backups, off-site gap) |
+| HA unified (detail) | `My_barber_integration_hair_advisor_unified/docs/MYSALOON_HAIR_ADVISOR_UNIFIED_RELEASE_REPORT.md` |
+| Morf lifecycle (detail) | `My_barber_integration_clean_morf_lifecycle/docs/MYSALOON_MORF_AI_UNIFIED_LIFECYCLE_REPORT.md` |
+| Content Studio (detail) | `My_barber_feat_morf_ai_ecosystem_quality/docs/MYSALOON_CONTENT_STUDIO_RELEASE_READINESS_REPORT.md` |
+
+## 12. Pass 2 audit log (2026-11-30)
+
+| Action | Outcome |
+| --- | --- |
+| `git fetch origin` | All release/integration tips match remote (no stale coordinator SHAs) |
+| VPS SSH (`mysaloon_vps` → `89.45.45.32`) | Confirmed production SHAs; backup inventory; **no** customer data or secrets read |
+| Train A tests | **38/38** `media_store.tests` @ `0b533658` |
+| Main CI | Still **failure** @ `9c241828` — jobs `backend`, `frontend-user` |
+| Cross-train `media_store` | **No diff** `d8f5bca3` → `fffb84f1` or `7cb4bc21` |
+| Agent worktrees | **Untouched** (no reset, no server kill) |
 
 **Coordinator stop:** No production deploy or `main` merge performed. Awaiting owner release approval gate.
