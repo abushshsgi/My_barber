@@ -2,7 +2,7 @@
 
 **Status:** **BLOCKED — NOT READY FOR DEPLOYMENT APPROVAL** (see §11)  
 **Canonical branch:** `release/private-media-security-rc`  
-**Release candidate SHA (deploy tag):** `35a0b103` — *docs: final private media preflight BLOCKED* (+ local WIP: deploy SHA pin + Redis acceptance script, not yet committed)  
+**Release candidate SHA (deploy tag):** `689a60ba` — *Private media RC: real Redis acceptance and deploy SHA pins*  
 **RC security implementation:** `d8f5bca3` (security delta) · **Security baseline:** `d7aa3c27` · **Hardening:** `82ee714a`  
 **Compared to `origin/main`:** `9c241828` (2026-11-30 fetch) · **Production VPS (live):** user `7c22e117` / backend `3caad448`  
 **Local preflight (2026-11-30, second pass):** real Redis acceptance **13/13 PASS** · `media_store.tests` **38/38 OK** (Redis `db15` @ `127.0.0.1:6380`) · user-web build **`buildId=35a0b10`**
@@ -61,7 +61,7 @@ Do **not** merge, deploy, or weaken authorization. RC implementation at `0b53365
 3. **Fresh full PostgreSQL backup** with checksum + `pg_restore -l` on the backup taken **immediately before** deploy (extend `pre-release-backup.sh` or run `pg_dump -Fc` per `backend/deploy/vps/apply-release-to-production.sh`).  
 4. **Mobile device spot-check** (history, try-on poll, face album) — **blocked:** no emulator/SDK on workstation; contract tests only.  
 5. **Post-deploy:** re-run Redis acceptance on **VPS Redis** with synthetic `priv_media_grant:v1:…` keys only (pre-prod isolated Redis **PASS** — §12).  
-6. **Commit + merge** deploy SHA pin script + Redis acceptance harness onto RC (currently **uncommitted** local changes).  
+6. **Merge RC → `main`** after CI fix (includes `689a60ba` deploy pins + Redis harness).  
 7. **`main` baseline:** security diff vs `origin/main` ≠ production upgrade until VPS/Railway check out approved merge SHA.
 
 ### 11.3 Release SHA & CI note
@@ -69,7 +69,7 @@ Do **not** merge, deploy, or weaken authorization. RC implementation at `0b53365
 | Artifact | SHA |
 | --- | --- |
 | Deploy from branch | `release/private-media-security-rc` |
-| Tag / record | **`35a0b103`** (deploy with `MYSALOON_DEPLOY_SHA=35a0b103` after WIP committed) |
+| Tag / record | **`689a60ba`** (deploy with `MYSALOON_DEPLOY_SHA=689a60ba`) |
 | `origin/main` (pre-merge) | `9c241828` |
 | Production user / backend | `7c22e117` / `3caad448` |
 
@@ -477,7 +477,7 @@ Multi-agent coordination doc: see stash / `main` tip if needed — not shipped o
 
 **BLOCKED — NOT READY FOR DEPLOYMENT APPROVAL**
 
-Security RC at **`35a0b103`** is **pre-prod complete** (38/38 tests, **13/13 real Redis**, isolated diff vs `origin/main`). Production deploy remains **blocked** until owner sign-off, **`main` CI recovery** (`9c241828`), **fresh verified PostgreSQL backup**, **mobile device soak**, and commit of deploy SHA pin + acceptance script.
+Security RC at **`689a60ba`** is **pre-prod complete** (38/38 tests, **13/13 real Redis**, isolated diff vs `origin/main`). Production deploy remains **blocked** until owner sign-off, **`main` CI recovery** (`9c241828`), **fresh verified PostgreSQL backup**, **mobile device soak**, and commit of deploy SHA pin + acceptance script.
 
 ---
 
