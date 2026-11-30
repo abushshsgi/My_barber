@@ -205,7 +205,5 @@ export function patchMorphAiGenerationLocal(
   id: string,
   patch: Partial<Pick<MorphAiGeneration, "isFavorite" | "previewImage" | "beforeImage" | "title">>,
 ) {
-  setActiveList(
-    activeList().map((item) => (item.id === id ? { ...item, ...patch } : item)),
-  );
+  setActiveList(activeList().map((item) => (item.id === id ? { ...item, ...patch } : item)));
 }

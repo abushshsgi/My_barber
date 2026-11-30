@@ -39,9 +39,11 @@ export function HairAdvisor2IngredientsPage({ scanId, resultPath, detailPath }: 
     return raw.filter((i) => i.toLowerCase().includes(needle));
   }, [payload, q]);
 
-  const roles = payload?.analysis?.result?.key_ingredients as Array<Record<string, unknown>> | undefined;
+  const roles = payload?.analysis?.result?.key_ingredients as
+    Array<Record<string, unknown>> | undefined;
   const resolutionMap = resolutionBySourceText(
-    parseHairAnalysisIntel(payload?.analysis?.result as Record<string, unknown>).ingredient_resolution,
+    parseHairAnalysisIntel(payload?.analysis?.result as Record<string, unknown>)
+      .ingredient_resolution,
   );
 
   return (

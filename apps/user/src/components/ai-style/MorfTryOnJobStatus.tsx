@@ -41,7 +41,9 @@ export function MorfTryOnJobStatus({ job, busy, onCancel, onRetry, className, co
       aria-live="polite"
     >
       <div className="flex items-start gap-2">
-        {!showRetry ? <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin opacity-80" /> : null}
+        {!showRetry ? (
+          <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin opacity-80" />
+        ) : null}
         <div className="min-w-0 flex-1">
           <p className={cn("font-bold text-foreground", compact ? "text-[11px]" : "text-xs")}>
             {copy.title}

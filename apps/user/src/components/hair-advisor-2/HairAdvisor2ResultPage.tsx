@@ -20,7 +20,10 @@ import {
 } from "./hair-advisor-result-demo";
 import { HairAdvisor2ProductHeader } from "./HairAdvisor2ProductHeader";
 import { compatibilityLabel, compatibilityState } from "./scan-flow";
-import { HairAdvisorDataQualityBanner, HairAdvisorExplanationProvenance } from "./HairAdvisorIntelligencePanels";
+import {
+  HairAdvisorDataQualityBanner,
+  HairAdvisorExplanationProvenance,
+} from "./HairAdvisorIntelligencePanels";
 import { HairAdvisorCompareSheet } from "./HairAdvisorCompareSheet";
 import type { ProductComparisonResult } from "@/lib/api/hair-advisor";
 

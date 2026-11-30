@@ -96,9 +96,9 @@ export function useAiStyleFlow(options: UseAiStyleFlowOptions = {}) {
   const [faceHint, setFaceHint] = useState<AiFaceHint | null>(null);
   const [tryOnByStyle, setTryOnByStyle] = useState<Record<string, string>>({});
   const [tryOnLoadingId, setTryOnLoadingId] = useState<string | null>(null);
-  const [tryOnJobByKey, setTryOnJobByKey] = useState<Record<string, AiStyleTryOnJobResponse | null>>(
-    {},
-  );
+  const [tryOnJobByKey, setTryOnJobByKey] = useState<
+    Record<string, AiStyleTryOnJobResponse | null>
+  >({});
   const tryOnAbortRef = useRef<Map<string, AbortController>>(new Map());
   const fileRef = useRef<HTMLInputElement>(null);
   const analyzeTriggeredRef = useRef(false);
@@ -566,8 +566,7 @@ export function useAiStyleFlow(options: UseAiStyleFlowOptions = {}) {
         tryOnAbortRef.current.set(stored.cacheKey, abort);
         const data = await resumeAiStyleTryOnJob(stored.jobId, {
           signal: abort.signal,
-          onUpdate: (job) =>
-            setTryOnJobByKey((prev) => ({ ...prev, [stored.cacheKey]: job })),
+          onUpdate: (job) => setTryOnJobByKey((prev) => ({ ...prev, [stored.cacheKey]: job })),
         });
         forgetTryOnJob(stored.cacheKey);
         setTryOnByStyle((prev) => ({ ...prev, [stored.cacheKey]: data.preview_image }));

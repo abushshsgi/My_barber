@@ -1,16 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
 import { needsPrivateMediaRefresh } from "@mybarber/shared/private-media-url";
-import {
-  ChevronLeft,
-  Download,
-  Heart,
-  Loader2,
-  Share2,
-  Sparkles,
-  Trash2,
-  X,
-} from "lucide-react";
+import { ChevronLeft, Download, Heart, Loader2, Share2, Sparkles, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -76,22 +67,23 @@ function AiStyleHistoryPage() {
   useEffect(() => {
     let cancelled = false;
     const refresh = async () => {
-      const list = favoritesOnly && userId
-        ? (await fetchMorphAiFavoriteGenerations())
-            .map((row) => ({
-              id: String(row.id),
-              styleId: row.style_id,
-              title: row.title || row.style_id,
-              previewImage: resolveMediaUrl(row.after_url ?? "") ?? row.after_url ?? "",
-              beforeImage: row.before_url
-                ? resolveMediaUrl(row.before_url) ?? row.before_url
-                : undefined,
-              createdAt: row.created_at,
-              isFavorite: row.is_favorite,
-              serverId: row.id,
-            }))
-            .filter((g) => g.previewImage)
-        : await refreshMorphAiGenerationsCache();
+      const list =
+        favoritesOnly && userId
+          ? (await fetchMorphAiFavoriteGenerations())
+              .map((row) => ({
+                id: String(row.id),
+                styleId: row.style_id,
+                title: row.title || row.style_id,
+                previewImage: resolveMediaUrl(row.after_url ?? "") ?? row.after_url ?? "",
+                beforeImage: row.before_url
+                  ? (resolveMediaUrl(row.before_url) ?? row.before_url)
+                  : undefined,
+                createdAt: row.created_at,
+                isFavorite: row.is_favorite,
+                serverId: row.id,
+              }))
+              .filter((g) => g.previewImage)
+          : await refreshMorphAiGenerationsCache();
       if (!cancelled) {
         setGens(list);
         setLoading(false);
@@ -187,7 +179,9 @@ function AiStyleHistoryPage() {
   const handleToggleFavorite = async (gen: MorphAiGeneration) => {
     const serverId = gen.serverId ?? (/^\d+$/.test(gen.id) ? Number(gen.id) : null);
     if (!serverId || !userId) {
-      toast.error(t("aiStylePage.loginForFavorite", { defaultValue: "Sevimlilar uchun tizimga kiring" }));
+      toast.error(
+        t("aiStylePage.loginForFavorite", { defaultValue: "Sevimlilar uchun tizimga kiring" }),
+      );
       return;
     }
     const next = !gen.isFavorite;

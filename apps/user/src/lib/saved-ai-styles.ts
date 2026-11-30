@@ -1,8 +1,5 @@
 import { getActiveUserId } from "@/lib/face-profile";
-import {
-  fetchMorphAiFavoriteGenerations,
-  setMorphAiGenerationFavorite,
-} from "@/lib/api/ai";
+import { fetchMorphAiFavoriteGenerations, setMorphAiGenerationFavorite } from "@/lib/api/ai";
 import {
   findMorphGenerationByStyleId,
   loadMorphAiGenerations,
@@ -51,6 +48,7 @@ export async function hydrateSavedAiStylesFromServer(): Promise<void> {
     }
     hydratedForUser = userId;
   } catch {
+    // Offline / unauthenticated — keep client cache only.
   }
 }
 

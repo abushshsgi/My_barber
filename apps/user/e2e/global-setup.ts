@@ -7,8 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BACKEND_DIR = path.resolve(__dirname, "../../../backend");
 const PID_FILE = path.join(BACKEND_DIR, ".playwright_scanner_api.pid");
 
-const PLAYWRIGHT_ISOLATED_API =
-  process.env.PLAYWRIGHT_API_URL ?? "http://127.0.0.1:8003";
+const PLAYWRIGHT_ISOLATED_API = process.env.PLAYWRIGHT_API_URL ?? "http://127.0.0.1:8003";
 const PLAYWRIGHT_DATABASE_URL =
   process.env.PLAYWRIGHT_DATABASE_URL ?? "sqlite:///qa_scanner_e2e.sqlite3";
 

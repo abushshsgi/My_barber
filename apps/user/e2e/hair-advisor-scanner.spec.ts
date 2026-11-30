@@ -6,7 +6,10 @@ import {
   verifyHistoryApiAccess,
 } from "./helpers/isolated-auth";
 
-const SCREENSHOT_DIR = path.resolve(import.meta.dirname, "../../../docs/mysaloon-v3-qa/screenshots/scanner-pq");
+const SCREENSHOT_DIR = path.resolve(
+  import.meta.dirname,
+  "../../../docs/mysaloon-v3-qa/screenshots/scanner-pq",
+);
 
 test.describe("Universal Smart Scanner (isolated auth)", () => {
   test.describe.configure({ mode: "serial" });

@@ -6,8 +6,7 @@ import type { APIRequestContext, Page } from "@playwright/test";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BACKEND_DIR = path.resolve(__dirname, "../../../../backend");
 
-export const PLAYWRIGHT_ISOLATED_API =
-  process.env.PLAYWRIGHT_API_URL ?? "http://127.0.0.1:8003";
+export const PLAYWRIGHT_ISOLATED_API = process.env.PLAYWRIGHT_API_URL ?? "http://127.0.0.1:8003";
 export const PLAYWRIGHT_ISOLATED_PHONE = "+998900000199";
 export const PLAYWRIGHT_ISOLATED_PASSWORD = "PlaywrightIsolated1!";
 
@@ -19,36 +18,27 @@ type TokenResponse = {
 };
 
 function obtainTokensViaManagement(): TokenResponse {
-  const raw = execFileSync(
-    "python",
-    ["manage.py", "playwright_auth_json"],
-    {
-      cwd: BACKEND_DIR,
-      env: {
-        ...process.env,
-        DATABASE_URL: process.env.PLAYWRIGHT_DATABASE_URL ?? "sqlite:///qa_scanner_e2e.sqlite3",
-        MYSALOON_QA_ISOLATED: "1",
-        REDIS_URL: "",
-      },
-      encoding: "utf8",
+  const raw = execFileSync("python", ["manage.py", "playwright_auth_json"], {
+    cwd: BACKEND_DIR,
+    env: {
+      ...process.env,
+      DATABASE_URL: process.env.PLAYWRIGHT_DATABASE_URL ?? "sqlite:///qa_scanner_e2e.sqlite3",
+      MYSALOON_QA_ISOLATED: "1",
+      REDIS_URL: "",
     },
-  ).trim();
+    encoding: "utf8",
+  }).trim();
   return JSON.parse(raw) as TokenResponse;
 }
 
-export async function obtainIsolatedTokens(
-  request: APIRequestContext,
-): Promise<TokenResponse> {
+export async function obtainIsolatedTokens(request: APIRequestContext): Promise<TokenResponse> {
   const login = async (): Promise<TokenResponse> => {
-    const res = await request.post(
-      `${PLAYWRIGHT_ISOLATED_API}/api/v1/auth/phone/password-login/`,
-      {
-        data: {
-          phone: PLAYWRIGHT_ISOLATED_PHONE,
-          password: PLAYWRIGHT_ISOLATED_PASSWORD,
-        },
+    const res = await request.post(`${PLAYWRIGHT_ISOLATED_API}/api/v1/auth/phone/password-login/`, {
+      data: {
+        phone: PLAYWRIGHT_ISOLATED_PHONE,
+        password: PLAYWRIGHT_ISOLATED_PASSWORD,
       },
-    );
+    });
     if (!res.ok()) {
       throw new Error(
         `Isolated login failed (${res.status()}): ${(await res.text()).slice(0, 200)}`,

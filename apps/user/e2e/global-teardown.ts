@@ -3,7 +3,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PID_FILE = path.join(path.resolve(__dirname, "../../../backend"), ".playwright_scanner_api.pid");
+const PID_FILE = path.join(
+  path.resolve(__dirname, "../../../backend"),
+  ".playwright_scanner_api.pid",
+);
 
 export default async function globalTeardown() {
   if (!fs.existsSync(PID_FILE)) {
