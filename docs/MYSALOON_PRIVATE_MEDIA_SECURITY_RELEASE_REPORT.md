@@ -2,10 +2,10 @@
 
 **Status:** **BLOCKED — NOT READY FOR DEPLOYMENT APPROVAL** (see §11)  
 **Canonical branch:** `release/private-media-security-rc`  
-**Release candidate SHA (deploy tag):** `0b533658` — *staging: synthetic private media acceptance + release report*  
+**Release candidate SHA (deploy tag):** `35a0b103` — *docs: final private media preflight BLOCKED* (+ local WIP: deploy SHA pin + Redis acceptance script, not yet committed)  
 **RC security implementation:** `d8f5bca3` (security delta) · **Security baseline:** `d7aa3c27` · **Hardening:** `82ee714a`  
 **Compared to `origin/main`:** `9c241828` (2026-11-30 fetch) · **Production VPS (live):** user `7c22e117` / backend `3caad448`  
-**Local preflight (2026-11-30):** `media_store.tests` **38/38 OK** · user-web build **`buildId=0b53365`**
+**Local preflight (2026-11-30, second pass):** real Redis acceptance **13/13 PASS** · `media_store.tests` **38/38 OK** (Redis `db15` @ `127.0.0.1:6380`) · user-web build **`buildId=35a0b10`**
 
 **Do not use:** `fix/private-media-authorization` (contaminated with Content Studio, Morf lifecycle, favorites, and unrelated CI — **never push or deploy from that branch**).
 
@@ -40,18 +40,18 @@ Do **not** merge, deploy, or weaken authorization. RC implementation at `0b53365
 | --- | --- | --- | --- |
 | 1 | Verify production frontend & backend SHAs | **PASS** | VPS SSH: `deployed-sha` + `/opt/mysaloon/Mybarber` → **`7c22e117`**; `/var/www/mysaloon/source` → **`3caad448`**; live `version.json` → **`buildId=7c22e11`** (matches `7c22e117`). RC **`0b533658`** not deployed. |
 | 2 | Compare RC vs `origin/main` & live backend | **PASS** | `git diff --stat origin/main...0b533658` → **15 files**, +1403 / −38, security-only. Live backend **lacks** `media_store/private_signing.py` (grant HMAC not in prod). |
-| 3 | Authorization with real Redis, multi-process | **PARTIAL** | Staging: `StagingGrantAndMultiWorkerTests` + **DatabaseCache** → **PASS** (38/38 suite). Prod: **`REDIS_URL` set**; grant module **absent** on `3caad448` → cannot exercise grants until RC backend is live; **no weakening**. |
+| 3 | Authorization with real Redis, multi-process | **PASS** (pre-prod) | `backend/scripts/run_private_media_redis_acceptance.py` on **isolated** `redis://127.0.0.1:6380/15` (not production): **13/13** incl. cross-process subprocess workers, TTL, revoke, namespace/db isolation, fail-closed verify. `media_store.tests` **38/38** with same Redis. **Post-deploy:** repeat on VPS with synthetic keys only. |
 | 4 | Grant expiry, revocation, worker isolation, URL refresh | **PASS** (synthetic) | §10.1 + `test_expired_signed_query`, grant delete, generation list re-signs `pexp`, try-on poll signing. |
 | 5 | Anonymous & cross-user denial (synthetic) | **PASS** | Full prefix matrix §10.1; prod GET synthetic private → **404** (`curl` 2026-11-30). |
 | 6 | Authorized owner via Nitro + Django | **PASS** (staging) | Django owner Bearer + signed query **200** in smoke tests. Nitro `resolveUpstreamUrl` preserves **`url.search`** (`pmac`/`puid`/`pexp`). Live Nitro still pre-RC headers (§11.4). |
-| 7 | Mobile signed URL contract & expiry | **PARTIAL** | `StagingMobileSignedUrlContractTests` + `apps/mobile/src/api/media.ts` regex preserves query. **No TestFlight/device soak** on `0b533658`. |
+| 7 | Mobile signed URL contract & expiry | **BLOCKED (device)** | `StagingMobileSignedUrlContractTests` **PASS** (Django). `resolveMediaUrl` preserves `/media/...?pmac=` paths (no width strip on private URLs). **No Android SDK / adb / emulator** on release workstation (2026-11-30) — physical device soak not run. |
 | 8 | Cache headers & proxy behavior | **AUDIT PASS / LIVE GAP** | RC: Django `_apply_cache_headers` → `private, no-store`; Nitro `applyPublicCacheHeaders` → same for private prefixes. **Live:** `GET https://mysaloon.uz/media/ai-style/generations/synthetic-staging-rc-nonexistent.jpg` → **404** + **`Cache-Control: private, max-age=3600`** (pre-RC). Nginx: **no** `proxy_cache` on `/media/`. |
 | 9 | Invalidate cached private responses? | **ADVISORY** | Nginx edge cache **off**. Risk: **browser / intermediate** may retain **1h** private 404 or (pre-fix) unsigned 200 bookmarks. After deploy: expect broken unsigned URLs until refresh; optional short comms window. **No CDN purge required** if deprecated snippet stayed disabled. |
 | 10 | Signed URLs / credentials in logs & analytics | **PASS** (static) | `private_auth` logs JWT failures at **debug** only. `analytics.ts` strips `password|token|…`; no media URL fields. No middleware logging full media query strings found. |
 | 11 | Fresh full PostgreSQL backup + checksum | **FAIL** | Latest **`postgres-full.dump`**: `release-20261128-192013` (sha256 **`31588ca8…`**, `pg_restore -l` OK). **`pre-release-backup.sh` (2026-11-29)** → **no** `postgres-full.dump` / `pg_dump`. **Required before production.** |
 | 12 | Frontend rollback artifacts & backend rollback | **PASS** (artifacts) | `release-20261129-143119`: `user-dist.tar.gz` (sha256 **`787b18ac…`**), SHAs, `version.json`. Backend rollback: restore prior git + `systemctl restart mysaloon.service`; frontend: restore tarball + `deploy-frontends.sh` / `mysaloon-user` restart. |
 | 13 | Exact release SHA after Main CI recovery | **PENDING** | Target tag/deploy SHA: **`0b533658`** (or merge commit if docs-only delta). **`origin/main` @ `9c241828`** — CI run [**1490 failure**](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) (backend tests failed; frontend `setup-node` failed). **Merge RC → fix CI → green on merge SHA → then deploy that SHA.** |
-| 14 | Deploy scripts — unrelated features | **PASS** | `deploy-frontends.sh user` builds **user only**; `deploy-backend.sh` pulls **`origin/main`**, migrate, restart API — **no** Content Studio / Morf lifecycle hooks. **Manual step:** merge RC to `main` (or checkout RC SHA on server) before backend script; otherwise **`main` without security**. |
+| 14 | Deploy scripts — SHA pin & scope | **PASS** (WIP patch) | Scripts had silent **`git pull origin/main`** / **`git pull --ff-only`** (could deploy wrong SHA vs RC). **Fix (local):** `MYSALOON_DEPLOY_SHA` → `git checkout --detach` + verify in `deploy-backend.sh`, `deploy-frontends.sh`, `.github/workflows/deploy-vps.yml`. Still **no** Content Studio hooks. **Production today** remains `7c22e117` / `3caad448` until owner-approved deploy. |
 | 15 | Coordinated user-first + backend deploy | **PLAN READY** | Order unchanged: backup → **`deploy-frontends.sh user`** @ **`0b533658`** → within **≤15 min** → **`deploy-backend.sh`** @ **same SHA** → smoke §10. Mixed window: strict Nitro + unsigned backend breaks images; backend-first + old Nitro leaves weak cache headers on 404. |
 
 ### 11.2 Blockers (must clear for READY)
@@ -59,15 +59,17 @@ Do **not** merge, deploy, or weaken authorization. RC implementation at `0b53365
 1. **Owner explicit production deploy approval** (name + date) — §8 unchecked.  
 2. **`main` CI green** — latest push **`9c241828`** failed ([Actions run 1490](https://github.com/abushshsgi/My_barber/actions/runs/46249019380)); RC not yet on `main`.  
 3. **Fresh full PostgreSQL backup** with checksum + `pg_restore -l` on the backup taken **immediately before** deploy (extend `pre-release-backup.sh` or run `pg_dump -Fc` per `backend/deploy/vps/apply-release-to-production.sh`).  
-4. **Mobile device spot-check** (history, try-on poll, face album) — contract tests only so far.  
-5. **Post-deploy only:** real-Redis grant multiprocess smoke on live backend **after** RC backend is on VPS (synthetic `priv_media_grant:v1:…` keys only).
+4. **Mobile device spot-check** (history, try-on poll, face album) — **blocked:** no emulator/SDK on workstation; contract tests only.  
+5. **Post-deploy:** re-run Redis acceptance on **VPS Redis** with synthetic `priv_media_grant:v1:…` keys only (pre-prod isolated Redis **PASS** — §12).  
+6. **Commit + merge** deploy SHA pin script + Redis acceptance harness onto RC (currently **uncommitted** local changes).  
+7. **`main` baseline:** security diff vs `origin/main` ≠ production upgrade until VPS/Railway check out approved merge SHA.
 
 ### 11.3 Release SHA & CI note
 
 | Artifact | SHA |
 | --- | --- |
 | Deploy from branch | `release/private-media-security-rc` |
-| Tag / record | **`0b533658`** |
+| Tag / record | **`35a0b103`** (deploy with `MYSALOON_DEPLOY_SHA=35a0b103` after WIP committed) |
 | `origin/main` (pre-merge) | `9c241828` |
 | Production user / backend | `7c22e117` / `3caad448` |
 
@@ -82,6 +84,65 @@ GET https://mysaloon.uz/media/ai-style/generations/synthetic-staging-rc-nonexist
 ```
 
 After RC user deploy, re-run this check; expect **`private, no-store, must-revalidate`**.
+
+### 11.5 Pre-deployment gates vs post-deployment smoke
+
+**Pre-deployment (must pass before owner approval / merge / deploy):**
+
+| Gate | Status |
+| --- | --- |
+| RC security-only diff vs `origin/main` | **PASS** — 15 files |
+| `media_store.tests` (SQLite + real Redis cache) | **PASS** — 38/38 |
+| Isolated real Redis grant matrix | **PASS** — 13/13 (§12) |
+| Mobile unit/contract (no device) | **PASS** |
+| `main` CI green on merge target SHA | **FAIL** — `9c241828` run 1490 |
+| Fresh full PostgreSQL backup + checksum | **FAIL** |
+| Owner explicit deploy approval | **FAIL** — pending |
+| Deploy scripts pin `MYSALOON_DEPLOY_SHA` | **READY** (local patch) |
+| Local user-web artifact build | **PASS** — `buildId=35a0b10` |
+
+**Post-deployment smoke (within 15 min of coordinated FE+BE @ same SHA):**
+
+| Check | Action |
+| --- | --- |
+| Incognito unsigned private `/media/` | Expect **404**, `Cache-Control: private, no-store` |
+| Owner generation list | URLs contain `pmac=`, `pexp=` |
+| VPS Redis synthetic grant script | Re-run acceptance pattern; **db ≠ prod customer keys** |
+| Mobile device | History / try-on / face album images load with signed query |
+| `deployed-sha` + both git trees | Match approved release SHA |
+| API health | `GET /health/` **200**, Redis ready |
+
+---
+
+## 12. Real Redis acceptance (2026-11-30, isolated)
+
+**Environment:** Redis **3.0.504** on Windows, `127.0.0.1:6380`, logical DB **15** only (production Redis untouched). Django `REDIS_URL=redis://127.0.0.1:6380/15`, `MYSALOON_FORCE_SQLITE_TESTS=1`, synthetic paths only.
+
+**Command:**
+
+```bash
+cd backend
+set REDIS_URL=redis://127.0.0.1:6380/15
+set MYSALOON_FORCE_SQLITE_TESTS=1
+set MYSALOON_PYTEST=1
+set DJANGO_SECRET_KEY=redis-acceptance-private-media-key
+python scripts/run_private_media_redis_acceptance.py
+```
+
+| Case | Result |
+| --- | --- |
+| Grant creation | **PASS** |
+| Cross-process grant visibility (independent Python workers) | **PASS** |
+| TTL expiration (Redis key TTL) | **PASS** |
+| Revocation (`cache.delete`) | **PASS** |
+| Cross-user denial without grant | **PASS** |
+| Cross-user allow with ephemeral grant | **PASS** |
+| Signed URL refresh (`pexp` monotonic) | **PASS** |
+| Cache namespace (`mysaloon:` prefix, logical key `priv_media_grant:v1:…`) | **PASS** |
+| Redis DB isolation (db15 vs db14) | **PASS** |
+| Redis failure: verify fail-closed, record fail-open | **PASS** |
+
+**Suite with real Redis backend:** `python manage.py test media_store.tests` → **38/38 OK**.
 
 ---
 
@@ -416,7 +477,7 @@ Multi-agent coordination doc: see stash / `main` tip if needed — not shipped o
 
 **BLOCKED — NOT READY FOR DEPLOYMENT APPROVAL**
 
-Security RC at **`0b533658`** is **staging-complete** (38/38 tests, isolated diff). Production deploy remains **blocked** until owner sign-off, **`main` CI recovery**, and a **fresh verified PostgreSQL backup**.
+Security RC at **`35a0b103`** is **pre-prod complete** (38/38 tests, **13/13 real Redis**, isolated diff vs `origin/main`). Production deploy remains **blocked** until owner sign-off, **`main` CI recovery** (`9c241828`), **fresh verified PostgreSQL backup**, **mobile device soak**, and commit of deploy SHA pin + acceptance script.
 
 ---
 

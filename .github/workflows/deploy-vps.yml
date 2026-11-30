@@ -29,15 +29,26 @@ jobs:
           ssh -o StrictHostKeyChecking=accept-new -i ~/.ssh/mysaloon "$VPS_USER@$VPS_HOST" bash -s <<'REMOTE'
           set -euo pipefail
           if [ -d /var/www/mysaloon/source/deploy/vps ]; then
-            cd /var/www/mysaloon/source && git pull --ff-only origin main
+            cd /var/www/mysaloon/source && git fetch origin
+            if [ -n "${MYSALOON_DEPLOY_SHA:-}" ]; then
+              git checkout --detach "$MYSALOON_DEPLOY_SHA"
+            else
+              git pull --ff-only origin main
+            fi
             sudo bash deploy/vps/ensure-tryon-pruna-env.sh
-            sudo bash deploy/vps/deploy-backend.sh
+            sudo -E bash deploy/vps/deploy-backend.sh
           else
             echo "Backend checkout yo'q: /var/www/mysaloon/source" >&2
             exit 1
           fi
           if [ -d /opt/mysaloon/Mybarber ]; then
-            cd /opt/mysaloon/Mybarber && git pull --ff-only && sudo bash deploy/vps/deploy-frontends.sh all
+            cd /opt/mysaloon/Mybarber && git fetch origin
+            if [ -n "${MYSALOON_DEPLOY_SHA:-}" ]; then
+              git checkout --detach "$MYSALOON_DEPLOY_SHA"
+            else
+              git pull --ff-only
+            fi
+            sudo -E bash deploy/vps/deploy-frontends.sh all
           else
             echo "Frontend checkout yo'q: /opt/mysaloon/Mybarber" >&2
             exit 1
