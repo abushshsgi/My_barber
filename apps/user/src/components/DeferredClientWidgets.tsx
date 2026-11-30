@@ -20,12 +20,6 @@ const SiteTelemetry = lazy(() =>
 const DeployRecovery = lazy(() =>
   import("@/components/DeployRecovery").then((m) => ({ default: m.DeployRecovery })),
 );
-const ProductGuideTourHost = lazy(() =>
-  import("@/components/guides/ProductGuideTourHost").then((m) => ({
-    default: m.ProductGuideTourHost,
-  })),
-);
-
 /**
  * Non-critical client widgets — code-split so /ai-style initial JS stays smaller.
  */
@@ -53,9 +47,6 @@ export function DeferredClientWidgets() {
       </Defer>
       <Defer>
         <DeployRecovery />
-      </Defer>
-      <Defer>
-        <ProductGuideTourHost />
       </Defer>
     </>
   );

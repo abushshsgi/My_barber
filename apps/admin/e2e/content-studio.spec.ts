@@ -274,10 +274,10 @@ test.describe("Content Studio admin lifecycle", () => {
     expect(head.status()).toBe(404);
   });
 
-  test("AI mock review persists server-side", async ({ page, request }) => {
+  test("AI fixture review persists server-side", async ({ page, request }) => {
     await setAuth(page, token);
     await page.goto(`/admin/content/articles/${articleId}`);
-    await page.getByRole("button", { name: /AI tahlil/i }).click();
+    await page.getByRole("button", { name: /Tahrir tahlili/i }).click();
     const jobs = await request.get(`${API}/api/v1/admin/content/articles/${articleId}/ai/jobs/`, {
       headers: authHeaders(token),
     });

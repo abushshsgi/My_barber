@@ -1,0 +1,3241 @@
+{
+  "generated_at": "2026-11-30T16:48:26.668Z",
+  "items": [
+    {
+      "user_facing_name": "$locale.booking.index",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/$locale/booking",
+      "ui_component": "apps\\user\\src\\routes\\$locale.booking.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "$locale.explore",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/$locale/explore",
+      "ui_component": "apps\\user\\src\\routes\\$locale.explore.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "$locale.guides",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/$locale/guides",
+      "ui_component": "apps\\user\\src\\routes\\$locale.guides.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "$locale.guides_.$slug",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/$locale/guides/$slug",
+      "ui_component": "apps\\user\\src\\routes\\$locale.guides_.$slug.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "$locale.index",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/$locale",
+      "ui_component": "apps\\user\\src\\routes\\$locale.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "$locale.morf-ai.chat",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/$locale/morf-ai/chat",
+      "ui_component": "apps\\user\\src\\routes\\$locale.morf-ai.chat.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "$locale.morf-ai.hair-care",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/$locale/morf-ai/hair-care",
+      "ui_component": "apps\\user\\src\\routes\\$locale.morf-ai.hair-care.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "$locale.morf-ai.hairstyles",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/$locale/morf-ai/hairstyles",
+      "ui_component": "apps\\user\\src\\routes\\$locale.morf-ai.hairstyles.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "$locale.morf-ai.index",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/$locale/morf-ai",
+      "ui_component": "apps\\user\\src\\routes\\$locale.morf-ai.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "$locale.morf-ai.ingredient-scanner",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/$locale/morf-ai/ingredient-scanner",
+      "ui_component": "apps\\user\\src\\routes\\$locale.morf-ai.ingredient-scanner.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "$locale.morf-ai.try-on",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/$locale/morf-ai/try-on",
+      "ui_component": "apps\\user\\src\\routes\\$locale.morf-ai.try-on.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "$locale.morf-ai.weather-care",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/$locale/morf-ai/weather-care",
+      "ui_component": "apps\\user\\src\\routes\\$locale.morf-ai.weather-care.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "account.activity",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/account/activity",
+      "ui_component": "apps\\user\\src\\routes\\account.activity.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "account.household",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/account/household",
+      "ui_component": "apps\\user\\src\\routes\\account.household.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "account.payments",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/account/payments",
+      "ui_component": "apps\\user\\src\\routes\\account.payments.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "account.preferences",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/account/preferences",
+      "ui_component": "apps\\user\\src\\routes\\account.preferences.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "addresses",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/addresses",
+      "ui_component": "apps\\user\\src\\routes\\addresses.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style",
+      "ui_component": "apps\\user\\src\\routes\\ai-style.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.care",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/care",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.care.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.care_.ingredient",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/care/ingredient",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.care_.ingredient.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.care_.ingredient_.inci.$scanId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/care/ingredient/inci/$scanId",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.care_.ingredient_.inci.$scanId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.care_.ingredient_.inci.$scanId_.$inciSlug",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/care/ingredient/inci/$scanId/$inciSlug",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.care_.ingredient_.inci.$scanId_.$inciSlug.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.care_.ingredient_.pick.$scanId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/care/ingredient/pick/$scanId",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.care_.ingredient_.pick.$scanId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.care_.ingredient_.recover.$scanId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/care/ingredient/recover/$scanId",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.care_.ingredient_.recover.$scanId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.care_.ingredient_.result.$scanId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/care/ingredient/result/$scanId",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.care_.ingredient_.result.$scanId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.care_.products",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/care/products",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.care_.products.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.care_.products_.$productId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/care/products/$productId",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.care_.products_.$productId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.chat",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/chat",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.chat.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.consult",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/consult",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.consult.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.help",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/help",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.help.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.history",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/history",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.history.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.report",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/report",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.report.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "ai-style_.studio",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/ai-style/studio",
+      "ui_component": "apps\\user\\src\\routes\\ai-style_.studio.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "auth",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/auth",
+      "ui_component": "apps\\user\\src\\routes\\auth.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.$barberId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/barber/$barberId",
+      "ui_component": "apps\\user\\src\\routes\\barber.$barberId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "booking.$salonId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/booking/$salonId",
+      "ui_component": "apps\\user\\src\\routes\\booking.$salonId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "booking.barber.$barberId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/booking/barber/$barberId",
+      "ui_component": "apps\\user\\src\\routes\\booking.barber.$barberId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "booking.index",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/booking",
+      "ui_component": "apps\\user\\src\\routes\\booking.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "bookings.$bookingId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/bookings/$bookingId",
+      "ui_component": "apps\\user\\src\\routes\\bookings.$bookingId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "bookings",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/bookings",
+      "ui_component": "apps\\user\\src\\routes\\bookings.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "category.$category",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/category/$category",
+      "ui_component": "apps\\user\\src\\routes\\category.$category.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "chat.$id",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/chat/$id",
+      "ui_component": "apps\\user\\src\\routes\\chat.$id.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "chat",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/chat",
+      "ui_component": "apps\\user\\src\\routes\\chat.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "compare",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/compare",
+      "ui_component": "apps\\user\\src\\routes\\compare.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "delete-account",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/delete-account",
+      "ui_component": "apps\\user\\src\\routes\\delete-account.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "dev.explore-gen.assets",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/dev/explore-gen/assets",
+      "ui_component": "apps\\user\\src\\routes\\dev.explore-gen.assets.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "dev.explore-gen.girls",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/dev/explore-gen/girls",
+      "ui_component": "apps\\user\\src\\routes\\dev.explore-gen.girls.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "dev.explore-gen.index",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/dev/explore-gen",
+      "ui_component": "apps\\user\\src\\routes\\dev.explore-gen.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "dev.explore-gen",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/dev/explore-gen",
+      "ui_component": "apps\\user\\src\\routes\\dev.explore-gen.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "explore-gen",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/explore-gen",
+      "ui_component": "apps\\user\\src\\routes\\explore-gen.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "explore",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/explore",
+      "ui_component": "apps\\user\\src\\routes\\explore.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "explore_.$styleId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/explore/$styleId",
+      "ui_component": "apps\\user\\src\\routes\\explore_.$styleId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "explore_.$styleId_.try",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/explore/$styleId/try",
+      "ui_component": "apps\\user\\src\\routes\\explore_.$styleId_.try.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "explore_.category.$categoryId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/explore/category/$categoryId",
+      "ui_component": "apps\\user\\src\\routes\\explore_.category.$categoryId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "family",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/family",
+      "ui_component": "apps\\user\\src\\routes\\family.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "favorite-stylists",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/favorite-stylists",
+      "ui_component": "apps\\user\\src\\routes\\favorite-stylists.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "favorites",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/favorites",
+      "ui_component": "apps\\user\\src\\routes\\favorites.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "for-salons",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/for-salons",
+      "ui_component": "apps\\user\\src\\routes\\for-salons.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "giftcard",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/giftcard",
+      "ui_component": "apps\\user\\src\\routes\\giftcard.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "guides",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/guides",
+      "ui_component": "apps\\user\\src\\routes\\guides.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "guides_.$slug",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/guides/$slug",
+      "ui_component": "apps\\user\\src\\routes\\guides_.$slug.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "help-center",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/help-center",
+      "ui_component": "apps\\user\\src\\routes\\help-center.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "index",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/index",
+      "ui_component": "apps\\user\\src\\routes\\index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "loyalty",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/loyalty",
+      "ui_component": "apps\\user\\src\\routes\\loyalty.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "map",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/map",
+      "ui_component": "apps\\user\\src\\routes\\map.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "morf-ai.chat",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/morf-ai/chat",
+      "ui_component": "apps\\user\\src\\routes\\morf-ai.chat.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "morf-ai.hair-care",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/morf-ai/hair-care",
+      "ui_component": "apps\\user\\src\\routes\\morf-ai.hair-care.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "morf-ai.hairstyles",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/morf-ai/hairstyles",
+      "ui_component": "apps\\user\\src\\routes\\morf-ai.hairstyles.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "morf-ai.index",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/morf-ai",
+      "ui_component": "apps\\user\\src\\routes\\morf-ai.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "morf-ai.ingredient-scanner",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/morf-ai/ingredient-scanner",
+      "ui_component": "apps\\user\\src\\routes\\morf-ai.ingredient-scanner.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "morf-ai.look.$styleId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/morf-ai/look/$styleId",
+      "ui_component": "apps\\user\\src\\routes\\morf-ai.look.$styleId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "morf-ai.share.$shareId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/morf-ai/share/$shareId",
+      "ui_component": "apps\\user\\src\\routes\\morf-ai.share.$shareId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "morf-ai.try-on",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/morf-ai/try-on",
+      "ui_component": "apps\\user\\src\\routes\\morf-ai.try-on.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "morf-ai.weather-care",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/morf-ai/weather-care",
+      "ui_component": "apps\\user\\src\\routes\\morf-ai.weather-care.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "notifications",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/notifications",
+      "ui_component": "apps\\user\\src\\routes\\notifications.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "offers",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/offers",
+      "ui_component": "apps\\user\\src\\routes\\offers.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "onboarding",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/onboarding",
+      "ui_component": "apps\\user\\src\\routes\\onboarding.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "payment-methods",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/payment-methods",
+      "ui_component": "apps\\user\\src\\routes\\payment-methods.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "privacy-policy",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/privacy-policy",
+      "ui_component": "apps\\user\\src\\routes\\privacy-policy.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "privacy",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/privacy",
+      "ui_component": "apps\\user\\src\\routes\\privacy.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "profile",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/profile",
+      "ui_component": "apps\\user\\src\\routes\\profile.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "reels",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/reels",
+      "ui_component": "apps\\user\\src\\routes\\reels.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "referrals",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/referrals",
+      "ui_component": "apps\\user\\src\\routes\\referrals.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "reviews",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/reviews",
+      "ui_component": "apps\\user\\src\\routes\\reviews.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "salon.$id.location",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/salon/$id/location",
+      "ui_component": "apps\\user\\src\\routes\\salon.$id.location.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "salon.$id",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/salon/$id",
+      "ui_component": "apps\\user\\src\\routes\\salon.$id.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "sessions",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/sessions",
+      "ui_component": "apps\\user\\src\\routes\\sessions.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "settings",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/settings",
+      "ui_component": "apps\\user\\src\\routes\\settings.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "stories.$salonId",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/stories/$salonId",
+      "ui_component": "apps\\user\\src\\routes\\stories.$salonId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "stories",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/stories",
+      "ui_component": "apps\\user\\src\\routes\\stories.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "subscriptions",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/subscriptions",
+      "ui_component": "apps\\user\\src\\routes\\subscriptions.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "subscriptions_.payme",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/subscriptions/payme",
+      "ui_component": "apps\\user\\src\\routes\\subscriptions_.payme.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "support",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/support",
+      "ui_component": "apps\\user\\src\\routes\\support.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "terms-of-use",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/terms-of-use",
+      "ui_component": "apps\\user\\src\\routes\\terms-of-use.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "today",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/today",
+      "ui_component": "apps\\user\\src\\routes\\today.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "top",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/top",
+      "ui_component": "apps\\user\\src\\routes\\top.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "verify-email",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/verify-email",
+      "ui_component": "apps\\user\\src\\routes\\verify-email.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "wallet",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/wallet",
+      "ui_component": "apps\\user\\src\\routes\\wallet.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "wallet_.gifts",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/wallet/gifts",
+      "ui_component": "apps\\user\\src\\routes\\wallet_.gifts.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "wallet_.history",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/wallet/history",
+      "ui_component": "apps\\user\\src\\routes\\wallet_.history.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "wallet_.qr-pay",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/wallet/qr-pay",
+      "ui_component": "apps\\user\\src\\routes\\wallet_.qr-pay.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "wallet_.top-up",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/wallet/top-up",
+      "ui_component": "apps\\user\\src\\routes\\wallet_.top-up.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "__root",
+      "purpose": "See route module",
+      "roles": [
+        "user"
+      ],
+      "route": "/root",
+      "ui_component": "apps\\user\\src\\routes\\__root.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.academy.guides",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/academy/guides",
+      "ui_component": "apps\\admin\\src\\routes\\admin.academy.guides.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.academy",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/academy",
+      "ui_component": "apps\\admin\\src\\routes\\admin.academy.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.admins",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/admins",
+      "ui_component": "apps\\admin\\src\\routes\\admin.admins.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.agents.$agentId",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/agents/$agentId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.agents.$agentId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.agents.aylanma",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/agents/aylanma",
+      "ui_component": "apps\\admin\\src\\routes\\admin.agents.aylanma.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.agents.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/agents",
+      "ui_component": "apps\\admin\\src\\routes\\admin.agents.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.agents.payouts",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/agents/payouts",
+      "ui_component": "apps\\admin\\src\\routes\\admin.agents.payouts.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.agents.salons",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/agents/salons",
+      "ui_component": "apps\\admin\\src\\routes\\admin.agents.salons.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.agents.team",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/agents/team",
+      "ui_component": "apps\\admin\\src\\routes\\admin.agents.team.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.agents",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/agents",
+      "ui_component": "apps\\admin\\src\\routes\\admin.agents.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.analytics.ai",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/analytics/ai",
+      "ui_component": "apps\\admin\\src\\routes\\admin.analytics.ai.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.analytics.funnel",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/analytics/funnel",
+      "ui_component": "apps\\admin\\src\\routes\\admin.analytics.funnel.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.analytics.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/analytics",
+      "ui_component": "apps\\admin\\src\\routes\\admin.analytics.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.analytics.payments",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/analytics/payments",
+      "ui_component": "apps\\admin\\src\\routes\\admin.analytics.payments.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.analytics.realtime",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/analytics/realtime",
+      "ui_component": "apps\\admin\\src\\routes\\admin.analytics.realtime.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.analytics.revenue",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/analytics/revenue",
+      "ui_component": "apps\\admin\\src\\routes\\admin.analytics.revenue.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.analytics.sources",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/analytics/sources",
+      "ui_component": "apps\\admin\\src\\routes\\admin.analytics.sources.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.analytics",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/analytics",
+      "ui_component": "apps\\admin\\src\\routes\\admin.analytics.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.analytics.users.$userId",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/analytics/users/$userId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.analytics.users.$userId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.analytics.users",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/analytics/users",
+      "ui_component": "apps\\admin\\src\\routes\\admin.analytics.users.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.analytics.visitors",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/analytics/visitors",
+      "ui_component": "apps\\admin\\src\\routes\\admin.analytics.visitors.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.audit",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/audit",
+      "ui_component": "apps\\admin\\src\\routes\\admin.audit.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.aylanma.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/aylanma",
+      "ui_component": "apps\\admin\\src\\routes\\admin.aylanma.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.aylanma",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/aylanma",
+      "ui_component": "apps\\admin\\src\\routes\\admin.aylanma.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.barbers.$barberId.bookings",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/barbers/$barberId/bookings",
+      "ui_component": "apps\\admin\\src\\routes\\admin.barbers.$barberId.bookings.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.barbers.$barberId.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/barbers/$barberId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.barbers.$barberId.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.barbers.$barberId.reviews",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/barbers/$barberId/reviews",
+      "ui_component": "apps\\admin\\src\\routes\\admin.barbers.$barberId.reviews.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.barbers.$barberId.stats.graphs",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/barbers/$barberId/stats/graphs",
+      "ui_component": "apps\\admin\\src\\routes\\admin.barbers.$barberId.stats.graphs.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.barbers.$barberId.stats.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/barbers/$barberId/stats",
+      "ui_component": "apps\\admin\\src\\routes\\admin.barbers.$barberId.stats.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.barbers.$barberId.stats",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/barbers/$barberId/stats",
+      "ui_component": "apps\\admin\\src\\routes\\admin.barbers.$barberId.stats.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.barbers.$barberId",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/barbers/$barberId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.barbers.$barberId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.barbers",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/barbers",
+      "ui_component": "apps\\admin\\src\\routes\\admin.barbers.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.baza",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/baza",
+      "ui_component": "apps\\admin\\src\\routes\\admin.baza.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.bookings.$bookingId",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/bookings/$bookingId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.bookings.$bookingId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.bookings",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/bookings",
+      "ui_component": "apps\\admin\\src\\routes\\admin.bookings.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.broadcast",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/broadcast",
+      "ui_component": "apps\\admin\\src\\routes\\admin.broadcast.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.categories",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/categories",
+      "ui_component": "apps\\admin\\src\\routes\\admin.categories.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.content.articles.$articleId",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/content/articles/$articleId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.content.articles.$articleId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.content.articles.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/content/articles",
+      "ui_component": "apps\\admin\\src\\routes\\admin.content.articles.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.content.articles",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/content/articles",
+      "ui_component": "apps\\admin\\src\\routes\\admin.content.articles.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.content.calendar",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/content/calendar",
+      "ui_component": "apps\\admin\\src\\routes\\admin.content.calendar.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.content.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/content",
+      "ui_component": "apps\\admin\\src\\routes\\admin.content.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.content.seo-analytics",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/content/seo-analytics",
+      "ui_component": "apps\\admin\\src\\routes\\admin.content.seo-analytics.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.content.translations.$slug",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/content/translations/$slug",
+      "ui_component": "apps\\admin\\src\\routes\\admin.content.translations.$slug.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.content.translations.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/content/translations",
+      "ui_component": "apps\\admin\\src\\routes\\admin.content.translations.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.content.translations",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/content/translations",
+      "ui_component": "apps\\admin\\src\\routes\\admin.content.translations.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.content",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/content",
+      "ui_component": "apps\\admin\\src\\routes\\admin.content.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance.deposits-overdue",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance/deposits-overdue",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.deposits-overdue.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance.deposits-stats",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance/deposits-stats",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.deposits-stats.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance.deposits",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance/deposits",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.deposits.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance.frozen",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance/frozen",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.frozen.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance.gift-designs",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance/gift-designs",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.gift-designs.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance.gifts",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance/gifts",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.gifts.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance.payme",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance/payme",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.payme.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance.payouts",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance/payouts",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.payouts.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance.promotions",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance/promotions",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.promotions.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance.qr-payments",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance/qr-payments",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.qr-payments.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance.transactions",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance/transactions",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.transactions.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.finance",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/finance",
+      "ui_component": "apps\\admin\\src\\routes\\admin.finance.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.hisob-raqam.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/hisob-raqam",
+      "ui_component": "apps\\admin\\src\\routes\\admin.hisob-raqam.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.hisob-raqam",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/hisob-raqam",
+      "ui_component": "apps\\admin\\src\\routes\\admin.hisob-raqam.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin",
+      "ui_component": "apps\\admin\\src\\routes\\admin.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.ledger",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/ledger",
+      "ui_component": "apps\\admin\\src\\routes\\admin.ledger.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.map",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/map",
+      "ui_component": "apps\\admin\\src\\routes\\admin.map.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.budget",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/budget",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.budget.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.catalog",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/catalog",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.catalog.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.chat",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/chat",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.chat.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.conversion",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/conversion",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.conversion.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.errors",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/errors",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.errors.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.free-trial",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/free-trial",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.free-trial.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.gallery",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/gallery",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.gallery.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.limits",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/limits",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.limits.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.list.$kind",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/list/$kind",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.list.$kind.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.popularity",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/popularity",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.popularity.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.queue",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/queue",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.queue.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.settings",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/settings",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.settings.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.studio",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/studio",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.studio.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.support",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/support",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.support.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai.support_.$ticketId",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai/support/$ticketId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.support_.$ticketId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.morph-ai",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/morph-ai",
+      "ui_component": "apps\\admin\\src\\routes\\admin.morph-ai.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish.catalog.$productId",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish/catalog/$productId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.catalog.$productId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish.catalog",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish/catalog",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.catalog.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish.ingredients",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish/ingredients",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.ingredients.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish.likes",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish/likes",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.likes.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish.missing-products",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish/missing-products",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.missing-products.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish.ob-havo",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish/ob-havo",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.ob-havo.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish.operations",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish/operations",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.operations.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish.profiles",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish/profiles",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.profiles.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish.tarkib",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish/tarkib",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.tarkib.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish.unknown-ingredients",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish/unknown-ingredients",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.unknown-ingredients.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.parvarish.verification",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/parvarish/verification",
+      "ui_component": "apps\\admin\\src\\routes\\admin.parvarish.verification.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.payouts.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/payouts",
+      "ui_component": "apps\\admin\\src\\routes\\admin.payouts.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.payouts",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/payouts",
+      "ui_component": "apps\\admin\\src\\routes\\admin.payouts.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.profile",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/profile",
+      "ui_component": "apps\\admin\\src\\routes\\admin.profile.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.reviews",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/reviews",
+      "ui_component": "apps\\admin\\src\\routes\\admin.reviews.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.salons.$salonId.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/salons/$salonId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.salons.$salonId.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.salons.$salonId.stats.graphs",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/salons/$salonId/stats/graphs",
+      "ui_component": "apps\\admin\\src\\routes\\admin.salons.$salonId.stats.graphs.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.salons.$salonId.stats.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/salons/$salonId/stats",
+      "ui_component": "apps\\admin\\src\\routes\\admin.salons.$salonId.stats.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.salons.$salonId.stats",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/salons/$salonId/stats",
+      "ui_component": "apps\\admin\\src\\routes\\admin.salons.$salonId.stats.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.salons.$salonId.team",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/salons/$salonId/team",
+      "ui_component": "apps\\admin\\src\\routes\\admin.salons.$salonId.team.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.salons.$salonId",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/salons/$salonId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.salons.$salonId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.salons",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/salons",
+      "ui_component": "apps\\admin\\src\\routes\\admin.salons.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.services.analytics",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/services/analytics",
+      "ui_component": "apps\\admin\\src\\routes\\admin.services.analytics.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.services",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/services",
+      "ui_component": "apps\\admin\\src\\routes\\admin.services.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.agents",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics/agents",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.agents.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.barbers",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics/barbers",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.barbers.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.bookings",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics/bookings",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.bookings.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.customer-invites",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics/customer-invites",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.customer-invites.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.live",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics/live",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.live.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.referral-tryon",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics/referral-tryon",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.referral-tryon.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.revenue",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics/revenue",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.revenue.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.salons",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics/salons",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.salons.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.subscriptions",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics/subscriptions",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.subscriptions.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.users",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics/users",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.users.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.visitors",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics/visitors",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.visitors.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.statistics.wallet",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/statistics/wallet",
+      "ui_component": "apps\\admin\\src\\routes\\admin.statistics.wallet.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.subscriptions.$subId",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/subscriptions/$subId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.subscriptions.$subId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.subscriptions",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/subscriptions",
+      "ui_component": "apps\\admin\\src\\routes\\admin.subscriptions.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.support.$ticketId",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/support/$ticketId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.support.$ticketId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.support",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/support",
+      "ui_component": "apps\\admin\\src\\routes\\admin.support.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin",
+      "ui_component": "apps\\admin\\src\\routes\\admin.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.users.$userId",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/users/$userId",
+      "ui_component": "apps\\admin\\src\\routes\\admin.users.$userId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.users.signups",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/users/signups",
+      "ui_component": "apps\\admin\\src\\routes\\admin.users.signups.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "admin.users",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/admin/users",
+      "ui_component": "apps\\admin\\src\\routes\\admin.users.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "auth",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/auth",
+      "ui_component": "apps\\admin\\src\\routes\\auth.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "index",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/index",
+      "ui_component": "apps\\admin\\src\\routes\\index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "__root",
+      "purpose": "See route module",
+      "roles": [
+        "admin"
+      ],
+      "route": "/admin/root",
+      "ui_component": "apps\\admin\\src\\routes\\__root.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "agent.aylanma",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/agent/aylanma",
+      "ui_component": "apps\\barber\\src\\routes\\agent.aylanma.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "agent.index",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/agent",
+      "ui_component": "apps\\barber\\src\\routes\\agent.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "agent.invite",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/agent/invite",
+      "ui_component": "apps\\barber\\src\\routes\\agent.invite.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "agent.login",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/agent/login",
+      "ui_component": "apps\\barber\\src\\routes\\agent.login.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "agent.payout",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/agent/payout",
+      "ui_component": "apps\\barber\\src\\routes\\agent.payout.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "agent.salons",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/agent/salons",
+      "ui_component": "apps\\barber\\src\\routes\\agent.salons.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "agent",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/agent",
+      "ui_component": "apps\\barber\\src\\routes\\agent.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "auth",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/auth",
+      "ui_component": "apps\\barber\\src\\routes\\auth.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.activation",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/activation",
+      "ui_component": "apps\\barber\\src\\routes\\barber.activation.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.amenities",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/amenities",
+      "ui_component": "apps\\barber\\src\\routes\\barber.amenities.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.bookings.$bookingId.check-in",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/bookings/$bookingId/check-in",
+      "ui_component": "apps\\barber\\src\\routes\\barber.bookings.$bookingId.check-in.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.bookings.$bookingId.index",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/bookings/$bookingId",
+      "ui_component": "apps\\barber\\src\\routes\\barber.bookings.$bookingId.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.bookings.$bookingId.session",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/bookings/$bookingId/session",
+      "ui_component": "apps\\barber\\src\\routes\\barber.bookings.$bookingId.session.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.bookings.$bookingId",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/bookings/$bookingId",
+      "ui_component": "apps\\barber\\src\\routes\\barber.bookings.$bookingId.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.bookings",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/bookings",
+      "ui_component": "apps\\barber\\src\\routes\\barber.bookings.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.calendar",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/calendar",
+      "ui_component": "apps\\barber\\src\\routes\\barber.calendar.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.chat",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/chat",
+      "ui_component": "apps\\barber\\src\\routes\\barber.chat.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.clients",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/clients",
+      "ui_component": "apps\\barber\\src\\routes\\barber.clients.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.earnings",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/earnings",
+      "ui_component": "apps\\barber\\src\\routes\\barber.earnings.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.expenses",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/expenses",
+      "ui_component": "apps\\barber\\src\\routes\\barber.expenses.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.goals",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/goals",
+      "ui_component": "apps\\barber\\src\\routes\\barber.goals.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.help",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/help",
+      "ui_component": "apps\\barber\\src\\routes\\barber.help.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.index",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber",
+      "ui_component": "apps\\barber\\src\\routes\\barber.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.inventory",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/inventory",
+      "ui_component": "apps\\barber\\src\\routes\\barber.inventory.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.invites",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/invites",
+      "ui_component": "apps\\barber\\src\\routes\\barber.invites.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.marketing",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/marketing",
+      "ui_component": "apps\\barber\\src\\routes\\barber.marketing.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.notifications",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/notifications",
+      "ui_component": "apps\\barber\\src\\routes\\barber.notifications.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.portfolio",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/portfolio",
+      "ui_component": "apps\\barber\\src\\routes\\barber.portfolio.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.profile",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/profile",
+      "ui_component": "apps\\barber\\src\\routes\\barber.profile.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.qr-pay",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/qr-pay",
+      "ui_component": "apps\\barber\\src\\routes\\barber.qr-pay.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.reviews",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/reviews",
+      "ui_component": "apps\\barber\\src\\routes\\barber.reviews.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.salon-view.edit",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/salon-view/edit",
+      "ui_component": "apps\\barber\\src\\routes\\barber.salon-view.edit.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.salon-view.gallery",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/salon-view/gallery",
+      "ui_component": "apps\\barber\\src\\routes\\barber.salon-view.gallery.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.salon-view.index",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/salon-view",
+      "ui_component": "apps\\barber\\src\\routes\\barber.salon-view.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.salon-view.members",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/salon-view/members",
+      "ui_component": "apps\\barber\\src\\routes\\barber.salon-view.members.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.salon-view.reviews",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/salon-view/reviews",
+      "ui_component": "apps\\barber\\src\\routes\\barber.salon-view.reviews.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.salon-view.team",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/salon-view/team",
+      "ui_component": "apps\\barber\\src\\routes\\barber.salon-view.team.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.schedule",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/schedule",
+      "ui_component": "apps\\barber\\src\\routes\\barber.schedule.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.services",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/services",
+      "ui_component": "apps\\barber\\src\\routes\\barber.services.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.settings",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/settings",
+      "ui_component": "apps\\barber\\src\\routes\\barber.settings.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.stats.graphs",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/stats/graphs",
+      "ui_component": "apps\\barber\\src\\routes\\barber.stats.graphs.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.stats.index",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/stats",
+      "ui_component": "apps\\barber\\src\\routes\\barber.stats.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.stats",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/stats",
+      "ui_component": "apps\\barber\\src\\routes\\barber.stats.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.subscription",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/subscription",
+      "ui_component": "apps\\barber\\src\\routes\\barber.subscription.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber",
+      "ui_component": "apps\\barber\\src\\routes\\barber.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "barber.withdrawals",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/barber/withdrawals",
+      "ui_component": "apps\\barber\\src\\routes\\barber.withdrawals.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "check-email",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/check-email",
+      "ui_component": "apps\\barber\\src\\routes\\check-email.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "independent.setup",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/independent/setup",
+      "ui_component": "apps\\barber\\src\\routes\\independent.setup.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "index",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/index",
+      "ui_component": "apps\\barber\\src\\routes\\index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "mybarber.setup",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/mybarber/setup",
+      "ui_component": "apps\\barber\\src\\routes\\mybarber.setup.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "salon.create",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/salon/create",
+      "ui_component": "apps\\barber\\src\\routes\\salon.create.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "salon.join.index",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/salon/join",
+      "ui_component": "apps\\barber\\src\\routes\\salon.join.index.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "salon.join.setup",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/salon/join/setup",
+      "ui_component": "apps\\barber\\src\\routes\\salon.join.setup.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "salon.join",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/salon/join",
+      "ui_component": "apps\\barber\\src\\routes\\salon.join.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "verify-email",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/verify-email",
+      "ui_component": "apps\\barber\\src\\routes\\verify-email.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "welcome",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/welcome",
+      "ui_component": "apps\\barber\\src\\routes\\welcome.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "__root",
+      "purpose": "See route module",
+      "roles": [
+        "barber"
+      ],
+      "route": "/barber/root",
+      "ui_component": "apps\\barber\\src\\routes\\__root.tsx",
+      "guide_coverage": "seeded_or_pending",
+      "production_status": "implemented"
+    },
+    {
+      "user_facing_name": "Product guide API",
+      "purpose": "Interactive onboarding and help",
+      "roles": [
+        "user",
+        "admin"
+      ],
+      "route": "/api/v1/product-guides/",
+      "ui_component": "backend/product_guides",
+      "backend_endpoint": "/api/v1/product-guides/",
+      "guide_coverage": "user.welcome.onboarding + route guides",
+      "production_status": "implemented"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { fetchAdminContentSlugLocales } from "@/lib/admin-api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchAdminContentSlugLocales, postAdminContentAiJob } from "@/lib/admin-api";
+import { toast } from "sonner";
 import { CardSkeleton } from "@/components/admin/Skeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/admin/content/translations/$slug")({
 
 function ContentTranslationStudioPage() {
   const { slug } = Route.useParams();
+  const qc = useQueryClient();
   const locales = useQuery({
     queryKey: ["admin", "content", "translation", slug],
     queryFn: () => fetchAdminContentSlugLocales(slug),
@@ -39,11 +41,18 @@ function ContentTranslationStudioPage() {
             <h2 className="mt-3 font-heading text-lg font-semibold">{row.title}</h2>
             <p className="mt-2 line-clamp-4 text-sm text-muted-foreground">{row.excerpt}</p>
             <p className="mt-2 text-xs text-muted-foreground">Meta: {row.meta_description}</p>
-            <Button asChild size="sm" className="mt-4 w-full" variant="secondary">
-              <Link to="/admin/content/articles/$articleId" params={{ articleId: row.id }}>
-                Tahrirlash
-              </Link>
-            </Button>
+            <motion className="mt-4 flex flex-col gap-2">
+              <Button asChild size="sm" className="w-full" variant="secondary">
+                <Link to="/admin/content/articles/$articleId" params={{ articleId: row.id }}>
+                  Tahrirlash
+                </Link>
+              </Button>
+              <TranslateAiButton
+                articleId={row.id}
+                targetLocale={row.locale}
+                onDone={() => void qc.invalidateQueries({ queryKey: ["admin", "content", "translation", slug] })}
+              />
+            </motion>
           </article>
         ))}
       </div>

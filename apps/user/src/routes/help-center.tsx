@@ -24,6 +24,8 @@ function HelpCenterPage() {
     <div className="min-h-screen bg-background pb-24">
       <PageHeader
         title={t("guides.helpCenterTitle", { defaultValue: "Yordam markazi" })}
+        showBack
+        sticky
         backFallback="/"
       />
       <HelpCenter

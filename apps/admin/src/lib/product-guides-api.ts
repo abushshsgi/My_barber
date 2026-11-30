@@ -1,4 +1,4 @@
-import { apiJson } from "@/lib/admin-api";
+import { apiJson } from "@/lib/api";
 
 export async function fetchProductGuidesHelp() {
   return apiJson<{
@@ -20,5 +20,5 @@ export type SeoAnalyticsOverview = {
 };
 
 export async function fetchSeoAnalyticsOverview(): Promise<SeoAnalyticsOverview> {
-  return apiJson("/api/v1/admin/content/analytics/overview/");
+  return apiJson<SeoAnalyticsOverview>("/api/v1/admin/content/analytics/overview/");
 }

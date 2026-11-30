@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { fetchProductGuidesAdminList } from "@/lib/product-guides-api";
-import { PageTitle } from "@/components/admin/PageTitle";
 
 export const Route = createFileRoute("/admin/academy/guides")({
   component: AdminGuideManagementPage,
@@ -18,7 +17,10 @@ function AdminGuideManagementPage() {
 
   return (
     <div className="space-y-4 p-6">
-      <PageTitle title="Guide boshqaruvi" subtitle="Nashr va statistika" />
+      <header>
+        <h1 className="text-2xl font-bold">Guide boshqaruvi</h1>
+        <p className="text-sm text-muted-foreground">Nashr va statistika</p>
+      </header>
       <div className="overflow-x-auto rounded-xl border">
         <table className="min-w-full text-sm">
           <thead>

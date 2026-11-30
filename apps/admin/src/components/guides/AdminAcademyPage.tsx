@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { fetchProductGuidesHelp } from "@/lib/product-guides-api";
-import { PageTitle } from "@/components/admin/PageTitle";
 
 export function AdminAcademyPage() {
   const [guides, setGuides] = useState<Array<{ stable_id: string; title: string; description: string }>>([]);
@@ -16,7 +15,10 @@ export function AdminAcademyPage() {
 
   return (
     <div className="space-y-6 p-6">
-      <PageTitle title="Admin Academy" subtitle="Rolga mos interaktiv qo'llanmalar" />
+      <header>
+        <h1 className="text-2xl font-bold">Admin Academy</h1>
+        <p className="text-sm text-muted-foreground">Rolga mos interaktiv qo&apos;llanmalar</p>
+      </header>
       <ul className="grid gap-3 md:grid-cols-2">
         {guides.map((g) => (
           <li key={g.stable_id} className="rounded-xl border border-border bg-card p-4">

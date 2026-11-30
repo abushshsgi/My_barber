@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { EmptyState } from "@/components/admin/EmptyState";
-import { PageTitle } from "@/components/admin/PageTitle";
 import { fetchSeoAnalyticsOverview, type SeoAnalyticsOverview } from "@/lib/product-guides-api";
 
 export const Route = createFileRoute("/admin/content/seo-analytics")({
@@ -36,7 +35,10 @@ function ContentSeoAnalyticsPage() {
 
   return (
     <div className="space-y-6 p-6">
-      <PageTitle title="SEO analitika" subtitle="GSC va GA4 — haqiqiy ulanish holati" />
+      <header>
+        <h1 className="text-2xl font-bold">SEO analitika</h1>
+        <p className="text-sm text-muted-foreground">GSC va GA4 — haqiqiy ulanish holati</p>
+      </header>
       <motionGrid gsc={gsc} ga4={ga4} gscRows={data.gsc_recent.length} ga4Rows={data.ga4_recent.length} />
     </div>
   );

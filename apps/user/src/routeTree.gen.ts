@@ -25,6 +25,7 @@ import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as ForSalonsRouteImport } from './routes/for-salons'
 import { Route as GiftcardRouteImport } from './routes/giftcard'
 import { Route as GuidesRouteImport } from './routes/guides'
+import { Route as HelpCenterRouteImport } from './routes/help-center'
 import { Route as LoyaltyRouteImport } from './routes/loyalty'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as NotificationsRouteImport } from './routes/notifications'
@@ -189,6 +190,11 @@ const GiftcardRoute = GiftcardRouteImport.update({
 const GuidesRoute = GuidesRouteImport.update({
   id: '/guides',
   path: '/guides',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpCenterRoute = HelpCenterRouteImport.update({
+  id: '/help-center',
+  path: '/help-center',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoyaltyRoute = LoyaltyRouteImport.update({
@@ -642,6 +648,7 @@ export interface FileRoutesByFullPath {
   '/for-salons': typeof ForSalonsRoute
   '/giftcard': typeof GiftcardRoute
   '/guides': typeof GuidesRoute
+  '/help-center': typeof HelpCenterRoute
   '/loyalty': typeof LoyaltyRoute
   '/map': typeof MapRoute
   '/notifications': typeof NotificationsRoute
@@ -745,6 +752,7 @@ export interface FileRoutesByTo {
   '/for-salons': typeof ForSalonsRoute
   '/giftcard': typeof GiftcardRoute
   '/guides': typeof GuidesRoute
+  '/help-center': typeof HelpCenterRoute
   '/loyalty': typeof LoyaltyRoute
   '/map': typeof MapRoute
   '/notifications': typeof NotificationsRoute
@@ -848,6 +856,7 @@ export interface FileRoutesById {
   '/for-salons': typeof ForSalonsRoute
   '/giftcard': typeof GiftcardRoute
   '/guides': typeof GuidesRoute
+  '/help-center': typeof HelpCenterRoute
   '/loyalty': typeof LoyaltyRoute
   '/map': typeof MapRoute
   '/notifications': typeof NotificationsRoute
@@ -953,6 +962,7 @@ export interface FileRouteTypes {
     | '/for-salons'
     | '/giftcard'
     | '/guides'
+    | '/help-center'
     | '/loyalty'
     | '/map'
     | '/notifications'
@@ -1056,6 +1066,7 @@ export interface FileRouteTypes {
     | '/for-salons'
     | '/giftcard'
     | '/guides'
+    | '/help-center'
     | '/loyalty'
     | '/map'
     | '/notifications'
@@ -1158,6 +1169,7 @@ export interface FileRouteTypes {
     | '/for-salons'
     | '/giftcard'
     | '/guides'
+    | '/help-center'
     | '/loyalty'
     | '/map'
     | '/notifications'
@@ -1262,6 +1274,7 @@ export interface RootRouteChildren {
   ForSalonsRoute: typeof ForSalonsRoute
   GiftcardRoute: typeof GiftcardRoute
   GuidesRoute: typeof GuidesRoute
+  HelpCenterRoute: typeof HelpCenterRoute
   LoyaltyRoute: typeof LoyaltyRoute
   MapRoute: typeof MapRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -1454,6 +1467,13 @@ declare module '@tanstack/react-router' {
       path: '/guides'
       fullPath: '/guides'
       preLoaderRoute: typeof GuidesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help-center': {
+      id: '/help-center'
+      path: '/help-center'
+      fullPath: '/help-center'
+      preLoaderRoute: typeof HelpCenterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/loyalty': {
@@ -2131,6 +2151,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForSalonsRoute: ForSalonsRoute,
   GiftcardRoute: GiftcardRoute,
   GuidesRoute: GuidesRoute,
+  HelpCenterRoute: HelpCenterRoute,
   LoyaltyRoute: LoyaltyRoute,
   MapRoute: MapRoute,
   NotificationsRoute: NotificationsRoute,

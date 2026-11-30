@@ -6,6 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+import requests
 from django.conf import settings
 from django.utils import timezone
 
@@ -45,7 +46,8 @@ def integration_snapshot() -> dict[str, Any]:
         defaults={
             "is_connected": gsc_connected,
             "property_identifier": gsc_property,
-            "last_sync_status": "disconnected" if not gsc_connected else "",
+            "last_sync_status": "disconnected" if not gsc_connected else "idle",
+            "last_sync_error": "" if gsc_connected else "missing_credentials",
         },
     )
     SeoAnalyticsConnection.objects.update_or_create(
@@ -53,7 +55,8 @@ def integration_snapshot() -> dict[str, Any]:
         defaults={
             "is_connected": ga4_connected,
             "property_identifier": ga4_property,
-            "last_sync_status": "disconnected" if not ga4_connected else "",
+            "last_sync_status": "disconnected" if not ga4_connected else "idle",
+            "last_sync_error": "" if ga4_connected else "missing_credentials",
         },
     )
     return {
@@ -72,36 +75,110 @@ def integration_snapshot() -> dict[str, Any]:
 
 def sync_search_console(*, start: date | None = None, end: date | None = None) -> dict[str, Any]:
     snap = integration_snapshot()
+    conn = SeoAnalyticsConnection.objects.get(provider=SeoAnalyticsConnection.Provider.GSC)
     if snap["gsc"]["state"] != "connected":
+        conn.last_sync_status = "disconnected"
+        conn.last_sync_error = "missing_credentials"
+        conn.save(update_fields=["last_sync_status", "last_sync_error", "updated_at"])
         return {"synced": False, "reason": "disconnected"}
-    # Credentials present — sync via Search Console API would run here.
-    # Until live HTTP client is configured in production, persist zero-row day markers only.
+
     end = end or date.today() - timedelta(days=1)
     start = start or end - timedelta(days=6)
-    SeoSearchConsoleDailyMetric.objects.filter(metric_date__range=(start, end)).delete()
-    conn = SeoAnalyticsConnection.objects.get(provider=SeoAnalyticsConnection.Provider.GSC)
-    conn.last_sync_at = timezone.now()
-    conn.last_sync_status = "pending_api"
-    conn.last_sync_error = "API client installed; owner credentials required for live pulls."
-    conn.is_connected = True
-    conn.save()
-    return {"synced": True, "rows": 0, "start": start.isoformat(), "end": end.isoformat(), "mode": "credentials_ok"}
+    created = 0
+    try:
+        from content_seo.services.google_api_client import gsc_search_analytics
+
+        rows = gsc_search_analytics(
+            site_url=snap["gsc"]["property"],
+            start_date=start.isoformat(),
+            end_date=end.isoformat(),
+            dimensions=["date", "query", "page"],
+        )
+        SeoSearchConsoleDailyMetric.objects.filter(metric_date__range=(start, end)).delete()
+        for row in rows:
+            keys = row.get("keys") or ["", "", ""]
+            day_raw, query, page = (keys + ["", "", ""])[:3]
+            try:
+                metric_date = date.fromisoformat(str(day_raw)[:10])
+            except ValueError:
+                continue
+            SeoSearchConsoleDailyMetric.objects.create(
+                metric_date=metric_date,
+                query=str(query)[:512],
+                page_path=str(page)[:512],
+                clicks=int(row.get("clicks") or 0),
+                impressions=int(row.get("impressions") or 0),
+                ctr=Decimal(str(row.get("ctr") or 0)),
+                position=Decimal(str(row.get("position") or 0)),
+            )
+            created += 1
+        conn.last_sync_at = timezone.now()
+        conn.last_sync_status = "ok"
+        conn.last_sync_error = ""
+        conn.save()
+        return {"synced": True, "rows": created, "start": start.isoformat(), "end": end.isoformat()}
+    except (requests.RequestException, RuntimeError, ValueError) as exc:
+        conn.last_sync_at = timezone.now()
+        conn.last_sync_status = "error"
+        conn.last_sync_error = str(exc)[:500]
+        conn.save()
+        logger = __import__("logging").getLogger(__name__)
+        logger.warning("GSC sync failed: %s", exc)
+        return {"synced": False, "reason": "api_error", "detail": str(exc)[:200]}
 
 
 def sync_ga4(*, start: date | None = None, end: date | None = None) -> dict[str, Any]:
     snap = integration_snapshot()
+    conn = SeoAnalyticsConnection.objects.get(provider=SeoAnalyticsConnection.Provider.GA4)
     if snap["ga4"]["state"] != "connected":
+        conn.last_sync_status = "disconnected"
+        conn.last_sync_error = "missing_credentials"
+        conn.save(update_fields=["last_sync_status", "last_sync_error", "updated_at"])
         return {"synced": False, "reason": "disconnected"}
+
     end = end or date.today() - timedelta(days=1)
     start = start or end - timedelta(days=6)
-    SeoGa4DailyMetric.objects.filter(metric_date__range=(start, end)).delete()
-    conn = SeoAnalyticsConnection.objects.get(provider=SeoAnalyticsConnection.Provider.GA4)
-    conn.last_sync_at = timezone.now()
-    conn.last_sync_status = "pending_api"
-    conn.last_sync_error = "API client installed; owner credentials required for live pulls."
-    conn.is_connected = True
-    conn.save()
-    return {"synced": True, "rows": 0, "start": start.isoformat(), "end": end.isoformat(), "mode": "credentials_ok"}
+    created = 0
+    try:
+        from content_seo.services.google_api_client import ga4_run_report
+
+        rows = ga4_run_report(
+            property_id=snap["ga4"]["property"],
+            start_date=start.isoformat(),
+            end_date=end.isoformat(),
+            dimensions=["date", "pagePath"],
+            metrics=["sessions", "activeUsers", "engagedSessions", "conversions"],
+        )
+        SeoGa4DailyMetric.objects.filter(metric_date__range=(start, end)).delete()
+        for row in rows:
+            day_raw = row.get("date") or ""
+            try:
+                metric_date = date.fromisoformat(str(day_raw)[:10])
+            except ValueError:
+                continue
+            SeoGa4DailyMetric.objects.create(
+                metric_date=metric_date,
+                page_path=str(row.get("pagePath") or "")[:512],
+                event_name="",
+                sessions=int(row.get("sessions") or 0),
+                active_users=int(row.get("activeUsers") or 0),
+                engaged_sessions=int(row.get("engagedSessions") or 0),
+                conversions=int(row.get("conversions") or 0),
+            )
+            created += 1
+        conn.last_sync_at = timezone.now()
+        conn.last_sync_status = "ok"
+        conn.last_sync_error = ""
+        conn.save()
+        return {"synced": True, "rows": created, "start": start.isoformat(), "end": end.isoformat()}
+    except (requests.RequestException, RuntimeError, ValueError) as exc:
+        conn.last_sync_at = timezone.now()
+        conn.last_sync_status = "error"
+        conn.last_sync_error = str(exc)[:500]
+        conn.save()
+        logger = __import__("logging").getLogger(__name__)
+        logger.warning("GA4 sync failed: %s", exc)
+        return {"synced": False, "reason": "api_error", "detail": str(exc)[:200]}
 
 
 def analytics_overview() -> dict[str, Any]:
@@ -109,16 +186,24 @@ def analytics_overview() -> dict[str, Any]:
     recent_gsc = list(
         SeoSearchConsoleDailyMetric.objects.filter()
         .order_by("-metric_date")
-        .values("metric_date", "clicks", "impressions", "ctr", "position")[:30]
+        .values("metric_date", "query", "page_path", "clicks", "impressions", "ctr", "position")[:50]
     )
     recent_ga4 = list(
         SeoGa4DailyMetric.objects.filter().order_by("-metric_date").values(
-            "metric_date", "sessions", "active_users", "conversions", "event_name"
-        )[:30]
+            "metric_date",
+            "page_path",
+            "sessions",
+            "active_users",
+            "conversions",
+        )[:50]
     )
+    conn_gsc = SeoAnalyticsConnection.objects.filter(provider=SeoAnalyticsConnection.Provider.GSC).first()
+    conn_ga4 = SeoAnalyticsConnection.objects.filter(provider=SeoAnalyticsConnection.Provider.GA4).first()
     return {
         "connections": snap,
         "gsc_metrics": recent_gsc,
         "ga4_metrics": recent_ga4,
+        "gsc_last_sync": conn_gsc.last_sync_at.isoformat() if conn_gsc and conn_gsc.last_sync_at else None,
+        "ga4_last_sync": conn_ga4.last_sync_at.isoformat() if conn_ga4 and conn_ga4.last_sync_at else None,
         "last_updated": timezone.now().isoformat(),
     }

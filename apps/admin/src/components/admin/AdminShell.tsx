@@ -51,6 +51,8 @@ import {
   Languages,
   Calendar,
   LineChart,
+  BookOpen,
+  ListOrdered,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MysaloonLogo } from "@/components/brand/MysaloonLogo";
@@ -193,6 +195,8 @@ const SECTIONS: Section[] = [
       { to: "/admin/content/calendar", label: "Kalendar", icon: Calendar },
       { to: "/admin/content/translations", label: "Tarjimalar", icon: Languages },
       { to: "/admin/content/seo-analytics", label: "SEO analitika", icon: LineChart },
+      { to: "/admin/academy", label: "Admin Academy", icon: BookOpen },
+      { to: "/admin/academy/guides", label: "Guide boshqaruvi", icon: ListOrdered },
     ],
   },
   {

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAcademyRouteImport } from './routes/admin.academy'
 import { Route as AdminAdminsRouteImport } from './routes/admin.admins'
 import { Route as AdminAgentsRouteImport } from './routes/admin.agents'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
@@ -39,6 +40,7 @@ import { Route as AdminStatisticsRouteImport } from './routes/admin.statistics'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscriptions'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminAcademyGuidesRouteImport } from './routes/admin.academy.guides'
 import { Route as AdminAgentsIndexRouteImport } from './routes/admin.agents.index'
 import { Route as AdminAgentsAgentIdRouteImport } from './routes/admin.agents.$agentId'
 import { Route as AdminAgentsAylanmaRouteImport } from './routes/admin.agents.aylanma'
@@ -158,6 +160,11 @@ const AuthRoute = AuthRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAcademyRoute = AdminAcademyRouteImport.update({
+  id: '/academy',
+  path: '/academy',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAdminsRoute = AdminAdminsRouteImport.update({
@@ -289,6 +296,11 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
   getParentRoute: () => AdminRoute,
+} as any)
+const AdminAcademyGuidesRoute = AdminAcademyGuidesRouteImport.update({
+  id: '/guides',
+  path: '/guides',
+  getParentRoute: () => AdminAcademyRoute,
 } as any)
 const AdminAgentsIndexRoute = AdminAgentsIndexRouteImport.update({
   id: '/',
@@ -823,6 +835,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/admin/academy': typeof AdminAcademyRouteWithChildren
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/agents': typeof AdminAgentsRouteWithChildren
   '/admin/analytics': typeof AdminAnalyticsRouteWithChildren
@@ -850,6 +863,7 @@ export interface FileRoutesByFullPath {
   '/admin/support': typeof AdminSupportRouteWithChildren
   '/admin/users': typeof AdminUsersRouteWithChildren
   '/admin/': typeof AdminIndexRoute
+  '/admin/academy/guides': typeof AdminAcademyGuidesRoute
   '/admin/agents/$agentId': typeof AdminAgentsAgentIdRoute
   '/admin/agents/aylanma': typeof AdminAgentsAylanmaRoute
   '/admin/agents/payouts': typeof AdminAgentsPayoutsRoute
@@ -954,6 +968,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/admin/academy': typeof AdminAcademyRouteWithChildren
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/barbers': typeof AdminBarbersRouteWithChildren
@@ -971,6 +986,7 @@ export interface FileRoutesByTo {
   '/admin/support': typeof AdminSupportRouteWithChildren
   '/admin/users': typeof AdminUsersRouteWithChildren
   '/admin': typeof AdminIndexRoute
+  '/admin/academy/guides': typeof AdminAcademyGuidesRoute
   '/admin/agents/$agentId': typeof AdminAgentsAgentIdRoute
   '/admin/agents/aylanma': typeof AdminAgentsAylanmaRoute
   '/admin/agents/payouts': typeof AdminAgentsPayoutsRoute
@@ -1071,6 +1087,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/admin/academy': typeof AdminAcademyRouteWithChildren
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/agents': typeof AdminAgentsRouteWithChildren
   '/admin/analytics': typeof AdminAnalyticsRouteWithChildren
@@ -1098,6 +1115,7 @@ export interface FileRoutesById {
   '/admin/support': typeof AdminSupportRouteWithChildren
   '/admin/users': typeof AdminUsersRouteWithChildren
   '/admin/': typeof AdminIndexRoute
+  '/admin/academy/guides': typeof AdminAcademyGuidesRoute
   '/admin/agents/$agentId': typeof AdminAgentsAgentIdRoute
   '/admin/agents/aylanma': typeof AdminAgentsAylanmaRoute
   '/admin/agents/payouts': typeof AdminAgentsPayoutsRoute
@@ -1205,6 +1223,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/admin/academy'
     | '/admin/admins'
     | '/admin/agents'
     | '/admin/analytics'
@@ -1232,6 +1251,7 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin/'
+    | '/admin/academy/guides'
     | '/admin/agents/$agentId'
     | '/admin/agents/aylanma'
     | '/admin/agents/payouts'
@@ -1336,6 +1356,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/admin/academy'
     | '/admin/admins'
     | '/admin/audit'
     | '/admin/barbers'
@@ -1353,6 +1374,7 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin'
+    | '/admin/academy/guides'
     | '/admin/agents/$agentId'
     | '/admin/agents/aylanma'
     | '/admin/agents/payouts'
@@ -1452,6 +1474,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/admin/academy'
     | '/admin/admins'
     | '/admin/agents'
     | '/admin/analytics'
@@ -1479,6 +1502,7 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin/'
+    | '/admin/academy/guides'
     | '/admin/agents/$agentId'
     | '/admin/agents/aylanma'
     | '/admin/agents/payouts'
@@ -1615,6 +1639,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/academy': {
+      id: '/admin/academy'
+      path: '/academy'
+      fullPath: '/admin/academy'
+      preLoaderRoute: typeof AdminAcademyRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/admins': {
@@ -1798,6 +1829,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/users'
       preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/admin/academy/guides': {
+      id: '/admin/academy/guides'
+      path: '/guides'
+      fullPath: '/admin/academy/guides'
+      preLoaderRoute: typeof AdminAcademyGuidesRouteImport
+      parentRoute: typeof AdminAcademyRoute
     }
     '/admin/agents/': {
       id: '/admin/agents/'
@@ -2502,6 +2540,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminAcademyRouteChildren {
+  AdminAcademyGuidesRoute: typeof AdminAcademyGuidesRoute
+}
+
+const AdminAcademyRouteChildren: AdminAcademyRouteChildren = {
+  AdminAcademyGuidesRoute: AdminAcademyGuidesRoute,
+}
+
+const AdminAcademyRouteWithChildren = AdminAcademyRoute._addFileChildren(
+  AdminAcademyRouteChildren,
+)
+
 interface AdminAgentsRouteChildren {
   AdminAgentsAgentIdRoute: typeof AdminAgentsAgentIdRoute
   AdminAgentsAylanmaRoute: typeof AdminAgentsAylanmaRoute
@@ -2955,6 +3005,7 @@ const AdminUsersRouteWithChildren = AdminUsersRoute._addFileChildren(
 )
 
 interface AdminRouteChildren {
+  AdminAcademyRoute: typeof AdminAcademyRouteWithChildren
   AdminAdminsRoute: typeof AdminAdminsRoute
   AdminAgentsRoute: typeof AdminAgentsRouteWithChildren
   AdminAnalyticsRoute: typeof AdminAnalyticsRouteWithChildren
@@ -2985,6 +3036,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAcademyRoute: AdminAcademyRouteWithChildren,
   AdminAdminsRoute: AdminAdminsRoute,
   AdminAgentsRoute: AdminAgentsRouteWithChildren,
   AdminAnalyticsRoute: AdminAnalyticsRouteWithChildren,
