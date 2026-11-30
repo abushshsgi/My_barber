@@ -1,8 +1,9 @@
 # MySaloon — Multi-Agent Git & Release Coordination Report
 
-**Date:** 2026-11-29 (UTC+5)  
-**Pass:** Integration control + push audit + release dashboard  
-**Coordination branch:** `integration/multi-agent-release-dashboard` (this document)  
+**Date:** 2026-11-30 (UTC+5)  
+**Pass:** Master release orchestration (extends integration control 2026-11-29)  
+**Coordination branch:** `integration/multi-agent-release-dashboard`  
+**Master dashboard:** [`MYSALOON_MASTER_RELEASE_DASHBOARD.md`](MYSALOON_MASTER_RELEASE_DASHBOARD.md) — **authoritative for production SHAs, train status, CI matrix, agent ownership**  
 **Not performed:** `main` merge, production deploy, force-push, stash pop, reset of agent worktrees, push of local `fix/private-media-authorization` @ `c623ddfb`.
 
 ---
@@ -13,13 +14,14 @@
 
 | Surface | GitHub branch tip (SHA) | Subject (short) | **Recorded production SHA** | Production vs tip |
 | --- | --- | --- | --- | --- |
-| **User web (VPS Nitro)** | `main` → `9c241828` | content SEO final deployment docs | **`1a401c70`** (`/var/lib/mysaloon/deployed-sha`, audit 2026-11-28) | **Behind `main`** (3+ commits) |
-| **Django API (VPS)** | `main` → `9c241828` | same | **`f0573e39`** (service pull audit 2026-11-28) | **Behind `main`** unless manually redeployed |
-| **Private media RC** | `release/private-media-security-rc` → **`9f32f941`** | final release gate docs | **Not on VPS** (RC only) | Staging/owner gate only |
-| **Train B clean (user)** | **`integration/recovered-clean-ha-user-rc` → `62e71519`** | shared export (canonical) | — | Use for HA user merge gate |
-| **Train B dirty** | `feat/hair-advisor-user-mobile-integration` → `7b3d8f91` | same export tip, CS stack in history | — | **Do not merge** for user path |
-| **Train C clean (lifecycle)** | **`integration/recovered-clean-morf-lifecycle-rc` → `bc0e9b1d`** | lifecycle client report | — | Use for Morf merge gate |
-| **Train C extended (local WT)** | `integration/clean-morf-lifecycle-rc` → `7cb4bc21` | unified lifecycle UX | — | Client-only delta on clean; no `media_store` drift |
+| **User web (VPS Nitro)** | `main` → `9c241828` | content SEO final deployment docs | **`7c22e117`** (`deployed-sha` + git HEAD, VPS 2026-11-30) | Behind `main`; matches owner-reported FE |
+| **Django API (VPS)** | `main` → `9c241828` | same | **`3caad448`** (VPS 2026-11-30) | **Split-brain** vs user FE — matches owner-reported BE |
+| **Private media RC** | `release/private-media-security-rc` → **`0b533658`** | staging acceptance + smoke tests | **Not on VPS** | Staging passed per RC report; prod unsigned |
+| **Train B recovered** | `integration/recovered-clean-ha-user-rc` → **`62e71519`** | minimal user integration | — | Minimal merge candidate |
+| **Train B extended** | `integration/clean-hair-advisor-user-rc` → **`fffb84f1`** | unified HA report pinned | — | **QA IN PROGRESS** — not auto-approved |
+| **Train B dirty** | `feat/hair-advisor-user-mobile-integration` → `7b3d8f91` | CS ancestry in history | — | **Do not merge** |
+| **Train C recovered** | `integration/recovered-clean-morf-lifecycle-rc` → **`bc0e9b1d`** | lifecycle backend+client base | — | Morf merge baseline |
+| **Train C extended** | `integration/clean-morf-lifecycle-rc` → **`7cb4bc21`** | unified UX | — | Client delta; `media_store` = RC |
 | **Train D** | `feat/admin-content-studio-p0` → `57d453ae` | article editor routes | Partial SEO on `main` | **Independent gate** |
 | **Train E** | `feat/production-infrastructure-hardening` → `67798b8d` | ops docs | — | Parallel |
 | **Security fix (remote)** | `origin/fix/private-media-authorization` → `d7aa3c27` | 1 commit | — | **Canonical remote fix** |
@@ -33,8 +35,8 @@
 | `integration/cab07e85-preserved` | `cab07e85` | Pushed | Orphan 1-file export preserved |
 | `integration/recovered-clean-ha-user-rc` | `62e71519` | Pushed | **Canonical Train B user integration** (no CS `0006+`) |
 | `integration/recovered-clean-morf-lifecycle-rc` | `bc0e9b1d` | Pushed | **Canonical Train C** (`media_store` = RC) |
-| `integration/clean-hair-advisor-user-rc` | `b40b59b3` | On origin | **Superset:** `62e71519` + admin studio; prefer recovered ref for user-only gate |
-| `integration/clean-morf-lifecycle-rc` | `7cb4bc21` | On origin | **Superset:** `bc0e9b1d` + unified UX; `media_store` still RC-clean |
+| `integration/clean-hair-advisor-user-rc` | `fffb84f1` | On origin | Extended fullstack — review `MYSALOON_HAIR_ADVISOR_UNIFIED_RELEASE_REPORT.md` |
+| `integration/clean-morf-lifecycle-rc` | `7cb4bc21` | On origin | Extended UX atop `bc0e9b1d` |
 
 **Critical:** Do **not** force-push `integration/clean-*` to rewind origin. Treat **`integration/recovered-clean-*`** as audited merge sources until owner retags.
 
@@ -206,4 +208,16 @@ Conflict hotspots, migration numbering, port policy, release gates, safety check
 | Private media RC | `docs/MYSALOON_PRIVATE_MEDIA_SECURITY_RELEASE_REPORT.md` @ `9f32f941` |
 | Production split-brain audit | `docs/MYSALOON_FULL_DEPLOYMENT_STATUS_REPORT.md` (2026-11-28 VPS SHAs) |
 
-**Report updated:** integration control pass, 2026-11-29. Canonical clean merges: **`integration/recovered-clean-*`**.
+## 12. Master orchestration (2026-11-30)
+
+| Item | Result |
+| --- | --- |
+| VPS production refresh | User/admin/barber **`7c22e117`**, API **`3caad448`**, Redis OK, backup **2026-11-30** |
+| Train A re-verify | `media_store.tests` **38/38** @ `0b533658` |
+| Main CI root cause | `accounts/tests` ImportError on `9c241828` (local repro) — **BLOCKED** |
+| Content Studio @ `57d453ae` | E2E [46280980362](https://github.com/abushshsgi/My_barber/actions/runs/46280980362) **failure** |
+| HA extended `fffb84f1` | **Not** silently approved — see master dashboard §7 |
+
+Full matrices, agent ownership, and owner checklist: **`docs/MYSALOON_MASTER_RELEASE_DASHBOARD.md`**.
+
+**Report updated:** master orchestration pass, 2026-11-30. Recovered baselines remain **`integration/recovered-clean-*`**; extended tips require explicit owner choice.
