@@ -75,7 +75,7 @@
 | --- | --- |
 | `npm ci` (root) | **OK** |
 | `npm run test -w user-web` | **FAILED** — 8 failed / 95 passed (see §5) |
-| `npm run lint -w user-web` | Not re-run this pass (after vitest stop) |
+| `npm run lint -w user-web` | **FAILED** (exit 1 — eslint `src e2e`) |
 | `npm run build -w user-web` | **OK** (Nitro build + `buildId=9c24182`) |
 | `npm run build -w admin-web` | **OK** |
 
@@ -119,16 +119,21 @@
 | Field | Value |
 | --- | --- |
 | Fix branch | `fix/main-ci-recovery` |
-| Commit SHA | *(fill after push — see branch tip)* |
-| Workflow | `CI` (`.github/workflows/ci.yml`) |
-| Run URL | *(fill from Actions tab for exact SHA)* |
-| **backend** | *pending* |
-| **frontend-user** | *pending* |
+| Fix commit | **`b77cc338`** — accounts discovery + `ci.yml` workspace/npm cache |
+| Report commit | **`f0198dfe`** — this document (branch tip) |
+| Baseline failure | [46249019380](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) @ `9c241828` |
+| Workflow | `CI` — triggers on **`main` push** and **`pull_request`** only |
+| PR to trigger CI | **Required** — branch push alone does not start `CI` ([open PR](https://github.com/abushshsgi/My_barber/pull/new/fix/main-ci-recovery)) |
+| **Run URL @ `f0198dfe`** | **Not available** — no authenticated PR creation from coordinator host (HTTP 401); owner must open PR and paste run ID here |
+| **backend** (expected) | Discovery **fixed**; functional failures **likely remain** (§5) |
+| **frontend-user** (expected) | `setup-node` **fixed**; `npm run test` **may fail** (8 vitest) |
 
-**Update this section** when run completes:
+After PR opens, record:
 
 ```text
-gh api repos/abushshsgi/My_barber/actions/runs?branch=fix/main-ci-recovery&per_page=3
+# Unauthenticated read (once run exists):
+curl -s -H "Accept: application/vnd.github+json" \
+  "https://api.github.com/repos/abushshsgi/My_barber/actions/runs?event=pull_request&per_page=5"
 ```
 
 ---
