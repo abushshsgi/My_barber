@@ -3,7 +3,8 @@
 **Date:** 2026-11-30  
 **Role:** Train C₁ (extended UX) — **C₀ baseline preserved**  
 **Feature baseline SHA:** [`7cb4bc21`](https://github.com/abushshsgi/My_barber/commit/7cb4bc216bc943bb9381602a4e14adc242f8e55e)  
-**Exact release SHA (acceptance + report):** [`358a8043`](https://github.com/abushshsgi/My_barber/commit/358a8043eb853814949b6c0ab0d243732ded5ae1)  
+**C₁ acceptance evidence (report + queue test fix):** [`358a8043`](https://github.com/abushshsgi/My_barber/commit/358a8043eb853814949b6c0ab0d243732ded5ae1)  
+**Branch tip (evaluation pin):** [`cdd98c84`](https://github.com/abushshsgi/My_barber/commit/cdd98c84) — `docs(morf-ai): record exact C1 release SHA`  
 **C₀ canonical SHA:** [`bc0e9b1d`](https://github.com/abushshsgi/My_barber/commit/bc0e9b1d) (`integration/recovered-clean-morf-lifecycle-rc`)  
 **Branch:** `integration/clean-morf-lifecycle-rc`  
 **Worktree:** `My_barber_integration_clean_morf_lifecycle`
@@ -166,7 +167,7 @@ pytest ai/test_generation_lifecycle.py ai/test_tryon_queue.py `
 
 | Suite | Result | Notes |
 | --- | --- | --- |
-| `subscriptions/tests.py` (full) | 64 pass, **4 fail** | Referral credit vs `morph_free_tryon_used` accounting — product billing, not queue lifecycle |
+| `subscriptions/tests.py` (full) | 64 pass, **4 fail** | Referral credit vs `morph_free_tryon_used` accounting — product billing, not queue lifecycle. Example: `test_one_referral_gives_one_generation_credit` — `record_morph_usage(tryon)` calls `_consume_free_tryon` before `_spend_referral_credit` when `morph_free_tryon_eligible=True` (repro on isolated `manage.py test`, not SQLite pollution). |
 | `salons/*` | Not executed this pass | No salon regressions investigated |
 
 C₁ acceptance treats **Morf queue + lifecycle + media** as primary; subscription failures are **release blockers for billing** but **not regressions introduced by `7cb4bc21`**.
@@ -203,4 +204,7 @@ C₁ acceptance treats **Morf queue + lifecycle + media** as primary; subscripti
 
 ## Git
 
-Pushed to `origin/integration/clean-morf-lifecycle-rc` @ **`358a8043`** (acceptance report, queue test fix, QA screenshots).
+Pushed to `origin/integration/clean-morf-lifecycle-rc`.
+
+Verify branch tip: `git rev-parse integration/clean-morf-lifecycle-rc` → `cdd98c84…`  
+Verify C₀ preserved: `git merge-base --is-ancestor bc0e9b1d integration/clean-morf-lifecycle-rc`
