@@ -37,8 +37,10 @@
 |-------|-----|-------|
 | **Acceptance base (continue-from)** | `fffb84f1` | Branch tip before B1 evidence refresh |
 | **B1 candidate (report + gates)** | `7ec51f4b` | `docs: B1 final acceptance gates and local QA evidence` |
+| **Branch tip (report pin)** | `575fd8f0` | `docs: pin B1 candidate SHA 7ec51f4b in unified report` |
 
-Verify: `git rev-parse integration/clean-hair-advisor-user-rc` → `7ec51f4b10ffc30a5a132d725471ed3dfa30d25b`
+Verify B1 gate commit: `git merge-base --is-ancestor 7ec51f4b integration/clean-hair-advisor-user-rc`  
+Verify branch tip: `git rev-parse integration/clean-hair-advisor-user-rc` → `575fd8f0214085d69d360d01cc0084e69dd33abf`
 
 ---
 
@@ -75,7 +77,7 @@ python manage.py test hair_advisor.tests.test_admin_studio_api hair_advisor.test
 | `gh run list --workflow=hair-advisor-postgres.yml` | **`gh` not installed** |
 | Origin MCP `checks_read` | **No Origin namespace** for this repo |
 
-**Gap:** No fresh Postgres 16 upgrade run from `0004` → `0005` with seeded production-like rows on this machine. CI evidence must be taken from **GitHub Actions** after push.
+**Gap:** No fresh Postgres 16 upgrade run from `0004` → `0005` with seeded production-like rows on this machine. CI evidence must be taken from **GitHub Actions** (workflow `hair-advisor-postgres.yml` on `integration/clean-hair-advisor-user-rc`; `gh` not installed on this host).
 
 ### Migration semantics (code review)
 
