@@ -9,7 +9,8 @@
 | Item | Value |
 | --- | --- |
 | Prior failing SHA | `57d453ae` — E2E [**46280980362**](https://github.com/abushshsgi/My_barber/actions/runs/46280980362) |
-| Recovery commit | *(pending push)* — save-state + publish dialog fixes |
+| **P0 recovery candidate** | **`93df8108`** — save-state + publish dialog + E2E scoping (`origin/feat/admin-content-studio-p0`) |
+| GitHub E2E on `93df8108` | **Pending** — watch `content-studio-e2e.yml` after push (no `gh` / token on owner Windows) |
 | PG CI (reference) | [**46276361426**](https://github.com/abushshsgi/My_barber/actions/runs/46276361426) @ `c5a35241` — **success** |
 | `gh` on owner Windows | **Unavailable** — job metadata via GitHub API; artifacts **403** without token |
 
@@ -88,7 +89,9 @@ Coverage: overview, list, API create, editor persistence + second browser contex
 | Backend persistence across contexts | **VERIFIED** (spec) |
 | Admin screenshots | **PENDING** GitHub artifact on green E2E |
 
-**Gate result:** **PENDING CI** — local lifecycle **PASS**; owner may confirm artifact `content-studio-playwright` after workflow on recovery commit.
+**Gate result:** **PENDING CI** — local lifecycle **PASS** on Node 22.23.5 @ `93df8108` (managed web stack). Owner-side runs with `PLAYWRIGHT_SKIP_WEB_SERVER=1` and no `:8001`/`:5174` are **invalid** (hang/timeout, not regressions).
+
+**Verify:** `git rev-parse feat/admin-content-studio-p0` → `93df8108df536174616e99606428c8378df42693`
 
 ## Restrictions observed
 
