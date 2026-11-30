@@ -21,7 +21,11 @@ except ImportError:
     pass
 
 # Isolated SQLite QA / Content Studio CI: never touch production Redis from backend/.env.
-if os.environ.get("MYSALOON_QA_ISOLATED") == "1" or os.environ.get(
+# Private-media Redis acceptance sets PRIVATE_MEDIA_REDIS_ACCEPTANCE_URL + REDIS_URL on an isolated DB.
+_private_media_acceptance = (os.environ.get("PRIVATE_MEDIA_REDIS_ACCEPTANCE_URL") or "").strip()
+if _private_media_acceptance:
+    os.environ["REDIS_URL"] = _private_media_acceptance
+elif os.environ.get("MYSALOON_QA_ISOLATED") == "1" or os.environ.get(
     "MYSALOON_FORCE_SQLITE_TESTS"
 ) == "1":
     os.environ["REDIS_URL"] = ""

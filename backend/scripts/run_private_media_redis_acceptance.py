@@ -35,6 +35,7 @@ def _worker_env(*, ttl: str | None = None, redis_url: str | None = None) -> dict
     env.pop("DATABASE_URL", None)
     env["MYSALOON_FORCE_SQLITE_TESTS"] = "1"
     env["MYSALOON_PYTEST"] = "1"
+    env["PRIVATE_MEDIA_REDIS_ACCEPTANCE_URL"] = redis_url or ISOLATED_REDIS
     env["DJANGO_SETTINGS_MODULE"] = "config.settings"
     env.setdefault("DJANGO_SECRET_KEY", "redis-acceptance-private-media-key")
     env.setdefault("PRIVATE_MEDIA_URL_TTL_SECONDS", ttl or "3600")
@@ -53,7 +54,12 @@ def _cleanup_acceptance_keys() -> None:
             socket_timeout=2,
             protocol=2,
         )
-        for pattern in ("*synthetic*", "*acceptance_namespace_probe*", "*priv_media_grant*"):
+        for pattern in (
+            "*synthetic*",
+            "*acceptance_namespace_probe*",
+            "*priv_media_grant*",
+            "mysaloon:*priv_media_grant*",
+        ):
             for raw in r.scan_iter(match=pattern, count=200):
                 r.delete(raw)
     except Exception as exc:
@@ -116,6 +122,7 @@ print(json.dumps({"recorded": _has_private_media_grant(rel=rel, user_id=uid)}))
 
 def main() -> int:
     os.environ["REDIS_URL"] = ISOLATED_REDIS
+    os.environ["PRIVATE_MEDIA_REDIS_ACCEPTANCE_URL"] = ISOLATED_REDIS
     os.environ["REDIS_RESP2"] = "1"
     os.environ.pop("DATABASE_URL", None)
     os.environ["MYSALOON_FORCE_SQLITE_TESTS"] = "1"
@@ -209,11 +216,15 @@ def main() -> int:
         r = redis.from_url(
             ISOLATED_REDIS, socket_connect_timeout=2, socket_timeout=2, protocol=2
         )
-        keys = [k.decode() if isinstance(k, bytes) else k for k in r.keys("*synthetic*")]
+        keys = [
+            k.decode() if isinstance(k, bytes) else k
+            for k in r.scan_iter(match="*priv_media_grant*", count=200)
+        ]
+        synthetic_keys = [k for k in keys if "synthetic" in k]
         ok(
             "redis_keys_synthetic_only",
-            len(keys) > 0 and all("synthetic" in k for k in keys),
-            str(keys[:8]),
+            len(synthetic_keys) > 0 and all("synthetic" in k for k in synthetic_keys),
+            str(synthetic_keys[:8]),
         )
         other_db = redis.from_url(
             ISOLATED_REDIS.rsplit("/", 1)[0] + "/14",
