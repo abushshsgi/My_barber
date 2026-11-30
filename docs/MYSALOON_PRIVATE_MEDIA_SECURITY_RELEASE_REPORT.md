@@ -49,7 +49,7 @@ Do **not** merge, deploy, or weaken authorization. RC implementation at `0b53365
 | 8 | Cache headers & proxy behavior | **AUDIT PASS / LIVE GAP** | RC: Django `_apply_cache_headers` → `private, no-store`; Nitro `applyPublicCacheHeaders` → same for private prefixes. **Live:** `GET https://mysaloon.uz/media/ai-style/generations/synthetic-staging-rc-nonexistent.jpg` → **404** + **`Cache-Control: private, max-age=3600`** (pre-RC). Nginx: **no** `proxy_cache` on `/media/`. |
 | 9 | Invalidate cached private responses? | **ADVISORY** | Nginx edge cache **off**. Risk: **browser / intermediate** may retain **1h** private 404 or (pre-fix) unsigned 200 bookmarks. After deploy: expect broken unsigned URLs until refresh; optional short comms window. **No CDN purge required** if deprecated snippet stayed disabled. |
 | 10 | Signed URLs / credentials in logs & analytics | **PASS** (static) | `private_auth` logs JWT failures at **debug** only. `analytics.ts` strips `password|token|…`; no media URL fields. No middleware logging full media query strings found. |
-| 11 | Fresh full PostgreSQL backup + checksum | **FAIL** | Latest **`postgres-full.dump`**: `release-20261128-192013` (sha256 **`31588ca8…`**, `pg_restore -l` OK). **`pre-release-backup.sh` (2026-11-29)** → **no** `postgres-full.dump` / `pg_dump`. **Required before production.** |
+| 11 | Fresh full PostgreSQL backup + checksum | **PENDING** | Script updated: `postgres-full.dump` + `checksums.sha256` + `pg_restore -l` list (§14.3). Last verified dump: `release-20261128-192013`. **`release-20261129-143119`** omitted dump — run script on **day of deploy**. |
 | 12 | Frontend rollback artifacts & backend rollback | **PASS** (artifacts) | `release-20261129-143119`: `user-dist.tar.gz` (sha256 **`787b18ac…`**), SHAs, `version.json`. Backend rollback: restore prior git + `systemctl restart mysaloon.service`; frontend: restore tarball + `deploy-frontends.sh` / `mysaloon-user` restart. |
 | 13 | Exact release SHA after Main CI recovery | **PENDING** | **Deploy pin:** `MYSALOON_DEPLOY_SHA=3a0f19df` (code) · **branch tip:** `9355fe18` (docs). **`origin/main` @ `9c241828`** — CI still [**failure**](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) (API re-poll 2026-11-30). **Merge RC → green `main` → deploy merge SHA** (may differ from `3a0f19df` if additional commits land). |
 | 14 | Deploy scripts — SHA pin & scope | **PASS** (WIP patch) | Scripts had silent **`git pull origin/main`** / **`git pull --ff-only`** (could deploy wrong SHA vs RC). **Fix (local):** `MYSALOON_DEPLOY_SHA` → `git checkout --detach` + verify in `deploy-backend.sh`, `deploy-frontends.sh`, `.github/workflows/deploy-vps.yml`. Still **no** Content Studio hooks. **Production today** remains `7c22e117` / `3caad448` until owner-approved deploy. |
@@ -59,7 +59,7 @@ Do **not** merge, deploy, or weaken authorization. RC implementation at `0b53365
 
 1. **Owner explicit production deploy approval** (name + date) — §8 unchecked.  
 2. **`main` CI green** — latest push **`9c241828`** failed ([Actions run 1490](https://github.com/abushshsgi/My_barber/actions/runs/46249019380)); RC not yet on `main`.  
-3. **Fresh full PostgreSQL backup** with checksum + `pg_restore -l` on the backup taken **immediately before** deploy (extend `pre-release-backup.sh` or run `pg_dump -Fc` per `backend/deploy/vps/apply-release-to-production.sh`).  
+3. **Fresh full PostgreSQL backup** with checksum + `pg_restore -l` on the backup taken **immediately before** deploy (`deploy/vps/pre-release-backup.sh` — script ready; **VPS execution** still required).  
 4. **Mobile device spot-check** (history, try-on poll, face album) — **blocked:** no emulator/SDK on workstation; contract tests only.  
 5. **Post-deploy:** re-run Redis acceptance on **VPS Redis** with synthetic `priv_media_grant:v1:…` keys only (pre-prod isolated Redis **PASS** — §12).  
 6. **Merge RC → `main`** after CI fix (includes `689a60ba` deploy pins + Redis harness).  
@@ -252,8 +252,8 @@ Full chaos / live VPS reconnect not automated; mocked failure paths in 13-case a
 
 **Before owner-approved deploy:**
 
-1. `sudo bash deploy/vps/pre-release-backup.sh` → record `BACKUP_DIR` (currently **no** `postgres-full.dump` in script — add `pg_dump -Fc` per §11.2).
-2. Verify backup: `sha256sum`, `pg_restore -l` on new dump **same day** as deploy.
+1. `sudo bash deploy/vps/pre-release-backup.sh` → record `BACKUP_DIR` (script now emits `postgres-full.dump`, `checksums.sha256`, `postgres-full.restore-list.txt` — run on VPS **same day** as deploy).
+2. Verify backup: `sha256sum -c checksums.sha256`, confirm non-empty `postgres-full.restore-list.txt`.
 3. `MYSALOON_DEPLOY_SHA=3a0f19df bash deploy/vps/deploy-frontends.sh user` → within **≤15 min** → `deploy-backend.sh` same SHA.
 4. Smoke §11.5 + VPS Redis synthetic acceptance on **`6379/15`** only.
 5. Rollback: restore `BACKUP_DIR/user-dist.tar.gz` + prior backend git SHA; do not leave mixed FE/BE &gt;15 min.
@@ -274,7 +274,7 @@ Full chaos / live VPS reconnect not automated; mocked failure paths in 13-case a
 | 4 | **Physical mobile / emulator signed URL QA** | **PENDING** | No `adb`, no `ANDROID_SDK_ROOT`, no emulator on gate workstation; contract tests **PASS** only |
 | 5 | **Production upgrade diff vs `origin/main` @ pin** | **PASS** | `git diff --stat origin/main...9355fe18` → **27 paths**, +2062/−44 (security + deploy pins + artifacts); code delta ends at `3a0f19df` |
 | 6 | **Pinned deployment SHA** | **PASS** | **`MYSALOON_DEPLOY_SHA=3a0f19df`** · branch tip **`9355fe18`** (docs) · prod **`7c22e117` / `3caad448`** unchanged |
-| 7 | **Pre-release backup: PG dump + checksum + archive verify** | **BLOCKED** | `deploy/vps/pre-release-backup.sh` — **no** `pg_dump`, **no** `sha256sum`, **no** `pg_restore -l`. Reference pattern: `backend/deploy/vps/apply-release-to-production.sh` (`mysaloon_db_${STAMP}.dump`). VPS `release-20261128-192013` has legacy `postgres-full.dump`; **`release-20261129-143119`** does **not** |
+| 7 | **Pre-release backup: PG dump + checksum + archive verify** | **PENDING (runtime)** | **Script PASS** @ follow-up commit on branch — `deploy/vps/pre-release-backup.sh` adds `pg_dump -Fc`, `pg_restore -l`, `checksums.sha256`. **Not executed** on VPS post-`4110cdc2`. Last bundles: `release-20261128-192013` (has dump); **`release-20261129-143119`** (no dump) |
 
 ### 14.2 Owner / merge blockers (unchanged)
 
@@ -282,19 +282,20 @@ Full chaos / live VPS reconnect not automated; mocked failure paths in 13-case a
 | --- | --- |
 | Explicit production deploy approval | **Required** — not granted |
 | `origin/main` CI green | **BLOCKED** @ `9c241828` ([run 46249019380](https://github.com/abushshsgi/My_barber/actions/runs/46249019380)) |
-| Fresh full PostgreSQL backup (day-of-deploy) | **BLOCKED** — script gap + stale dump |
+| Fresh full PostgreSQL backup (day-of-deploy) | **PENDING** — script ready; need VPS run same day as deploy |
 | Mobile device soak | **PENDING** — infrastructure |
 | VPS post-deploy Redis synthetic acceptance | **Post-deploy** only (no prod mutations pre-deploy) |
 
-### 14.3 `pre-release-backup.sh` gap detail
+### 14.3 `pre-release-backup.sh` (script updated 2026-11-30)
 
-| Step present today | Missing for Train A gate |
-| --- | --- |
-| `deployed-sha`, FE/BE git SHAs, `user-dist.tar.gz`, `version.json`, `content_seo` dump | `sudo -u postgres pg_dump -Fc` → `postgres-full.dump` (or `mysaloon_db_*.dump`) |
-| — | `sha256sum` recorded in `BACKUP_DIR` manifest |
-| — | `pg_restore -l` verification on dump before deploy approval |
+| Artifact in `BACKUP_DIR` |
+| --- |
+| `deployed-sha`, FE/BE git SHAs, `user-dist.tar.gz`, `version.json`, `content_seo_*` |
+| `postgres-full.dump` (`pg_dump -Fc` on `mysaloon_db` or `MYSALOON_PG_DB`) |
+| `postgres-full.restore-list.txt` (`pg_restore -l`) |
+| `checksums.sha256` (`postgres-full.dump`, `user-dist.tar.gz`, `content_seo_dumpdata.json`) |
 
-**Verdict:** **BLOCKED — NOT READY FOR DEPLOYMENT APPROVAL**
+**Verdict:** **BLOCKED — NOT READY FOR DEPLOYMENT APPROVAL** (owner + Main CI + Redis 7 acceptance + mobile soak + **day-of** backup execution remain open)
 
 ---
 
@@ -629,7 +630,7 @@ Multi-agent coordination doc: see stash / `main` tip if needed — not shipped o
 
 **BLOCKED — NOT READY FOR DEPLOYMENT APPROVAL**
 
-Security RC at **`3a0f19df`** (`9355fe18` docs) is **pre-prod complete** for compatibility (38/38, **13/13** @ **3.0.504** — not Redis **7.0.15** acceptance). Production deploy remains **blocked** until owner sign-off, **`main` CI recovery** (`9c241828`), **fresh verified PostgreSQL backup** (script gaps §14.3), **mobile device soak** (PENDING), **Redis 7.x isolated or post-deploy VPS synthetic** acceptance, and coordinated deploy @ pinned SHA.
+Security RC at **`3a0f19df`** (`9355fe18`→ docs) is **pre-prod complete** for compatibility (38/38, **13/13** @ **3.0.504** — not Redis **7.0.15** acceptance). Production deploy remains **blocked** until owner sign-off, **`main` CI recovery** (`9c241828`), **day-of `pre-release-backup.sh` run** on VPS (script ready §14.3), **mobile device soak** (PENDING), **Redis 7.x isolated or post-deploy VPS synthetic** acceptance, and coordinated deploy @ pinned SHA.
 
 ---
 
