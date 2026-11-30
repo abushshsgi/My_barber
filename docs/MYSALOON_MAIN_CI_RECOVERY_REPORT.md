@@ -120,7 +120,7 @@ Baseline run **never executed** Vitest or Django tests (failed at discovery / se
 | **Baseline** | `9c241828` |
 | **First fix commit** | `b77cc338` |
 | **Prior docs** | `f0198dfe`, `2a596a24` |
-| **Candidate SHA** | **`644f1c16`** (subsequent fix pushes may advance tip) |
+| **Candidate SHA** | **`48465088`** |
 | **Workflow trigger** | Push to `fix/main-ci-recovery` + `pull_request` to `main` |
 
 ### CI run URLs
@@ -128,7 +128,8 @@ Baseline run **never executed** Vitest or Django tests (failed at discovery / se
 | Run | SHA | Status |
 | --- | --- | --- |
 | Baseline failure | `9c241828` | [46249019380](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) — **failure** |
-| Recovery @ `644f1c16` | [46379049606](https://github.com/abushshsgi/My_barber/actions/runs/46379049606) | **failure** — backend tests + `lint` (see §6.1) |
+| Recovery @ `48465088` | [46380355444](https://github.com/abushshsgi/My_barber/actions/runs/46380355444) | **failure** — backend tests + `lint` |
+| Recovery @ `644f1c16` | [46379049606](https://github.com/abushshsgi/My_barber/actions/runs/46379049606) | **failure** (first push) |
 
 ---
 
