@@ -220,12 +220,22 @@ class ChatCatalogUnitTests(SimpleTestCase):
             catalog_image_url(MEN_ROW),
             "/hairstyles/men/chat-crop.webp",
         )
-        self.assertIsNone(
+        self.assertEqual(
             catalog_image_url(
                 {
                     **WOMEN_ROW,
                     "slug": "long-layers",
                     "image_path": "/hairstyles/women/personas/leyla/long-layers.webp",
+                }
+            ),
+            "/hairstyles/women/personas/leyla/long-layers.webp",
+        )
+        self.assertIsNone(
+            catalog_image_url(
+                {
+                    **WOMEN_ROW,
+                    "slug": "missing-catalog-style",
+                    "image_path": "/hairstyles/women/personas/leyla/missing-catalog-style.webp",
                 }
             )
         )
@@ -449,9 +459,9 @@ class ChatCatalogGeminiTests(SimpleTestCase):
                 {
                     **WOMEN_ROW,
                     "style_id": "women-long-layers",
-                    "slug": "long-layers",
+                    "slug": "missing-catalog-style",
                     "hair_length": "long",
-                    "image_path": "/hairstyles/women/personas/leyla/long-layers.webp",
+                    "image_path": "/hairstyles/women/personas/leyla/missing-catalog-style.webp",
                 }
             ]
 
