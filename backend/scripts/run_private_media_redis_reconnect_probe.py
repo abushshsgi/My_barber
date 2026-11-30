@@ -39,7 +39,8 @@ def main() -> int:
     uid = 8802
     record_private_media_grant(rel=rel, user_id=uid)
     after_grant = _has_private_media_grant(rel=rel, user_id=uid)
-    cache.pool.disconnect()
+    client = cache._client.get_client(write=True)
+    client.connection_pool.disconnect()
     after_cache_disc = _has_private_media_grant(rel=rel, user_id=uid)
     r = redis.from_url(ISOLATED, socket_connect_timeout=2, protocol=2)
     r.connection_pool.disconnect()
