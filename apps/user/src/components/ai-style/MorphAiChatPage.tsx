@@ -516,9 +516,7 @@ export function MorphAiChatPage() {
               : {}),
           },
         };
-        let limits: MorphChatLimits;
         let hairstyles: ChatHairstyleCard[] | undefined;
-        let blocks: ChatContentBlock[] | undefined;
         const liveBlocks: ChatContentBlock[] = [];
         const pace = !raw;
         stickToBottom.current = true;
@@ -542,7 +540,7 @@ export function MorphAiChatPage() {
               )
             : await sendMorphChatMessage(payload);
 
-        blocks = res.blocks?.length ? res.blocks : liveBlocks.length ? liveBlocks : undefined;
+        const blocks = res.blocks?.length ? res.blocks : liveBlocks.length ? liveBlocks : undefined;
         hairstyles = res.hairstyles?.length ? res.hairstyles : cardsFromBlocks(blocks);
 
         let finalText = res.reply || "";
@@ -581,7 +579,7 @@ export function MorphAiChatPage() {
         paint(
           persistable(messagesRef.current.map((m) => (m.id === assistantMsg.id ? doneMsg : m))),
         );
-        limits = res.limits;
+        const limits = res.limits;
         applyLimits(limits);
         gate.invalidateUsage();
         return finalText;
