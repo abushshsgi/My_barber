@@ -60,7 +60,7 @@ export function HairAdvisor2IngredientsPage({ scanId, resultPath, detailPath }: 
         <p className="mt-1 text-[15px] text-[#71717A]">
           Barcha ingredientlar va ularning vazifalari
         </p>
-        <div className="relative mt-4">
+        <div className="relative mt-4" data-guide-target="hair-advisor.inci">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#71717A]" />
           <input
             value={q}

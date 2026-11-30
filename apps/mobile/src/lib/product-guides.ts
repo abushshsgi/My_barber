@@ -21,10 +21,12 @@ export async function fetchMobileGuides(
   return data.guides;
 }
 
+export type MobileGuideStep = { title: string; body: string; step_kind?: string; target_id?: string };
+
 export async function fetchMobileGuideDetail(
   stableId: string,
   locale = "uz",
-): Promise<{ title: string; steps: { title: string; body: string }[] } | null> {
+): Promise<{ title: string; steps: MobileGuideStep[] } | null> {
   const base = API_URL.replace(/\/+$/, "");
   const res = await fetch(`${base}/api/v1/product-guides/${encodeURIComponent(stableId)}/?locale=${locale}`);
   if (!res.ok) return null;

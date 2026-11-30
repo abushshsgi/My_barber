@@ -260,7 +260,7 @@ export function HairAdvisor2ScanPage({ resultPath }: Props) {
               <History className="size-5" />
             </IconBtn>
           </header>
-          <div className="mt-3 flex justify-center px-4">
+          <div className="mt-3 flex justify-center px-4" data-guide-target="scanner.modes">
             <div className="pointer-events-auto inline-flex rounded-full bg-white/10 p-1 backdrop-blur-sm">
               <ModeChip
                 active={mode === "barcode"}
@@ -283,7 +283,7 @@ export function HairAdvisor2ScanPage({ resultPath }: Props) {
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/50 to-transparent pt-16">
           <footer className="pointer-events-auto flex items-center justify-center gap-8 px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-3">
-            <label className="inline-flex flex-col items-center gap-1">
+            <label className="inline-flex flex-col items-center gap-1" data-guide-target="scanner.gallery">
               <span className="inline-flex size-12 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm">
                 <ImageIcon className="size-5" />
               </span>
@@ -302,6 +302,7 @@ export function HairAdvisor2ScanPage({ resultPath }: Props) {
             {mode === "product_image" ? (
               <button
                 type="button"
+                data-guide-target="scanner.camera"
                 aria-label={t("scanner.captureProduct")}
                 disabled={lookingUp}
                 onClick={() => void onCaptureImage()}

@@ -162,7 +162,7 @@ export function HairAdvisor2ResultPage({ scanId, inciListPath, scanPath }: Props
         </button>
       </header>
 
-      <main className="mx-auto max-w-lg space-y-4 px-5 pb-10">
+      <main className="mx-auto max-w-lg space-y-4 px-5 pb-10" data-guide-target="hair-advisor.results">
         {isDemo ? (
           <p
             className="rounded-2xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-sm font-medium text-[#92400E]"

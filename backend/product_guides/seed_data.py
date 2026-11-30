@@ -173,7 +173,9 @@ PRODUCT_GUIDE_SEEDS = [
         steps=[
             {
                 "stable_step_id": "ask",
+                "step_kind": GuideStep.StepKind.SPOTLIGHT,
                 "target_id": "hair-advisor.chat",
+                "meta": {"icon": "sparkles", "illustration": "anim-sparkles"},
                 "translations": _tr(
                     "Savol",
                     "Вопрос",
@@ -185,7 +187,9 @@ PRODUCT_GUIDE_SEEDS = [
             },
             {
                 "stable_step_id": "inci",
+                "step_kind": GuideStep.StepKind.SPOTLIGHT,
                 "target_id": "hair-advisor.inci",
+                "meta": {"icon": "flask", "illustration": "anim-flask"},
                 "translations": _tr(
                     "INCI",
                     "INCI",
@@ -214,7 +218,9 @@ PRODUCT_GUIDE_SEEDS = [
         steps=[
             {
                 "stable_step_id": "camera",
+                "step_kind": GuideStep.StepKind.SPOTLIGHT,
                 "target_id": "scanner.camera",
+                "meta": {"icon": "scan", "illustration": "anim-scan"},
                 "translations": _tr(
                     "Kamera",
                     "Камера",
@@ -243,7 +249,9 @@ PRODUCT_GUIDE_SEEDS = [
         steps=[
             {
                 "stable_step_id": "search",
-                "target_id": "explore.search",
+                "step_kind": GuideStep.StepKind.SPOTLIGHT,
+                "target_id": "explore.catalog",
+                "meta": {"icon": "compass", "illustration": "anim-compass"},
                 "translations": _tr(
                     "Qidiruv",
                     "Поиск",

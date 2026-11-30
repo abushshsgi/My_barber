@@ -189,7 +189,7 @@ function Sidebar({
       )}
 
       {/* Nav */}
-      <nav className="flex-1 p-3 overflow-y-auto overflow-x-hidden">
+      <nav className="flex-1 p-3 overflow-y-auto overflow-x-hidden" data-guide-target="barber.nav">
         <div className="space-y-4">
             {(() => {
               const groups = nav.reduce<Record<string, NavItem[]>>((acc, item) => {
@@ -654,7 +654,7 @@ export function BarberShell() {
           onCommandOpen={() => setCmdOpen(true)}
         />
         <NewBookingAlertBanner />
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto" data-guide-target="barber.workspace">
           <Outlet />
         </div>
       </main>

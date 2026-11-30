@@ -32,6 +32,8 @@ import type { MorphIngredientStackParamList } from "../../../navigation/MorphIng
 import { morphFont } from "../../../theme/morph-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../../utils/responsive";
 import { safeBottom, safeTop } from "../../../lib/safe-area";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { GuideTourModal } from "../../../components/guides/GuideTourModal";
 
 type Props = NativeStackScreenProps<MorphIngredientStackParamList, "IngredientScan">;
 type Mode = "barcode" | "product_image";
@@ -56,9 +58,19 @@ export function HairAdvisor2ScanScreen({ navigation }: Props) {
   const [manualCode, setManualCode] = useState("");
   const [history, setHistory] = useState<HairScan[]>([]);
   const cameraRef = useRef<CameraView>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   useEffect(() => {
     void primeBarcodeBeep();
+  }, []);
+
+  useEffect(() => {
+    void (async () => {
+      const seen = await AsyncStorage.getItem("mobile_guide_scan_seen");
+      if (seen) return;
+      setGuideOpen(true);
+      await AsyncStorage.setItem("mobile_guide_scan_seen", "1");
+    })();
   }, []);
 
   useEffect(() => {
@@ -412,6 +424,11 @@ export function HairAdvisor2ScanScreen({ navigation }: Props) {
           </View>
         </View>
       </Modal>
+      <GuideTourModal
+        route="/ai-style/care/ingredient"
+        visible={guideOpen}
+        onClose={() => setGuideOpen(false)}
+      />
     </View>
   );
 }

@@ -6,6 +6,6 @@
 
 **Frontends:** `/opt/mysaloon/Mybarber` → `deploy/vps/deploy-frontends.sh all`.
 
-**Guides:** Inventory-driven seeds (~290+ routes, UZ/RU/EN), spotlight `page.main`, icons/illustration meta, admin editor at `/admin/academy/guides/editor`.
+**Guides:** Inventory-driven seeds (~290+ routes, UZ/RU/EN), function-specific spotlight targets (morf/scanner/care/explore/barber/admin), icons/anim meta, admin editor at `/admin/academy/guides/editor`.
 
 **Verify:** `curl https://api.mysaloon.uz/health/`; `GET /api/v1/product-guides/help-center/?audience=user&locale=uz`; user `/help-center`; admin Academy.

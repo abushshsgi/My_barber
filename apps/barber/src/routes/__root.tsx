@@ -6,6 +6,7 @@ import { DemoEnvironmentBanner } from "@/components/DemoEnvironmentBanner";
 import { BarberSessionGuard } from "@/components/barber/BarberSessionGuard";
 import { PwaInstallHint } from "@/components/PwaInstallHint";
 import { BarberGuidesBridge } from "@/components/BarberGuidesBridge";
+import { RouteGuideAutostart } from "@/components/guides/RouteGuideAutostart";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -44,6 +45,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <BarberSessionGuard>
         <BarberGuidesBridge>
+          <RouteGuideAutostart />
           <div data-guide-target="page.main">
             <DemoEnvironmentBanner />
             <DeployRecovery />

@@ -9,9 +9,10 @@ class WomenTryonAssetTests(TestCase):
         personas = list_explore_personas("women")
         self.assertGreaterEqual(len(personas), 1)
 
-    def test_each_style_has_leyla_asset(self):
-        missing = []
-        for row in WOMEN_HAIRSTYLE_SEED:
-            if not has_persona_style_asset("leyla", row["slug"]):
-                missing.append(row["slug"])
-        self.assertEqual(missing, [], msg=f"Missing leyla assets: {missing}")
+    def test_each_style_has_persona_assets(self):
+        for persona in ("leyla", "sofia", "mila"):
+            missing = []
+            for row in WOMEN_HAIRSTYLE_SEED:
+                if not has_persona_style_asset(persona, row["slug"]):
+                    missing.append(row["slug"])
+            self.assertEqual(missing, [], msg=f"Missing {persona} assets: {missing}")

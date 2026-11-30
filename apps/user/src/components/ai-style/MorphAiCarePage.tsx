@@ -253,6 +253,7 @@ export function MorphAiCarePage() {
             <span className="size-11" />
           </div>
           <div className="mt-8 flex-1">
+            <div data-guide-target="hair-advisor.chat">
             <HairConditionAsk
               lead={t("aiStylePage.chat.hairAsk.lead", {
                 defaultValue:
@@ -267,6 +268,7 @@ export function MorphAiCarePage() {
                 setForceQuiz(false);
               }}
             />
+            </div>
           </div>
         </div>
       </div>
@@ -376,7 +378,7 @@ export function MorphAiCarePage() {
         </div>
 
         {panel === "hub" ? (
-          <div className="mx-auto flex w-full max-w-[430px] flex-col">
+          <div className="mx-auto flex w-full max-w-[430px] flex-col" data-guide-target="hair-advisor.hub">
             <button
               type="button"
               onClick={() => {
@@ -592,6 +594,7 @@ export function MorphAiCarePage() {
                 </button>
                 <button
                   type="button"
+                  data-guide-target="hair-advisor.scan"
                   onClick={() => {
                     if (needPlus()) return;
                     void navigate({ to: "/ai-style/care/ingredient" });

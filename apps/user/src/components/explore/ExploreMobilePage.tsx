@@ -84,13 +84,17 @@ export function ExploreMobilePage() {
 
         <div className="mt-4 space-y-3">
           {audience === "men" ? (
-            <PersonaPicker value={personaId} onChange={setPersonaId} compact />
+            <div data-guide-target="explore.persona">
+              <PersonaPicker value={personaId} onChange={setPersonaId} compact />
+            </div>
           ) : audience === "women" ? (
-            <WomenPersonaPicker
-              personas={womenPersonas}
-              value={womenPersonaId}
-              onChange={setWomenPersonaId}
-            />
+            <div data-guide-target="explore.persona">
+              <WomenPersonaPicker
+                personas={womenPersonas}
+                value={womenPersonaId}
+                onChange={setWomenPersonaId}
+              />
+            </div>
           ) : null}
           <ExplorePageToolbar
             styleCount={visibleList.length}
@@ -105,16 +109,18 @@ export function ExploreMobilePage() {
         </div>
       </div>
 
-      <ExploreStyleGrid
-        items={visibleList}
-        personaKey={audience === "women" ? womenPersonaId : menPersona}
-        isLoading={isLoading}
-        isError={isError}
-        isRetrying={isRetrying}
-        onRetry={retry}
-        compact
-        className="mt-2 px-4 !grid-cols-2"
-      />
+      <div data-guide-target="explore.catalog">
+        <ExploreStyleGrid
+          items={visibleList}
+          personaKey={audience === "women" ? womenPersonaId : menPersona}
+          isLoading={isLoading}
+          isError={isError}
+          isRetrying={isRetrying}
+          onRetry={retry}
+          compact
+          className="mt-2 px-4 !grid-cols-2"
+        />
+      </div>
     </div>
   );
 }
