@@ -36,7 +36,6 @@ class SalonAmenitiesTests(TestCase):
             longitude="69.2401",
             is_published=True,
             subscription_status=Salon.SubscriptionStatus.ACTIVE,
-            subscription_status=Salon.SubscriptionStatus.ACTIVE,
         )
         for code, icon, labels, _scope in DEFAULT_AMENITIES[:3]:
             amenity = Amenity.objects.create(code=code, icon=icon, labels=labels)
