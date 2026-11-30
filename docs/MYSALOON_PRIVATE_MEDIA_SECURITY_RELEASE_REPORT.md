@@ -3,9 +3,10 @@
 **Status:** **BLOCKED — NOT READY FOR DEPLOYMENT APPROVAL** (see §11)  
 **Canonical branch:** `release/private-media-security-rc`  
 **Release candidate SHA (deploy tag):** `3a0f19df` — *Record isolated Redis acceptance and RESP2 for Redis 3.x*  
+**Verification doc tip:** `9355fe18` — *§14 security-release verification agent (2026-11-30)*  
 **Prior deploy pin:** `689a60ba` (SHA-pinned deploy scripts) · **RC security implementation:** `d8f5bca3` · **Baseline:** `d7aa3c27` · **Hardening:** `82ee714a`  
-**Compared to `origin/main`:** `9c241828` (2026-11-30 fetch) · **Production VPS (live):** user `7c22e117` / backend `3caad448`  
-**Local preflight (2026-11-30, compatibility gate):** real Redis acceptance **13/13 PASS** · `media_store.tests` **38/38 OK** (Redis `db15` @ `127.0.0.1:6380`, **3.0.504**) · mobile contract **`test_match_api_media_keeps_query` OK**
+**Compared to `origin/main`:** `9c241828` (2026-11-30 fetch) · **Production VPS (live):** user `7c22e117` / backend `3caad448` · **Production Redis:** **`7.0.15`** @ `127.0.0.1:6379` (read-only SSH, §14.1)  
+**Local preflight (2026-11-30, compatibility gate):** real Redis acceptance **13/13 PASS** · `media_store.tests` **38/38 OK** (Redis `db15` @ `127.0.0.1:6380`, **3.0.504** — *compatibility only, not prod version*) · mobile contract **`test_match_api_media_keeps_query` OK** · **38/13 suites not re-run** after `9355fe18` (docs-only delta)
 
 **Do not use:** `fix/private-media-authorization` (contaminated with Content Studio, Morf lifecycle, favorites, and unrelated CI — **never push or deploy from that branch**).
 
@@ -50,7 +51,7 @@ Do **not** merge, deploy, or weaken authorization. RC implementation at `0b53365
 | 10 | Signed URLs / credentials in logs & analytics | **PASS** (static) | `private_auth` logs JWT failures at **debug** only. `analytics.ts` strips `password|token|…`; no media URL fields. No middleware logging full media query strings found. |
 | 11 | Fresh full PostgreSQL backup + checksum | **FAIL** | Latest **`postgres-full.dump`**: `release-20261128-192013` (sha256 **`31588ca8…`**, `pg_restore -l` OK). **`pre-release-backup.sh` (2026-11-29)** → **no** `postgres-full.dump` / `pg_dump`. **Required before production.** |
 | 12 | Frontend rollback artifacts & backend rollback | **PASS** (artifacts) | `release-20261129-143119`: `user-dist.tar.gz` (sha256 **`787b18ac…`**), SHAs, `version.json`. Backend rollback: restore prior git + `systemctl restart mysaloon.service`; frontend: restore tarball + `deploy-frontends.sh` / `mysaloon-user` restart. |
-| 13 | Exact release SHA after Main CI recovery | **PENDING** | Target tag/deploy SHA: **`0b533658`** (or merge commit if docs-only delta). **`origin/main` @ `9c241828`** — CI run [**1490 failure**](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) (backend tests failed; frontend `setup-node` failed). **Merge RC → fix CI → green on merge SHA → then deploy that SHA.** |
+| 13 | Exact release SHA after Main CI recovery | **PENDING** | **Deploy pin:** `MYSALOON_DEPLOY_SHA=3a0f19df` (code) · **branch tip:** `9355fe18` (docs). **`origin/main` @ `9c241828`** — CI still [**failure**](https://github.com/abushshsgi/My_barber/actions/runs/46249019380) (API re-poll 2026-11-30). **Merge RC → green `main` → deploy merge SHA** (may differ from `3a0f19df` if additional commits land). |
 | 14 | Deploy scripts — SHA pin & scope | **PASS** (WIP patch) | Scripts had silent **`git pull origin/main`** / **`git pull --ff-only`** (could deploy wrong SHA vs RC). **Fix (local):** `MYSALOON_DEPLOY_SHA` → `git checkout --detach` + verify in `deploy-backend.sh`, `deploy-frontends.sh`, `.github/workflows/deploy-vps.yml`. Still **no** Content Studio hooks. **Production today** remains `7c22e117` / `3caad448` until owner-approved deploy. |
 | 15 | Coordinated user-first + backend deploy | **PLAN READY** | Order unchanged: backup → **`deploy-frontends.sh user`** @ **`0b533658`** → within **≤15 min** → **`deploy-backend.sh`** @ **same SHA** → smoke §10. Mixed window: strict Nitro + unsigned backend breaks images; backend-first + old Nitro leaves weak cache headers on 404. |
 
@@ -70,8 +71,10 @@ Do **not** merge, deploy, or weaken authorization. RC implementation at `0b53365
 | --- | --- |
 | Deploy from branch | `release/private-media-security-rc` |
 | Tag / record | **`3a0f19df`** (deploy with `MYSALOON_DEPLOY_SHA=3a0f19df`) |
+| Branch tip (verification docs) | **`9355fe18`** |
 | `origin/main` (pre-merge) | `9c241828` |
 | Production user / backend | `7c22e117` / `3caad448` |
+| Production Redis (`6379`) | **`7.0.15`** (VPS read-only SSH) |
 
 **CI gap:** `.github/workflows/ci.yml` does **not** run `media_store.tests`; add before or with merge so regressions are gated.
 
@@ -159,13 +162,13 @@ python scripts/run_private_media_redis_acceptance.py
 
 ### 13.1 Production Redis version (read-only repo / docs)
 
-| Surface | Evidence in repo | Version |
+| Surface | Evidence | Version |
 | --- | --- | --- |
-| **VPS** | `docs/MYSALOON_VPS_POSTGRESQL_STAGING_VALIDATION.md` §2: Ubuntu **24.04.5 LTS**, `redis-server` **active**; staging `REDIS_URL=redis://127.0.0.1:6379/15` (`backend/deploy/vps/setup-hair-staging-db.sh`) | **Not recorded in git** — distro default on noble is **`redis-server` 7.0.x** (confirm pre-deploy: read-only `redis-cli -p 6379 INFO server \| grep redis_version` on VPS; **no FLUSH***) |
+| **VPS production** | Read-only SSH `89.45.45.32` (2026-11-30): `redis-cli -p 6379 INFO server` → `redis_version:7.0.15`; `redis-cli -n 15 PING` → **PONG** (no writes) | **`7.0.15`** |
 | **Railway API** | `backend/railway.toml` — managed Redis plugin → `REDIS_URL`; no image pin | **Not in repo** (managed service; typically **7.x**) |
-| **Local acceptance** | `redis-cli -p 6380 INFO server` | **`3.0.504`** (Windows isolated instance; **not** production) |
+| **Local compatibility acceptance** | Isolated `127.0.0.1:6380/15` | **`3.0.504`** — **not** production; **not** Redis 7 acceptance |
 
-**Parity note:** Acceptance intentionally targets **Redis 3.0.504** (worst-case for **redis-py 8.2.0** RESP3 `HELLO`). Production VPS is **expected ≥ 7.0** on Ubuntu 24.04 — grant/TTL/HMAC semantics validated on 3.x; **post-deploy** synthetic re-run on VPS `6379/15` still required (§11.2 #5).
+**Parity note:** **13/13 acceptance on Redis 3.0.504** is **compatibility / worst-case** only. **Redis 7.0.15 isolated acceptance** on workstation: **PENDING** (no Docker / local Redis 7). **Post-deploy** synthetic re-run on VPS `6379/15` still required (§11.2 #5).
 
 ### 13.2 Re-run acceptance (this gate)
 
@@ -215,10 +218,11 @@ python manage.py test media_store.tests -v 1
 | Mechanism | Detail |
 | --- | --- |
 | `redis_client_kwargs()` | `retry_on_timeout=True`, `health_check_interval=30`, connect/socket timeouts **3s** |
-| Grant layer | No bespoke reconnect — relies on django-redis / redis-py pool; outage → verify **fail-closed** (§13.4) |
+| Grant layer | No bespoke reconnect — relies on Django `RedisCache` / redis-py pool; outage → verify **fail-closed** (§13.4) |
 | Ephemeral UX | Owner JWT/DB paths still authorized without Redis grant |
+| **Isolated probe (2026-11-30)** | After `record_private_media_grant`, `connection_pool.disconnect()` on redis-py → `_has_private_media_grant` still **true** — **`reconnect_pass: true`** · artifact: `redis-reconnect-probe.json` @ Redis **3.0.504** / `6380/15` |
 
-No automated chaos test for live reconnect; behavior documented + mocked in acceptance.
+Full chaos / live VPS reconnect not automated; mocked failure paths in 13-case acceptance.
 
 ### 13.6 Mobile signed URL QA (`apps/mobile` only)
 
@@ -253,6 +257,44 @@ No automated chaos test for live reconnect; behavior documented + mocked in acce
 3. `MYSALOON_DEPLOY_SHA=3a0f19df bash deploy/vps/deploy-frontends.sh user` → within **≤15 min** → `deploy-backend.sh` same SHA.
 4. Smoke §11.5 + VPS Redis synthetic acceptance on **`6379/15`** only.
 5. Rollback: restore `BACKUP_DIR/user-dist.tar.gz` + prior backend git SHA; do not leave mixed FE/BE &gt;15 min.
+
+---
+
+## 14. Security release verification agent (`9355fe18`, 2026-11-30)
+
+**Continue-from:** `9355fe18` · **Code unchanged** since `3a0f19df` → **did not re-run** 38 Django / 13 Redis acceptance cases.
+
+### 14.1 Unresolved gate closure matrix
+
+| # | Gate | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | **Production Redis version** (read-only VPS) | **PASS** | SSH: `redis_version:7.0.15`, Linux 6.8.0-149, `PONG` on db **15** |
+| 2 | **Isolated acceptance matching prod Redis (7.x)** | **PENDING** | Workstation: **no Docker**, no local Redis **7.x**. **Done:** 13/13 @ **3.0.504** (compatibility — **not** labeled Redis 7 acceptance) |
+| 3 | **Reconnect / recovery on isolated Redis** | **PASS** | `redis-reconnect-probe.json` — grant visible after `connection_pool.disconnect()` @ `6380/15` |
+| 4 | **Physical mobile / emulator signed URL QA** | **PENDING** | No `adb`, no `ANDROID_SDK_ROOT`, no emulator on gate workstation; contract tests **PASS** only |
+| 5 | **Production upgrade diff vs `origin/main` @ pin** | **PASS** | `git diff --stat origin/main...9355fe18` → **27 paths**, +2062/−44 (security + deploy pins + artifacts); code delta ends at `3a0f19df` |
+| 6 | **Pinned deployment SHA** | **PASS** | **`MYSALOON_DEPLOY_SHA=3a0f19df`** · branch tip **`9355fe18`** (docs) · prod **`7c22e117` / `3caad448`** unchanged |
+| 7 | **Pre-release backup: PG dump + checksum + archive verify** | **BLOCKED** | `deploy/vps/pre-release-backup.sh` — **no** `pg_dump`, **no** `sha256sum`, **no** `pg_restore -l`. Reference pattern: `backend/deploy/vps/apply-release-to-production.sh` (`mysaloon_db_${STAMP}.dump`). VPS `release-20261128-192013` has legacy `postgres-full.dump`; **`release-20261129-143119`** does **not** |
+
+### 14.2 Owner / merge blockers (unchanged)
+
+| Blocker | Status |
+| --- | --- |
+| Explicit production deploy approval | **Required** — not granted |
+| `origin/main` CI green | **BLOCKED** @ `9c241828` ([run 46249019380](https://github.com/abushshsgi/My_barber/actions/runs/46249019380)) |
+| Fresh full PostgreSQL backup (day-of-deploy) | **BLOCKED** — script gap + stale dump |
+| Mobile device soak | **PENDING** — infrastructure |
+| VPS post-deploy Redis synthetic acceptance | **Post-deploy** only (no prod mutations pre-deploy) |
+
+### 14.3 `pre-release-backup.sh` gap detail
+
+| Step present today | Missing for Train A gate |
+| --- | --- |
+| `deployed-sha`, FE/BE git SHAs, `user-dist.tar.gz`, `version.json`, `content_seo` dump | `sudo -u postgres pg_dump -Fc` → `postgres-full.dump` (or `mysaloon_db_*.dump`) |
+| — | `sha256sum` recorded in `BACKUP_DIR` manifest |
+| — | `pg_restore -l` verification on dump before deploy approval |
+
+**Verdict:** **BLOCKED — NOT READY FOR DEPLOYMENT APPROVAL**
 
 ---
 
@@ -587,7 +629,7 @@ Multi-agent coordination doc: see stash / `main` tip if needed — not shipped o
 
 **BLOCKED — NOT READY FOR DEPLOYMENT APPROVAL**
 
-Security RC at **`3a0f19df`** is **pre-prod complete** (38/38 tests, **13/13 real Redis** @ **3.0.504** isolated, §13 compatibility gate). Production deploy remains **blocked** until owner sign-off, **`main` CI recovery** (`9c241828`), **fresh verified PostgreSQL backup**, **mobile device soak**, and VPS post-deploy Redis synthetic acceptance on **6379/15**.
+Security RC at **`3a0f19df`** (`9355fe18` docs) is **pre-prod complete** for compatibility (38/38, **13/13** @ **3.0.504** — not Redis **7.0.15** acceptance). Production deploy remains **blocked** until owner sign-off, **`main` CI recovery** (`9c241828`), **fresh verified PostgreSQL backup** (script gaps §14.3), **mobile device soak** (PENDING), **Redis 7.x isolated or post-deploy VPS synthetic** acceptance, and coordinated deploy @ pinned SHA.
 
 ---
 
