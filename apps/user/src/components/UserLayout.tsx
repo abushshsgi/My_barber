@@ -138,6 +138,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
       ) : null}
 
       <main
+        data-guide-target="page.main"
         className={cn(
           "flex min-h-screen min-w-0 flex-col overflow-x-clip",
           flags.isFullBleed && "lg:min-h-0 lg:flex-1",

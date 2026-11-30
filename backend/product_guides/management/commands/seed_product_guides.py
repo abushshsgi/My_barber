@@ -8,15 +8,24 @@ from product_guides.models import (
     GuideTranslation,
     GuideVersion,
 )
-from product_guides.seed_data import PRODUCT_GUIDE_SEEDS
+from product_guides.inventory_guides import all_seed_specs
 
 
 class Command(BaseCommand):
     help = "Seed or refresh published product guides (idempotent per stable_id)."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--noinput",
+            action="store_true",
+            help="No prompts (VPS deploy script compatibility).",
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
-        for spec in PRODUCT_GUIDE_SEEDS:
+        specs = all_seed_specs()
+        self.stdout.write(f"Seeding {len(specs)} guides…")
+        for spec in specs:
             guide, _ = Guide.objects.update_or_create(
                 stable_id=spec["stable_id"],
                 defaults={

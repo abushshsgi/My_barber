@@ -20,3 +20,13 @@ export async function fetchMobileGuides(
   const data = (await res.json()) as { guides: MobileGuideSummary[] };
   return data.guides;
 }
+
+export async function fetchMobileGuideDetail(
+  stableId: string,
+  locale = "uz",
+): Promise<{ title: string; steps: { title: string; body: string }[] } | null> {
+  const base = API_URL.replace(/\/+$/, "");
+  const res = await fetch(`${base}/api/v1/product-guides/${encodeURIComponent(stableId)}/?locale=${locale}`);
+  if (!res.ok) return null;
+  return res.json() as Promise<{ title: string; steps: { title: string; body: string }[] }>;
+}

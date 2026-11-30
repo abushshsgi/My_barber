@@ -194,8 +194,39 @@
   margin-top: 0.25rem;
 }
 
+.ig-illus {
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.75rem;
+  height: 3rem;
+}
+
+.ig-illus-glyph {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.ig-illus-animate .ig-illus-glyph {
+  animation: ig-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes ig-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.85;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ig-animate .ig-progress-fill {
     transition: none;
+  }
+  .ig-illus-animate .ig-illus-glyph {
+    animation: none;
   }
 }

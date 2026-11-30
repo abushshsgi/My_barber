@@ -1,4 +1,5 @@
 import type { GuideStep } from "./types";
+import { AnimatedIllustration } from "./AnimatedIllustration";
 
 type Props = {
   step: GuideStep;
@@ -22,6 +23,9 @@ export function GuideStepCard({ step, stepIndex, total, onPrimary, onSecondary, 
           ×
         </button>
       </header>
+      <AnimatedIllustration
+        name={(step.meta?.illustration as string) || (step.meta?.icon as string)}
+      />
       {step.title ? (
         <h2 id="ig-step-title" className="ig-step-title">
           {step.title}

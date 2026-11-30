@@ -16,6 +16,7 @@
     "@fontsource/manrope": "^5.2.8",
     "@fontsource/outfit": "^5.2.8",
     "@hookform/resolvers": "^5.2.2",
+    "@mybarber/interactive-guides": "file:../../packages/interactive-guides",
     "@mybarber/map-google": "file:../../packages/map-google",
     "@mybarber/shared": "file:../../packages/shared",
     "@radix-ui/react-accordion": "^1.2.12",

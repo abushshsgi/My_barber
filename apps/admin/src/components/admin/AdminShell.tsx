@@ -197,6 +197,7 @@ const SECTIONS: Section[] = [
       { to: "/admin/content/seo-analytics", label: "SEO analitika", icon: LineChart },
       { to: "/admin/academy", label: "Admin Academy", icon: BookOpen },
       { to: "/admin/academy/guides", label: "Guide boshqaruvi", icon: ListOrdered },
+      { to: "/admin/academy/guides/editor", label: "Guide editor", icon: FileText },
     ],
   },
   {

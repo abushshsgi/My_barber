@@ -1,11 +1,11 @@
-# MySaloon guide ecosystem release (coordinator)
+# MySaloon guide ecosystem — VPS production
 
-**Baseline verified:** backend `7d74c73d` → new work uncommitted at push time.
+**Baseline:** `f4c93402` (Content AI P1 / academy) + `08ad0eb0` (guide engine) preserved on `main`.
 
-**Status:** Guide engine backend + shared UI shipped; user/admin wired; user build OK; admin build OK; backend tests `product_guides` 4/4 OK.
+**Backend:** `/var/www/mysaloon/source` → `deploy/vps/deploy-backend.sh` (migrate, `seed_product_guides --noinput`, restart `mysaloon.service`).
 
-**Deploy (after push):** Railway migrations include `product_guides.0001_initial` + run `seed_product_guides` on deploy; VPS user + admin frontends; mobile OTA separate channel.
+**Frontends:** `/opt/mysaloon/Mybarber` → `deploy/vps/deploy-frontends.sh all`.
 
-**Integrations:** GSC/GA4 API + disconnected UI honest; live metrics need `GOOGLE_*` env. Content AI circular import fixed.
+**Guides:** Inventory-driven seeds (~290+ routes, UZ/RU/EN), spotlight `page.main`, icons/illustration meta, admin editor at `/admin/academy/guides/editor`.
 
-**Remaining:** Expand seed to every route; mobile native tour UI; production seed command on Railway; physical mobile QA waived.
+**Verify:** `curl https://api.mysaloon.uz/health/`; `GET /api/v1/product-guides/help-center/?audience=user&locale=uz`; user `/help-center`; admin Academy.

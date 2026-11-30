@@ -122,6 +122,7 @@ import { Route as AdminSubscriptionsSubIdRouteImport } from './routes/admin.subs
 import { Route as AdminSupportTicketIdRouteImport } from './routes/admin.support.$ticketId'
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users.$userId'
 import { Route as AdminUsersSignupsRouteImport } from './routes/admin.users.signups'
+import { Route as AdminAcademyGuidesEditorRouteImport } from './routes/admin.academy.guides.editor'
 import { Route as AdminAnalyticsUsersUserIdRouteImport } from './routes/admin.analytics.users.$userId'
 import { Route as AdminBarbersBarberIdIndexRouteImport } from './routes/admin.barbers.$barberId.index'
 import { Route as AdminBarbersBarberIdBookingsRouteImport } from './routes/admin.barbers.$barberId.bookings'
@@ -720,6 +721,12 @@ const AdminUsersSignupsRoute = AdminUsersSignupsRouteImport.update({
   path: '/signups',
   getParentRoute: () => AdminUsersRoute,
 } as any)
+const AdminAcademyGuidesEditorRoute =
+  AdminAcademyGuidesEditorRouteImport.update({
+    id: '/editor',
+    path: '/editor',
+    getParentRoute: () => AdminAcademyGuidesRoute,
+  } as any)
 const AdminAnalyticsUsersUserIdRoute =
   AdminAnalyticsUsersUserIdRouteImport.update({
     id: '/$userId',
@@ -863,7 +870,7 @@ export interface FileRoutesByFullPath {
   '/admin/support': typeof AdminSupportRouteWithChildren
   '/admin/users': typeof AdminUsersRouteWithChildren
   '/admin/': typeof AdminIndexRoute
-  '/admin/academy/guides': typeof AdminAcademyGuidesRoute
+  '/admin/academy/guides': typeof AdminAcademyGuidesRouteWithChildren
   '/admin/agents/$agentId': typeof AdminAgentsAgentIdRoute
   '/admin/agents/aylanma': typeof AdminAgentsAylanmaRoute
   '/admin/agents/payouts': typeof AdminAgentsPayoutsRoute
@@ -945,6 +952,7 @@ export interface FileRoutesByFullPath {
   '/admin/parvarish/': typeof AdminParvarishIndexRoute
   '/admin/payouts/': typeof AdminPayoutsIndexRoute
   '/admin/statistics/': typeof AdminStatisticsIndexRoute
+  '/admin/academy/guides/editor': typeof AdminAcademyGuidesEditorRoute
   '/admin/analytics/users/$userId': typeof AdminAnalyticsUsersUserIdRoute
   '/admin/barbers/$barberId/bookings': typeof AdminBarbersBarberIdBookingsRoute
   '/admin/barbers/$barberId/reviews': typeof AdminBarbersBarberIdReviewsRoute
@@ -986,7 +994,7 @@ export interface FileRoutesByTo {
   '/admin/support': typeof AdminSupportRouteWithChildren
   '/admin/users': typeof AdminUsersRouteWithChildren
   '/admin': typeof AdminIndexRoute
-  '/admin/academy/guides': typeof AdminAcademyGuidesRoute
+  '/admin/academy/guides': typeof AdminAcademyGuidesRouteWithChildren
   '/admin/agents/$agentId': typeof AdminAgentsAgentIdRoute
   '/admin/agents/aylanma': typeof AdminAgentsAylanmaRoute
   '/admin/agents/payouts': typeof AdminAgentsPayoutsRoute
@@ -1064,6 +1072,7 @@ export interface FileRoutesByTo {
   '/admin/parvarish': typeof AdminParvarishIndexRoute
   '/admin/payouts': typeof AdminPayoutsIndexRoute
   '/admin/statistics': typeof AdminStatisticsIndexRoute
+  '/admin/academy/guides/editor': typeof AdminAcademyGuidesEditorRoute
   '/admin/analytics/users/$userId': typeof AdminAnalyticsUsersUserIdRoute
   '/admin/barbers/$barberId/bookings': typeof AdminBarbersBarberIdBookingsRoute
   '/admin/barbers/$barberId/reviews': typeof AdminBarbersBarberIdReviewsRoute
@@ -1115,7 +1124,7 @@ export interface FileRoutesById {
   '/admin/support': typeof AdminSupportRouteWithChildren
   '/admin/users': typeof AdminUsersRouteWithChildren
   '/admin/': typeof AdminIndexRoute
-  '/admin/academy/guides': typeof AdminAcademyGuidesRoute
+  '/admin/academy/guides': typeof AdminAcademyGuidesRouteWithChildren
   '/admin/agents/$agentId': typeof AdminAgentsAgentIdRoute
   '/admin/agents/aylanma': typeof AdminAgentsAylanmaRoute
   '/admin/agents/payouts': typeof AdminAgentsPayoutsRoute
@@ -1197,6 +1206,7 @@ export interface FileRoutesById {
   '/admin/parvarish/': typeof AdminParvarishIndexRoute
   '/admin/payouts/': typeof AdminPayoutsIndexRoute
   '/admin/statistics/': typeof AdminStatisticsIndexRoute
+  '/admin/academy/guides/editor': typeof AdminAcademyGuidesEditorRoute
   '/admin/analytics/users/$userId': typeof AdminAnalyticsUsersUserIdRoute
   '/admin/barbers/$barberId/bookings': typeof AdminBarbersBarberIdBookingsRoute
   '/admin/barbers/$barberId/reviews': typeof AdminBarbersBarberIdReviewsRoute
@@ -1333,6 +1343,7 @@ export interface FileRouteTypes {
     | '/admin/parvarish/'
     | '/admin/payouts/'
     | '/admin/statistics/'
+    | '/admin/academy/guides/editor'
     | '/admin/analytics/users/$userId'
     | '/admin/barbers/$barberId/bookings'
     | '/admin/barbers/$barberId/reviews'
@@ -1452,6 +1463,7 @@ export interface FileRouteTypes {
     | '/admin/parvarish'
     | '/admin/payouts'
     | '/admin/statistics'
+    | '/admin/academy/guides/editor'
     | '/admin/analytics/users/$userId'
     | '/admin/barbers/$barberId/bookings'
     | '/admin/barbers/$barberId/reviews'
@@ -1584,6 +1596,7 @@ export interface FileRouteTypes {
     | '/admin/parvarish/'
     | '/admin/payouts/'
     | '/admin/statistics/'
+    | '/admin/academy/guides/editor'
     | '/admin/analytics/users/$userId'
     | '/admin/barbers/$barberId/bookings'
     | '/admin/barbers/$barberId/reviews'
@@ -2404,6 +2417,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersSignupsRouteImport
       parentRoute: typeof AdminUsersRoute
     }
+    '/admin/academy/guides/editor': {
+      id: '/admin/academy/guides/editor'
+      path: '/editor'
+      fullPath: '/admin/academy/guides/editor'
+      preLoaderRoute: typeof AdminAcademyGuidesEditorRouteImport
+      parentRoute: typeof AdminAcademyGuidesRoute
+    }
     '/admin/analytics/users/$userId': {
       id: '/admin/analytics/users/$userId'
       path: '/$userId'
@@ -2540,12 +2560,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminAcademyGuidesRouteChildren {
+  AdminAcademyGuidesEditorRoute: typeof AdminAcademyGuidesEditorRoute
+}
+
+const AdminAcademyGuidesRouteChildren: AdminAcademyGuidesRouteChildren = {
+  AdminAcademyGuidesEditorRoute: AdminAcademyGuidesEditorRoute,
+}
+
+const AdminAcademyGuidesRouteWithChildren =
+  AdminAcademyGuidesRoute._addFileChildren(AdminAcademyGuidesRouteChildren)
+
 interface AdminAcademyRouteChildren {
-  AdminAcademyGuidesRoute: typeof AdminAcademyGuidesRoute
+  AdminAcademyGuidesRoute: typeof AdminAcademyGuidesRouteWithChildren
 }
 
 const AdminAcademyRouteChildren: AdminAcademyRouteChildren = {
-  AdminAcademyGuidesRoute: AdminAcademyGuidesRoute,
+  AdminAcademyGuidesRoute: AdminAcademyGuidesRouteWithChildren,
 }
 
 const AdminAcademyRouteWithChildren = AdminAcademyRoute._addFileChildren(

@@ -8,3 +8,4 @@ export { GuideProgress } from "./GuideProgress";
 export { Spotlight } from "./Spotlight";
 export { HelpCenter } from "./HelpCenter";
 export { ContextualHelpButton } from "./ContextualHelpButton";
+export { AnimatedIllustration } from "./AnimatedIllustration";
