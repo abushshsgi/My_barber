@@ -36,9 +36,9 @@
 | Label | SHA | Notes |
 |-------|-----|-------|
 | **Acceptance base (continue-from)** | `fffb84f1` | Branch tip before B1 evidence refresh |
-| **Report evidence commit** | _(see git log after push)_ | B1 gate table + PostgreSQL/migration notes; no Content Studio |
+| **B1 candidate (report + gates)** | `7ec51f4b` | `docs: B1 final acceptance gates and local QA evidence` |
 
-Verify: `git rev-parse integration/clean-hair-advisor-user-rc`
+Verify: `git rev-parse integration/clean-hair-advisor-user-rc` → `7ec51f4b10ffc30a5a132d725471ed3dfa30d25b`
 
 ---
 
