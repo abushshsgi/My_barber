@@ -3,6 +3,26 @@
 All notable changes to the MySaloon monorepo are documented here.  
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.1] — 2026-12-01 — Intelligence & Experience (release integration)
+
+**Release target:** `main` after commits `86a6818d`…`f2e739b8` plus QA entitlement fixes.
+
+### Added
+
+- Central AI platform registry, concurrent limits, and admin AI Control Center.
+- Content Studio Phase 3: async Content AI worker (Redis), social/creative/TM/glossary admin surfaces, GSC/GA4 article rollup UI, publish calendar controls.
+- Hair Advisor recognition metrics, real-image eval framework (no fabricated photos), and live-eval budget CLI (`run_live_ai_evaluation` dry-run).
+
+### Fixed
+
+- Intelligence QA batch: `approved_at` publish gate, Redis test DB 15, bookings test discovery.
+- Hair Advisor integration tests: proper **Plus** entitlements instead of skipped `morph_care` gates; labeled hybrid fixtures required in CI.
+
+### Unchanged / policy
+
+- Gemini LLM + Runware image pipeline preserved; no unapproved SEO publication; GSC/GA4 remain disconnected without Google env.
+- No paid live AI evaluation without explicit budget approval.
+
 ## [3.2.0] — 2026-12-01 — Intelligence & Experience Update
 
 **Release commit:** `e331bad4` (deploy target; verify production SHA after VPS deploy)  

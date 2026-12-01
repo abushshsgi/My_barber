@@ -4,6 +4,8 @@ from accounts.models import User
 from ai.models import HairCareProfile
 from django.test import TestCase
 
+from hair_advisor.tests.support import grant_morph_care_entitlement
+
 
 class HairScanApiTests(TestCase):
     def setUp(self):
@@ -20,6 +22,7 @@ class HairScanApiTests(TestCase):
             texture="straight",
             color_status="natural",
         )
+        grant_morph_care_entitlement(self.user)
         self.client = APIClient()
         self.client.force_authenticate(user=self.user)
 
@@ -33,8 +36,6 @@ class HairScanApiTests(TestCase):
 
     def test_history_empty(self):
         res = self.client.get("/api/v1/hair-advisor/history/")
-        if res.status_code == 403:
-            self.skipTest("morph_care subscription gate")
         self.assertEqual(res.status_code, 200)
         self.assertIsInstance(res.json(), list)
 

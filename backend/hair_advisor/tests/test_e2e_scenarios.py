@@ -10,6 +10,7 @@ from ai.models import CareProduct, HairCareProfile
 from hair_advisor.models import HairProduct, ProductCandidate, ProductSubmission
 from hair_advisor.services.publishing import publish_candidate
 from hair_advisor.services.verified_catalog import lookup_verified_by_barcode
+from hair_advisor.tests.support import grant_morph_care_entitlement
 
 
 def _user(name: str) -> User:
@@ -35,6 +36,7 @@ class HairAdvisorE2EScenarios(TestCase):
             texture="straight",
             color_status="natural",
         )
+        grant_morph_care_entitlement(self.user)
         self.client = APIClient()
         self.client.force_authenticate(user=self.user)
 
@@ -59,8 +61,6 @@ class HairAdvisorE2EScenarios(TestCase):
             {"input_method": "barcode", "barcode": "5901234123457"},
             format="json",
         )
-        if res.status_code == 403:
-            self.skipTest("morph_care gate")
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json().get("status"), "product_not_found")
         self.assertTrue(res.json().get("submission_allowed"))

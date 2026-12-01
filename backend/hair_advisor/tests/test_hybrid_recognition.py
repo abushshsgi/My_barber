@@ -143,8 +143,10 @@ class HybridEvaluationTests(TestCase):
         )
 
     def test_labeled_fixtures_runner(self):
-        if not self.fixtures_path.is_file():
-            self.skipTest("fixtures missing")
+        self.assertTrue(
+            self.fixtures_path.is_file(),
+            f"labeled fixture required at {self.fixtures_path}",
+        )
         rows = json.loads(self.fixtures_path.read_text(encoding="utf-8"))
         false_match = 0
         false_not_found = 0
