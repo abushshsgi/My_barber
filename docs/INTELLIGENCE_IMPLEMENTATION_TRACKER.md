@@ -10,8 +10,8 @@
 | P1-ALL | Phase 1 bundle | P0 | DONE | see commit `c3c83889` | 29 tests OK | Approved scope | — | `c3c83889` |
 | P2-001 | AI platform models | P0 | DONE (local) | `ai/platform/models.py`, migration `0039` | 14 tests OK | Registry, prompts, budgets, audit logs | Hair Advisor gate at explain entry (partial) | — |
 | P2-002 | Runtime wiring | P0 | DONE (local) | `runtime.py`, `runware_tryon`, `morph_ops`, `usage_log`, content executor | incl. concurrent budget test | Model/prompt/budget reach runtime | Global morph budget still separate from per-feature row | — |
-| P2-003 | Admin AI Control Center | P1 | DONE (local) | `admin_api.py`, `apps/admin` routes, `admin-api.ts` | admin `npm run build` OK | 10 admin surfaces wired to API | Prompt create UI minimal (API POST exists) | — |
+| P2-003 | Admin AI Control Center | P1 | DONE | `admin_api.py`, `apps/admin` routes, `admin-api.ts` | admin build OK; `ai.test_platform_core` 8/8 | 10 admin surfaces wired to API | Prompt create UI minimal (API POST exists) | `caf95209` |
 
 **Migrations (not deployed):** `content_seo.0011_seoarticle_approved_at`, `ai.0039_ai_platform_core`
 
-_Phase 3 not started — awaiting Phase 2 commit approval._
+**Phase 3:** not started (Content Studio async jobs + P2 capabilities — next slice).
