@@ -1,0 +1,36 @@
+{
+  "ceiling_usd": "1.0",
+  "spent_usd": "0.150",
+  "buckets": [
+    {
+      "bucket": "gemini_chat",
+      "requested": 20,
+      "executed": 0,
+      "estimated_usd": "0.060",
+      "actual_usd": "0",
+      "results": [],
+      "note": "Executor hooks per bucket ship with approved eval images; dry-run records plan only.",
+      "dry_run": true
+    },
+    {
+      "bucket": "gemini_scanner",
+      "requested": 30,
+      "executed": 0,
+      "estimated_usd": "0.090",
+      "actual_usd": "0",
+      "results": [],
+      "note": "Executor hooks per bucket ship with approved eval images; dry-run records plan only.",
+      "dry_run": true
+    }
+  ],
+  "skipped_buckets": [
+    {
+      "bucket": "runware_tryon",
+      "reason": "missing_credentials"
+    },
+    {
+      "bucket": "creative_runware",
+      "reason": "missing_credentials"
+    }
+  ]
+}

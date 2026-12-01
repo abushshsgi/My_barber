@@ -1,6 +1,6 @@
 # Hair Advisor Scanner V3 — Accuracy Report
 
-_Generated: 2026-12-01 09:16 UTC_
+_Generated: 2026-12-01 12:44 UTC_
 
 ## Executive summary
 
@@ -42,8 +42,8 @@ Figures below reflect **offline OCR/barcode fixtures only** — not production r
 ## Latency (recognition engine only)
 
 - Median: 2.0 ms
-- P95: 4.0 ms
-- Max: 5 ms
+- P95: 3.35 ms
+- Max: 4 ms
 
 ## Quality gates
 
@@ -61,39 +61,39 @@ _None in this run._
 ## Per-sample outcomes
 
 - `ocr-clear-repair-exact` E_similar_names → exact_match pred=None gt=1 2ms
-- `ocr-clear-ambiguous-variant` F_same_brand_variants → ambiguous pred=None gt=1 2ms
+- `ocr-clear-ambiguous-variant` F_same_brand_variants → ambiguous pred=None gt=1 3ms
 - `ocr-insufficient-label` J_blurry_image → insufficient_image_quality pred=None gt=None 0ms
-- `ocr-invalid-ai-id` R_ai_invalid_product_id → exact_match pred=None gt=1 2ms
+- `ocr-invalid-ai-id` R_ai_invalid_product_id → exact_match pred=None gt=1 3ms
 - `ocr-catalog-absent` P_product_absent_from_catalog → not_found pred=None gt=None 4ms
 - `barcode-invalid-checksum` B_barcode_not_in_db → invalid_barcode pred=None gt=None 0ms
 - `barcode-unknown-ean13` B_barcode_not_in_db → not_found pred=None gt=None 0ms
-- `ocr-ru-brand-normalization` M_russian_label → exact_match pred=None gt=1 5ms
-- `ocr-cat-gate-001` E_similar_names → exact_match pred=None gt=1 4ms
+- `ocr-ru-brand-normalization` M_russian_label → exact_match pred=None gt=1 2ms
+- `ocr-cat-gate-001` E_similar_names → exact_match pred=None gt=1 2ms
 - `ocr-cat-gate-002` E_similar_names → exact_match pred=None gt=1 2ms
-- `ocr-cat-gate-003` E_similar_names → exact_match pred=None gt=1 1ms
+- `ocr-cat-gate-003` E_similar_names → exact_match pred=None gt=1 2ms
 - `ocr-cat-gate-004` E_similar_names → exact_match pred=None gt=1 2ms
-- `ocr-cat-gate-005` E_similar_names → exact_match pred=None gt=1 2ms
-- `ocr-cat-gate-006` E_similar_names → exact_match pred=None gt=1 2ms
-- `ocr-cat-gate-007` E_similar_names → exact_match pred=None gt=1 3ms
-- `ocr-cat-gate-008` E_similar_names → exact_match pred=None gt=1 2ms
-- `ocr-cat-gate-009` E_similar_names → exact_match pred=None gt=1 2ms
+- `ocr-cat-gate-005` E_similar_names → exact_match pred=None gt=1 3ms
+- `ocr-cat-gate-006` E_similar_names → exact_match pred=None gt=1 3ms
+- `ocr-cat-gate-007` E_similar_names → exact_match pred=None gt=1 2ms
+- `ocr-cat-gate-008` E_similar_names → exact_match pred=None gt=1 3ms
+- `ocr-cat-gate-009` E_similar_names → exact_match pred=None gt=1 3ms
 - `ocr-cat-gate-010` E_similar_names → exact_match pred=None gt=1 2ms
 - `ocr-cat-gate-011` E_similar_names → exact_match pred=None gt=1 2ms
-- `ocr-cat-gate-012` E_similar_names → exact_match pred=None gt=1 1ms
-- `ocr-cat-gate-013` E_similar_names → exact_match pred=None gt=1 2ms
-- `ocr-cat-gate-014` E_similar_names → exact_match pred=None gt=1 3ms
+- `ocr-cat-gate-012` E_similar_names → exact_match pred=None gt=1 2ms
+- `ocr-cat-gate-013` E_similar_names → exact_match pred=None gt=1 3ms
+- `ocr-cat-gate-014` E_similar_names → exact_match pred=None gt=1 4ms
 - `ocr-cat-gate-015` E_similar_names → exact_match pred=None gt=1 2ms
 - `ocr-cat-gate-016` E_similar_names → exact_match pred=None gt=1 2ms
 - `ocr-cat-gate-017` E_similar_names → exact_match pred=None gt=1 2ms
 - `ocr-cat-gate-018` E_similar_names → exact_match pred=None gt=1 2ms
 - `ocr-cat-gate-019` E_similar_names → exact_match pred=None gt=1 2ms
 - `ocr-cat-gate-020` E_similar_names → exact_match pred=None gt=1 2ms
-- `ocr-cat-gate-021` E_similar_names → exact_match pred=None gt=1 1ms
+- `ocr-cat-gate-021` E_similar_names → exact_match pred=None gt=1 2ms
 - `ocr-cat-gate-022` E_similar_names → exact_match pred=None gt=1 2ms
 - `ocr-cat-gate-023` E_similar_names → exact_match pred=None gt=2 2ms
-- `ocr-cat-gate-024` E_similar_names → exact_match pred=None gt=2 1ms
+- `ocr-cat-gate-024` E_similar_names → exact_match pred=None gt=2 2ms
 - `ocr-cat-gate-025` E_similar_names → exact_match pred=None gt=2 2ms
-- `ocr-cat-gate-026` E_similar_names → exact_match pred=None gt=2 4ms
+- `ocr-cat-gate-026` E_similar_names → exact_match pred=None gt=2 2ms
 
 ## Deployment recommendation
 

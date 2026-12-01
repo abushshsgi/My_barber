@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T09:16:27.246271+00:00",
+  "generated_at": "2026-12-01T12:44:38.217757+00:00",
   "measurement_scope": "offline_ocr_and_barcode_fixtures",
   "summary": {
     "dataset_path": "hair_advisor\\evaluation\\fixtures\\offline_manifest.json",
@@ -24,8 +24,8 @@
     "ai_fallback_rate": 0.941176,
     "ai_requests_total": 32,
     "latency_median_ms": 2.0,
-    "latency_p95_ms": 4.0,
-    "latency_max_ms": 5,
+    "latency_p95_ms": 3.35,
+    "latency_max_ms": 4,
     "barcode_decode_evaluated": 2,
     "quality_gates_passed": true,
     "quality_gate_notes": [
@@ -80,7 +80,7 @@
         "1": 0.7467,
         "2": 0.58
       },
-      "latency_ms": 2,
+      "latency_ms": 3,
       "failure_stage": "product_confirmation",
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -120,7 +120,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 2,
+      "latency_ms": 3,
       "failure_stage": "ai_verification",
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -194,7 +194,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 5,
+      "latency_ms": 2,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -217,7 +217,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 4,
+      "latency_ms": 2,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -263,7 +263,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 1,
+      "latency_ms": 2,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -309,7 +309,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 2,
+      "latency_ms": 3,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -332,7 +332,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 2,
+      "latency_ms": 3,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -355,7 +355,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 3,
+      "latency_ms": 2,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -378,7 +378,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 2,
+      "latency_ms": 3,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -401,7 +401,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 2,
+      "latency_ms": 3,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -470,7 +470,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 1,
+      "latency_ms": 2,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -493,7 +493,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 2,
+      "latency_ms": 3,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -516,7 +516,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 3,
+      "latency_ms": 4,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -677,7 +677,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 1,
+      "latency_ms": 2,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -746,7 +746,7 @@
         "2": 1.0,
         "1": 0.5371
       },
-      "latency_ms": 1,
+      "latency_ms": 2,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -792,7 +792,7 @@
         "2": 1.0,
         "1": 0.5371
       },
-      "latency_ms": 4,
+      "latency_ms": 2,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,

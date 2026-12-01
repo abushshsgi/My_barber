@@ -309,10 +309,14 @@ class AdminHairAdvisorOperationsView(UnthrottledAPIView):
             }
             for u in ai_usage
         ]
+        from hair_advisor.services.recognition_metrics import build_scanner_recognition_summary
+
+        scanner_summary = build_scanner_recognition_summary(days=7)
         return Response(
             {
                 "failed_scans": failed_rows,
                 "recent_analyses": analysis_rows,
                 "ai_explain_usage": usage_rows,
+                "scanner_recognition_summary": scanner_summary,
             }
         )

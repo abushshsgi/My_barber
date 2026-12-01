@@ -1,0 +1,10 @@
+{
+  "_meta": {
+    "dataset_kind": "real_image_held_out",
+    "approved_for_evaluation": false,
+    "blocker": "Approved real product photos not yet attached to this repo. Add samples under evaluation/fixtures/real_images/ and set approved_for_evaluation=true after owner review.",
+    "train_dev_eval_split": "held_out_only",
+    "do_not_report_as_production_accuracy": true
+  },
+  "samples": []
+}
