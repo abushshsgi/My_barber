@@ -6699,6 +6699,9 @@ export type AdminContentAiJob = {
   result_payload: Record<string, unknown>;
   created_at: string;
   completed_at: string | null;
+  progress_percent?: number;
+  progress_message?: string;
+  retry_count?: number;
   review_issues: AdminContentAiIssue[];
 };
 
@@ -6767,6 +6770,84 @@ export async function postAdminContentAiIssueAction(
     method: "POST",
     body: JSON.stringify({ action }),
   });
+}
+
+export async function fetchAdminContentAiJobsHealth(): Promise<Record<string, unknown>> {
+  return apiJson("/api/v1/admin/content/ai/jobs/health/");
+}
+
+export async function fetchAdminContentAiJob(jobId: string): Promise<AdminContentAiJob> {
+  return apiJson(`/api/v1/admin/content/ai/jobs/${jobId}/`);
+}
+
+export async function postAdminContentAiJobCancel(jobId: string): Promise<AdminContentAiJob> {
+  return apiJson(`/api/v1/admin/content/ai/jobs/${jobId}/cancel/`, { method: "POST" });
+}
+
+export type BrandKnowledgeEntry = {
+  id: string;
+  category: string;
+  key: string;
+  locale: string;
+  title: string;
+  body: string;
+  version: number;
+  status: string;
+};
+
+export async function fetchAdminBrandKnowledge(status?: string): Promise<{ entries: BrandKnowledgeEntry[] }> {
+  const q = status ? `?status=${encodeURIComponent(status)}` : "";
+  return apiJson(`/api/v1/admin/content/brand/${q}`);
+}
+
+export async function postAdminBrandKnowledgeSeed(): Promise<{ created: number }> {
+  return apiJson("/api/v1/admin/content/brand/seed/", { method: "POST" });
+}
+
+export async function postAdminBrandKnowledgeApprove(entryId: string): Promise<unknown> {
+  return apiJson(`/api/v1/admin/content/brand/${entryId}/approve/`, { method: "POST" });
+}
+
+export type ContentSocialDraft = {
+  id: string;
+  platform: string;
+  locale: string;
+  title: string;
+  body: string;
+  workflow_status: string;
+  template_key: string;
+  updated_at: string;
+};
+
+export async function fetchAdminSocialDrafts(platform?: string): Promise<{ drafts: ContentSocialDraft[] }> {
+  const q = platform ? `?platform=${encodeURIComponent(platform)}` : "";
+  return apiJson(`/api/v1/admin/content/social/${q}`);
+}
+
+export async function postAdminSocialDraft(body: Partial<ContentSocialDraft>): Promise<{ id: string }> {
+  return apiJson("/api/v1/admin/content/social/", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function fetchAdminCreativeModels(): Promise<{ models: { model_id: string }[]; aspect_ratios: string[] }> {
+  return apiJson("/api/v1/admin/content/creative/models/");
+}
+
+export async function fetchAdminCreativeHistory(): Promise<{ jobs: unknown[] }> {
+  return apiJson("/api/v1/admin/content/creative/history/");
+}
+
+export async function postAdminCreativeEstimate(body: Record<string, unknown>): Promise<{ estimated_cost_usd: string }> {
+  return apiJson("/api/v1/admin/content/creative/estimate/", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function fetchAdminSeoSyncHistory(): Promise<{ runs: unknown[] }> {
+  return apiJson("/api/v1/admin/content/analytics/sync-history/");
 }
 
 export type AiControlOverview = {

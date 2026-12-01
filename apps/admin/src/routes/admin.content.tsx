@@ -4,10 +4,16 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { to: "/admin/content" as const, label: "Umumiy", exact: true },
-  { to: "/admin/content/articles" as const, label: "Maqolalar" },
+  { to: "/admin/content/ai-writer" as const, label: "AI Writer" },
+  { to: "/admin/content/social" as const, label: "Social Studio" },
+  { to: "/admin/content/creative" as const, label: "Creative" },
+  { to: "/admin/content/brand" as const, label: "Brand" },
+  { to: "/admin/content/articles" as const, label: "Kutubxona" },
   { to: "/admin/content/calendar" as const, label: "Kalendar" },
-  { to: "/admin/content/translations" as const, label: "Tarjimalar" },
-  { to: "/admin/content/seo-analytics" as const, label: "SEO analitika" },
+  { to: "/admin/content/translations" as const, label: "Tarjima" },
+  { to: "/admin/content/seo-analytics" as const, label: "SEO" },
+  { to: "/admin/content/ai-jobs" as const, label: "AI Jobs" },
+  { to: "/admin/content/settings" as const, label: "Sozlama" },
 ] as const;
 
 export const Route = createFileRoute("/admin/content")({
