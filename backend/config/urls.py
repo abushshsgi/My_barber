@@ -273,6 +273,16 @@ from ai.admin_views import (
     AdminMorphAiSettingsView,
     AdminMorphAiStudioView,
 )
+from ai.platform.admin_api import (
+    AdminAiControlBudgetsView,
+    AdminAiControlFeaturesView,
+    AdminAiControlLogsView,
+    AdminAiControlModelsView,
+    AdminAiControlOverviewView,
+    AdminAiControlPromptsView,
+    AdminAiControlPromptVersionView,
+    AdminAiControlResolveSmokeView,
+)
 from hair_advisor.admin_intelligence_views import (
     AdminHairAdvisorOperationsView,
     AdminIngredientDetailView,
@@ -496,6 +506,14 @@ api_routes = [
     path("admin/morph-ai/queue/", AdminMorphAiQueueView.as_view()),
     path("admin/morph-ai/gallery/", AdminMorphAiGalleryView.as_view()),
     path("admin/morph-ai/settings/", AdminMorphAiSettingsView.as_view()),
+    path("admin/ai-control/overview/", AdminAiControlOverviewView.as_view()),
+    path("admin/ai-control/models/", AdminAiControlModelsView.as_view()),
+    path("admin/ai-control/prompts/", AdminAiControlPromptsView.as_view()),
+    path("admin/ai-control/prompts/<int:template_id>/versions/", AdminAiControlPromptVersionView.as_view()),
+    path("admin/ai-control/features/", AdminAiControlFeaturesView.as_view()),
+    path("admin/ai-control/budgets/", AdminAiControlBudgetsView.as_view()),
+    path("admin/ai-control/logs/", AdminAiControlLogsView.as_view()),
+    path("admin/ai-control/resolve/", AdminAiControlResolveSmokeView.as_view()),
     path("admin/morph-ai/export/", AdminMorphAiExportView.as_view()),
     path("admin/morph-ai/list/<str:kind>/export/", AdminMorphAiListExportView.as_view()),
     path("admin/morph-ai/list/<str:kind>/", AdminMorphAiListView.as_view()),

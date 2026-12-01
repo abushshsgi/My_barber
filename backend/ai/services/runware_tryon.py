@@ -328,7 +328,12 @@ _DEFAULT_MODEL_SPEC: dict[str, int | bool] = {
 
 
 def resolved_tryon_model() -> str:
-    model = (getattr(settings, "RUNWARE_TRYON_MODEL", None) or DEFAULT_TRYON_MODEL).strip()
+    try:
+        from ai.platform.runtime import resolve_provider_model
+
+        model = resolve_provider_model("tryon", kind="tryon").strip()
+    except Exception:
+        model = (getattr(settings, "RUNWARE_TRYON_MODEL", None) or DEFAULT_TRYON_MODEL).strip()
     if model not in VERIFIED_EDIT_MODELS:
         raise AiStyleError(
             "RUNWARE_TRYON_MODEL Try-On uchun tasdiqlanmagan. "
@@ -1404,6 +1409,14 @@ def generate_tryon_preview(
         audience=audience,
         slug=slug,
     )
+    try:
+        from ai.platform.runtime import resolve_prompt_override
+
+        override, _variant, _vid = resolve_prompt_override("tryon")
+        if override.strip():
+            prompt = f"{prompt}\n\n{override.strip()}"
+    except Exception:
+        pass
     width, height = _output_size_for_bytes(prepared.payload, resolved_tryon_model())
     try:
         jpeg, cost, estimated, latency_ms, model = _infer_with_fallback(

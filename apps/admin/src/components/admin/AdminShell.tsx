@@ -204,8 +204,9 @@ const SECTIONS: Section[] = [
     key: "morph",
     label: "Morf AI",
     icon: Sparkles,
-    matchPrefixes: ["/admin/morph-ai"],
+    matchPrefixes: ["/admin/morph-ai", "/admin/ai-control"],
     items: [
+      { to: "/admin/ai-control", label: "AI Control", icon: Sparkles },
       { to: "/admin/morph-ai", label: "Analytics", icon: Sparkles },
       { to: "/admin/morph-ai/studio", label: "Studio", icon: ImagePlus },
       { to: "/admin/morph-ai/chat", label: "Chat", icon: MessageCircle },

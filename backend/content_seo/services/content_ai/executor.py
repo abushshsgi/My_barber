@@ -100,9 +100,21 @@ def enqueue_content_ai_job(
     input_payload: dict | None = None,
     idempotency_key: str = "",
 ) -> ContentAiJob:
+    from ai.platform.constants import FEATURE_CONTENT_STUDIO
+    from ai.platform.runtime import assert_feature_budget, feature_disabled_message, resolve_provider_model
+
+    disabled = feature_disabled_message(FEATURE_CONTENT_STUDIO)
+    if disabled:
+        raise ValidationError({"detail": disabled})
+    assert_feature_budget(FEATURE_CONTENT_STUDIO)
+
     status = content_ai_provider_status()
     if status["state"] == "unavailable":
         raise ValidationError({"detail": "AI provayder ulanmagan.", "provider_status": status})
+
+    _resolved_model = resolve_provider_model(FEATURE_CONTENT_STUDIO)
+    if _resolved_model:
+        status = {**status, "model": _resolved_model}
 
     payload = input_payload or {}
     idem = (idempotency_key or "").strip()

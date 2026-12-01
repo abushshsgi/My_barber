@@ -16,6 +16,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAcademyRouteImport } from './routes/admin.academy'
 import { Route as AdminAdminsRouteImport } from './routes/admin.admins'
 import { Route as AdminAgentsRouteImport } from './routes/admin.agents'
+import { Route as AdminAiControlRouteImport } from './routes/admin.ai-control'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminAylanmaRouteImport } from './routes/admin.aylanma'
@@ -47,6 +48,13 @@ import { Route as AdminAgentsAylanmaRouteImport } from './routes/admin.agents.ay
 import { Route as AdminAgentsPayoutsRouteImport } from './routes/admin.agents.payouts'
 import { Route as AdminAgentsSalonsRouteImport } from './routes/admin.agents.salons'
 import { Route as AdminAgentsTeamRouteImport } from './routes/admin.agents.team'
+import { Route as AdminAiControlIndexRouteImport } from './routes/admin.ai-control.index'
+import { Route as AdminAiControlBudgetsRouteImport } from './routes/admin.ai-control.budgets'
+import { Route as AdminAiControlFeaturesRouteImport } from './routes/admin.ai-control.features'
+import { Route as AdminAiControlLogsRouteImport } from './routes/admin.ai-control.logs'
+import { Route as AdminAiControlModelsRouteImport } from './routes/admin.ai-control.models'
+import { Route as AdminAiControlMonitoringRouteImport } from './routes/admin.ai-control.monitoring'
+import { Route as AdminAiControlPromptsRouteImport } from './routes/admin.ai-control.prompts'
 import { Route as AdminAnalyticsIndexRouteImport } from './routes/admin.analytics.index'
 import { Route as AdminAnalyticsAiRouteImport } from './routes/admin.analytics.ai'
 import { Route as AdminAnalyticsFunnelRouteImport } from './routes/admin.analytics.funnel'
@@ -123,6 +131,7 @@ import { Route as AdminSupportTicketIdRouteImport } from './routes/admin.support
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users.$userId'
 import { Route as AdminUsersSignupsRouteImport } from './routes/admin.users.signups'
 import { Route as AdminAcademyGuidesEditorRouteImport } from './routes/admin.academy.guides.editor'
+import { Route as AdminAiControlPromptsTemplateIdRouteImport } from './routes/admin.ai-control.prompts.$templateId'
 import { Route as AdminAnalyticsUsersUserIdRouteImport } from './routes/admin.analytics.users.$userId'
 import { Route as AdminBarbersBarberIdIndexRouteImport } from './routes/admin.barbers.$barberId.index'
 import { Route as AdminBarbersBarberIdBookingsRouteImport } from './routes/admin.barbers.$barberId.bookings'
@@ -176,6 +185,11 @@ const AdminAdminsRoute = AdminAdminsRouteImport.update({
 const AdminAgentsRoute = AdminAgentsRouteImport.update({
   id: '/agents',
   path: '/agents',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAiControlRoute = AdminAiControlRouteImport.update({
+  id: '/ai-control',
+  path: '/ai-control',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
@@ -332,6 +346,42 @@ const AdminAgentsTeamRoute = AdminAgentsTeamRouteImport.update({
   id: '/team',
   path: '/team',
   getParentRoute: () => AdminAgentsRoute,
+} as any)
+const AdminAiControlIndexRoute = AdminAiControlIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminAiControlRoute,
+} as any)
+const AdminAiControlBudgetsRoute = AdminAiControlBudgetsRouteImport.update({
+  id: '/budgets',
+  path: '/budgets',
+  getParentRoute: () => AdminAiControlRoute,
+} as any)
+const AdminAiControlFeaturesRoute = AdminAiControlFeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => AdminAiControlRoute,
+} as any)
+const AdminAiControlLogsRoute = AdminAiControlLogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => AdminAiControlRoute,
+} as any)
+const AdminAiControlModelsRoute = AdminAiControlModelsRouteImport.update({
+  id: '/models',
+  path: '/models',
+  getParentRoute: () => AdminAiControlRoute,
+} as any)
+const AdminAiControlMonitoringRoute =
+  AdminAiControlMonitoringRouteImport.update({
+    id: '/monitoring',
+    path: '/monitoring',
+    getParentRoute: () => AdminAiControlRoute,
+  } as any)
+const AdminAiControlPromptsRoute = AdminAiControlPromptsRouteImport.update({
+  id: '/prompts',
+  path: '/prompts',
+  getParentRoute: () => AdminAiControlRoute,
 } as any)
 const AdminAnalyticsIndexRoute = AdminAnalyticsIndexRouteImport.update({
   id: '/',
@@ -727,6 +777,12 @@ const AdminAcademyGuidesEditorRoute =
     path: '/editor',
     getParentRoute: () => AdminAcademyGuidesRoute,
   } as any)
+const AdminAiControlPromptsTemplateIdRoute =
+  AdminAiControlPromptsTemplateIdRouteImport.update({
+    id: '/$templateId',
+    path: '/$templateId',
+    getParentRoute: () => AdminAiControlPromptsRoute,
+  } as any)
 const AdminAnalyticsUsersUserIdRoute =
   AdminAnalyticsUsersUserIdRouteImport.update({
     id: '/$userId',
@@ -845,6 +901,7 @@ export interface FileRoutesByFullPath {
   '/admin/academy': typeof AdminAcademyRouteWithChildren
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/agents': typeof AdminAgentsRouteWithChildren
+  '/admin/ai-control': typeof AdminAiControlRouteWithChildren
   '/admin/analytics': typeof AdminAnalyticsRouteWithChildren
   '/admin/audit': typeof AdminAuditRoute
   '/admin/aylanma': typeof AdminAylanmaRouteWithChildren
@@ -876,6 +933,12 @@ export interface FileRoutesByFullPath {
   '/admin/agents/payouts': typeof AdminAgentsPayoutsRoute
   '/admin/agents/salons': typeof AdminAgentsSalonsRoute
   '/admin/agents/team': typeof AdminAgentsTeamRoute
+  '/admin/ai-control/budgets': typeof AdminAiControlBudgetsRoute
+  '/admin/ai-control/features': typeof AdminAiControlFeaturesRoute
+  '/admin/ai-control/logs': typeof AdminAiControlLogsRoute
+  '/admin/ai-control/models': typeof AdminAiControlModelsRoute
+  '/admin/ai-control/monitoring': typeof AdminAiControlMonitoringRoute
+  '/admin/ai-control/prompts': typeof AdminAiControlPromptsRouteWithChildren
   '/admin/analytics/ai': typeof AdminAnalyticsAiRoute
   '/admin/analytics/funnel': typeof AdminAnalyticsFunnelRoute
   '/admin/analytics/payments': typeof AdminAnalyticsPaymentsRoute
@@ -943,6 +1006,7 @@ export interface FileRoutesByFullPath {
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/admin/users/signups': typeof AdminUsersSignupsRoute
   '/admin/agents/': typeof AdminAgentsIndexRoute
+  '/admin/ai-control/': typeof AdminAiControlIndexRoute
   '/admin/analytics/': typeof AdminAnalyticsIndexRoute
   '/admin/aylanma/': typeof AdminAylanmaIndexRoute
   '/admin/content/': typeof AdminContentIndexRoute
@@ -953,6 +1017,7 @@ export interface FileRoutesByFullPath {
   '/admin/payouts/': typeof AdminPayoutsIndexRoute
   '/admin/statistics/': typeof AdminStatisticsIndexRoute
   '/admin/academy/guides/editor': typeof AdminAcademyGuidesEditorRoute
+  '/admin/ai-control/prompts/$templateId': typeof AdminAiControlPromptsTemplateIdRoute
   '/admin/analytics/users/$userId': typeof AdminAnalyticsUsersUserIdRoute
   '/admin/barbers/$barberId/bookings': typeof AdminBarbersBarberIdBookingsRoute
   '/admin/barbers/$barberId/reviews': typeof AdminBarbersBarberIdReviewsRoute
@@ -1000,6 +1065,12 @@ export interface FileRoutesByTo {
   '/admin/agents/payouts': typeof AdminAgentsPayoutsRoute
   '/admin/agents/salons': typeof AdminAgentsSalonsRoute
   '/admin/agents/team': typeof AdminAgentsTeamRoute
+  '/admin/ai-control/budgets': typeof AdminAiControlBudgetsRoute
+  '/admin/ai-control/features': typeof AdminAiControlFeaturesRoute
+  '/admin/ai-control/logs': typeof AdminAiControlLogsRoute
+  '/admin/ai-control/models': typeof AdminAiControlModelsRoute
+  '/admin/ai-control/monitoring': typeof AdminAiControlMonitoringRoute
+  '/admin/ai-control/prompts': typeof AdminAiControlPromptsRouteWithChildren
   '/admin/analytics/ai': typeof AdminAnalyticsAiRoute
   '/admin/analytics/funnel': typeof AdminAnalyticsFunnelRoute
   '/admin/analytics/payments': typeof AdminAnalyticsPaymentsRoute
@@ -1063,6 +1134,7 @@ export interface FileRoutesByTo {
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/admin/users/signups': typeof AdminUsersSignupsRoute
   '/admin/agents': typeof AdminAgentsIndexRoute
+  '/admin/ai-control': typeof AdminAiControlIndexRoute
   '/admin/analytics': typeof AdminAnalyticsIndexRoute
   '/admin/aylanma': typeof AdminAylanmaIndexRoute
   '/admin/content': typeof AdminContentIndexRoute
@@ -1073,6 +1145,7 @@ export interface FileRoutesByTo {
   '/admin/payouts': typeof AdminPayoutsIndexRoute
   '/admin/statistics': typeof AdminStatisticsIndexRoute
   '/admin/academy/guides/editor': typeof AdminAcademyGuidesEditorRoute
+  '/admin/ai-control/prompts/$templateId': typeof AdminAiControlPromptsTemplateIdRoute
   '/admin/analytics/users/$userId': typeof AdminAnalyticsUsersUserIdRoute
   '/admin/barbers/$barberId/bookings': typeof AdminBarbersBarberIdBookingsRoute
   '/admin/barbers/$barberId/reviews': typeof AdminBarbersBarberIdReviewsRoute
@@ -1099,6 +1172,7 @@ export interface FileRoutesById {
   '/admin/academy': typeof AdminAcademyRouteWithChildren
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/agents': typeof AdminAgentsRouteWithChildren
+  '/admin/ai-control': typeof AdminAiControlRouteWithChildren
   '/admin/analytics': typeof AdminAnalyticsRouteWithChildren
   '/admin/audit': typeof AdminAuditRoute
   '/admin/aylanma': typeof AdminAylanmaRouteWithChildren
@@ -1130,6 +1204,12 @@ export interface FileRoutesById {
   '/admin/agents/payouts': typeof AdminAgentsPayoutsRoute
   '/admin/agents/salons': typeof AdminAgentsSalonsRoute
   '/admin/agents/team': typeof AdminAgentsTeamRoute
+  '/admin/ai-control/budgets': typeof AdminAiControlBudgetsRoute
+  '/admin/ai-control/features': typeof AdminAiControlFeaturesRoute
+  '/admin/ai-control/logs': typeof AdminAiControlLogsRoute
+  '/admin/ai-control/models': typeof AdminAiControlModelsRoute
+  '/admin/ai-control/monitoring': typeof AdminAiControlMonitoringRoute
+  '/admin/ai-control/prompts': typeof AdminAiControlPromptsRouteWithChildren
   '/admin/analytics/ai': typeof AdminAnalyticsAiRoute
   '/admin/analytics/funnel': typeof AdminAnalyticsFunnelRoute
   '/admin/analytics/payments': typeof AdminAnalyticsPaymentsRoute
@@ -1197,6 +1277,7 @@ export interface FileRoutesById {
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/admin/users/signups': typeof AdminUsersSignupsRoute
   '/admin/agents/': typeof AdminAgentsIndexRoute
+  '/admin/ai-control/': typeof AdminAiControlIndexRoute
   '/admin/analytics/': typeof AdminAnalyticsIndexRoute
   '/admin/aylanma/': typeof AdminAylanmaIndexRoute
   '/admin/content/': typeof AdminContentIndexRoute
@@ -1207,6 +1288,7 @@ export interface FileRoutesById {
   '/admin/payouts/': typeof AdminPayoutsIndexRoute
   '/admin/statistics/': typeof AdminStatisticsIndexRoute
   '/admin/academy/guides/editor': typeof AdminAcademyGuidesEditorRoute
+  '/admin/ai-control/prompts/$templateId': typeof AdminAiControlPromptsTemplateIdRoute
   '/admin/analytics/users/$userId': typeof AdminAnalyticsUsersUserIdRoute
   '/admin/barbers/$barberId/bookings': typeof AdminBarbersBarberIdBookingsRoute
   '/admin/barbers/$barberId/reviews': typeof AdminBarbersBarberIdReviewsRoute
@@ -1236,6 +1318,7 @@ export interface FileRouteTypes {
     | '/admin/academy'
     | '/admin/admins'
     | '/admin/agents'
+    | '/admin/ai-control'
     | '/admin/analytics'
     | '/admin/audit'
     | '/admin/aylanma'
@@ -1267,6 +1350,12 @@ export interface FileRouteTypes {
     | '/admin/agents/payouts'
     | '/admin/agents/salons'
     | '/admin/agents/team'
+    | '/admin/ai-control/budgets'
+    | '/admin/ai-control/features'
+    | '/admin/ai-control/logs'
+    | '/admin/ai-control/models'
+    | '/admin/ai-control/monitoring'
+    | '/admin/ai-control/prompts'
     | '/admin/analytics/ai'
     | '/admin/analytics/funnel'
     | '/admin/analytics/payments'
@@ -1334,6 +1423,7 @@ export interface FileRouteTypes {
     | '/admin/users/$userId'
     | '/admin/users/signups'
     | '/admin/agents/'
+    | '/admin/ai-control/'
     | '/admin/analytics/'
     | '/admin/aylanma/'
     | '/admin/content/'
@@ -1344,6 +1434,7 @@ export interface FileRouteTypes {
     | '/admin/payouts/'
     | '/admin/statistics/'
     | '/admin/academy/guides/editor'
+    | '/admin/ai-control/prompts/$templateId'
     | '/admin/analytics/users/$userId'
     | '/admin/barbers/$barberId/bookings'
     | '/admin/barbers/$barberId/reviews'
@@ -1391,6 +1482,12 @@ export interface FileRouteTypes {
     | '/admin/agents/payouts'
     | '/admin/agents/salons'
     | '/admin/agents/team'
+    | '/admin/ai-control/budgets'
+    | '/admin/ai-control/features'
+    | '/admin/ai-control/logs'
+    | '/admin/ai-control/models'
+    | '/admin/ai-control/monitoring'
+    | '/admin/ai-control/prompts'
     | '/admin/analytics/ai'
     | '/admin/analytics/funnel'
     | '/admin/analytics/payments'
@@ -1454,6 +1551,7 @@ export interface FileRouteTypes {
     | '/admin/users/$userId'
     | '/admin/users/signups'
     | '/admin/agents'
+    | '/admin/ai-control'
     | '/admin/analytics'
     | '/admin/aylanma'
     | '/admin/content'
@@ -1464,6 +1562,7 @@ export interface FileRouteTypes {
     | '/admin/payouts'
     | '/admin/statistics'
     | '/admin/academy/guides/editor'
+    | '/admin/ai-control/prompts/$templateId'
     | '/admin/analytics/users/$userId'
     | '/admin/barbers/$barberId/bookings'
     | '/admin/barbers/$barberId/reviews'
@@ -1489,6 +1588,7 @@ export interface FileRouteTypes {
     | '/admin/academy'
     | '/admin/admins'
     | '/admin/agents'
+    | '/admin/ai-control'
     | '/admin/analytics'
     | '/admin/audit'
     | '/admin/aylanma'
@@ -1520,6 +1620,12 @@ export interface FileRouteTypes {
     | '/admin/agents/payouts'
     | '/admin/agents/salons'
     | '/admin/agents/team'
+    | '/admin/ai-control/budgets'
+    | '/admin/ai-control/features'
+    | '/admin/ai-control/logs'
+    | '/admin/ai-control/models'
+    | '/admin/ai-control/monitoring'
+    | '/admin/ai-control/prompts'
     | '/admin/analytics/ai'
     | '/admin/analytics/funnel'
     | '/admin/analytics/payments'
@@ -1587,6 +1693,7 @@ export interface FileRouteTypes {
     | '/admin/users/$userId'
     | '/admin/users/signups'
     | '/admin/agents/'
+    | '/admin/ai-control/'
     | '/admin/analytics/'
     | '/admin/aylanma/'
     | '/admin/content/'
@@ -1597,6 +1704,7 @@ export interface FileRouteTypes {
     | '/admin/payouts/'
     | '/admin/statistics/'
     | '/admin/academy/guides/editor'
+    | '/admin/ai-control/prompts/$templateId'
     | '/admin/analytics/users/$userId'
     | '/admin/barbers/$barberId/bookings'
     | '/admin/barbers/$barberId/reviews'
@@ -1673,6 +1781,13 @@ declare module '@tanstack/react-router' {
       path: '/agents'
       fullPath: '/admin/agents'
       preLoaderRoute: typeof AdminAgentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/ai-control': {
+      id: '/admin/ai-control'
+      path: '/ai-control'
+      fullPath: '/admin/ai-control'
+      preLoaderRoute: typeof AdminAiControlRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/analytics': {
@@ -1891,6 +2006,55 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/agents/team'
       preLoaderRoute: typeof AdminAgentsTeamRouteImport
       parentRoute: typeof AdminAgentsRoute
+    }
+    '/admin/ai-control/': {
+      id: '/admin/ai-control/'
+      path: '/'
+      fullPath: '/admin/ai-control/'
+      preLoaderRoute: typeof AdminAiControlIndexRouteImport
+      parentRoute: typeof AdminAiControlRoute
+    }
+    '/admin/ai-control/budgets': {
+      id: '/admin/ai-control/budgets'
+      path: '/budgets'
+      fullPath: '/admin/ai-control/budgets'
+      preLoaderRoute: typeof AdminAiControlBudgetsRouteImport
+      parentRoute: typeof AdminAiControlRoute
+    }
+    '/admin/ai-control/features': {
+      id: '/admin/ai-control/features'
+      path: '/features'
+      fullPath: '/admin/ai-control/features'
+      preLoaderRoute: typeof AdminAiControlFeaturesRouteImport
+      parentRoute: typeof AdminAiControlRoute
+    }
+    '/admin/ai-control/logs': {
+      id: '/admin/ai-control/logs'
+      path: '/logs'
+      fullPath: '/admin/ai-control/logs'
+      preLoaderRoute: typeof AdminAiControlLogsRouteImport
+      parentRoute: typeof AdminAiControlRoute
+    }
+    '/admin/ai-control/models': {
+      id: '/admin/ai-control/models'
+      path: '/models'
+      fullPath: '/admin/ai-control/models'
+      preLoaderRoute: typeof AdminAiControlModelsRouteImport
+      parentRoute: typeof AdminAiControlRoute
+    }
+    '/admin/ai-control/monitoring': {
+      id: '/admin/ai-control/monitoring'
+      path: '/monitoring'
+      fullPath: '/admin/ai-control/monitoring'
+      preLoaderRoute: typeof AdminAiControlMonitoringRouteImport
+      parentRoute: typeof AdminAiControlRoute
+    }
+    '/admin/ai-control/prompts': {
+      id: '/admin/ai-control/prompts'
+      path: '/prompts'
+      fullPath: '/admin/ai-control/prompts'
+      preLoaderRoute: typeof AdminAiControlPromptsRouteImport
+      parentRoute: typeof AdminAiControlRoute
     }
     '/admin/analytics/': {
       id: '/admin/analytics/'
@@ -2424,6 +2588,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAcademyGuidesEditorRouteImport
       parentRoute: typeof AdminAcademyGuidesRoute
     }
+    '/admin/ai-control/prompts/$templateId': {
+      id: '/admin/ai-control/prompts/$templateId'
+      path: '/$templateId'
+      fullPath: '/admin/ai-control/prompts/$templateId'
+      preLoaderRoute: typeof AdminAiControlPromptsTemplateIdRouteImport
+      parentRoute: typeof AdminAiControlPromptsRoute
+    }
     '/admin/analytics/users/$userId': {
       id: '/admin/analytics/users/$userId'
       path: '/$userId'
@@ -2603,6 +2774,43 @@ const AdminAgentsRouteChildren: AdminAgentsRouteChildren = {
 
 const AdminAgentsRouteWithChildren = AdminAgentsRoute._addFileChildren(
   AdminAgentsRouteChildren,
+)
+
+interface AdminAiControlPromptsRouteChildren {
+  AdminAiControlPromptsTemplateIdRoute: typeof AdminAiControlPromptsTemplateIdRoute
+}
+
+const AdminAiControlPromptsRouteChildren: AdminAiControlPromptsRouteChildren = {
+  AdminAiControlPromptsTemplateIdRoute: AdminAiControlPromptsTemplateIdRoute,
+}
+
+const AdminAiControlPromptsRouteWithChildren =
+  AdminAiControlPromptsRoute._addFileChildren(
+    AdminAiControlPromptsRouteChildren,
+  )
+
+interface AdminAiControlRouteChildren {
+  AdminAiControlBudgetsRoute: typeof AdminAiControlBudgetsRoute
+  AdminAiControlFeaturesRoute: typeof AdminAiControlFeaturesRoute
+  AdminAiControlLogsRoute: typeof AdminAiControlLogsRoute
+  AdminAiControlModelsRoute: typeof AdminAiControlModelsRoute
+  AdminAiControlMonitoringRoute: typeof AdminAiControlMonitoringRoute
+  AdminAiControlPromptsRoute: typeof AdminAiControlPromptsRouteWithChildren
+  AdminAiControlIndexRoute: typeof AdminAiControlIndexRoute
+}
+
+const AdminAiControlRouteChildren: AdminAiControlRouteChildren = {
+  AdminAiControlBudgetsRoute: AdminAiControlBudgetsRoute,
+  AdminAiControlFeaturesRoute: AdminAiControlFeaturesRoute,
+  AdminAiControlLogsRoute: AdminAiControlLogsRoute,
+  AdminAiControlModelsRoute: AdminAiControlModelsRoute,
+  AdminAiControlMonitoringRoute: AdminAiControlMonitoringRoute,
+  AdminAiControlPromptsRoute: AdminAiControlPromptsRouteWithChildren,
+  AdminAiControlIndexRoute: AdminAiControlIndexRoute,
+}
+
+const AdminAiControlRouteWithChildren = AdminAiControlRoute._addFileChildren(
+  AdminAiControlRouteChildren,
 )
 
 interface AdminAnalyticsUsersRouteChildren {
@@ -3039,6 +3247,7 @@ interface AdminRouteChildren {
   AdminAcademyRoute: typeof AdminAcademyRouteWithChildren
   AdminAdminsRoute: typeof AdminAdminsRoute
   AdminAgentsRoute: typeof AdminAgentsRouteWithChildren
+  AdminAiControlRoute: typeof AdminAiControlRouteWithChildren
   AdminAnalyticsRoute: typeof AdminAnalyticsRouteWithChildren
   AdminAuditRoute: typeof AdminAuditRoute
   AdminAylanmaRoute: typeof AdminAylanmaRouteWithChildren
@@ -3070,6 +3279,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAcademyRoute: AdminAcademyRouteWithChildren,
   AdminAdminsRoute: AdminAdminsRoute,
   AdminAgentsRoute: AdminAgentsRouteWithChildren,
+  AdminAiControlRoute: AdminAiControlRouteWithChildren,
   AdminAnalyticsRoute: AdminAnalyticsRouteWithChildren,
   AdminAuditRoute: AdminAuditRoute,
   AdminAylanmaRoute: AdminAylanmaRouteWithChildren,

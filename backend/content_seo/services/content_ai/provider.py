@@ -77,7 +77,13 @@ def _gemini_generate_json(*, system: str, user: str, schema_hint: str) -> Conten
     api_key = (getattr(settings, "GEMINI_API_KEY", None) or "").strip()
     if not api_key:
         raise ContentAiProviderError("unavailable", "Gemini API key yo'q.")
-    model = settings.CONTENT_AI_MODEL
+    try:
+        from ai.platform.constants import FEATURE_CONTENT_STUDIO
+        from ai.platform.runtime import resolve_provider_model
+
+        model = resolve_provider_model(FEATURE_CONTENT_STUDIO) or settings.CONTENT_AI_MODEL
+    except Exception:
+        model = settings.CONTENT_AI_MODEL
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/"
         f"{model}:generateContent?key={api_key}"

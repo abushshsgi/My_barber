@@ -6769,3 +6769,110 @@ export async function postAdminContentAiIssueAction(
   });
 }
 
+export type AiControlOverview = {
+  monitoring: {
+    totals: {
+      requests: number;
+      success_rate: number;
+      failure_rate: number;
+      cost_usd: string;
+    };
+    latency_ms: { median: number | null; p95: number | null };
+  };
+  errors: { summary: { total: number; failed: number; success_rate?: number; success?: number } };
+  features: string[];
+};
+
+export async function fetchAiControlOverview(): Promise<AiControlOverview> {
+  return apiJson("/api/v1/admin/ai-control/overview/");
+}
+
+export type AiControlModel = {
+  model_id: string;
+  provider: string;
+  display_name: string;
+  supported_features: string[];
+  is_active: boolean;
+};
+
+export async function fetchAiControlModels(): Promise<AiControlModel[]> {
+  return apiJson("/api/v1/admin/ai-control/models/");
+}
+
+export async function patchAiControlModel(model_id: string, body: { is_active?: boolean }) {
+  return apiJson("/api/v1/admin/ai-control/models/", { method: "PATCH", body: JSON.stringify({ model_id, ...body }) });
+}
+
+export type AiControlFeatures = {
+  tryon_enabled: boolean;
+  analyze_enabled: boolean;
+  face_check_enabled: boolean;
+  chat_enabled: boolean;
+  content_studio_ai_enabled: boolean;
+  hair_advisor_ai_enabled: boolean;
+};
+
+export async function fetchAiControlFeatures(): Promise<AiControlFeatures & Record<string, unknown>> {
+  return apiJson("/api/v1/admin/ai-control/features/");
+}
+
+export async function patchAiControlFeatures(body: Partial<AiControlFeatures>) {
+  return apiJson("/api/v1/admin/ai-control/features/", { method: "PATCH", body: JSON.stringify(body) });
+}
+
+export type AiControlBudgetRow = {
+  feature_key: string;
+  daily_budget_usd: string;
+  budget_enforce: boolean;
+  max_concurrent: number;
+};
+
+export async function fetchAiControlBudgets(): Promise<AiControlBudgetRow[]> {
+  return apiJson("/api/v1/admin/ai-control/budgets/");
+}
+
+export async function patchAiControlBudget(body: Record<string, unknown>) {
+  return apiJson("/api/v1/admin/ai-control/budgets/", { method: "PATCH", body: JSON.stringify(body) });
+}
+
+export type AiControlLogRow = {
+  id: number;
+  feature_key: string;
+  status: string;
+  model_id: string;
+  latency_ms: number;
+  request_summary: string;
+  created_at: string;
+};
+
+export async function fetchAiControlLogs(params?: { limit?: number }): Promise<AiControlLogRow[]> {
+  const qs = params?.limit ? `?limit=${params.limit}` : "";
+  return apiJson(`/api/v1/admin/ai-control/logs${qs}`);
+}
+
+export type AiControlPromptRow = {
+  id: number;
+  feature_key: string;
+  slug: string;
+  active_version_id: number | null;
+  versions_count: number;
+  ab_enabled: boolean;
+};
+
+export async function fetchAiControlPrompts(): Promise<AiControlPromptRow[]> {
+  return apiJson("/api/v1/admin/ai-control/prompts/");
+}
+
+export async function fetchAiControlPromptVersions(templateId: string) {
+  return apiJson<{ template_id: number; versions: { id: number; version: number; body: string; is_active: boolean }[] }>(
+    `/api/v1/admin/ai-control/prompts/${templateId}/versions/`,
+  );
+}
+
+export async function postAiControlPromptVersionAction(templateId: string, body: Record<string, unknown>) {
+  return apiJson(`/api/v1/admin/ai-control/prompts/${templateId}/versions/`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+

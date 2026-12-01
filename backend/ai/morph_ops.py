@@ -33,6 +33,10 @@ def get_settings_payload() -> dict[str, Any]:
         "alert_success_rate_below": s.alert_success_rate_below,
         "tryon_enabled": s.tryon_enabled,
         "analyze_enabled": s.analyze_enabled,
+        "chat_enabled": s.chat_enabled,
+        "face_check_enabled": s.face_check_enabled,
+        "hair_advisor_ai_enabled": s.hair_advisor_ai_enabled,
+        "content_studio_ai_enabled": s.content_studio_ai_enabled,
         "custom_tryon_prompt": s.custom_tryon_prompt,
         "custom_tryon_prompt_b": s.custom_tryon_prompt_b,
         "ab_enabled": s.ab_enabled,
@@ -59,6 +63,10 @@ def update_settings(data: dict[str, Any]) -> dict[str, Any]:
         "budget_enforce",
         "tryon_enabled",
         "analyze_enabled",
+        "chat_enabled",
+        "face_check_enabled",
+        "hair_advisor_ai_enabled",
+        "content_studio_ai_enabled",
         "ab_enabled",
         "gallery_public",
         "referral_generation_enabled",
@@ -694,15 +702,46 @@ def morph_daily_budget_block_message() -> str | None:
 
 def check_user_can_generate(*, user_id: int | None, kind: str, flash_inflight: bool = False) -> str | None:
     """Bloklash: feature o'chirilgan, kunlik platforma byudjeti, obuna/tarif limiiti."""
+    from ai.platform.constants import FEATURE_ANALYZE, FEATURE_CHAT, FEATURE_FACE_CHECK, FEATURE_STUDIO, FEATURE_TRYON
+    from ai.platform.runtime import assert_feature_budget, feature_disabled_message
+
     s = MorphAiSettings.load()
+    feature_by_kind = {
+        "tryon": FEATURE_TRYON,
+        "studio": FEATURE_STUDIO,
+        "analyze": FEATURE_ANALYZE,
+        "face_check": FEATURE_FACE_CHECK,
+        "chat": FEATURE_CHAT,
+    }
+    feature_key = feature_by_kind.get(kind)
+    if feature_key:
+        disabled = feature_disabled_message(feature_key)
+        if disabled:
+            return disabled
+
     if kind in ("tryon", "studio") and not s.tryon_enabled:
         return "Morf AI hozir ishlamayapti."
-    if kind in ("analyze", "face_check", "chat") and not s.analyze_enabled:
+    if kind == "analyze" and not s.analyze_enabled:
+        return "Morf AI hozir ishlamayapti."
+    if kind == "face_check" and not s.face_check_enabled:
+        return "Morf AI hozir ishlamayapti."
+    if kind == "chat" and not s.chat_enabled:
         return "Morf AI hozir ishlamayapti."
 
     budget_block = morph_daily_budget_block_message()
     if budget_block:
         return budget_block
+
+    if feature_key:
+        try:
+            assert_feature_budget(feature_key)
+        except Exception as exc:
+            detail = getattr(exc, "detail", None)
+            if isinstance(detail, dict) and detail.get("detail"):
+                return str(detail["detail"])
+            if isinstance(detail, str):
+                return detail
+            return "AI byudjet cheklovi."
 
     # Try-on: to'lovsiz generatsiya yo'q. Obuna, referal yoki 1 000 so'mlik rasm.
     if kind == "tryon":

@@ -112,6 +112,15 @@ Maydonlar: explanation_uz (2-5 jumla), summary_bullets_uz (3-5 qisqa band), caut
         return _deterministic_fallback(deterministic), None
 
     try:
+        from ai.platform.constants import FEATURE_HAIR_ADVISOR
+        from ai.platform.runtime import feature_disabled_message
+
+        try:
+            disabled = feature_disabled_message(FEATURE_HAIR_ADVISOR)
+        except Exception:
+            disabled = None
+        if disabled:
+            raise ValueError("hair_advisor_ai_disabled")
         raw, usage = gemini_explain_json(prompt, timeout=35)
         validated = validate_explanation_payload(raw)
         validated["provider"] = "gemini"

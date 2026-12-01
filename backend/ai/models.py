@@ -197,6 +197,10 @@ class MorphAiSettings(models.Model):
         default=True,
         help_text="True bo'lsa 1 referal = 1 Morf AI generatsiya krediti ishlaydi va UI da ko'rinadi.",
     )
+    chat_enabled = models.BooleanField(default=True)
+    face_check_enabled = models.BooleanField(default=True)
+    hair_advisor_ai_enabled = models.BooleanField(default=True)
+    content_studio_ai_enabled = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -984,3 +988,12 @@ class WeatherShieldUserAction(models.Model):
 
     def __str__(self) -> str:
         return f"WSAction({self.user_id}, {self.product_id or self.action_key})"
+
+
+from ai.platform.models import (  # noqa: E402,F401
+    AiFeatureBudget,
+    AiGenerationAuditLog,
+    AiPromptTemplate,
+    AiPromptVersion,
+    AiProviderModel,
+)

@@ -56,6 +56,25 @@ def record_ai_generation(
                 latency_ms=max(0, int(latency_ms or 0)),
                 error_detail=(error_detail or "")[:500],
             )
+        try:
+            from ai.platform.constants import MORPH_KIND_MAP
+            from ai.platform.runtime import write_audit_log
+
+            feature_key = next((fk for fk, k in MORPH_KIND_MAP.items() if k == kind), kind)
+            write_audit_log(
+                feature_key=feature_key,
+                provider=provider,
+                model_id=model,
+                status=status,
+                latency_ms=latency_ms,
+                cost_usd=cost,
+                request_text=prompt,
+                response_text="",
+                error_detail=error_detail,
+                usage_id=row.id,
+            )
+        except Exception:
+            pass
         if status == "success" and user_id and kind in ("tryon", "studio"):
             try:
                 from accounts.models import User
