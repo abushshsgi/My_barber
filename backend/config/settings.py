@@ -351,6 +351,12 @@ TRYON_RAW_OUTPUT = os.environ.get("TRYON_RAW_OUTPUT", "true").strip().lower() in
     "on",
 )
 # One extra generation after a failed alignment check. Off so cost does not rise silently.
+try:
+    _tryon_paid_qc = int(os.environ.get("TRYON_MAX_PAID_QC_RETRIES", "1") or "1")
+except ValueError:
+    _tryon_paid_qc = 1
+TRYON_MAX_PAID_QC_RETRIES = max(0, min(_tryon_paid_qc, 3))
+
 RUNWARE_TRYON_QUALITY_RETRY = os.environ.get("RUNWARE_TRYON_QUALITY_RETRY", "false").strip().lower() in (
     "1",
     "true",
@@ -418,6 +424,16 @@ CONTENT_AI_FIXTURE_MODE = os.environ.get("CONTENT_AI_FIXTURE_MODE", "false").low
     "yes",
 )
 CONTENT_AI_JOB_TIMEOUT_SEC = int(os.environ.get("CONTENT_AI_JOB_TIMEOUT_SEC", "90") or "90")
+CONTENT_AI_QUEUE_ENABLED = os.environ.get("CONTENT_AI_QUEUE_ENABLED", "true").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+CONTENT_AI_FORCE_SYNC = os.environ.get("CONTENT_AI_FORCE_SYNC", "false").lower() in (
+    "1",
+    "true",
+    "yes",
+)
 
 GOOGLE_GSC_PROPERTY_URL = (os.environ.get("GOOGLE_GSC_PROPERTY_URL", "") or "").strip()
 GOOGLE_GSC_SERVICE_ACCOUNT_JSON = (os.environ.get("GOOGLE_GSC_SERVICE_ACCOUNT_JSON", "") or "").strip()

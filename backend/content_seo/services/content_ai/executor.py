@@ -9,22 +9,11 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from content_seo.models import ContentAiJob, ContentAiReviewIssue, ContentTranslationGlossaryTerm, SeoArticle
-from content_seo.services.content_ai.budget import assert_within_budget
-from content_seo.services.content_ai.provider import ContentAiProviderError, content_ai_provider_status, run_provider_operation
+from content_seo.services.content_ai.budget import estimate_reserve_usd, reserve_budget
+from content_seo.services.content_ai.provider import content_ai_provider_status
+from content_seo.services.content_ai.queue import enqueue_job_id, should_run_async, signal_cancel
 from content_seo.services.content_ai.stale import mark_article_ai_jobs_stale
-
-
-def _article_snapshot(article: SeoArticle) -> dict[str, Any]:
-    return {
-        "slug": article.slug,
-        "locale": article.locale,
-        "title": article.title,
-        "seo_title": article.seo_title,
-        "meta_description": article.meta_description,
-        "excerpt": article.excerpt,
-        "content": article.content,
-        "related_slugs": article.related_slugs,
-    }
+from content_seo.services.content_ai.worker_ops import run_job_sync
 
 
 def _glossary_for(article: SeoArticle, target_locale: str | None) -> list[dict[str, str]]:
@@ -35,60 +24,6 @@ def _glossary_for(article: SeoArticle, target_locale: str | None) -> list[dict[s
         is_active=True,
     )[:50]
     return [{"source": r.source_term, "target": r.preferred_translation} for r in rows]
-
-
-def _execute_job(job: ContentAiJob) -> ContentAiJob:
-    article = job.article
-    extra = dict(job.input_payload or {})
-    op = job.operation
-    provider_op = op
-    if op == ContentAiJob.Operation.GENERATE_SECTION:
-        provider_op = "generate_section"
-    try:
-        result = run_provider_operation(
-            provider_op,
-            article_snapshot=_article_snapshot(article),
-            extra=extra,
-        )
-    except ContentAiProviderError as exc:
-        job.status = ContentAiJob.Status.FAILED
-        job.error_message = f"{exc.code}: {exc.message}"[:500]
-        job.completed_at = timezone.now()
-        job.save()
-        return job
-
-    assert_within_budget(result.estimated_cost_usd)
-    job.provider = result.provider
-    job.model_name = result.model_name
-    job.input_tokens = result.input_tokens
-    job.output_tokens = result.output_tokens
-    job.estimated_cost_usd = result.estimated_cost_usd
-    job.result_payload = result.payload
-    job.status = ContentAiJob.Status.COMPLETED
-    job.completed_at = timezone.now()
-    job.save()
-
-    if op == ContentAiJob.Operation.EDITORIAL_REVIEW:
-        issues = result.payload.get("issues") or []
-        ContentAiReviewIssue.objects.bulk_create(
-            [
-                ContentAiReviewIssue(
-                    job=job,
-                    category=str(item.get("category") or "general")[:64],
-                    severity=str(item.get("severity") or "medium")[:16],
-                    section=str(item.get("section") or "")[:64],
-                    excerpt=str(item.get("excerpt") or "")[:2000],
-                    explanation=str(item.get("explanation") or ""),
-                    suggested_correction=str(item.get("suggested_correction") or ""),
-                    requires_human=bool(item.get("requires_human", True)),
-                )
-                for item in issues
-                if isinstance(item, dict)
-            ]
-        )
-        article.ai_review_status = SeoArticle.AiReviewStatus.COMPLETED
-        article.save(update_fields=["ai_review_status", "updated_at"])
-    return job
 
 
 @transaction.atomic
@@ -106,7 +41,10 @@ def enqueue_content_ai_job(
     disabled = feature_disabled_message(FEATURE_CONTENT_STUDIO)
     if disabled:
         raise ValidationError({"detail": disabled})
-    assert_feature_budget(FEATURE_CONTENT_STUDIO)
+
+    reserve = estimate_reserve_usd(operation)
+    assert_feature_budget(FEATURE_CONTENT_STUDIO, extra_cost=reserve)
+    reserved = reserve_budget(reserve)
 
     status = content_ai_provider_status()
     if status["state"] == "unavailable":
@@ -130,16 +68,19 @@ def enqueue_content_ai_job(
         return existing
 
     mark_article_ai_jobs_stale(article)
+    async_mode = should_run_async()
     job = ContentAiJob.objects.create(
         article=article,
         source_revision=article.content_revision,
         operation=operation,
-        status=ContentAiJob.Status.RUNNING,
+        status=ContentAiJob.Status.QUEUED if async_mode else ContentAiJob.Status.RUNNING,
         provider=status.get("provider") or "unavailable",
         model_name=status.get("model") or settings.CONTENT_AI_MODEL,
         input_payload=payload,
         idempotency_key=idem,
         created_by_admin_id=admin_id,
+        budget_reserved_usd=reserved,
+        progress_message="Navbatda" if async_mode else "Ishlanmoqda",
     )
     if operation == ContentAiJob.Operation.TRANSLATE:
         target = (payload.get("target_locale") or "").strip()
@@ -148,7 +89,15 @@ def enqueue_content_ai_job(
             "glossary_terms": _glossary_for(article, target),
         }
         job.save(update_fields=["input_payload"])
-    return _execute_job(job)
+
+    if async_mode:
+        if not enqueue_job_id(str(job.id)):
+            job.status = ContentAiJob.Status.RUNNING
+            job.save(update_fields=["status"])
+            return run_job_sync(str(job.id)) or job
+        return job
+
+    return run_job_sync(str(job.id)) or job
 
 
 def run_editorial_review(article: SeoArticle, *, admin_id: int | None) -> ContentAiJob:
@@ -163,10 +112,16 @@ def run_editorial_review(article: SeoArticle, *, admin_id: int | None) -> Conten
 def cancel_job(job: ContentAiJob) -> ContentAiJob:
     if job.status in {ContentAiJob.Status.COMPLETED, ContentAiJob.Status.FAILED, ContentAiJob.Status.CANCELLED}:
         return job
+    signal_cancel(str(job.id))
     job.status = ContentAiJob.Status.CANCELLED
     job.cancelled_at = timezone.now()
     job.completed_at = timezone.now()
     job.save()
+    from content_seo.services.content_ai.budget import release_budget_reservation
+
+    release_budget_reservation(job.budget_reserved_usd)
+    job.budget_reserved_usd = 0
+    job.save(update_fields=["budget_reserved_usd"])
     return job
 
 

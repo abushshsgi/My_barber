@@ -208,6 +208,11 @@ class AdminContentAiJobSerializer(serializers.ModelSerializer):
             "completed_at",
             "cancelled_at",
             "idempotency_key",
+            "progress_percent",
+            "progress_message",
+            "retry_count",
+            "started_at",
+            "budget_reserved_usd",
             "review_issues",
         )
         read_only_fields = fields

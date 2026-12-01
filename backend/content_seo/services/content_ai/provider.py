@@ -178,6 +178,26 @@ def _fixture_json(operation: str, article_snapshot: dict[str, Any], extra: dict[
             "meta_description": f"{title} — MySaloon qo'llanmasi ({locale}).",
             "internal_links": [{"slug": "virtual-soch-turmagini-sinab-korish", "anchor": "Virtual try-on"}],
         }
+    elif operation == "generate_headline":
+        payload = {"headline": title, "variants": [title, f"{title} — MySaloon"]}
+    elif operation == "generate_description":
+        payload = {"description": article_snapshot.get("meta_description") or f"{title} haqida qisqa tavsif."}
+    elif operation == "ad_copy":
+        payload = {"copy": f"{title} — salon va AI try-on.", "variants": ["Variant A", "Variant B"]}
+    elif operation == "content_brief":
+        payload = {"brief": {"goal": "Ma'lumot berish", "audience": "Foydalanuvchilar", "key_points": [title]}}
+    elif operation == "summarize":
+        payload = {"summary": f"{title} — qisqa xulosa.", "content": (article_snapshot.get("content") or "")[:200]}
+    elif operation == "internal_links":
+        payload = {"links": [{"slug": "virtual-soch-turmagini-sinab-korish", "anchor": "Virtual try-on", "reason": "Morf AI"}]}
+    elif operation == "generate_draft":
+        payload = {
+            "title": title,
+            "seo_title": title[:60],
+            "meta_description": f"{title} — MySaloon.",
+            "excerpt": article_snapshot.get("excerpt") or "",
+            "content": f"# {title}\n\nFixture qoralama.",
+        }
     else:
         section = extra.get("section_heading") or "Asosiy bo'lim"
         payload = {
@@ -219,17 +239,30 @@ def run_provider_operation(
             f"- {g['source']} → {g['target']}" for g in glossary[:40]
         )
 
+    from ai.platform.constants import FEATURE_CONTENT_STUDIO
+    from ai.platform.runtime import resolve_prompt_override
+
+    override, ab_variant, prompt_version_id = resolve_prompt_override(
+        FEATURE_CONTENT_STUDIO,
+    )
+    brand_block = (extra.get("brand_context") or "").strip()
     system = (
         "You are MySaloon Content Studio. Respond ONLY with valid JSON. "
         "Never invent medical claims. Preserve Markdown links. "
         f"Article locale: {locale}."
     )
+    if override:
+        system = override + "\n\n" + system
+    if brand_block:
+        system += "\n\nApproved brand context:\n" + brand_block[:3500]
     user = json.dumps(
         {
             "operation": operation,
             "article": article_snapshot,
             "params": extra,
             "glossary": glossary_block,
+            "ab_variant": ab_variant,
+            "prompt_version_id": prompt_version_id,
         },
         ensure_ascii=False,
     )
@@ -244,5 +277,9 @@ def run_provider_operation(
         "seo_assist": '{"seo_title","meta_description","internal_links":[{"slug","anchor"}]}',
         "internal_links": '{"links":[{"slug","anchor","reason"}]}',
         "translate": '{"title","seo_title","meta_description","excerpt","content"}',
+        "generate_headline": '{"headline","variants":[]}',
+        "generate_description": '{"description"}',
+        "ad_copy": '{"copy","variants":[]}',
+        "content_brief": '{"brief"}',
     }.get(operation, '{"content"}')
     return _gemini_generate_json(system=system, user=user, schema_hint=schema)

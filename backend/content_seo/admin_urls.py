@@ -10,6 +10,22 @@ from content_seo.ai_admin_views import (
     AdminContentAiReviewView,
 )
 from content_seo.glossary_views import AdminContentGlossaryListView
+from content_seo.phase3_admin_views import (
+    AdminBrandKnowledgeApproveView,
+    AdminBrandKnowledgeListView,
+    AdminBrandKnowledgeSeedView,
+    AdminContentAiJobDetailView,
+    AdminContentAiJobsHealthView,
+    AdminCreativeEstimateView,
+    AdminCreativeGenerateView,
+    AdminCreativeHistoryView,
+    AdminCreativeModelsView,
+    AdminSeoSyncHistoryView,
+    AdminSocialDraftDetailView,
+    AdminSocialDraftListView,
+    AdminTranslationMemoryApproveView,
+    AdminTranslationMemoryView,
+)
 from content_seo.seo_analytics_views import AdminContentSeoAnalyticsOverviewView, AdminContentSeoAnalyticsSyncView
 from content_seo.admin_views import (
     AdminContentArticleCreateView,
@@ -58,4 +74,18 @@ urlpatterns = [
     path("ai/jobs/<uuid:job_id>/cancel/", AdminContentAiJobCancelView.as_view()),
     path("ai/jobs/<uuid:job_id>/apply/", AdminContentAiJobApplyView.as_view()),
     path("ai/issues/<uuid:issue_id>/action/", AdminContentAiIssueActionView.as_view()),
+    path("ai/jobs/health/", AdminContentAiJobsHealthView.as_view()),
+    path("ai/jobs/<uuid:job_id>/", AdminContentAiJobDetailView.as_view()),
+    path("brand/", AdminBrandKnowledgeListView.as_view()),
+    path("brand/seed/", AdminBrandKnowledgeSeedView.as_view()),
+    path("brand/<uuid:entry_id>/approve/", AdminBrandKnowledgeApproveView.as_view()),
+    path("social/", AdminSocialDraftListView.as_view()),
+    path("social/<uuid:draft_id>/", AdminSocialDraftDetailView.as_view()),
+    path("creative/models/", AdminCreativeModelsView.as_view()),
+    path("creative/estimate/", AdminCreativeEstimateView.as_view()),
+    path("creative/generate/", AdminCreativeGenerateView.as_view()),
+    path("creative/history/", AdminCreativeHistoryView.as_view()),
+    path("translation-memory/", AdminTranslationMemoryView.as_view()),
+    path("translation-memory/<uuid:entry_id>/approve/", AdminTranslationMemoryApproveView.as_view()),
+    path("analytics/sync-history/", AdminSeoSyncHistoryView.as_view()),
 ]

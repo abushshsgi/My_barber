@@ -27,6 +27,10 @@ def apply_job_result(
         "content",
     ]
     patch: dict = {}
+    if "headline" in result and isinstance(result.get("headline"), str):
+        patch["title"] = result["headline"]
+    if "description" in result and isinstance(result.get("description"), str):
+        patch["meta_description"] = result["description"]
     for key in allowed:
         if key in result and isinstance(result.get(key), str):
             patch[key] = result[key]

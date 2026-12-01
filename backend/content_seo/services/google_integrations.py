@@ -10,7 +10,12 @@ import requests
 from django.conf import settings
 from django.utils import timezone
 
-from content_seo.models import SeoAnalyticsConnection, SeoGa4DailyMetric, SeoSearchConsoleDailyMetric
+from content_seo.models import (
+    SeoAnalyticsConnection,
+    SeoAnalyticsSyncRun,
+    SeoGa4DailyMetric,
+    SeoSearchConsoleDailyMetric,
+)
 
 
 def _service_account_json() -> dict | None:
@@ -74,12 +79,17 @@ def integration_snapshot() -> dict[str, Any]:
 
 
 def sync_search_console(*, start: date | None = None, end: date | None = None) -> dict[str, Any]:
+    run = SeoAnalyticsSyncRun.objects.create(provider=SeoAnalyticsSyncRun.Provider.GSC)
     snap = integration_snapshot()
     conn = SeoAnalyticsConnection.objects.get(provider=SeoAnalyticsConnection.Provider.GSC)
     if snap["gsc"]["state"] != "connected":
         conn.last_sync_status = "disconnected"
         conn.last_sync_error = "missing_credentials"
         conn.save(update_fields=["last_sync_status", "last_sync_error", "updated_at"])
+        run.status = SeoAnalyticsSyncRun.Status.FAILED
+        run.error_message = "disconnected"
+        run.finished_at = timezone.now()
+        run.save()
         return {"synced": False, "reason": "disconnected"}
 
     end = end or date.today() - timedelta(days=1)
@@ -116,24 +126,37 @@ def sync_search_console(*, start: date | None = None, end: date | None = None) -
         conn.last_sync_status = "ok"
         conn.last_sync_error = ""
         conn.save()
+        run.status = SeoAnalyticsSyncRun.Status.SUCCESS
+        run.rows_ingested = created
+        run.finished_at = timezone.now()
+        run.save()
         return {"synced": True, "rows": created, "start": start.isoformat(), "end": end.isoformat()}
     except (requests.RequestException, RuntimeError, ValueError) as exc:
         conn.last_sync_at = timezone.now()
         conn.last_sync_status = "error"
         conn.last_sync_error = str(exc)[:500]
         conn.save()
+        run.status = SeoAnalyticsSyncRun.Status.FAILED
+        run.error_message = str(exc)[:500]
+        run.finished_at = timezone.now()
+        run.save()
         logger = __import__("logging").getLogger(__name__)
         logger.warning("GSC sync failed: %s", exc)
         return {"synced": False, "reason": "api_error", "detail": str(exc)[:200]}
 
 
 def sync_ga4(*, start: date | None = None, end: date | None = None) -> dict[str, Any]:
+    run = SeoAnalyticsSyncRun.objects.create(provider=SeoAnalyticsSyncRun.Provider.GA4)
     snap = integration_snapshot()
     conn = SeoAnalyticsConnection.objects.get(provider=SeoAnalyticsConnection.Provider.GA4)
     if snap["ga4"]["state"] != "connected":
         conn.last_sync_status = "disconnected"
         conn.last_sync_error = "missing_credentials"
         conn.save(update_fields=["last_sync_status", "last_sync_error", "updated_at"])
+        run.status = SeoAnalyticsSyncRun.Status.FAILED
+        run.error_message = "disconnected"
+        run.finished_at = timezone.now()
+        run.save()
         return {"synced": False, "reason": "disconnected"}
 
     end = end or date.today() - timedelta(days=1)
@@ -170,12 +193,20 @@ def sync_ga4(*, start: date | None = None, end: date | None = None) -> dict[str,
         conn.last_sync_status = "ok"
         conn.last_sync_error = ""
         conn.save()
+        run.status = SeoAnalyticsSyncRun.Status.SUCCESS
+        run.rows_ingested = created
+        run.finished_at = timezone.now()
+        run.save()
         return {"synced": True, "rows": created, "start": start.isoformat(), "end": end.isoformat()}
     except (requests.RequestException, RuntimeError, ValueError) as exc:
         conn.last_sync_at = timezone.now()
         conn.last_sync_status = "error"
         conn.last_sync_error = str(exc)[:500]
         conn.save()
+        run.status = SeoAnalyticsSyncRun.Status.FAILED
+        run.error_message = str(exc)[:500]
+        run.finished_at = timezone.now()
+        run.save()
         logger = __import__("logging").getLogger(__name__)
         logger.warning("GA4 sync failed: %s", exc)
         return {"synced": False, "reason": "api_error", "detail": str(exc)[:200]}

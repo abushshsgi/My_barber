@@ -170,6 +170,10 @@ class ContentAiJob(models.Model):
         INTERNAL_LINKS = "internal_links", "Internal links"
         TRANSLATE = "translate", "Translate"
         SEO_ASSIST = "seo_assist", "SEO assist"
+        GENERATE_HEADLINE = "generate_headline", "Generate headline"
+        GENERATE_DESCRIPTION = "generate_description", "Generate description"
+        AD_COPY = "ad_copy", "Advertising copy"
+        CONTENT_BRIEF = "content_brief", "Content brief"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     article = models.ForeignKey(
@@ -200,9 +204,198 @@ class ContentAiJob(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
+    progress_percent = models.PositiveSmallIntegerField(default=0)
+    progress_message = models.CharField(max_length=200, blank=True, default="")
+    retry_count = models.PositiveSmallIntegerField(default=0)
+    max_retries = models.PositiveSmallIntegerField(default=3)
+    started_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    budget_reserved_usd = models.DecimalField(max_digits=10, decimal_places=6, default=0)
+    lease_expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    billing_settled = models.BooleanField(default=False, db_index=True)
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class BrandKnowledgeEntry(models.Model):
+    class Category(models.TextChoices):
+        COMPANY = "company", "Company"
+        PRODUCT = "product", "Product"
+        FEATURE = "feature", "Feature"
+        TERMINOLOGY = "terminology", "Terminology"
+        VOICE = "voice", "Voice and tone"
+        AUDIENCE = "audience", "Target audience"
+        CLAIM_APPROVED = "claim_approved", "Approved claim"
+        CLAIM_PROHIBITED = "claim_prohibited", "Prohibited claim"
+        GUIDELINE = "guideline", "Content guideline"
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        PENDING = "pending_approval", "Pending approval"
+        APPROVED = "approved", "Approved"
+        ARCHIVED = "archived", "Archived"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    category = models.CharField(max_length=32, choices=Category.choices, db_index=True)
+    key = models.CharField(max_length=96, db_index=True)
+    locale = models.CharField(
+        max_length=8,
+        choices=[*SeoArticle.Locale.choices, ("", "All")],
+        blank=True,
+        default="",
+    )
+    title = models.CharField(max_length=200, blank=True, default="")
+    body = models.TextField()
+    version = models.PositiveIntegerField(default=1)
+    status = models.CharField(
+        max_length=24,
+        choices=Status.choices,
+        default=Status.DRAFT,
+        db_index=True,
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
+    approved_by_admin_id = models.PositiveIntegerField(null=True, blank=True)
+    created_by_admin_id = models.PositiveIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["category", "key", "-version"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["category", "key", "locale", "version"],
+                name="uniq_brand_knowledge_version",
+            ),
+        ]
+
+
+class ContentSocialDraft(models.Model):
+    class Platform(models.TextChoices):
+        INSTAGRAM_POST = "instagram_post", "Instagram post"
+        INSTAGRAM_STORY = "instagram_story", "Instagram Story"
+        INSTAGRAM_REELS = "instagram_reels", "Instagram Reels script"
+        TELEGRAM = "telegram", "Telegram"
+        TIKTOK = "tiktok", "TikTok script"
+        AD_CAMPAIGN = "ad_campaign", "Ad campaign"
+        PRODUCT_ANNOUNCEMENT = "product_announcement", "Product announcement"
+        EDUCATIONAL = "educational", "Educational"
+
+    class WorkflowStatus(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        REVIEW = "review", "In review"
+        APPROVED = "approved", "Approved"
+        ARCHIVED = "archived", "Archived"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    platform = models.CharField(max_length=32, choices=Platform.choices, db_index=True)
+    locale = models.CharField(max_length=8, choices=SeoArticle.Locale.choices, default=SeoArticle.Locale.UZ)
+    title = models.CharField(max_length=200, blank=True, default="")
+    body = models.TextField(blank=True, default="")
+    template_key = models.CharField(max_length=64, blank=True, default="")
+    workflow_status = models.CharField(
+        max_length=16,
+        choices=WorkflowStatus.choices,
+        default=WorkflowStatus.DRAFT,
+        db_index=True,
+    )
+    brand_snapshot = models.JSONField(default=dict, blank=True)
+    revision_history = models.JSONField(default=list, blank=True)
+    linked_article_id = models.UUIDField(null=True, blank=True, db_index=True)
+    ai_job_id = models.UUIDField(null=True, blank=True, db_index=True)
+    created_by_admin_id = models.PositiveIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+
+class ContentCreativeJob(models.Model):
+    class Purpose(models.TextChoices):
+        ARTICLE_COVER = "article_cover", "Article cover"
+        SOCIAL_GRAPHIC = "social_graphic", "Social graphic"
+        AD_CREATIVE = "ad_creative", "Ad creative"
+        BLOG_ILLUSTRATION = "blog_illustration", "Blog illustration"
+
+    class Status(models.TextChoices):
+        QUEUED = "queued", "Queued"
+        RUNNING = "running", "Running"
+        COMPLETED = "completed", "Completed"
+        FAILED = "failed", "Failed"
+        CANCELLED = "cancelled", "Cancelled"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    purpose = models.CharField(max_length=32, choices=Purpose.choices, db_index=True)
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.QUEUED,
+        db_index=True,
+    )
+    provider = models.CharField(max_length=32, default="runware")
+    model_name = models.CharField(max_length=120, blank=True, default="")
+    aspect_ratio = models.CharField(max_length=16, default="16:9")
+    prompt = models.TextField(blank=True, default="")
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    confirmed_by_admin_id = models.PositiveIntegerField(null=True, blank=True)
+    result_media_path = models.CharField(max_length=320, blank=True, default="")
+    estimated_cost_usd = models.DecimalField(max_digits=10, decimal_places=6, default=0)
+    error_message = models.TextField(blank=True, default="")
+    article_id = models.UUIDField(null=True, blank=True, db_index=True)
+    created_by_admin_id = models.PositiveIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class ContentTranslationMemoryEntry(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    source_locale = models.CharField(max_length=8)
+    target_locale = models.CharField(max_length=8)
+    source_text = models.TextField()
+    source_hash = models.CharField(max_length=64, db_index=True)
+    target_text = models.TextField()
+    is_approved = models.BooleanField(default=False, db_index=True)
+    approved_by_admin_id = models.PositiveIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source_hash", "target_locale"],
+                name="uniq_translation_memory",
+            ),
+        ]
+
+
+class SeoAnalyticsSyncRun(models.Model):
+    class Provider(models.TextChoices):
+        GSC = "gsc", "Google Search Console"
+        GA4 = "ga4", "Google Analytics 4"
+
+    class Status(models.TextChoices):
+        STARTED = "started", "Started"
+        SUCCESS = "success", "Success"
+        FAILED = "failed", "Failed"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    provider = models.CharField(max_length=8, choices=Provider.choices, db_index=True)
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.STARTED,
+        db_index=True,
+    )
+    rows_ingested = models.PositiveIntegerField(default=0)
+    error_message = models.TextField(blank=True, default="")
+    started_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
 
 
 class ContentTranslationGlossaryTerm(models.Model):

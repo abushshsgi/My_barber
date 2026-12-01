@@ -83,11 +83,19 @@ def resolve_provider_model(feature_key: str, *, kind: str | None = None) -> str:
         if validate_model_for_feature(FEATURE_TRYON, env_model) or not AiProviderModel.objects.filter(is_active=True).exists():
             return env_model
     default = _env_default_model(feature_key)
-    row = (
-        AiProviderModel.objects.filter(is_active=True, supported_features__contains=feature_key)
-        .order_by("id")
-        .first()
-    )
+    try:
+        row = (
+            AiProviderModel.objects.filter(is_active=True, supported_features__contains=feature_key)
+            .order_by("id")
+            .first()
+        )
+    except Exception:
+        row = None
+        for candidate in AiProviderModel.objects.filter(is_active=True).order_by("id")[:50]:
+            feats = candidate.supported_features or []
+            if feature_key in feats:
+                row = candidate
+                break
     if row:
         return row.model_id
     return default
@@ -226,6 +234,52 @@ def monitoring_summary(*, start, end) -> dict[str, Any]:
     }
 
 
+def ensure_default_prompts() -> None:
+    """Idempotent default prompt templates for platform registry (rollback via versions)."""
+    from ai.platform.constants import FEATURE_CHAT, FEATURE_HAIR_ADVISOR, FEATURE_TRYON
+
+    seeds = [
+        (
+            FEATURE_TRYON,
+            "tryon-main",
+            "Try-on generation",
+            "Optional admin override appended to built-in per-slug prompts. Leave body empty to use catalog prompts only.",
+        ),
+        (
+            FEATURE_CHAT,
+            "morf-chat-main",
+            "Morf AI chat",
+            "Supplemental chat instructions (identity-safe). Empty = built-in Morf chat prompt only.",
+        ),
+        (
+            FEATURE_HAIR_ADVISOR,
+            "hair-advisor-explain",
+            "Hair Advisor explanations",
+            "Optional override for ingredient/product explanation tone. Empty = built-in schemas.",
+        ),
+    ]
+    for feature_key, slug, title, description in seeds:
+        tmpl = AiPromptTemplate.objects.filter(feature_key=feature_key, slug=slug).first()
+        if tmpl is None:
+            tmpl = AiPromptTemplate.objects.create(
+                feature_key=feature_key,
+                slug=slug,
+                title=title,
+                description=description,
+            )
+        if not tmpl.versions.exists():
+            v = AiPromptVersion.objects.create(
+                template=tmpl,
+                version=1,
+                body="",
+                change_notes="Phase 4 default seed — inactive until admin publishes body.",
+                is_active=True,
+            )
+            if not tmpl.active_version_id:
+                tmpl.active_version = v
+                tmpl.save(update_fields=["active_version", "updated_at"])
+
+
 def ensure_default_registry() -> None:
     """Idempotent seed for model registry (Runware + Gemini only)."""
     from ai.services.runware_tryon import DEFAULT_TRYON_MODEL, VERIFIED_EDIT_MODELS
@@ -261,3 +315,4 @@ def ensure_default_registry() -> None:
                 "is_active": True,
             },
         )
+    ensure_default_prompts()

@@ -6,12 +6,21 @@
 | P1-002 | Content AI mock/fixture | P0 | DONE | `mock_policy.py`, `provider.py`, `test_mock_policy.py`, admin UI | 7/7 OK in P1 batch | `CONTENT_AI_MOCK_ONLY` gates prod; fixture only CI/DEBUG; `is_synthetic` exposed | Owner must set env to enable live Gemini | — |
 | P1-003 | Scheduled publish safety | P0 | DONE | `article_service.py`, `publish_scheduled_content.py`, `0011` migration, `test_scheduler.py` | 7/7 scheduler OK | Draft cannot schedule; publish requires `approved_at` | Existing rows need re-approve before schedule | — |
 | P1-004 | Hair Advisor eval dataset | P1 | DONE | `offline_manifest_catalog_gate.json`, `dataset_loader.py`, `report.py`, tests | gates PASS (n=30 catalog-present) | ≥30 catalog-present samples; gates enforced in tests; synthetic vs real labeled in report | Still synthetic fixtures, not camera photos | — |
-
 | P1-ALL | Phase 1 bundle | P0 | DONE | see commit `c3c83889` | 29 tests OK | Approved scope | — | `c3c83889` |
 | P2-001 | AI platform models | P0 | DONE (local) | `ai/platform/models.py`, migration `0039` | 14 tests OK | Registry, prompts, budgets, audit logs | Hair Advisor gate at explain entry (partial) | — |
 | P2-002 | Runtime wiring | P0 | DONE (local) | `runtime.py`, `runware_tryon`, `morph_ops`, `usage_log`, content executor | incl. concurrent budget test | Model/prompt/budget reach runtime | Global morph budget still separate from per-feature row | — |
 | P2-003 | Admin AI Control Center | P1 | DONE | `admin_api.py`, `apps/admin` routes, `admin-api.ts` | admin build OK; `ai.test_platform_core` 8/8 | 10 admin surfaces wired to API | Prompt create UI minimal (API POST exists) | `caf95209` |
+| P4-A1 | Runware try-on QC + metadata | P0 | DONE (local) | `runware_tryon.py`, `tryon_quality.py`, `usage_log.py`, `settings.py` | style lock + platform core tests | Paid QC retries capped (`TRYON_MAX_PAID_QC_RETRIES`); audit logs record prompt version + A/B; est. vs actual cost in audit summary | Live Runware quality delta not measured without owner-approved batch | — |
+| P4-A2 | Explore catalog audit (62) | P0 | DONE (local) | `explore_catalog_audit.py`, `audit_explore_catalog` command, `test_explore_catalog_audit.py` | 62/62 core audit OK | Every slug has detail, style lock, generation prompt for active `TRYON_PROMPT_VERSION` | Asset check optional; women on-disk assets may warn in prod | — |
+| P4-A3 | Prompt registry seed | P1 | DONE (local) | `runtime.ensure_default_prompts`, `chat_prompts.py` | platform core | tryon/chat/hair_advisor templates idempotent; chat uses registry override | Empty default bodies until admin publishes | — |
+| P4-A6 | Morf chat registry | P1 | DONE (local) | `chat_prompts.build_morf_chat_system_prompt` | existing chat tests pass | Central prompt supplement without breaking catalog guards | No new Gemini model/provider | — |
+| P5-B5 | Scanner recognition metrics | P1 | DONE (local) | `recognition_metrics.py`, `admin_intelligence_views.py` | manual API | Admin ops exposes 7d latency/status aggregates from `recognition_meta` | No PII/OCR stored in summary | — |
+| P5-B6 | Real-image eval framework | P1 | DONE (local) | `real_image_runner.py`, `offline_manifest_real_images.json`, tests | framework test OK | Honest blocker when approved photos absent; held-out split documented | **BLOCKER:** owner-approved real product photos not in repo | — |
+| P4-P5-E | Live eval proposal CLI | P1 | DONE (local) | `propose_live_ai_evaluation` command | dry-run JSON only | Prints sample counts, models, cost ceiling — **no paid calls** | Awaiting owner approval before live scripts | — |
 
 **Migrations (not deployed):** `content_seo.0011_seoarticle_approved_at`, `ai.0039_ai_platform_core`
 
-**Phase 3:** not started (Content Studio async jobs + P2 capabilities — next slice).
+**Phase 5 live evaluation (approval required):**  
+`python manage.py propose_live_ai_evaluation --tryon-samples=5 --gemini-chat-samples=5 --gemini-scanner-samples=5`
+
+**Phase 6 next:** Performance & Experience (separate transition after owner sign-off on local Phase 4/5).
