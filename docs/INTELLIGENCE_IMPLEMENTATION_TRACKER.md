@@ -9,9 +9,10 @@
 | P1-ALL | Phase 1 bundle | P0 | DONE | see commit `c3c83889` | 29 tests OK | Approved scope | — | `c3c83889` |
 | P2-001 | AI platform models | P0 | DONE (local) | `ai/platform/models.py`, migration `0039` | 14 tests OK | Registry, prompts, budgets, audit logs | Hair Advisor gate at explain entry (partial) | — |
 | P2-002 | Runtime wiring | P0 | DONE (local) | `runtime.py`, `runware_tryon`, `morph_ops`, `usage_log`, content executor | incl. concurrent budget test | Model/prompt/budget reach runtime | Global morph budget still separate from per-feature row | — |
-| P2-003 | Admin AI Control Center | P1 | DONE | `admin_api.py`, `apps/admin` routes, `admin-api.ts` | admin build OK; `ai.test_platform_core` 8/8 | 10 admin surfaces wired to API | Prompt create UI minimal (API POST exists) | `caf95209` |
-| P3A | Async Content AI worker | P0 | DONE (local) | `content_ai/queue.py`, `worker_ops.py`, `run_content_ai_worker`, `0012` | 14 content_ai tests OK | Redis queue + sync fallback; idempotency, cancel, recover, budget reserve | Redis worker E2E needs REDIS_URL | `aff15630` |
-| P3B–G | Writer, brand, social, creative, TM, SEO sync | P0/P1 | DONE (local) | `phase3_admin_views.py`, models migration `0012` | admin build OK | Central AI Core audit; brand inject; no fake analytics | Social AI autogen; TM side-by-side UI partial | `aff15630` |
+| P2-003 | Admin AI Control Center | P1 | DONE (local) | `admin_api.py`, `apps/admin` ai-control routes | `ai.test_platform_core` 20/20; admin build OK | Prompt create + version + A/B UI | — | uncommitted |
+| P2-004 | Concurrent in-flight tracking | P0 | DONE (local) | `ai/platform/runtime.py` | `test_max_concurrent_uses_tryon_tasks` PASS | TryOnTask + ContentAiJob counts | Chat uses 2m usage fallback | uncommitted |
+| P3A | Async Content AI worker | P0 | DONE (local) | `content_ai/queue.py`, `worker_ops.py`, `run_content_ai_worker`, `0012` | phase3 tests 9/9 OK | Redis queue + sync fallback; idempotency, cancel, recover, budget reserve | Redis worker E2E needs REDIS_URL | `aff15630` |
+| P3B–G | Writer, brand, social, creative, TM, SEO sync | P0/P1 | PARTIAL→local | `social_studio.py`, admin TM/glossary/social UI | `test_social_draft_ai_fixture` PASS | Social→ad_copy job; TM+glossary UI; side-by-side locales | GSC/GA4 article-level analytics thin; scheduler cancel UI partial | uncommitted |
 | P3I | Content Studio admin UX | P1 | DONE (local) | `admin.content.*` routes, nav | `npm run build` OK | Functional nav for all Phase 3 areas | SEO analytics route still legacy API | `89009a36` |
 | P4-A1 | Runware try-on QC + metadata | P0 | DONE (local) | `runware_tryon.py`, `tryon_quality.py`, `usage_log.py`, `settings.py` | style lock + platform core tests | Paid QC retries capped (`TRYON_MAX_PAID_QC_RETRIES`); audit logs record prompt version + A/B; est. vs actual cost in audit summary | Live Runware quality delta not measured without owner-approved batch | — |
 | P4-A2 | Explore catalog audit (62) | P0 | DONE (local) | `explore_catalog_audit.py`, `audit_explore_catalog` command, `test_explore_catalog_audit.py` | 62/62 core audit OK | Every slug has detail, style lock, generation prompt for active `TRYON_PROMPT_VERSION` | Asset check optional; women on-disk assets may warn in prod | — |
@@ -19,7 +20,8 @@
 | P4-A6 | Morf chat registry | P1 | DONE (local) | `chat_prompts.build_morf_chat_system_prompt` | existing chat tests pass | Central prompt supplement without breaking catalog guards | No new Gemini model/provider | — |
 | P5-B5 | Scanner recognition metrics | P1 | DONE (local) | `recognition_metrics.py`, `admin_intelligence_views.py` | manual API | Admin ops exposes 7d latency/status aggregates from `recognition_meta` | No PII/OCR stored in summary | — |
 | P5-B6 | Real-image eval framework | P1 | DONE (local) | `real_image_runner.py`, `offline_manifest_real_images.json`, tests | framework test OK | Honest blocker when approved photos absent; held-out split documented | **BLOCKER:** owner-approved real product photos not in repo | — |
-| P4-P5-E | Live eval proposal CLI | P1 | DONE (local) | `propose_live_ai_evaluation` command | dry-run JSON only | Prints sample counts, models, cost ceiling — **no paid calls** | Awaiting owner approval before live scripts | — |
+| P4-P5-E | Live eval proposal CLI | P1 | DONE (local) | `propose_live_ai_evaluation` command | default 20/20/30/10 → ~$0.706 | Grand total + QC worst-case try-on | **Awaiting owner approval** — no paid calls | uncommitted |
+| SPRINT-A | Editorial review UX | P1 | DONE (local) | `ContentAiWizard.tsx` | manual | accept/reject/apply wired to API | — | uncommitted |
 
 **Migrations (not deployed):** `content_seo.0011_seoarticle_approved_at`, `content_seo.0012_phase3_content_intelligence`, `ai.0039_ai_platform_core`
 
@@ -28,4 +30,11 @@
 **Phase 5 live evaluation (approval required):**  
 `python manage.py propose_live_ai_evaluation --tryon-samples=5 --gemini-chat-samples=5 --gemini-scanner-samples=5`
 
-**Phase 6 next:** Performance & Experience (separate transition after owner sign-off on local Phase 4/5).
+**Staging deploy order:** `ai.0039` → `content_seo.0011` → `content_seo.0012` → `manage.py ensure_default_registry` (or migrate hook) → `run_content_ai_worker` service.
+
+**Phase 6:** Baseline captured — see `docs/INTELLIGENCE_PHASE7_FINAL_REPORT.md` (admin 1942kB / user 455kB main chunks).  
+**Phase 7:** **125/125 pass**, 2 skipped (`morph_care` gate, hybrid fixtures). Redis E2E: `REDIS_URL=redis://127.0.0.1:6379/15` + `test_content_ai_redis_integration`.  
+**Live eval:** $0 spent; Runware creds missing locally; Gemini present — use `run_live_ai_evaluation --dry-run` / `LIVE_AI_EVAL_APPROVED=1`.  
+**QA script:** `backend/scripts/run_intelligence_phase7.ps1`
+
+**Blockers:** Owner-approved real product photos (P5-B6); `RUNWARE_API_KEY` for try-on/creative live eval; GSC/GA4 creds on staging for real analytics rows.
