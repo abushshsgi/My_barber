@@ -63,7 +63,7 @@ function ContentArticleEditorPage() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["admin", "content", "ai-jobs", articleId] });
       void qc.invalidateQueries({ queryKey: ["admin", "content", "article", articleId] });
-      toast.success("AI tahlil saqlandi (mock)");
+      toast.success("AI tahlil saqlandi");
     },
     onError: (err: Error) => toast.error(err.message),
   });

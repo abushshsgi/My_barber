@@ -4,6 +4,7 @@ from content_seo.test_content_services import (  # noqa: F401
     SeoValidationPersistenceTests,
 )
 from content_seo.test_content_ai import ContentAiFixtureTests  # noqa: F401
+from content_seo.test_mock_policy import ContentAiMockPolicyTests  # noqa: F401
 from content_seo.test_google_integrations import GoogleIntegrationsTests  # noqa: F401
 from content_seo.test_scheduler import ScheduledPublishCommandTests  # noqa: F401
 from content_seo.test_content_permissions import ContentRolePermissionTests  # noqa: F401

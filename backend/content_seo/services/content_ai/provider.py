@@ -10,6 +10,8 @@ from typing import Any
 
 from django.conf import settings
 
+from content_seo.services.content_ai.mock_policy import mock_only_blocks_live_provider, synthetic_fixture_allowed
+
 logger = logging.getLogger(__name__)
 
 
@@ -31,12 +33,25 @@ class ContentAiProviderResult:
 
 
 def content_ai_provider_status() -> dict[str, Any]:
-    if getattr(settings, "CONTENT_AI_FIXTURE_MODE", False):
+    mock_only = bool(getattr(settings, "CONTENT_AI_MOCK_ONLY", True))
+    if synthetic_fixture_allowed():
+        reason = "test_fixture" if getattr(settings, "CONTENT_AI_FIXTURE_MODE", False) else "mock_only_local"
         return {
             "state": "fixture",
             "provider": "fixture",
             "model": settings.CONTENT_AI_MODEL,
-            "reason": "test_fixture",
+            "reason": reason,
+            "is_synthetic": True,
+            "content_ai_mock_only": mock_only,
+        }
+    if mock_only or mock_only_blocks_live_provider():
+        return {
+            "state": "unavailable",
+            "provider": "none",
+            "model": settings.CONTENT_AI_MODEL,
+            "reason": "content_ai_mock_only",
+            "is_synthetic": False,
+            "content_ai_mock_only": True,
         }
     key = (getattr(settings, "GEMINI_API_KEY", None) or "").strip()
     if settings.CONTENT_AI_PROVIDER == "gemini" and key:
@@ -45,12 +60,16 @@ def content_ai_provider_status() -> dict[str, Any]:
             "provider": "gemini",
             "model": settings.CONTENT_AI_MODEL,
             "reason": "",
+            "is_synthetic": False,
+            "content_ai_mock_only": False,
         }
     return {
         "state": "unavailable",
         "provider": settings.CONTENT_AI_PROVIDER,
         "model": settings.CONTENT_AI_MODEL,
         "reason": "missing_credentials",
+        "is_synthetic": False,
+        "content_ai_mock_only": mock_only,
     }
 
 
@@ -179,6 +198,9 @@ def run_provider_operation(
     status = content_ai_provider_status()
     if status["state"] == "fixture":
         return _fixture_json(operation, article_snapshot, extra)
+
+    if mock_only_blocks_live_provider():
+        raise ContentAiProviderError("mock_only", "Content AI mock-only rejimida — jonli provayder o'chirilgan.")
 
     if status["state"] != "ready":
         raise ContentAiProviderError("unavailable", "AI provayder sozlanmagan.")

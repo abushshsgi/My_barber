@@ -30,6 +30,28 @@ class EvaluationRunnerTests(TestCase):
         outcomes = run_evaluation(samples, live_ai=False)
         self.assertEqual(len(outcomes), len(samples))
         self.assertTrue(any(o.recognition_status == "exact_match" for o in outcomes))
+        self.assertGreaterEqual(len(samples), 30)
+
+    def test_quality_gate_catalog_present_minimum(self):
+        from hair_advisor.evaluation.dataset_loader import count_manifest_stats, resolve_ground_truth_ids
+        from hair_advisor.evaluation.metrics import compute_metrics
+        from hair_advisor.evaluation.quality_gates import evaluate_gates
+
+        manifest = Path(__file__).resolve().parents[1] / "evaluation" / "fixtures" / "offline_manifest.json"
+        samples = load_manifest(manifest)
+        samples, _issues = resolve_ground_truth_ids(samples)
+
+        stats = count_manifest_stats(samples)
+        outcomes = run_evaluation(samples, live_ai=False)
+        summary = compute_metrics(
+            outcomes,
+            dataset_path=str(manifest),
+            manifest_stats=stats,
+            measurement_scope="offline_gate_test",
+        )
+        evaluate_gates(summary)
+        self.assertGreaterEqual(summary.catalog_present_samples, 30)
+        self.assertIsNotNone(summary.quality_gates_passed)
 
     def test_management_command_offline(self):
         call_command("evaluate_scanner", "--seed-catalog", verbosity=0)

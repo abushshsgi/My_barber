@@ -24,17 +24,7 @@ def _default_manifest_dir() -> Path:
     return Path(__file__).resolve().parent / "fixtures"
 
 
-def load_manifest(path: Path | str | None = None) -> list[LabeledSample]:
-    if path is None:
-        path = _default_manifest_dir() / "offline_manifest.json"
-    manifest_path = Path(path)
-    if not manifest_path.is_file():
-        raise FileNotFoundError(f"Evaluation manifest not found: {manifest_path}")
-
-    raw = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if not isinstance(raw, list):
-        raise ValueError("Manifest must be a JSON array")
-
+def _parse_manifest_rows(raw: list) -> list[LabeledSample]:
     samples: list[LabeledSample] = []
     for row in raw:
         if not isinstance(row, dict):
@@ -67,6 +57,26 @@ def load_manifest(path: Path | str | None = None) -> list[LabeledSample]:
                 notes=str(row.get("notes") or ""),
             )
         )
+    return samples
+
+
+def load_manifest(path: Path | str | None = None) -> list[LabeledSample]:
+    if path is None:
+        path = _default_manifest_dir() / "offline_manifest.json"
+    manifest_path = Path(path)
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Evaluation manifest not found: {manifest_path}")
+
+    raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, list):
+        raise ValueError("Manifest must be a JSON array")
+
+    samples = _parse_manifest_rows(raw)
+    supplement = manifest_path.parent / "offline_manifest_catalog_gate.json"
+    if supplement.is_file():
+        extra = json.loads(supplement.read_text(encoding="utf-8"))
+        if isinstance(extra, list):
+            samples.extend(_parse_manifest_rows(extra))
     return samples
 
 

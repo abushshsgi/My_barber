@@ -91,6 +91,7 @@ def render_markdown(
     if not real_world:
         lines.extend(
             [
+                "**Evaluation class: `SYNTHETIC_FIXTURE_ONLY` (not real-camera accuracy).**",
                 "**Real-world camera accuracy: NOT MEASURED.**",
                 "No verified on-disk product photograph samples were present in the evaluation manifest.",
                 "Figures below reflect **offline OCR/barcode fixtures only** — not production recognition accuracy.",

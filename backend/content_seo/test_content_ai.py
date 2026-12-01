@@ -48,7 +48,16 @@ class ContentAiFixtureTests(APITestCase):
         self.assertTrue(job.is_stale)
 
     def test_provider_unavailable_without_fixture(self):
-        with override_settings(CONTENT_AI_FIXTURE_MODE=False, GEMINI_API_KEY=""):
+        import os
+        from unittest.mock import patch
+
+        env = {"MYSALOON_FORCE_SQLITE_TESTS": "", "MYSALOON_QA_ISOLATED": ""}
+        with patch.dict(os.environ, env, clear=False), override_settings(
+            CONTENT_AI_FIXTURE_MODE=False,
+            CONTENT_AI_MOCK_ONLY=True,
+            DEBUG=False,
+            GEMINI_API_KEY="",
+        ):
             res = self.client.post(
                 f"/api/v1/admin/content/articles/{self.article.id}/ai/jobs/create/",
                 {"operation": "seo_assist"},

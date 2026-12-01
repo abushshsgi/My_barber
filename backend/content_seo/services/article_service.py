@@ -102,6 +102,10 @@ WORKFLOW_ACTIONS: dict[str, SeoArticle.WorkflowStatus] = {
 }
 
 
+def _clear_editorial_approval(article: SeoArticle) -> None:
+    article.approved_at = None
+
+
 def apply_workflow_action(article: SeoArticle, action: str, payload: dict | None = None) -> SeoArticle:
     payload = payload or {}
     if action == "schedule":
@@ -117,9 +121,10 @@ def apply_workflow_action(article: SeoArticle, action: str, payload: dict | None
         if article.workflow_status not in (
             SeoArticle.WorkflowStatus.APPROVED,
             SeoArticle.WorkflowStatus.SCHEDULED,
-            SeoArticle.WorkflowStatus.DRAFT,
         ):
-            raise ValidationError({"detail": "Nashr jadvali uchun maqola tasdiqlangan bo'lishi kerak."})
+            raise ValidationError({"detail": "Nashr jadvali uchun maqola tasdiqlangan (approved) bo'lishi kerak."})
+        if not article.approved_at:
+            raise ValidationError({"detail": "Jadvalga qo'yishdan oldin maqolani tasdiqlang (approve)."})
         article.workflow_status = SeoArticle.WorkflowStatus.SCHEDULED
         article.scheduled_publish_at = when
         article.save(update_fields=["workflow_status", "scheduled_publish_at", "updated_at"])
@@ -131,13 +136,23 @@ def apply_workflow_action(article: SeoArticle, action: str, payload: dict | None
         article.save(update_fields=["workflow_status", "scheduled_publish_at", "updated_at"])
         return article
 
+    if action == "approve":
+        article.workflow_status = SeoArticle.WorkflowStatus.APPROVED
+        article.approved_at = timezone.now()
+        article.save(update_fields=["workflow_status", "approved_at", "updated_at"])
+        return article
+
     target = WORKFLOW_ACTIONS.get(action)
     if not target:
         raise ValidationError({"action": "Noto'g'ri workflow amali."})
     if action == "reject" and article.workflow_status != SeoArticle.WorkflowStatus.IN_REVIEW:
         raise ValidationError({"action": "Faqat tekshiruvdagi maqolani rad etish mumkin."})
     article.workflow_status = target
-    article.save(update_fields=["workflow_status", "updated_at"])
+    if action in ("reject", "revert_draft"):
+        _clear_editorial_approval(article)
+        article.save(update_fields=["workflow_status", "approved_at", "updated_at"])
+    else:
+        article.save(update_fields=["workflow_status", "updated_at"])
     return article
 
 
@@ -150,6 +165,8 @@ def publish_article(article: SeoArticle) -> SeoArticle:
         raise ValidationError(
             {"workflow_status": "Nashr qilishdan oldin maqolani tasdiqlang (approved)."}
         )
+    if article.approved_at is None:
+        raise ValidationError({"approved_at": "Tasdiqlanmagan kontentni nashr qilib bo'lmaydi."})
     checks = validate_seo_article(article)
     errors = [c for c in checks if c.kind == "error"]
     persist_validation_run(article)

@@ -671,16 +671,38 @@ def build_export_csv(start_raw: str | None, end_raw: str | None) -> HttpResponse
     return resp
 
 
-def check_user_can_generate(*, user_id: int | None, kind: str, flash_inflight: bool = False) -> str | None:
-    """Bloklash faqat: feature o'chirilgan yoki obuna/tarif limiiti.
+def morph_daily_budget_block_message() -> str | None:
+    """Admin MorphAiSettings.daily_budget_usd + budget_enforce — runtime bilan mos."""
+    s = MorphAiSettings.load()
+    if not s.budget_enforce:
+        return None
+    cap = s.daily_budget_usd or Decimal("0")
+    if cap <= 0:
+        return None
+    now = timezone.now()
+    today_start = timezone.localtime(now).replace(hour=0, minute=0, second=0, microsecond=0)
+    spent = (
+        rollup_usage_facts(load_usage_facts(AiGenerationUsage.objects.filter(created_at__gte=today_start)))[
+            "totals"
+        ]["cost"]
+        or Decimal("0")
+    )
+    if spent >= cap:
+        return "Kunlik Morf AI byudjeti tugagan. Keyinroq urinib ko'ring yoki administrator bilan bog'laning."
+    return None
 
-    Soatlik throttle, kunlik soft-cap va byudjet — userlar uchun yo'q.
-    """
+
+def check_user_can_generate(*, user_id: int | None, kind: str, flash_inflight: bool = False) -> str | None:
+    """Bloklash: feature o'chirilgan, kunlik platforma byudjeti, obuna/tarif limiiti."""
     s = MorphAiSettings.load()
     if kind in ("tryon", "studio") and not s.tryon_enabled:
         return "Morf AI hozir ishlamayapti."
     if kind in ("analyze", "face_check", "chat") and not s.analyze_enabled:
         return "Morf AI hozir ishlamayapti."
+
+    budget_block = morph_daily_budget_block_message()
+    if budget_block:
+        return budget_block
 
     # Try-on: to'lovsiz generatsiya yo'q. Obuna, referal yoki 1 000 so'mlik rasm.
     if kind == "tryon":

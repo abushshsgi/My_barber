@@ -12,6 +12,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from content_seo.models import SeoArticle
+from rest_framework.exceptions import ValidationError
+
 from content_seo.services.article_service import PublicationValidationError, publish_article
 
 logger = logging.getLogger(__name__)
@@ -29,11 +31,16 @@ def _publish_one(article: SeoArticle) -> str:
     when = locked.scheduled_publish_at
     if not when or when > timezone.now():
         return "not_due"
+    if locked.workflow_status != SeoArticle.WorkflowStatus.SCHEDULED:
+        return "skipped"
+    if not locked.approved_at:
+        logger.warning("Scheduled publish blocked (missing approved_at) %s", locked.id)
+        return "not_approved"
     if locked.status == SeoArticle.Status.PUBLISHED:
         return "already_published"
     try:
         publish_article(locked)
-    except PublicationValidationError as exc:
+    except (PublicationValidationError, ValidationError) as exc:
         logger.warning("Scheduled publish validation failed %s: %s", locked.id, exc)
         return "validation_failed"
     locked.refresh_from_db()

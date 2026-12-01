@@ -1,0 +1,626 @@
+[
+  {
+    "sample_id": "ocr-cat-gate-001",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-002",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-003",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-004",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-005",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-006",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-007",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-008",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-009",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-010",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-011",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-012",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-013",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-014",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-015",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-016",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-017",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-018",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-019",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-020",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-021",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-022",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-repair",
+    "brand": "Clear",
+    "product_name": "Repair Shampoo",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Repair Shampoo"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-023",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-volume",
+    "brand": "Clear",
+    "product_name": "Volume Shampoo 300 ml",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Volume Shampoo 300 ml"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-024",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-volume",
+    "brand": "Clear",
+    "product_name": "Volume Shampoo 300 ml",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Volume Shampoo 300 ml"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-025",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-volume",
+    "brand": "Clear",
+    "product_name": "Volume Shampoo 300 ml",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Volume Shampoo 300 ml"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "ambiguous",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  },
+  {
+    "sample_id": "ocr-cat-gate-026",
+    "evaluation_mode": "ocr_fixture",
+    "scenario": "E_similar_names",
+    "expected_catalog_presence": true,
+    "annotation_source": "qa_synthetic_fixture",
+    "annotation_verified": false,
+    "ground_truth_product_slug": "eval-clear-volume",
+    "brand": "Clear",
+    "product_name": "Volume Shampoo 300 ml",
+    "gemini_payload": {
+      "product_analysis": {
+        "brand": "Clear",
+        "product_name": "Volume Shampoo 300 ml"
+      },
+      "matched_product_id": null,
+      "ingredients": [
+        "Aqua",
+        "Glycerin"
+      ]
+    },
+    "expect_status": "exact_match",
+    "notes": "Phase1 catalog-present gate supplement — synthetic OCR fixture"
+  }
+]

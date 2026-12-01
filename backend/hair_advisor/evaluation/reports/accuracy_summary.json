@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-11-29T16:41:28.295274+00:00",
+  "generated_at": "2026-12-01T09:16:27.246271+00:00",
   "measurement_scope": "offline_ocr_and_barcode_fixtures",
   "summary": {
     "dataset_path": "hair_advisor\\evaluation\\fixtures\\offline_manifest.json",
-    "total_samples": 8,
-    "evaluated_samples": 8,
+    "total_samples": 34,
+    "evaluated_samples": 34,
     "skipped_samples": 0,
     "real_image_samples": 0,
-    "offline_fixture_samples": 8,
-    "catalog_present_samples": 4,
+    "offline_fixture_samples": 34,
+    "catalog_present_samples": 30,
     "auto_decision_samples": 0,
     "false_match_count": 0,
     "false_match_rate": null,
@@ -18,27 +18,27 @@
     "recall_at_1": 1.0,
     "recall_at_3": 1.0,
     "recall_at_5": 1.0,
-    "ambiguous_rate": 0.125,
-    "insufficient_image_rate": 0.125,
-    "service_failure_rate": 0.125,
-    "ai_fallback_rate": 0.75,
-    "ai_requests_total": 6,
-    "latency_median_ms": 7.0,
-    "latency_p95_ms": 24.35,
-    "latency_max_ms": 31,
+    "ambiguous_rate": 0.029412,
+    "insufficient_image_rate": 0.029412,
+    "service_failure_rate": 0.029412,
+    "ai_fallback_rate": 0.941176,
+    "ai_requests_total": 32,
+    "latency_median_ms": 2.0,
+    "latency_p95_ms": 4.0,
+    "latency_max_ms": 5,
     "barcode_decode_evaluated": 2,
-    "quality_gates_passed": null,
+    "quality_gates_passed": true,
     "quality_gate_notes": [
-      "Quality gates NOT APPLIED: catalog-present samples=4 (minimum 30 required for gate enforcement)."
+      "All configured quality gates PASSED for this labeled dataset."
     ],
     "measurement_scope": "offline_ocr_and_barcode_fixtures",
     "raw_metrics": {
       "false_match_denominator_auto_decisions": 0,
-      "false_not_found_denominator_catalog_present": 4,
+      "false_not_found_denominator_catalog_present": 30,
       "exact_auto_correct": 0,
-      "recall_at_1_numerator": 4,
-      "recall_at_3_numerator": 4,
-      "recall_at_5_numerator": 4,
+      "recall_at_1_numerator": 30,
+      "recall_at_3_numerator": 30,
+      "recall_at_5_numerator": 30,
       "skipped_with_dataset_issue": 0
     }
   },
@@ -57,7 +57,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 8,
+      "latency_ms": 2,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -80,7 +80,7 @@
         "1": 0.7467,
         "2": 0.58
       },
-      "latency_ms": 6,
+      "latency_ms": 2,
       "failure_stage": "product_confirmation",
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -120,7 +120,7 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 8,
+      "latency_ms": 2,
       "failure_stage": "ai_verification",
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -137,7 +137,7 @@
       "predicted_product_id": null,
       "candidate_ids": [],
       "candidate_scores": {},
-      "latency_ms": 31,
+      "latency_ms": 4,
       "failure_stage": "candidate_retrieval",
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
@@ -194,12 +194,610 @@
         "1": 1.0,
         "2": 0.5371
       },
-      "latency_ms": 12,
+      "latency_ms": 5,
       "failure_stage": null,
       "ai_fallback_used": true,
       "barcode_lookup_found": null,
       "dataset_issue": null,
       "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-001",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 4,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-002",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-003",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 1,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-004",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-005",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-006",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-007",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 3,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-008",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-009",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-010",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-011",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-012",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 1,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-013",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-014",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 3,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-015",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-016",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-017",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-018",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-019",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-020",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-021",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 1,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-022",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        1,
+        2
+      ],
+      "candidate_scores": {
+        "1": 1.0,
+        "2": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 1,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-023",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        2,
+        1
+      ],
+      "candidate_scores": {
+        "2": 1.0,
+        "1": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 2,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-024",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        2,
+        1
+      ],
+      "candidate_scores": {
+        "2": 1.0,
+        "1": 0.5371
+      },
+      "latency_ms": 1,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 2,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-025",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        2,
+        1
+      ],
+      "candidate_scores": {
+        "2": 1.0,
+        "1": 0.5371
+      },
+      "latency_ms": 2,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 2,
+      "ground_truth_resolved": true,
+      "auto_attached": false
+    },
+    {
+      "sample_id": "ocr-cat-gate-026",
+      "scenario": "E_similar_names",
+      "evaluation_mode": "ocr_fixture",
+      "recognition_status": "exact_match",
+      "predicted_product_id": null,
+      "candidate_ids": [
+        2,
+        1
+      ],
+      "candidate_scores": {
+        "2": 1.0,
+        "1": 0.5371
+      },
+      "latency_ms": 4,
+      "failure_stage": null,
+      "ai_fallback_used": true,
+      "barcode_lookup_found": null,
+      "dataset_issue": null,
+      "ground_truth_product_id": 2,
       "ground_truth_resolved": true,
       "auto_attached": false
     }

@@ -6688,6 +6688,7 @@ export type AdminContentAiJob = {
   operation: string;
   status: string;
   provider: string;
+  is_synthetic?: boolean;
   model_name: string;
   source_revision: number;
   is_stale: boolean;
@@ -6706,6 +6707,8 @@ export type AdminContentAiProviderStatus = {
   provider: string;
   model: string;
   reason: string;
+  is_synthetic?: boolean;
+  content_ai_mock_only?: boolean;
 };
 
 export async function fetchAdminContentAiProviderStatus(): Promise<AdminContentAiProviderStatus> {

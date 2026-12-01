@@ -55,6 +55,12 @@ class SeoArticle(models.Model):
         db_index=True,
     )
     scheduled_publish_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    approved_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text="Editorial approve — required before schedule/publish.",
+    )
     content_revision = models.PositiveIntegerField(default=1)
     ai_review_status = models.CharField(
         max_length=16,

@@ -186,6 +186,7 @@ class AdminContentAiReviewIssueSerializer(serializers.ModelSerializer):
 
 class AdminContentAiJobSerializer(serializers.ModelSerializer):
     review_issues = AdminContentAiReviewIssueSerializer(many=True, read_only=True)
+    is_synthetic = serializers.SerializerMethodField()
 
     class Meta:
         model = ContentAiJob
@@ -194,6 +195,7 @@ class AdminContentAiJobSerializer(serializers.ModelSerializer):
             "operation",
             "status",
             "provider",
+            "is_synthetic",
             "model_name",
             "source_revision",
             "is_stale",
@@ -209,6 +211,9 @@ class AdminContentAiJobSerializer(serializers.ModelSerializer):
             "review_issues",
         )
         read_only_fields = fields
+
+    def get_is_synthetic(self, obj: ContentAiJob) -> bool:
+        return (obj.provider or "").strip().lower() == "fixture"
 
 
 class AdminSeoArticleGroupSerializer(serializers.Serializer):
