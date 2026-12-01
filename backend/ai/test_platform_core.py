@@ -33,7 +33,11 @@ class AiPlatformRuntimeTests(TestCase):
         self.assertEqual(resolved_tryon_model(), PRUNA_TRYON_MODEL)
 
     def test_prompt_registry_ab_reaches_override(self):
-        tmpl = AiPromptTemplate.objects.create(feature_key=FEATURE_TRYON, slug="tryon-main", title="Try-on")
+        tmpl, _ = AiPromptTemplate.objects.get_or_create(
+            feature_key=FEATURE_TRYON,
+            slug="tryon-ab-test",
+            defaults={"title": "Try-on AB test"},
+        )
         v1 = AiPromptVersion.objects.create(template=tmpl, version=1, body="REGISTRY-PROMPT-A", is_active=True)
         v2 = AiPromptVersion.objects.create(template=tmpl, version=2, body="REGISTRY-PROMPT-B", is_active=False)
         tmpl.active_version = v1
@@ -65,6 +69,28 @@ class AiPlatformRuntimeTests(TestCase):
 
         with self.assertRaises(ValidationError):
             assert_feature_budget(FEATURE_TRYON, extra_cost=Decimal("0.10"))
+
+    def test_max_concurrent_uses_tryon_tasks_not_usage_latency(self):
+        from ai.models import TryOnTask
+        from ai.services.tryon_queue import STATUS_PROCESSING
+        from accounts.models import User
+
+        AiFeatureBudget.objects.create(
+            feature_key=FEATURE_TRYON,
+            daily_budget_usd=Decimal("10"),
+            budget_enforce=True,
+            max_concurrent=1,
+        )
+        user = User.objects.create_user(username="inflight1", email="inflight1@test.uz", password="x")
+        TryOnTask.objects.create(
+            id="job-inflight-1",
+            user=user,
+            status=STATUS_PROCESSING,
+        )
+        from rest_framework.exceptions import ValidationError
+
+        with self.assertRaises(ValidationError):
+            assert_feature_budget(FEATURE_TRYON)
 
     def test_feature_budget_enforce_blocks(self):
         AiFeatureBudget.objects.create(

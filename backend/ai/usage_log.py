@@ -30,6 +30,9 @@ def record_ai_generation(
     tokens_estimated: bool = False,
     latency_ms: int = 0,
     error_detail: str = "",
+    prompt_version_id: int | None = None,
+    ab_variant: str = "",
+    estimated_cost_usd: Decimal | float | str | None = None,
 ) -> Any | None:
     """Har bir AI chaqiruvni DB ga yozadi. Xato bo'lsa asosiy flow uzilmasin."""
     try:
@@ -61,6 +64,13 @@ def record_ai_generation(
             from ai.platform.runtime import write_audit_log
 
             feature_key = next((fk for fk, k in MORPH_KIND_MAP.items() if k == kind), kind)
+            est = None
+            if estimated_cost_usd is not None:
+                est = (
+                    estimated_cost_usd
+                    if isinstance(estimated_cost_usd, Decimal)
+                    else Decimal(str(estimated_cost_usd or 0))
+                )
             write_audit_log(
                 feature_key=feature_key,
                 provider=provider,
@@ -69,9 +79,15 @@ def record_ai_generation(
                 latency_ms=latency_ms,
                 cost_usd=cost,
                 request_text=prompt,
-                response_text="",
+                response_text=(
+                    ""
+                    if est is None
+                    else f"estimated_cost_usd={est}; actual_cost_usd={cost}; estimated={'1' if tokens_estimated else '0'}"
+                ),
                 error_detail=error_detail,
                 usage_id=row.id,
+                prompt_version_id=prompt_version_id,
+                ab_variant=ab_variant,
             )
         except Exception:
             pass

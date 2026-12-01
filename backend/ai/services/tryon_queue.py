@@ -1261,6 +1261,9 @@ def process_next_tryon_job(*, block_seconds: int = 5) -> bool:
                 cost_usd=result.cost_usd,
                 tokens_estimated=result.tokens_estimated,
                 latency_ms=result.latency_ms,
+                prompt_version_id=result.prompt_version_id,
+                ab_variant=result.ab_variant,
+                estimated_cost_usd=result.estimated_cost_usd,
             )
             _metric_incr(client, "completed_total")
             _metric_incr(client, "latency_sum_ms", int(result.latency_ms or 0))

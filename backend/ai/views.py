@@ -411,6 +411,9 @@ class AiStyleTryOnView(UnthrottledAPIView):
                 cost_usd=result.cost_usd,
                 tokens_estimated=result.tokens_estimated,
                 latency_ms=result.latency_ms,
+                prompt_version_id=result.prompt_version_id,
+                ab_variant=result.ab_variant,
+                estimated_cost_usd=result.estimated_cost_usd,
             )
             from ai.tryon_persist import persist_tryon_generation
 

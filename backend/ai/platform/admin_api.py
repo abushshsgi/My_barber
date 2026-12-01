@@ -192,6 +192,30 @@ class AdminAiControlPromptVersionView(UnthrottledAPIView):
                 tmpl.ab_version_b_id = int(b_id)
             tmpl.save()
             return Response({"ok": True})
+        if action == "create_version":
+            from django.db.models import Max
+
+            body = str((request.data or {}).get("body") or "").strip()
+            notes = str((request.data or {}).get("change_notes") or "")
+            next_ver = (AiPromptVersion.objects.filter(template=tmpl).aggregate(m=Max("version"))["m"] or 0) + 1
+            with transaction.atomic():
+                ver = AiPromptVersion.objects.create(
+                    template=tmpl,
+                    version=next_ver,
+                    body=body,
+                    change_notes=notes,
+                    created_by_admin_id=getattr(request.user, "id", None),
+                    is_active=False,
+                )
+            return Response({"ok": True, "version_id": ver.id, "version": ver.version}, status=status.HTTP_201_CREATED)
+        if action == "patch_template":
+            data = request.data or {}
+            if "title" in data:
+                tmpl.title = str(data["title"])[:160]
+            if "description" in data:
+                tmpl.description = str(data["description"])[:2000]
+            tmpl.save()
+            return Response({"ok": True})
         return Response({"detail": "Unknown action"}, status=status.HTTP_400_BAD_REQUEST)
 
 

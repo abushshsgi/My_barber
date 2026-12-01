@@ -17,6 +17,7 @@ from ai.platform.constants import (
     FEATURE_CONTENT_STUDIO,
     FEATURE_FACE_CHECK,
     FEATURE_HAIR_ADVISOR,
+    FEATURE_STUDIO,
     FEATURE_TRYON,
     MORPH_KIND_MAP,
 )
@@ -122,6 +123,45 @@ def resolve_prompt_override(feature_key: str, *, user_id: int | None = None) -> 
     return (legacy_prompt or "", variant, None)
 
 
+def _feature_inflight_count(feature_key: str) -> int:
+    """Active jobs per feature — durable DB state, not completed usage rows."""
+    if feature_key == FEATURE_CONTENT_STUDIO:
+        try:
+            from content_seo.models import ContentAiJob
+
+            return ContentAiJob.objects.filter(
+                status__in=[ContentAiJob.Status.QUEUED, ContentAiJob.Status.RUNNING],
+            ).count()
+        except Exception:
+            return 0
+
+    kind = MORPH_KIND_MAP.get(feature_key)
+    if not kind:
+        return 0
+
+    try:
+        from ai.models import TryOnTask
+        from ai.services.tryon_queue import STATUS_PENDING, STATUS_PROCESSING, STATUS_RETRYING
+
+        if feature_key in (FEATURE_TRYON, FEATURE_STUDIO):
+            return TryOnTask.objects.filter(
+                status__in=[STATUS_PENDING, STATUS_PROCESSING, STATUS_RETRYING],
+            ).count()
+    except Exception:
+        pass
+
+    window = timezone.now() - timezone.timedelta(minutes=2)
+    morph_kind = kind
+    if feature_key == FEATURE_STUDIO:
+        morph_kind = "studio"
+    return AiGenerationUsage.objects.filter(
+        kind=morph_kind,
+        created_at__gte=window,
+        latency_ms=0,
+        status=AiGenerationUsage.Status.SUCCESS,
+    ).count()
+
+
 def _today_spend_usd(*, feature_key: str) -> Decimal:
     kind = MORPH_KIND_MAP.get(feature_key)
     today_start = timezone.localtime(timezone.now()).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -158,14 +198,8 @@ def assert_feature_budget(feature_key: str, *, extra_cost: Decimal = Decimal("0"
         raise ValidationError({"detail": f"Kunlik {feature_key} AI byudjeti tugagan."})
 
     limit = row.max_concurrent or 0
-    if limit > 0 and feature_key in MORPH_KIND_MAP:
-        kind = MORPH_KIND_MAP[feature_key]
-        inflight = AiGenerationUsage.objects.filter(
-            kind=kind,
-            created_at__gte=timezone.now() - timezone.timedelta(minutes=5),
-            latency_ms=0,
-            status=AiGenerationUsage.Status.SUCCESS,
-        ).count()
+    if limit > 0:
+        inflight = _feature_inflight_count(feature_key)
         if inflight >= limit:
             raise ValidationError({"detail": f"{feature_key} parallel limit ({limit}) band."})
 

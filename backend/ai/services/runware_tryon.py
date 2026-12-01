@@ -290,6 +290,11 @@ class TryOnResult:
     cost_usd: Decimal
     tokens_estimated: bool
     latency_ms: int
+    prompt_version_label: str = ""
+    prompt_version_id: int | None = None
+    ab_variant: str = ""
+    qc_overall: str = ""
+    estimated_cost_usd: Decimal | None = None
 
 
 def tryon_provider_name() -> str:
@@ -1294,6 +1299,10 @@ def _bytes_from_inline(result: dict[str, Any]) -> bytes:
     return payload
 
 
+def _max_paid_qc_retries() -> int:
+    return max(0, int(getattr(settings, "TRYON_MAX_PAID_QC_RETRIES", 1) or 0))
+
+
 def _result(
     *,
     preview: str,
@@ -1302,6 +1311,11 @@ def _result(
     cost: Decimal,
     estimated: bool,
     latency_ms: int,
+    prompt_version_label: str = "",
+    prompt_version_id: int | None = None,
+    ab_variant: str = "",
+    qc_overall: str = "",
+    estimated_cost_usd: Decimal | None = None,
 ) -> TryOnResult:
     return TryOnResult(
         preview_image=preview,
@@ -1315,6 +1329,11 @@ def _result(
         cost_usd=cost,
         tokens_estimated=estimated,
         latency_ms=latency_ms,
+        prompt_version_label=prompt_version_label,
+        prompt_version_id=prompt_version_id,
+        ab_variant=ab_variant or "",
+        qc_overall=qc_overall or "",
+        estimated_cost_usd=estimated_cost_usd,
     )
 
 
@@ -1401,6 +1420,8 @@ def generate_tryon_preview(
         model=primary_model,
         reference_image_url=reference_image_url,
     )
+    ab_variant = "A"
+    prompt_version_id: int | None = None
     prompt = _build_tryon_prompt(
         title=title,
         style_detail=style_detail,
@@ -1412,7 +1433,7 @@ def generate_tryon_preview(
     try:
         from ai.platform.runtime import resolve_prompt_override
 
-        override, _variant, _vid = resolve_prompt_override("tryon")
+        override, ab_variant, prompt_version_id = resolve_prompt_override("tryon")
         if override.strip():
             prompt = f"{prompt}\n\n{override.strip()}"
     except Exception:
@@ -1515,6 +1536,11 @@ def generate_tryon_preview(
         cost=cost,
         estimated=estimated,
         latency_ms=latency_ms,
+        prompt_version_label=resolve_tryon_prompt_version(),
+        prompt_version_id=prompt_version_id,
+        ab_variant=ab_variant,
+        qc_overall=str(qc.get("overall") or ""),
+        estimated_cost_usd=cost if estimated else None,
     )
 
 
@@ -1546,6 +1572,8 @@ def _retry_if_hair_unchanged(
 ) -> tuple[bytes, dict[str, Any], int, Decimal, bool, int, str, dict[str, Any]]:
     """If the first edit still looks like the selfie, run one stronger hair-transfer pass."""
     qc = assess_tryon_quality(original, jpeg, face_report=report)
+    if quality_retries >= _max_paid_qc_retries():
+        return jpeg, report, quality_retries, cost, estimated, latency_ms, model, qc
     if quality_retries or qc.get("overall") != "low_hair_change":
         return jpeg, report, quality_retries, cost, estimated, latency_ms, model, qc
     if not _flag("TRYON_HAIR_CHANGE_RETRY", True):
@@ -1610,7 +1638,12 @@ def _preserve_and_maybe_retry(
     """One optional regeneration. A failed retry keeps the safer of the two results."""
     jpeg, report = _apply_post_generation_preserve(original, generated)
     retries = 0
-    if report.get("status") != "failed" or not _flag("RUNWARE_TRYON_QUALITY_RETRY", False):
+    max_qc = _max_paid_qc_retries()
+    if (
+        report.get("status") != "failed"
+        or not _flag("RUNWARE_TRYON_QUALITY_RETRY", False)
+        or retries >= max_qc
+    ):
         return jpeg, report, retries, cost, estimated, latency_ms, model
 
     safer_prompt = f"{prompt}\n\n{SAFER_RETRY_SUFFIX}"

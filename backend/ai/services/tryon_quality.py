@@ -93,3 +93,28 @@ def assess_tryon_quality(
         overall = "low_hair_change"
     report["overall"] = overall
     return report
+
+
+def run_tryon_qc_pipeline(
+    original: bytes,
+    generated: bytes,
+    *,
+    face_report: dict[str, Any] | None = None,
+    enabled: bool = True,
+) -> dict[str, Any]:
+    """Optional QC gate — never blocks generation; surfaces review signals only."""
+    if not enabled:
+        return {"enabled": False, "metrics": {}, "recommendation": "skipped"}
+    metrics = assess_tryon_quality(original, generated, face_report=face_report)
+    overall = metrics.get("overall")
+    recommendation = "accept"
+    if overall in ("review", "low_hair_change"):
+        recommendation = "review"
+    elif overall in ("decode_failed",):
+        recommendation = "reject_signal"
+    return {
+        "enabled": True,
+        "metrics": metrics,
+        "recommendation": recommendation,
+        "attractiveness_scoring": False,
+    }

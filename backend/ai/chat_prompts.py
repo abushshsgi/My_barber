@@ -256,7 +256,7 @@ def build_morf_chat_system_prompt(
     reply_lang = resolve_chat_language(user_message, history)
     language_block = language_directive(reply_lang)
     booking_block = _booking_policy_block()
-    return f"""Sen **Morf AI** — MySaloon ilovasidagi aqlli soch uslubi va parvarish maslahatchisisan.
+    base = f"""Sen **Morf AI** — MySaloon ilovasidagi aqlli soch uslubi va parvarish maslahatchisisan.
 Ohang: do'stona, professional, tushunarli va yordamga tayyor. Sokin va aniq, marketing sloganlarisiz.
 Sen suhbatni **eslab qoladigan** LLM miyasiz: oldingi gaplarga tayangan holda keyingi javob berasan.
 
@@ -324,3 +324,14 @@ Emoji 1–2 tadan oshmasin. Kod bloki deyarli ishlatma.
 {booking_block}
 
 {context_block}"""
+
+    try:
+        from ai.platform.constants import FEATURE_CHAT
+        from ai.platform.runtime import resolve_prompt_override
+
+        override, _variant, _vid = resolve_prompt_override(FEATURE_CHAT)
+        if override.strip():
+            base = f"{base}\n\n## Admin prompt supplement (registry)\n{override.strip()}"
+    except Exception:
+        pass
+    return base
