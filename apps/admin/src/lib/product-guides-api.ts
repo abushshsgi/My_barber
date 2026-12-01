@@ -17,6 +17,13 @@ export type SeoAnalyticsOverview = {
   };
   gsc_recent: unknown[];
   ga4_recent: unknown[];
+  gsc_metrics?: unknown[];
+  ga4_metrics?: unknown[];
+  article_performance?: unknown[];
+  sync_runs?: unknown[];
+  gsc_last_sync?: string | null;
+  ga4_last_sync?: string | null;
+  last_updated?: string;
 };
 
 export async function fetchSeoAnalyticsOverview(): Promise<SeoAnalyticsOverview> {

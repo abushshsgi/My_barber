@@ -6,6 +6,7 @@ import {
   fetchAdminContentAiProviderStatus,
   postAdminContentAiApply,
   postAdminContentAiJob,
+  postAdminContentAiIssueAction,
   postAdminContentAiReview,
   type AdminContentAiJob,
 } from "@/lib/admin-api";
@@ -64,7 +65,19 @@ export function ContentAiWizard({ articleId, onApplied }: { articleId: string; o
     onError: () => toast.error("Qo'llash muvaffaqiyatsiz — revision tekshiring"),
   });
 
+  const issueAction = useMutation({
+    mutationFn: ({ issueId, action }: { issueId: string; action: "accept" | "reject" | "apply" }) =>
+      postAdminContentAiIssueAction(issueId, action),
+    onSuccess: () => {
+      void jobs.refetch();
+      onApplied?.();
+      toast.success("Tahlil punkti yangilandi");
+    },
+    onError: () => toast.error("Amal muvaffaqiyatsiz"),
+  });
+
   const latest = jobs.data?.[0];
+  const reviewJob = jobs.data?.find((j) => j.operation === "editorial_review" && j.review_issues?.length);
   const isSynthetic = Boolean(status.data?.is_synthetic);
 
   return (
@@ -103,6 +116,32 @@ export function ContentAiWizard({ articleId, onApplied }: { articleId: string; o
           </Button>
         ))}
       </div>
+      {reviewJob?.review_issues?.length ? (
+        <ul className="space-y-2 text-xs">
+          <p className="font-medium">Tahrir tahlili — {reviewJob.review_issues.length} muammo</p>
+          {reviewJob.review_issues.map((issue) => (
+            <li key={issue.id} className="rounded-lg border border-border p-2">
+              <p className="font-medium">
+                {issue.category} · {issue.severity} · {issue.section}
+              </p>
+              <p className="text-muted-foreground">{issue.explanation}</p>
+              <div className="mt-2 flex flex-wrap gap-1">
+                <Button size="sm" variant="outline" disabled={issueAction.isPending} onClick={() => issueAction.mutate({ issueId: issue.id, action: "accept" })}>
+                  Qabul
+                </Button>
+                <Button size="sm" variant="ghost" disabled={issueAction.isPending} onClick={() => issueAction.mutate({ issueId: issue.id, action: "reject" })}>
+                  Rad
+                </Button>
+                {issue.suggested_correction ? (
+                  <Button size="sm" disabled={issueAction.isPending} onClick={() => issueAction.mutate({ issueId: issue.id, action: "apply" })}>
+                    Qo&apos;llash
+                  </Button>
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {latest ? (
         <div className="rounded-xl border border-border bg-muted/30 p-3 text-xs">
           <p className="font-medium">

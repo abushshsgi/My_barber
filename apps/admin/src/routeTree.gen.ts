@@ -74,9 +74,11 @@ import { Route as AdminContentArticlesRouteImport } from './routes/admin.content
 import { Route as AdminContentBrandRouteImport } from './routes/admin.content.brand'
 import { Route as AdminContentCalendarRouteImport } from './routes/admin.content.calendar'
 import { Route as AdminContentCreativeRouteImport } from './routes/admin.content.creative'
+import { Route as AdminContentGlossaryRouteImport } from './routes/admin.content.glossary'
 import { Route as AdminContentSeoAnalyticsRouteImport } from './routes/admin.content.seo-analytics'
 import { Route as AdminContentSettingsRouteImport } from './routes/admin.content.settings'
 import { Route as AdminContentSocialRouteImport } from './routes/admin.content.social'
+import { Route as AdminContentTranslationMemoryRouteImport } from './routes/admin.content.translation-memory'
 import { Route as AdminContentTranslationsRouteImport } from './routes/admin.content.translations'
 import { Route as AdminFinanceIndexRouteImport } from './routes/admin.finance.index'
 import { Route as AdminFinanceDepositsRouteImport } from './routes/admin.finance.deposits'
@@ -484,6 +486,11 @@ const AdminContentCreativeRoute = AdminContentCreativeRouteImport.update({
   path: '/creative',
   getParentRoute: () => AdminContentRoute,
 } as any)
+const AdminContentGlossaryRoute = AdminContentGlossaryRouteImport.update({
+  id: '/glossary',
+  path: '/glossary',
+  getParentRoute: () => AdminContentRoute,
+} as any)
 const AdminContentSeoAnalyticsRoute =
   AdminContentSeoAnalyticsRouteImport.update({
     id: '/seo-analytics',
@@ -500,6 +507,12 @@ const AdminContentSocialRoute = AdminContentSocialRouteImport.update({
   path: '/social',
   getParentRoute: () => AdminContentRoute,
 } as any)
+const AdminContentTranslationMemoryRoute =
+  AdminContentTranslationMemoryRouteImport.update({
+    id: '/translation-memory',
+    path: '/translation-memory',
+    getParentRoute: () => AdminContentRoute,
+  } as any)
 const AdminContentTranslationsRoute =
   AdminContentTranslationsRouteImport.update({
     id: '/translations',
@@ -991,9 +1004,11 @@ export interface FileRoutesByFullPath {
   '/admin/content/brand': typeof AdminContentBrandRoute
   '/admin/content/calendar': typeof AdminContentCalendarRoute
   '/admin/content/creative': typeof AdminContentCreativeRoute
+  '/admin/content/glossary': typeof AdminContentGlossaryRoute
   '/admin/content/seo-analytics': typeof AdminContentSeoAnalyticsRoute
   '/admin/content/settings': typeof AdminContentSettingsRoute
   '/admin/content/social': typeof AdminContentSocialRoute
+  '/admin/content/translation-memory': typeof AdminContentTranslationMemoryRoute
   '/admin/content/translations': typeof AdminContentTranslationsRouteWithChildren
   '/admin/finance/deposits': typeof AdminFinanceDepositsRoute
   '/admin/finance/deposits-overdue': typeof AdminFinanceDepositsOverdueRoute
@@ -1127,9 +1142,11 @@ export interface FileRoutesByTo {
   '/admin/content/brand': typeof AdminContentBrandRoute
   '/admin/content/calendar': typeof AdminContentCalendarRoute
   '/admin/content/creative': typeof AdminContentCreativeRoute
+  '/admin/content/glossary': typeof AdminContentGlossaryRoute
   '/admin/content/seo-analytics': typeof AdminContentSeoAnalyticsRoute
   '/admin/content/settings': typeof AdminContentSettingsRoute
   '/admin/content/social': typeof AdminContentSocialRoute
+  '/admin/content/translation-memory': typeof AdminContentTranslationMemoryRoute
   '/admin/finance/deposits': typeof AdminFinanceDepositsRoute
   '/admin/finance/deposits-overdue': typeof AdminFinanceDepositsOverdueRoute
   '/admin/finance/deposits-stats': typeof AdminFinanceDepositsStatsRoute
@@ -1274,9 +1291,11 @@ export interface FileRoutesById {
   '/admin/content/brand': typeof AdminContentBrandRoute
   '/admin/content/calendar': typeof AdminContentCalendarRoute
   '/admin/content/creative': typeof AdminContentCreativeRoute
+  '/admin/content/glossary': typeof AdminContentGlossaryRoute
   '/admin/content/seo-analytics': typeof AdminContentSeoAnalyticsRoute
   '/admin/content/settings': typeof AdminContentSettingsRoute
   '/admin/content/social': typeof AdminContentSocialRoute
+  '/admin/content/translation-memory': typeof AdminContentTranslationMemoryRoute
   '/admin/content/translations': typeof AdminContentTranslationsRouteWithChildren
   '/admin/finance/deposits': typeof AdminFinanceDepositsRoute
   '/admin/finance/deposits-overdue': typeof AdminFinanceDepositsOverdueRoute
@@ -1426,9 +1445,11 @@ export interface FileRouteTypes {
     | '/admin/content/brand'
     | '/admin/content/calendar'
     | '/admin/content/creative'
+    | '/admin/content/glossary'
     | '/admin/content/seo-analytics'
     | '/admin/content/settings'
     | '/admin/content/social'
+    | '/admin/content/translation-memory'
     | '/admin/content/translations'
     | '/admin/finance/deposits'
     | '/admin/finance/deposits-overdue'
@@ -1562,9 +1583,11 @@ export interface FileRouteTypes {
     | '/admin/content/brand'
     | '/admin/content/calendar'
     | '/admin/content/creative'
+    | '/admin/content/glossary'
     | '/admin/content/seo-analytics'
     | '/admin/content/settings'
     | '/admin/content/social'
+    | '/admin/content/translation-memory'
     | '/admin/finance/deposits'
     | '/admin/finance/deposits-overdue'
     | '/admin/finance/deposits-stats'
@@ -1708,9 +1731,11 @@ export interface FileRouteTypes {
     | '/admin/content/brand'
     | '/admin/content/calendar'
     | '/admin/content/creative'
+    | '/admin/content/glossary'
     | '/admin/content/seo-analytics'
     | '/admin/content/settings'
     | '/admin/content/social'
+    | '/admin/content/translation-memory'
     | '/admin/content/translations'
     | '/admin/finance/deposits'
     | '/admin/finance/deposits-overdue'
@@ -2261,6 +2286,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContentCreativeRouteImport
       parentRoute: typeof AdminContentRoute
     }
+    '/admin/content/glossary': {
+      id: '/admin/content/glossary'
+      path: '/glossary'
+      fullPath: '/admin/content/glossary'
+      preLoaderRoute: typeof AdminContentGlossaryRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
     '/admin/content/seo-analytics': {
       id: '/admin/content/seo-analytics'
       path: '/seo-analytics'
@@ -2280,6 +2312,13 @@ declare module '@tanstack/react-router' {
       path: '/social'
       fullPath: '/admin/content/social'
       preLoaderRoute: typeof AdminContentSocialRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
+    '/admin/content/translation-memory': {
+      id: '/admin/content/translation-memory'
+      path: '/translation-memory'
+      fullPath: '/admin/content/translation-memory'
+      preLoaderRoute: typeof AdminContentTranslationMemoryRouteImport
       parentRoute: typeof AdminContentRoute
     }
     '/admin/content/translations': {
@@ -3071,9 +3110,11 @@ interface AdminContentRouteChildren {
   AdminContentBrandRoute: typeof AdminContentBrandRoute
   AdminContentCalendarRoute: typeof AdminContentCalendarRoute
   AdminContentCreativeRoute: typeof AdminContentCreativeRoute
+  AdminContentGlossaryRoute: typeof AdminContentGlossaryRoute
   AdminContentSeoAnalyticsRoute: typeof AdminContentSeoAnalyticsRoute
   AdminContentSettingsRoute: typeof AdminContentSettingsRoute
   AdminContentSocialRoute: typeof AdminContentSocialRoute
+  AdminContentTranslationMemoryRoute: typeof AdminContentTranslationMemoryRoute
   AdminContentTranslationsRoute: typeof AdminContentTranslationsRouteWithChildren
   AdminContentIndexRoute: typeof AdminContentIndexRoute
 }
@@ -3085,9 +3126,11 @@ const AdminContentRouteChildren: AdminContentRouteChildren = {
   AdminContentBrandRoute: AdminContentBrandRoute,
   AdminContentCalendarRoute: AdminContentCalendarRoute,
   AdminContentCreativeRoute: AdminContentCreativeRoute,
+  AdminContentGlossaryRoute: AdminContentGlossaryRoute,
   AdminContentSeoAnalyticsRoute: AdminContentSeoAnalyticsRoute,
   AdminContentSettingsRoute: AdminContentSettingsRoute,
   AdminContentSocialRoute: AdminContentSocialRoute,
+  AdminContentTranslationMemoryRoute: AdminContentTranslationMemoryRoute,
   AdminContentTranslationsRoute: AdminContentTranslationsRouteWithChildren,
   AdminContentIndexRoute: AdminContentIndexRoute,
 }

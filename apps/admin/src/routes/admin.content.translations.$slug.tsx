@@ -1,6 +1,10 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchAdminContentSlugLocales, postAdminContentAiJob } from "@/lib/admin-api";
+import {
+  fetchAdminContentSlugLocales,
+  postAdminContentAiJob,
+  type AdminContentArticle,
+} from "@/lib/admin-api";
 import { toast } from "sonner";
 import { CardSkeleton } from "@/components/admin/Skeletons";
 import { Badge } from "@/components/ui/badge";
@@ -10,28 +14,64 @@ export const Route = createFileRoute("/admin/content/translations/$slug")({
   component: ContentTranslationStudioPage,
 });
 
-function TranslateAiButton({
+const PRIMARY = "uz";
+
+function LocaleColumn({
+  row,
+  baseline,
   articleId,
-  targetLocale,
   onDone,
 }: {
-  articleId: string;
-  targetLocale: string;
+  row: AdminContentArticle | undefined;
+  baseline: AdminContentArticle | undefined;
+  articleId: string | null;
   onDone: () => void;
 }) {
   const translate = useMutation({
     mutationFn: () =>
-      postAdminContentAiJob(articleId, "translate", { target_locale: targetLocale }),
+      postAdminContentAiJob(articleId!, "translate", { target_locale: row?.locale }),
     onSuccess: () => {
-      toast.success("AI tarjima job yaratildi — maqolada qo'llashdan oldin tekshiring.");
+      toast.success("AI tarjima job yaratildi");
       onDone();
     },
-    onError: () => toast.error("AI tarjima mavjud emas yoki provayder ulanmagan."),
+    onError: () => toast.error("AI tarjima muvaffaqiyatsiz"),
   });
+
+  if (!row) {
+    return (
+      <div className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+        Locale mavjud emas
+      </div>
+    );
+  }
+
   return (
-    <Button size="sm" variant="outline" disabled={translate.isPending} onClick={() => translate.mutate()}>
-      AI tarjima (job)
-    </Button>
+    <article className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-center justify-between gap-2">
+        <Badge>{row.locale.toUpperCase()}</Badge>
+        <Badge variant="outline">{row.workflow_status}</Badge>
+      </div>
+      <h2 className="mt-3 font-heading text-lg font-semibold">{row.title}</h2>
+      <p className="mt-2 max-h-48 overflow-auto text-sm whitespace-pre-wrap">{row.content?.slice(0, 1200) || row.excerpt}</p>
+      {baseline && row.locale !== baseline.locale ? (
+        <details className="mt-3 text-xs text-muted-foreground">
+          <summary className="cursor-pointer">Manba ({baseline.locale}) bilan solishtirish</summary>
+          <p className="mt-2 whitespace-pre-wrap">{baseline.title}</p>
+        </details>
+      ) : null}
+      <div className="mt-4 flex flex-col gap-2">
+        <Button asChild size="sm" variant="secondary">
+          <Link to="/admin/content/articles/$articleId" params={{ articleId: row.id }}>
+            Tahrirlash
+          </Link>
+        </Button>
+        {articleId ? (
+          <Button size="sm" variant="outline" disabled={translate.isPending} onClick={() => translate.mutate()}>
+            AI tarjima (job)
+          </Button>
+        ) : null}
+      </div>
+    </article>
   );
 }
 
@@ -46,39 +86,35 @@ function ContentTranslationStudioPage() {
   if (locales.isLoading) return <CardSkeleton className="h-64" />;
 
   const rows = locales.data ?? [];
+  const byLocale = Object.fromEntries(rows.map((r) => [r.locale, r]));
+  const baseline = byLocale[PRIMARY] ?? rows[0];
 
   return (
     <div className="space-y-4">
-      <Link to="/admin/content/translations" className="text-sm text-muted-foreground hover:text-foreground">
-        ← Tarjimalar
-      </Link>
+      <div className="flex flex-wrap items-center gap-3">
+        <Link to="/admin/content/translations" className="text-sm text-muted-foreground hover:text-foreground">
+          ← Tarjimalar
+        </Link>
+        <Link to="/admin/content/translation-memory" className="text-sm text-primary hover:underline">
+          Translation Memory
+        </Link>
+        <Link to="/admin/content/glossary" className="text-sm text-primary hover:underline">
+          Glossary
+        </Link>
+      </div>
       <h1 className="font-heading text-2xl font-semibold">{slug}</h1>
       <p className="text-sm text-muted-foreground">
-        Locale versiyalarini mustaqil tasdiqlang. AI avtomatik ustiga yozmaydi (P1).
+        UZ / RU / EN yonma-yon. AI natijani avtomatik nashr qilmaydi.
       </p>
       <div className="grid gap-4 lg:grid-cols-3">
-        {rows.map((row) => (
-          <article key={row.id} className="rounded-2xl border border-border bg-card p-4">
-            <div className="flex items-center justify-between gap-2">
-              <Badge>{row.locale.toUpperCase()}</Badge>
-              <Badge variant="outline">{row.workflow_status}</Badge>
-            </div>
-            <h2 className="mt-3 font-heading text-lg font-semibold">{row.title}</h2>
-            <p className="mt-2 line-clamp-4 text-sm text-muted-foreground">{row.excerpt}</p>
-            <p className="mt-2 text-xs text-muted-foreground">Meta: {row.meta_description}</p>
-            <div className="mt-4 flex flex-col gap-2">
-              <Button asChild size="sm" className="w-full" variant="secondary">
-                <Link to="/admin/content/articles/$articleId" params={{ articleId: row.id }}>
-                  Tahrirlash
-                </Link>
-              </Button>
-              <TranslateAiButton
-                articleId={row.id}
-                targetLocale={row.locale}
-                onDone={() => void qc.invalidateQueries({ queryKey: ["admin", "content", "translation", slug] })}
-              />
-            </div>
-          </article>
+        {["uz", "ru", "en"].map((loc) => (
+          <LocaleColumn
+            key={loc}
+            row={byLocale[loc]}
+            baseline={baseline}
+            articleId={byLocale[loc]?.id ?? null}
+            onDone={() => void qc.invalidateQueries({ queryKey: ["admin", "content", "translation", slug] })}
+          />
         ))}
       </div>
     </div>

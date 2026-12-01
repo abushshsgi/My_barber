@@ -159,9 +159,62 @@ class AdminSocialDraftListView(UnthrottledAPIView):
         return Response({"id": str(row.id)}, status=status.HTTP_201_CREATED)
 
 
+class AdminSocialDraftGenerateView(UnthrottledAPIView):
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_AI
+
+    def post(self, request, draft_id: str):
+        try:
+            row = ContentSocialDraft.objects.get(pk=draft_id)
+        except ContentSocialDraft.DoesNotExist as exc:
+            raise NotFound() from exc
+        from content_seo.admin_serializers import AdminContentAiJobSerializer
+        from content_seo.services.social_studio import enqueue_social_draft_generation
+
+        admin = getattr(request, "user", None)
+        brief = (request.data or {}).get("brief") or ""
+        if "linked_article_id" in (request.data or {}):
+            raw = request.data.get("linked_article_id")
+            row.linked_article_id = raw if raw else None
+            row.save(update_fields=["linked_article_id", "updated_at"])
+        job = enqueue_social_draft_generation(row, admin_id=getattr(admin, "id", None), brief=str(brief))
+        record_content_audit(
+            request,
+            "social_ai_generate",
+            str(row.id),
+            row.platform,
+            after={"job_id": str(job.id), "status": job.status},
+        )
+        return Response(AdminContentAiJobSerializer(job).data, status=status.HTTP_201_CREATED)
+
+
 class AdminSocialDraftDetailView(UnthrottledAPIView):
     permission_classes = [IsAdmin, RequireContentCapability]
     required_content_capability = CONTENT_AI
+
+    def get(self, request, draft_id: str):
+        try:
+            row = ContentSocialDraft.objects.get(pk=draft_id)
+        except ContentSocialDraft.DoesNotExist as exc:
+            raise NotFound() from exc
+        job = None
+        if row.ai_job_id:
+            job = ContentAiJob.objects.filter(pk=row.ai_job_id).first()
+        return Response(
+            {
+                "id": str(row.id),
+                "platform": row.platform,
+                "locale": row.locale,
+                "title": row.title,
+                "body": row.body,
+                "workflow_status": row.workflow_status,
+                "template_key": row.template_key,
+                "linked_article_id": str(row.linked_article_id) if row.linked_article_id else None,
+                "ai_job_id": str(row.ai_job_id) if row.ai_job_id else None,
+                "ai_job_status": job.status if job else None,
+                "updated_at": row.updated_at.isoformat(),
+            }
+        )
 
     def patch(self, request, draft_id: str):
         try:

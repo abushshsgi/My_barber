@@ -183,7 +183,12 @@ def _fixture_json(operation: str, article_snapshot: dict[str, Any], extra: dict[
     elif operation == "generate_description":
         payload = {"description": article_snapshot.get("meta_description") or f"{title} haqida qisqa tavsif."}
     elif operation == "ad_copy":
-        payload = {"copy": f"{title} — salon va AI try-on.", "variants": ["Variant A", "Variant B"]}
+        platform = extra.get("platform") or "social"
+        brief = (extra.get("brief") or title)[:120]
+        payload = {
+            "copy": f"[{platform}] {brief} — MySaloon (fixture).",
+            "variants": [f"Variant A ({platform})", f"Variant B ({platform})"],
+        }
     elif operation == "content_brief":
         payload = {"brief": {"goal": "Ma'lumot berish", "audience": "Foydalanuvchilar", "key_points": [title]}}
     elif operation == "summarize":

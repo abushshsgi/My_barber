@@ -74,6 +74,22 @@ class ContentAiEnqueueTests(APITestCase):
         job.refresh_from_db()
         self.assertEqual(job.status, ContentAiJob.Status.CANCELLED)
 
+    def test_social_draft_ai_fixture(self):
+        draft_res = self.client.post(
+            "/api/v1/admin/content/social/",
+            {"platform": "telegram", "locale": "uz"},
+            format="json",
+        )
+        self.assertEqual(draft_res.status_code, 201)
+        draft_id = draft_res.json()["id"]
+        gen = self.client.post(f"/api/v1/admin/content/social/{draft_id}/generate/")
+        self.assertEqual(gen.status_code, 201, gen.content)
+        self.assertEqual(gen.json()["operation"], ContentAiJob.Operation.AD_COPY)
+        self.assertEqual(gen.json()["status"], ContentAiJob.Status.COMPLETED)
+        detail = self.client.get(f"/api/v1/admin/content/social/{draft_id}/")
+        self.assertEqual(detail.status_code, 200)
+        self.assertIn("telegram", detail.json()["body"].lower())
+
     def test_brand_knowledge_api(self):
         res = self.client.get("/api/v1/admin/content/brand/")
         self.assertEqual(res.status_code, 200)

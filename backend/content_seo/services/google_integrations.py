@@ -13,6 +13,7 @@ from django.utils import timezone
 from content_seo.models import (
     SeoAnalyticsConnection,
     SeoAnalyticsSyncRun,
+    SeoArticle,
     SeoGa4DailyMetric,
     SeoSearchConsoleDailyMetric,
 )
@@ -212,6 +213,70 @@ def sync_ga4(*, start: date | None = None, end: date | None = None) -> dict[str,
         return {"synced": False, "reason": "api_error", "detail": str(exc)[:200]}
 
 
+def _guide_preview_path(slug: str, locale: str) -> str:
+    base = "/guides" if locale == "uz" else f"/{locale}/guides"
+    return f"{base}/{slug}"
+
+
+def _path_matches_metric(page_path: str, preview_path: str) -> bool:
+    if not page_path or not preview_path:
+        return False
+    p = page_path.split("?")[0].rstrip("/")
+    target = preview_path.rstrip("/")
+    return p == target or p.endswith(target)
+
+
+def article_performance_rows(*, lookback_days: int = 28) -> list[dict[str, Any]]:
+    """Roll up synced GSC/GA4 rows per published guide — empty until a successful sync."""
+    since = timezone.now().date() - timedelta(days=max(1, lookback_days))
+    articles = list(
+        SeoArticle.objects.filter(status=SeoArticle.Status.PUBLISHED).values(
+            "id", "slug", "locale", "title"
+        )
+    )
+    if not articles:
+        return []
+    paths = {
+        str(row["id"]): _guide_preview_path(row["slug"], row["locale"])
+        for row in articles
+    }
+    by_id: dict[str, dict[str, Any]] = {}
+    for row in articles:
+        aid = str(row["id"])
+        by_id[aid] = {
+            "article_id": aid,
+            "slug": row["slug"],
+            "locale": row["locale"],
+            "title": row["title"],
+            "preview_path": paths[aid],
+            "gsc_clicks": 0,
+            "gsc_impressions": 0,
+            "ga4_sessions": 0,
+            "ga4_active_users": 0,
+            "ga4_conversions": 0,
+        }
+    for m in SeoSearchConsoleDailyMetric.objects.filter(metric_date__gte=since).values(
+        "page_path", "clicks", "impressions"
+    ):
+        pp = m.get("page_path") or ""
+        for aid, preview in paths.items():
+            if _path_matches_metric(pp, preview):
+                by_id[aid]["gsc_clicks"] += int(m.get("clicks") or 0)
+                by_id[aid]["gsc_impressions"] += int(m.get("impressions") or 0)
+    for m in SeoGa4DailyMetric.objects.filter(metric_date__gte=since).values(
+        "page_path", "sessions", "active_users", "conversions"
+    ):
+        pp = m.get("page_path") or ""
+        for aid, preview in paths.items():
+            if _path_matches_metric(pp, preview):
+                by_id[aid]["ga4_sessions"] += int(m.get("sessions") or 0)
+                by_id[aid]["ga4_active_users"] += int(m.get("active_users") or 0)
+                by_id[aid]["ga4_conversions"] += int(m.get("conversions") or 0)
+    rows = list(by_id.values())
+    rows.sort(key=lambda r: (r["gsc_clicks"], r["ga4_sessions"]), reverse=True)
+    return rows
+
+
 def analytics_overview() -> dict[str, Any]:
     snap = integration_snapshot()
     recent_gsc = list(
@@ -230,10 +295,40 @@ def analytics_overview() -> dict[str, Any]:
     )
     conn_gsc = SeoAnalyticsConnection.objects.filter(provider=SeoAnalyticsConnection.Provider.GSC).first()
     conn_ga4 = SeoAnalyticsConnection.objects.filter(provider=SeoAnalyticsConnection.Provider.GA4).first()
+    # surface last API/sync errors without fabricating metrics
+    for provider_key, conn in (("gsc", conn_gsc), ("ga4", conn_ga4)):
+        if conn and conn.last_sync_error and snap[provider_key]["state"] == "connected":
+            snap[provider_key]["state"] = "error"
+            snap[provider_key]["reason"] = (conn.last_sync_error or "sync_failed")[:200]
+        elif conn and not snap[provider_key]["reason"] and conn.last_sync_status == "failed":
+            snap[provider_key]["state"] = "error"
+            snap[provider_key]["reason"] = (conn.last_sync_error or "sync_failed")[:200]
+    sync_runs = list(
+        SeoAnalyticsSyncRun.objects.order_by("-started_at")
+        .values(
+            "id",
+            "provider",
+            "status",
+            "rows_ingested",
+            "error_message",
+            "started_at",
+            "finished_at",
+        )[:20]
+    )
+    for run in sync_runs:
+        run["id"] = str(run["id"])
+        if run.get("started_at"):
+            run["started_at"] = run["started_at"].isoformat()
+        if run.get("finished_at"):
+            run["finished_at"] = run["finished_at"].isoformat()
     return {
         "connections": snap,
         "gsc_metrics": recent_gsc,
         "ga4_metrics": recent_ga4,
+        "gsc_recent": recent_gsc,
+        "ga4_recent": recent_ga4,
+        "article_performance": article_performance_rows(),
+        "sync_runs": sync_runs,
         "gsc_last_sync": conn_gsc.last_sync_at.isoformat() if conn_gsc and conn_gsc.last_sync_at else None,
         "ga4_last_sync": conn_ga4.last_sync_at.isoformat() if conn_ga4 and conn_ga4.last_sync_at else None,
         "last_updated": timezone.now().isoformat(),

@@ -1,113 +1,244 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { EmptyState } from "@/components/admin/EmptyState";
-import { fetchSeoAnalyticsOverview, type SeoAnalyticsOverview } from "@/lib/product-guides-api";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  fetchAdminContentSeoAnalytics,
+  postAdminContentSeoAnalyticsSync,
+  type AdminContentSeoAnalyticsOverview,
+} from "@/lib/admin-api";
 
 export const Route = createFileRoute("/admin/content/seo-analytics")({
   component: ContentSeoAnalyticsPage,
 });
 
 function ContentSeoAnalyticsPage() {
-  const [data, setData] = useState<SeoAnalyticsOverview | null>(null);
-  const [error, setError] = useState(false);
+  const qc = useQueryClient();
+  const overview = useQuery({
+    queryKey: ["admin", "content", "seo-analytics"],
+    queryFn: fetchAdminContentSeoAnalytics,
+  });
 
-  useEffect(() => {
-    fetchSeoAnalyticsOverview()
-      .then(setData)
-      .catch(() => setError(true));
-  }, []);
+  const sync = useMutation({
+    mutationFn: (target: "gsc" | "ga4" | "all") => postAdminContentSeoAnalyticsSync(target),
+    onSuccess: () => {
+      toast.success("Sinxronlash navbatga qo'yildi");
+      void qc.invalidateQueries({ queryKey: ["admin", "content", "seo-analytics"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
 
-  if (error) {
+  if (overview.isLoading) {
+    return <p className="p-6 text-sm text-muted-foreground">Yuklanmoqda…</p>;
+  }
+  if (overview.isError || !overview.data) {
     return (
-      <EmptyState
-        title="SEO analitika yuklanmadi"
-        description="API ulanishini tekshiring."
-      />
+      <EmptyState title="SEO analitika yuklanmadi" description="API ulanishini tekshiring." />
     );
   }
 
-  if (!data) {
-    return <p className="p-6 text-sm text-muted-foreground">Yuklanmoqda…</p>;
-  }
-
-  const gsc = data.connections.gsc;
-  const ga4 = data.connections.ga4;
+  const data = overview.data;
 
   return (
     <div className="space-y-6 p-6">
-      <header>
-        <h1 className="text-2xl font-bold">SEO analitika</h1>
-        <p className="text-sm text-muted-foreground">GSC va GA4 — haqiqiy ulanish holati</p>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">SEO analitika</h1>
+          <p className="text-sm text-muted-foreground">
+            GSC/GA4 — faqat sinxronlangan haqiqiy snapshot. Maqola darajasidagi jamlanma published guide&apos;lar uchun.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" disabled={sync.isPending} onClick={() => sync.mutate("gsc")}>
+            GSC sync
+          </Button>
+          <Button size="sm" variant="outline" disabled={sync.isPending} onClick={() => sync.mutate("ga4")}>
+            GA4 sync
+          </Button>
+          <Button size="sm" disabled={sync.isPending} onClick={() => sync.mutate("all")}>
+            Hammasi
+          </Button>
+        </div>
       </header>
-      <motionGrid gsc={gsc} ga4={ga4} gscRows={data.gsc_recent.length} ga4Rows={data.ga4_recent.length} />
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <ConnectionCard provider="Google Search Console" connection={data.connections.gsc} lastSync={data.gsc_last_sync} />
+        <ConnectionCard provider="Google Analytics 4" connection={data.connections.ga4} lastSync={data.ga4_last_sync} />
+      </div>
+
+      <Section title="Maqola darajasidagi samaradorlik (28 kun)">
+        {!data.article_performance?.length ? (
+          <p className="text-sm text-muted-foreground">
+            Published maqola yo&apos;q yoki hali sync qilinmagan. Nashr va GSC/GA4 sync qilinganidan keyin qatorlar chiqadi.
+          </p>
+        ) : (
+          <motionArticleTable rows={data.article_performance} />
+        )}
+      </Section>
+
+      <Section title="Sinxronlash tarixi">
+        {!data.sync_runs?.length ? (
+          <p className="text-sm text-muted-foreground">Hali sync yozuvlari yo&apos;q.</p>
+        ) : (
+          <ul className="divide-y divide-border rounded-xl border border-border">
+            {data.sync_runs.map((run) => (
+              <li key={run.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                <span>
+                  <Badge variant="outline" className="mr-2 uppercase">
+                    {run.provider}
+                  </Badge>
+                  {run.status}
+                  {run.rows_ingested ? ` · ${run.rows_ingested} qator` : null}
+                </span>
+                <time className="text-muted-foreground">{new Date(run.started_at).toLocaleString()}</time>
+                {run.error_message ? (
+                  <p className="w-full text-xs text-amber-700">{run.error_message}</p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section title="So'nggi GSC qatorlari (namuna)">
+        <MetricTable
+          headers={["Sana", "So'rov", "Sahifa", "Clicks", "Impressions"]}
+          rows={(data.gsc_metrics ?? []).slice(0, 15).map((r) => [
+            String(r.metric_date ?? ""),
+            String(r.query ?? "—"),
+            String(r.page_path ?? "—"),
+            String(r.clicks ?? 0),
+            String(r.impressions ?? 0),
+          ])}
+        />
+      </Section>
+
+      <Section title="So'nggi GA4 qatorlari (namuna)">
+        <MetricTable
+          headers={["Sana", "Sahifa", "Sessions", "Users", "Conversions"]}
+          rows={(data.ga4_metrics ?? []).slice(0, 15).map((r) => [
+            String(r.metric_date ?? ""),
+            String(r.page_path ?? "—"),
+            String(r.sessions ?? 0),
+            String(r.active_users ?? 0),
+            String(r.conversions ?? 0),
+          ])}
+        />
+      </Section>
+
+      <p className="text-xs text-muted-foreground">Yangilangan: {new Date(data.last_updated).toLocaleString()}</p>
     </div>
   );
 }
 
-function motionGrid({
-  gsc,
-  ga4,
-  gscRows,
-  ga4Rows,
-}: {
-  gsc: { state: string; property: string; reason: string };
-  ga4: { state: string; property: string; reason: string };
-  gscRows: number;
-  ga4Rows: number;
-}) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <ConnectionCard
-        title="Google Search Console"
-        state={gsc.state}
-        property={gsc.property}
-        reason={gsc.reason}
-        rows={gscRows}
-      />
-      <ConnectionCard
-        title="Google Analytics 4"
-        state={ga4.state}
-        property={ga4.property}
-        reason={ga4.reason}
-        rows={ga4Rows}
-      />
-    </div>
+    <section className="space-y-3">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      {children}
+    </section>
   );
 }
 
 function ConnectionCard({
-  title,
-  state,
-  property,
-  reason,
-  rows,
+  provider,
+  connection,
+  lastSync,
 }: {
-  title: string;
-  state: string;
-  property: string;
-  reason: string;
-  rows: number;
+  provider: string;
+  connection: { state: string; property: string; reason: string };
+  lastSync: string | null | undefined;
 }) {
-  const connected = state === "connected";
+  const tone =
+    connection.state === "connected"
+      ? "text-emerald-600"
+      : connection.state === "error"
+        ? "text-red-600"
+        : "text-amber-600";
   return (
     <div className="rounded-xl border border-border bg-card p-4">
-      <h2 className="text-lg font-bold">{title}</h2>
+      <h2 className="text-lg font-bold">{provider}</h2>
       <p className="mt-2 text-sm">
-        Holat:{" "}
-        <span className={connected ? "text-emerald-600" : "text-amber-600"}>
-          {connected ? "Ulangan (kredensiallar bor)" : "Ulanmagan"}
-        </span>
+        Holat: <span className={tone}>{connection.state}</span>
       </p>
-      {property ? <p className="mt-1 text-xs text-muted-foreground">Property: {property}</p> : null}
-      {!connected && reason ? (
-        <p className="mt-2 text-xs text-muted-foreground">Sabab: {reason}</p>
-      ) : null}
-      <p className="mt-3 text-sm text-muted-foreground">Snapshot qatorlar: {rows}</p>
-      {!connected ? (
+      {connection.property ? <p className="mt-1 text-xs text-muted-foreground">Property: {connection.property}</p> : null}
+      {connection.reason ? <p className="mt-2 text-xs text-muted-foreground">Sabab: {connection.reason}</p> : null}
+      {lastSync ? <p className="mt-2 text-xs text-muted-foreground">Oxirgi sync: {new Date(lastSync).toLocaleString()}</p> : null}
+      {connection.state === "disconnected" ? (
         <p className="mt-2 text-xs text-muted-foreground">
           GOOGLE_GSC_PROPERTY_URL / GOOGLE_GA4_PROPERTY_ID va service account JSON server env da sozlang.
         </p>
       ) : null}
+    </div>
+  );
+}
+
+type ArticlePerf = AdminContentSeoAnalyticsOverview["article_performance"][number];
+
+function motionArticleTable({ rows }: { rows: ArticlePerf[] }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-border">
+      <table className="w-full text-left text-sm">
+        <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
+          <tr>
+            <th className="px-3 py-2">Maqola</th>
+            <th className="px-3 py-2">GSC clicks</th>
+            <th className="px-3 py-2">GSC impressions</th>
+            <th className="px-3 py-2">GA4 sessions</th>
+            <th className="px-3 py-2">Conversions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.article_id} className="border-t border-border">
+              <td className="px-3 py-2">
+                {r.title}
+                <span className="ml-2 text-xs text-muted-foreground">
+                  {r.slug} · {r.locale.toUpperCase()}
+                </span>
+              </td>
+              <td className="px-3 py-2">{r.gsc_clicks}</td>
+              <td className="px-3 py-2">{r.gsc_impressions}</td>
+              <td className="px-3 py-2">{r.ga4_sessions}</td>
+              <td className="px-3 py-2">{r.ga4_conversions}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function MetricTable({ headers, rows }: { headers: string[]; rows: string[][] }) {
+  if (!rows.length) {
+    return <p className="text-sm text-muted-foreground">Ma&apos;lumot yo&apos;q — sync kerak.</p>;
+  }
+  return (
+    <div className="overflow-x-auto rounded-xl border border-border">
+      <table className="w-full text-left text-sm">
+        <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
+          <tr>
+            {headers.map((h) => (
+              <th key={h} className="px-3 py-2">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((cols, i) => (
+            <tr key={i} className="border-t border-border">
+              {cols.map((c, j) => (
+                <td key={j} className="max-w-[240px] truncate px-3 py-2" title={c}>
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

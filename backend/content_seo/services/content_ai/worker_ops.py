@@ -210,6 +210,11 @@ def run_job_sync(job_id: str) -> ContentAiJob | None:
         article.ai_review_status = SeoArticle.AiReviewStatus.COMPLETED
         article.save(update_fields=["ai_review_status", "updated_at"])
 
+    if job.operation == ContentAiJob.Operation.AD_COPY:
+        from content_seo.services.social_studio import apply_social_job_to_draft
+
+        apply_social_job_to_draft(job)
+
     _settle_billing(job)
     _ = time.monotonic() - started
     return job

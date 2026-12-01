@@ -6742,8 +6742,33 @@ export type AdminContentSeoAnalyticsOverview = {
     gsc: { state: string; property: string; reason: string };
     ga4: { state: string; property: string; reason: string };
   };
-  gsc_metrics: unknown[];
-  ga4_metrics: unknown[];
+  gsc_metrics: Array<Record<string, unknown>>;
+  ga4_metrics: Array<Record<string, unknown>>;
+  gsc_recent?: Array<Record<string, unknown>>;
+  ga4_recent?: Array<Record<string, unknown>>;
+  article_performance: Array<{
+    article_id: string;
+    slug: string;
+    locale: string;
+    title: string;
+    preview_path: string;
+    gsc_clicks: number;
+    gsc_impressions: number;
+    ga4_sessions: number;
+    ga4_active_users: number;
+    ga4_conversions: number;
+  }>;
+  sync_runs: Array<{
+    id: string;
+    provider: string;
+    status: string;
+    rows_ingested: number;
+    error_message: string;
+    started_at: string;
+    finished_at: string | null;
+  }>;
+  gsc_last_sync: string | null;
+  ga4_last_sync: string | null;
   last_updated: string;
 };
 
@@ -6764,7 +6789,7 @@ export async function fetchAdminContentAiJobs(articleId: string): Promise<AdminC
 
 export async function postAdminContentAiIssueAction(
   issueId: string,
-  action: "accept" | "reject",
+  action: "accept" | "reject" | "apply",
 ): Promise<AdminContentAiIssue> {
   return apiJson(`/api/v1/admin/content/ai/issues/${issueId}/action/`, {
     method: "POST",
@@ -6841,6 +6866,13 @@ export async function fetchAdminCreativeHistory(): Promise<{ jobs: unknown[] }> 
 
 export async function postAdminCreativeEstimate(body: Record<string, unknown>): Promise<{ estimated_cost_usd: string }> {
   return apiJson("/api/v1/admin/content/creative/estimate/", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function postAdminCreativeGenerate(body: Record<string, unknown>) {
+  return apiJson("/api/v1/admin/content/creative/generate/", {
     method: "POST",
     body: JSON.stringify(body),
   });
@@ -6953,6 +6985,102 @@ export async function fetchAiControlPromptVersions(templateId: string) {
 export async function postAiControlPromptVersionAction(templateId: string, body: Record<string, unknown>) {
   return apiJson(`/api/v1/admin/ai-control/prompts/${templateId}/versions/`, {
     method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function postAiControlPromptCreate(body: {
+  feature_key: string;
+  slug: string;
+  title?: string;
+  body?: string;
+  change_notes?: string;
+}) {
+  return apiJson("/api/v1/admin/ai-control/prompts/", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export type TranslationMemoryEntry = {
+  id: string;
+  source_locale: string;
+  target_locale: string;
+  source_text: string;
+  target_text: string;
+  is_approved: boolean;
+};
+
+export async function fetchAdminTranslationMemory(targetLocale?: string): Promise<{ entries: TranslationMemoryEntry[] }> {
+  const q = targetLocale ? `?target_locale=${encodeURIComponent(targetLocale)}` : "";
+  return apiJson(`/api/v1/admin/content/translation-memory/${q}`);
+}
+
+export async function postAdminTranslationMemory(body: {
+  source_locale: string;
+  target_locale: string;
+  source_text: string;
+  target_text: string;
+}) {
+  return apiJson("/api/v1/admin/content/translation-memory/", { method: "POST", body: JSON.stringify(body) });
+}
+
+export async function postAdminTranslationMemoryApprove(entryId: string) {
+  return apiJson(`/api/v1/admin/content/translation-memory/${entryId}/approve/`, { method: "POST" });
+}
+
+export type GlossaryTerm = {
+  id: string;
+  source_locale: string;
+  target_locale: string;
+  source_term: string;
+  preferred_translation: string;
+  notes: string;
+};
+
+export async function fetchAdminGlossary(params?: {
+  source_locale?: string;
+  target_locale?: string;
+}): Promise<{ terms: GlossaryTerm[] }> {
+  const qs = new URLSearchParams();
+  if (params?.source_locale) qs.set("source_locale", params.source_locale);
+  if (params?.target_locale) qs.set("target_locale", params.target_locale);
+  const suffix = qs.toString() ? `?${qs}` : "";
+  return apiJson(`/api/v1/admin/content/glossary/${suffix}`);
+}
+
+export async function postAdminGlossary(body: Partial<GlossaryTerm>) {
+  return apiJson("/api/v1/admin/content/glossary/", { method: "POST", body: JSON.stringify(body) });
+}
+
+export async function postAdminSocialDraftGenerate(
+  draftId: string,
+  body?: { brief?: string; linked_article_id?: string | null },
+): Promise<AdminContentAiJob> {
+  return apiJson(`/api/v1/admin/content/social/${draftId}/generate/`, {
+    method: "POST",
+    body: JSON.stringify(body ?? {}),
+  });
+}
+
+export async function fetchAdminSocialDraft(draftId: string) {
+  return apiJson<{
+    id: string;
+    platform: string;
+    locale: string;
+    title: string;
+    body: string;
+    workflow_status: string;
+    ai_job_status?: string;
+  }>(`/api/v1/admin/content/social/${draftId}/`);
+}
+
+export async function patchAdminSocialDraft(
+  draftId: string,
+  body: Partial<{ title: string; body: string; workflow_status: string }>,
+) {
+  return apiJson(`/api/v1/admin/content/social/${draftId}/`, {
+    method: "PATCH",
     body: JSON.stringify(body),
   });
 }

@@ -107,10 +107,14 @@ function ContentArticleEditorPage() {
     return () => window.removeEventListener("beforeunload", handler);
   }, [dirty]);
 
+  const [scheduleAt, setScheduleAt] = useState("");
+
   const workflow = useMutation({
-    mutationFn: (action: string) => postAdminContentWorkflow(articleId, action),
+    mutationFn: ({ action, extra }: { action: string; extra?: Record<string, unknown> }) =>
+      postAdminContentWorkflow(articleId, action, extra),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["admin", "content", "article", articleId] });
+      void qc.invalidateQueries({ queryKey: ["admin", "content", "calendar"] });
       toast.success("Workflow yangilandi");
     },
     onError: (err: Error) => toast.error(err.message),
@@ -256,18 +260,51 @@ function ContentArticleEditorPage() {
           <section className="rounded-2xl border border-border bg-card p-4">
             <h2 className="font-heading text-sm font-semibold">Workflow</h2>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" onClick={() => workflow.mutate("submit_review")}>
+              <Button size="sm" variant="outline" onClick={() => workflow.mutate({ action: "submit_review" })}>
                 Tekshiruvga
               </Button>
-              <Button size="sm" variant="outline" onClick={() => workflow.mutate("approve")}>
+              <Button size="sm" variant="outline" onClick={() => workflow.mutate({ action: "approve" })}>
                 Tasdiqlash
               </Button>
-              <Button size="sm" variant="outline" onClick={() => workflow.mutate("reject")}>
+              <Button size="sm" variant="outline" onClick={() => workflow.mutate({ action: "reject" })}>
                 Rad etish
               </Button>
-              <Button size="sm" variant="outline" onClick={() => workflow.mutate("archive")}>
+              <Button size="sm" variant="outline" onClick={() => workflow.mutate({ action: "archive" })}>
                 Arxiv
               </Button>
+            </div>
+            <div className="mt-4 space-y-2 border-t border-border pt-3">
+              <Label className="text-xs text-muted-foreground">Nashr jadvali (tasdiqlangan maqola)</Label>
+              <Input
+                type="datetime-local"
+                value={scheduleAt}
+                onChange={(e) => setScheduleAt(e.target.value)}
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={!scheduleAt || workflow.isPending}
+                  onClick={() =>
+                    workflow.mutate({
+                      action: "schedule",
+                      extra: { scheduled_publish_at: new Date(scheduleAt).toISOString() },
+                    })
+                  }
+                >
+                  Jadvalga qo&apos;yish
+                </Button>
+                {article.data.workflow_status === "scheduled" ? (
+                  <Button size="sm" variant="outline" onClick={() => workflow.mutate({ action: "cancel_schedule" })}>
+                    Jadvalni bekor qilish
+                  </Button>
+                ) : null}
+              </div>
+              {article.data.scheduled_publish_at ? (
+                <p className="text-xs text-muted-foreground">
+                  Reja: {new Date(article.data.scheduled_publish_at).toLocaleString()}
+                </p>
+              ) : null}
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <AlertDialog>

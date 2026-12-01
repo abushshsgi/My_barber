@@ -22,7 +22,14 @@ function ContentTranslationsIndex() {
     <div className="space-y-4">
       <h1 className="font-heading text-2xl font-semibold">Tarjima studiyasi</h1>
       <p className="text-sm text-muted-foreground">
-        Har bir mavzu uchun UZ / RU / EN versiyalarni bir joyda ko&apos;ring. AI tarjima P1 da qo&apos;shiladi.
+        Har bir mavzu uchun UZ / RU / EN yonma-yon.{" "}
+        <Link to="/admin/content/translation-memory" className="text-primary hover:underline">
+          Translation Memory
+        </Link>
+        {" · "}
+        <Link to="/admin/content/glossary" className="text-primary hover:underline">
+          Glossary
+        </Link>
       </p>
       <ul className="space-y-3">
         {needsWork.map((g) => (
