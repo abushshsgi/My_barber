@@ -1,0 +1,53 @@
+# Changelog
+
+All notable changes to the MySaloon monorepo are documented here.  
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [3.2.0] — 2026-12-01 — Intelligence & Experience Update
+
+**Release commit:** `e331bad4` (deploy target; verify production SHA after VPS deploy)  
+**Codename:** Intelligence & Experience Update
+
+### Added
+
+- Content Studio P1: Gemini-backed AI jobs (outline, draft, rewrite, SEO, translate) with fixture mode for CI and budget caps.
+- Google Search Console and GA4 integration scaffolding, admin SEO analytics snapshot, and sync commands when `GOOGLE_*` credentials are set.
+- Product guide engine: inventory-driven route guides (~290+ surfaces), function-specific spotlight targets (Morf, Scanner, Care, Explore, Barber, Admin), icons/animation metadata.
+- Admin Academy guide editor (`/admin/academy/guides/editor`) and help-center APIs (UZ/RU/EN).
+- Interactive tours for user web, mobile-native tour host, and barber partner surfaces.
+- Nine multilingual SEO article **drafts** (3 topics × UZ/RU/EN) via `ensure_seo_nine_locales` — not auto-published.
+- Women Morf persona catalog assets and try-on mapping fixes; published-asset expectations aligned in chat catalog tests.
+
+### Changed
+
+- Deploy seeds: `seed_route_guides`, `ensure_seo_nine_locales`, women explore assets on backend migrate/deploy path.
+- GSC/GA4 API client hardening and disconnected-state behavior when credentials are missing.
+
+### Fixed
+
+- Main CI: Django test discovery (`accounts` package), frontend lint/build gates on current `main`.
+- Chat catalog tests for women's published persona assets.
+- Women hairstyle list fallback when persona image refs are absent.
+
+### Security
+
+- Private media authorization train (prior releases) preserved; no credential values committed.
+
+### Known limitations
+
+- Live Gemini and Runware calls require production `GEMINI_API_KEY` and `RUNWARE_API_KEY`; CI uses fixture/mock modes only.
+- GSC/GA4 live sync requires `GOOGLE_GSC_PROPERTY_URL`, `GOOGLE_GSC_SERVICE_ACCOUNT_JSON` or `GOOGLE_GSC_SERVICE_ACCOUNT_FILE`, and GA4 analogs — see `backend/config/settings.py`.
+- SEO Phase 1 articles remain **draft** until owner publication approval.
+- Physical mobile device QA: **waived by owner** for this release.
+
+## [3.1.0] — 2026-11-30
+
+Train merges on `main`: private media security, Content Studio P0, Hair Advisor and Morf AI integration, international SEO shell, main CI recovery.
+
+## [3.0.0] — 2026-11-27
+
+MySaloon V3 ecosystem: Nitro SSR user app, Scanner V3 paths, SEO phase-1 infrastructure, production VPS layout.
+
+[3.2.0]: https://github.com/abushshsgi/My_barber/compare/e32fcb3e...e331bad4
+[3.1.0]: https://github.com/abushshsgi/My_barber/compare/f0573e39...85aac52b
+[3.0.0]: https://github.com/abushshsgi/My_barber/releases/tag/v3.0.0

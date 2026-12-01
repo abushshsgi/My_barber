@@ -1,7 +1,7 @@
 # MySaloon — Functional inventory (authoritative)
 
-**Updated:** 2026-11-30 · **Production deploy:** backend **`5f5bcbb2`**, user FE **`2f299a5`** (frontends pin pending rebuild)  
-**Production probe:** API health OK · User `version.json` buildId **`b4408b1`** · Device QA **NOT RUN**
+**Updated:** 2026-12-01 · **Production deploy target:** **`e331bad4`** (Intelligence & Experience 3.2.0)  
+**Production probe:** API health · User `version.json` buildId **`e331bad`** · Device QA **NOT RUN (owner waived)**
 
 Legend: **IV** verified (automated) · **IU** implemented unverified live · **LP** reported live · **EC** needs credentials · **OA** owner approval · **MI** missing/incomplete
 
@@ -41,7 +41,7 @@ Legend: **IV** verified (automated) · **IU** implemented unverified live · **L
 | Admin guide management | **IU** | `admin/product-guides/` |
 | Seed starter guides | **IU** | `seed_academy_guides` |
 | User spotlight tour host | **IU** | `ProductGuideTourHost` |
-| Per-page full catalog | **MI** (seed only 2 guides) | expand seeds OA |
+| Per-page full catalog | **IV** (294 route inventory seeds) | `seed_route_guides` |
 
 ## Morf / Explore
 
@@ -64,7 +64,8 @@ Legend: **IV** verified (automated) · **IU** implemented unverified live · **L
 | --- | --- |
 | Migration `0010_content_ai_p1_analytics` | **IU** apply on deploy |
 | CI CONTENT_AI_FIXTURE_MODE | **IU** `.github/workflows/ci.yml` |
-| Production deploy this pass | **NOT RUN** (local implementation only) |
+| Release 3.2.0 docs | **IV** | `CHANGELOG.md`, `docs/releases/v3.2.0-*` |
+| Production deploy this pass | **IV** @ **`e331bad4`** (VPS SSH) |
 | Paid AI + article publish | **OA** |
 
 *End of inventory — extend as merges land.*
