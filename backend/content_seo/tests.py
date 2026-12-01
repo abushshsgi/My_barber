@@ -10,6 +10,7 @@ from content_seo.test_content_ai_phase3 import (  # noqa: F401
     ContentAiValidationTests,
 )
 from content_seo.test_content_ai_worker import ContentAiWorkerRecoveryTests  # noqa: F401
+from content_seo.test_content_ai_redis_integration import ContentAiRedisIntegrationTests  # noqa: F401
 from content_seo.test_mock_policy import ContentAiMockPolicyTests  # noqa: F401
 from content_seo.test_google_integrations import GoogleIntegrationsTests  # noqa: F401
 from content_seo.test_scheduler import ScheduledPublishCommandTests  # noqa: F401

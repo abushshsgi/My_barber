@@ -1,4 +1,5 @@
 from django.contrib.auth.hashers import make_password
+from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from accounts.admin_auth import AdminPrincipal
@@ -41,7 +42,8 @@ class ContentRolePermissionTests(APITestCase):
     def test_publisher_can_publish_when_approved(self):
         self._auth(self.publisher)
         self.article.workflow_status = SeoArticle.WorkflowStatus.APPROVED
-        self.article.save()
+        self.article.approved_at = timezone.now()
+        self.article.save(update_fields=["workflow_status", "approved_at", "updated_at"])
         res = self.client.post(f"/api/v1/admin/content/articles/{self.article.id}/publish/")
         self.assertEqual(res.status_code, 200, res.content)
 

@@ -401,6 +401,8 @@ class TryOnQueueOpsTests(SimpleTestCase):
     IMAGE_GENERATION_PROVIDER="auto",
 )
 class TryOnReliableQueueTests(SimpleTestCase):
+    databases = {"default"}
+
     def setUp(self):
         super().setUp()
         self._close_db_patcher = patch("django.db.close_old_connections")
