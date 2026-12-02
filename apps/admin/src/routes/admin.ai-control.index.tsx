@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/admin/EmptyState";
 import { KPICard } from "@/components/admin/KPICard";
 import { Badge } from "@/components/ui/badge";
 import { fetchAiControlOverview } from "@/lib/admin-api";
+import { AiProviderStatusPanel } from "@/components/admin/AiProviderStatus";
 
 export const Route = createFileRoute("/admin/ai-control/")({
   component: AiControlOverviewPage,
@@ -42,6 +43,8 @@ function AiControlOverviewPage() {
   return (
     <div className="space-y-6">
       <p className="text-xs text-muted-foreground">Davr: {periodLabel} (audit log va usage jadvalidan)</p>
+
+      <AiProviderStatusPanel data={q.data} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KPICard label="So'rovlar" value={mon.requests.toLocaleString()} icon={Layers} />

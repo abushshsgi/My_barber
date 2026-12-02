@@ -3,6 +3,23 @@
 All notable changes to the MySaloon monorepo are documented here.  
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.5] — 2026-12-02 — Admin platform batch B (design system + AI admin)
+
+### Added
+
+- Shared `AdminPageShell`, section cards, quick links, data tables; premium dashboard quick navigation + live AI provider strip (Gemini/Runware configured flags only).
+- AI Control overview: safe provider metadata from backend (`providers` block, no secrets).
+- Barber wallet lock/unlock on hisob-raqam (`POST admin/accounts/<id>/lock/`).
+
+### Changed
+
+- Admin shell: real `/auth/me` profile, token logout (no demo user).
+- Academy, Content Studio hub, AI Control models — design-system layout and loading/error states.
+
+### Unchanged / policy
+
+- v3.2.4 fixes retained; no fabricated metrics; no paid smoke beyond resolve preview.
+
 ## [3.2.4] — 2026-12-02 — Admin platform integration batch A
 
 ### Fixed

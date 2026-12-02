@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from django.conf import settings as django_settings
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import status
@@ -25,6 +26,8 @@ class AdminAiControlOverviewView(UnthrottledAPIView):
     def get(self, request):
         ensure_default_registry()
         start, end = resolve_range(request.query_params.get("start"), request.query_params.get("end"))
+        gemini_key = bool(getattr(django_settings, "GEMINI_API_KEY", "") or "")
+        runware_key = bool(getattr(django_settings, "RUNWARE_API_KEY", "") or "")
         return Response(
             {
                 "monitoring": monitoring_summary(start=start, end=end),
@@ -38,6 +41,19 @@ class AdminAiControlOverviewView(UnthrottledAPIView):
                     limit=20,
                 ),
                 "features": list(AI_FEATURES),
+                "providers": {
+                    "gemini": {
+                        "configured": gemini_key,
+                        "chat_model": getattr(django_settings, "GEMINI_CHAT_MODEL", "") or "",
+                        "content_model": getattr(django_settings, "CONTENT_AI_MODEL", "")
+                        or getattr(django_settings, "GEMINI_MODEL", "")
+                        or "",
+                    },
+                    "runware": {
+                        "configured": runware_key,
+                        "tryon_model": getattr(django_settings, "RUNWARE_TRYON_MODEL", "") or "",
+                    },
+                },
             }
         )
 

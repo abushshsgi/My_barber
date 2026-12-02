@@ -77,7 +77,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 import { AdminPaymentAlerts } from "@/components/admin/AdminPaymentAlerts";
+import { fetchAdminProfile } from "@/lib/admin-api";
+import { clearAdminTokens } from "@/lib/api";
 
 // ============= Sections =============
 type NavItem = {
@@ -388,9 +391,20 @@ function IconRail({
 }
 
 // ============= Sub nav =============
+function useShellProfile() {
+  return useQuery({
+    queryKey: ["admin", "profile"],
+    queryFn: fetchAdminProfile,
+    staleTime: 120_000,
+  });
+}
+
 function SubNav({ section, onNavigate }: { section: Section; onNavigate?: () => void }) {
   const { pathname } = useLocation();
   const activeItem = findActiveNavItem(section.items, pathname);
+  const profileQ = useShellProfile();
+  const displayName = profileQ.data?.email?.split("@")[0] || "Admin";
+  const roleLabel = profileQ.data?.role || "Administrator";
   return (
     <div className="flex flex-col h-full bg-sidebar">
       <div className="h-14 px-5 flex items-center border-b border-sidebar-border">
@@ -426,14 +440,15 @@ function SubNav({ section, onNavigate }: { section: Section; onNavigate?: () => 
           onClick={onNavigate}
           className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-sidebar-accent transition-colors"
         >
-          <img
-            src="https://i.pravatar.cc/150?img=12"
-            alt=""
-            className="size-8 rounded-full ring-1 ring-sidebar-border object-cover"
-          />
+          <div
+            className="size-8 rounded-full ring-1 ring-sidebar-border bg-sidebar-primary text-sidebar-primary-foreground flex items-center justify-center text-xs font-semibold uppercase"
+            aria-hidden
+          >
+            {displayName.slice(0, 2)}
+          </div>
           <div className="min-w-0">
-            <div className="text-sm font-medium text-sidebar-primary truncate">Admin Karimov</div>
-            <div className="text-xs text-muted-foreground truncate">Bosh administrator</div>
+            <div className="text-sm font-medium text-sidebar-primary truncate">{displayName}</div>
+            <div className="text-xs text-muted-foreground truncate">{roleLabel}</div>
           </div>
         </Link>
       </div>
@@ -453,6 +468,15 @@ function Topbar({
 }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const profileQ = useShellProfile();
+  const email = profileQ.data?.email || "admin@mysaloon.uz";
+  const displayName = email.split("@")[0] || "Admin";
+
+  const logout = () => {
+    clearAdminTokens();
+    toast.success("Chiqildi");
+    void navigate({ to: "/auth" });
+  };
 
   const currentItem = findActiveNavItem(section.items, pathname);
 
@@ -491,18 +515,18 @@ function Topbar({
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="size-9 rounded-full overflow-hidden ring-1 ring-border">
-              <img
-                src="https://i.pravatar.cc/150?img=12"
-                alt=""
-                className="size-full object-cover"
-              />
+            <button
+              type="button"
+              className="size-9 rounded-full overflow-hidden ring-1 ring-border bg-muted flex items-center justify-center text-xs font-semibold uppercase text-foreground"
+              aria-label="Profil menyu"
+            >
+              {displayName.slice(0, 2)}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>
-              <div className="font-medium">Admin Karimov</div>
-              <div className="text-xs text-muted-foreground font-normal">admin@shearhq.uz</div>
+              <div className="font-medium">{displayName}</div>
+              <div className="text-xs text-muted-foreground font-normal">{email}</div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => navigate({ to: "/admin/profile" })}>
@@ -514,10 +538,7 @@ function Topbar({
               Audit log
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="text-destructive"
-              onClick={() => toast.info("Tizimdan chiqildi (demo)")}
-            >
+            <DropdownMenuItem className="text-destructive" onClick={logout}>
               <LogOut className="size-4 mr-2" />
               Chiqish
             </DropdownMenuItem>

@@ -3165,6 +3165,13 @@ export async function markAdminProductVerificationAlertRead(alertId: number): Pr
   });
 }
 
+export async function lockBarberWalletAccount(barberId: number, is_locked: boolean) {
+  return apiJson(`/api/v1/admin/accounts/${barberId}/lock/`, {
+    method: "POST",
+    body: JSON.stringify({ is_locked }),
+  });
+}
+
 // ============= Field agents =============
 
 export type FieldAgentStats = {
@@ -6940,6 +6947,10 @@ export type AiControlOverview = {
   };
   errors: { summary: { total: number; failed: number; success_rate?: number; success?: number } };
   features: string[];
+  providers?: {
+    gemini: { configured: boolean; chat_model: string; content_model: string };
+    runware: { configured: boolean; tryon_model: string };
+  };
 };
 
 export async function fetchAiControlOverview(params?: {

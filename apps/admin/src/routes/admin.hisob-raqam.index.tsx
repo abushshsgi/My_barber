@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { lockBarberWalletAccount } from "@/lib/admin-api";
+import { Button } from "@/components/ui/button";
 import { Banknote, Hash, Lock, RefreshCw, Search, Wallet } from "lucide-react";
 import { formatAdminUzs, formatAdminUzsFull } from "@/lib/admin-analytics";
 import { apiJson } from "@/lib/api";
@@ -81,6 +84,7 @@ type DetailResponse = {
 };
 
 function AdminHisobRaqamPage() {
+  const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -100,6 +104,15 @@ function AdminHisobRaqamPage() {
     queryKey: ["admin", "accounts", selectedId],
     queryFn: () => apiJson<DetailResponse>(`/api/v1/admin/accounts/${selectedId}/`),
     enabled: selectedId != null,
+  });
+
+  const lockMut = useMutation({
+    mutationFn: (is_locked: boolean) => lockBarberWalletAccount(selectedId!, is_locked),
+    onSuccess: (_, is_locked) => {
+      toast.success(is_locked ? "Hisob bloklandi" : "Blok olib tashlandi");
+      void qc.invalidateQueries({ queryKey: ["admin", "accounts"] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Bloklash xato"),
   });
 
   const rows = listQ.data?.results ?? [];
@@ -240,6 +253,28 @@ function AdminHisobRaqamPage() {
                 <p className="mt-2 text-2xl font-bold tabular-nums">
                   {formatAdminUzsFull(Number(detailQ.data.account.balance))}
                 </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {detailQ.data.account.is_locked ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={lockMut.isPending}
+                      onClick={() => lockMut.mutate(false)}
+                    >
+                      Blokni ochish
+                    </Button>
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      disabled={lockMut.isPending}
+                      onClick={() => lockMut.mutate(true)}
+                    >
+                      <Lock className="size-3.5 mr-1" />
+                      Bloklash
+                    </Button>
+                  )}
+                </div>
               </div>
 
               <div>

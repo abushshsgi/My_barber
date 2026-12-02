@@ -7,7 +7,10 @@ import {
   downloadAdminReport,
   fetchPlatformSettings,
   patchPlatformSettings,
+  fetchAiControlOverview,
 } from "@/lib/admin-api";
+import { AdminQuickLink, AdminSectionCard } from "@/components/admin/AdminPageShell";
+import { AiProviderStatusPanel } from "@/components/admin/AiProviderStatus";
 import { formatAdminUzs } from "@/lib/admin-analytics";
 import { KPICard } from "@/components/admin/KPICard";
 import { CardSkeleton } from "@/components/admin/Skeletons";
@@ -24,6 +27,11 @@ import {
   UserPlus,
   QrCode,
   Construction,
+  Sparkles,
+  FileText,
+  FlaskConical,
+  BookOpen,
+  Radio,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
@@ -75,6 +83,12 @@ function DashboardPage() {
     queryFn: () => fetchAdminBookings(),
   });
 
+  const aiQ = useQuery({
+    queryKey: ["admin", "dashboard", "ai-overview"],
+    queryFn: () => fetchAiControlOverview(),
+    staleTime: 60_000,
+  });
+
   const stats = statsQ.data;
   const recentBookings = (bookingsQ.data?.results ?? []).slice(0, 6);
   const agents = stats?.agents;
@@ -114,6 +128,27 @@ function DashboardPage() {
           </div>
         </div>
       </div>
+
+      <motionless className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <AdminQuickLink to="/admin/ai-control" label="AI Control" hint="Gemini + Runware" icon={Sparkles} />
+        <AdminQuickLink to="/admin/morph-ai/studio" label="Morf Studio" hint="Try-on va katalog" icon={Sparkles} />
+        <AdminQuickLink to="/admin/parvarish" label="Hair Advisor" hint="Scanner va tarkib" icon={FlaskConical} />
+        <AdminQuickLink to="/admin/content" label="Content Studio" hint="Maqola va SEO" icon={FileText} />
+        <AdminQuickLink to="/admin/academy" label="Academy" hint="Interaktiv guide" icon={BookOpen} />
+        <AdminQuickLink to="/admin/statistics/live" label="Live" hint="Real vaqt statistika" icon={Radio} />
+      </motionless>
+
+      {aiQ.data ? (
+        <AdminSectionCard title="AI platformasi" description="Kalitlar yashirin; faqat ulanish holati." action={
+          <Link to="/admin/ai-control" className="text-sm font-medium hover:underline shrink-0">
+            Batafsil →
+          </Link>
+        }>
+          <AiProviderStatusPanel data={aiQ.data} />
+        </AdminSectionCard>
+      ) : aiQ.isLoading ? (
+        <CardSkeleton className="h-28" />
+      ) : null}
 
       {(statsQ.isError || bookingsQ.isError) && (
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
@@ -372,6 +407,10 @@ function DashboardPage() {
       </div>
     </div>
   );
+}
+
+function motionless({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={className}>{children}</div>;
 }
 
 function dashboardBookingBadge(

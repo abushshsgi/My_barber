@@ -1,6 +1,16 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { FileText, Globe, AlertTriangle, Clock, CheckCircle2 } from "lucide-react";
+import {
+  FileText,
+  Globe,
+  AlertTriangle,
+  Clock,
+  CheckCircle2,
+  Languages,
+  LineChart,
+  Calendar,
+  Sparkles,
+} from "lucide-react";
 import { fetchAdminContentOverview, type AdminContentOverview } from "@/lib/admin-api";
 import { KPICard } from "@/components/admin/KPICard";
 import { CardSkeleton } from "@/components/admin/Skeletons";
@@ -14,6 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { AdminPageShell, AdminQuickLink } from "@/components/admin/AdminPageShell";
 
 export const Route = createFileRoute("/admin/content/")({
   component: ContentOverviewPage,
@@ -33,21 +44,42 @@ function ContentOverviewPage() {
     queryFn: fetchAdminContentOverview,
   });
 
-  if (overview.isLoading) return <CardSkeleton className="h-48" />;
+  if (overview.isLoading) {
+    return (
+      <AdminPageShell title="Content Studio" description="Yuklanmoqda…">
+        <CardSkeleton className="h-48" />
+      </AdminPageShell>
+    );
+  }
   const data = overview.data;
   if (!data) {
-    return <EmptyState title="Ma'lumot yuklanmadi" description="Qayta urinib ko'ring." />;
+    return (
+      <AdminPageShell title="Content Studio">
+        <EmptyState title="Ma'lumot yuklanmadi" description="Qayta urinib ko'ring." />
+      </AdminPageShell>
+    );
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold">Content Studio</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          SEO maqolalari — haqiqiy DB ({data.data_source}). Yangilangan:{" "}
-          {new Date(data.generated_at).toLocaleString()}
-        </p>
-      </div>
+    <AdminPageShell
+      title="Content Studio"
+      description={`SEO maqolalari — DB: ${data.data_source}. Yangilangan: ${new Date(data.generated_at).toLocaleString()}`}
+      actions={
+        <Link
+          to="/admin/content/articles"
+          className="inline-flex h-9 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
+        >
+          Maqolalar
+        </Link>
+      }
+    >
+      <motionless className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <AdminQuickLink to="/admin/content/articles" label="Maqolalar" icon={FileText} />
+        <AdminQuickLink to="/admin/content/calendar" label="Kalendar" icon={Calendar} />
+        <AdminQuickLink to="/admin/content/translations" label="Tarjima" icon={Languages} />
+        <AdminQuickLink to="/admin/content/seo-analytics" label="SEO" icon={LineChart} />
+        <AdminQuickLink to="/admin/content/ai-writer" label="AI yozuvchi" icon={Sparkles} />
+      </motionless>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KPICard label="Mavzu (slug)" value={data.article_topics} icon={FileText} />
@@ -64,8 +96,12 @@ function ContentOverviewPage() {
       </div>
 
       <RecentTable rows={data.recent_updates} />
-    </div>
+    </AdminPageShell>
   );
+}
+
+function motionless({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={className}>{children}</div>;
 }
 
 function RecentTable({ rows }: { rows: AdminContentOverview["recent_updates"] }) {

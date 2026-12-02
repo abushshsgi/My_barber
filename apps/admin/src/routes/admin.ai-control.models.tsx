@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { CardSkeleton } from "@/components/admin/Skeletons";
+import { EmptyState } from "@/components/admin/EmptyState";
+import { AdminDataTable, AdminSectionCard } from "@/components/admin/AdminPageShell";
 import { Switch } from "@/components/ui/switch";
 import { fetchAiControlModels, patchAiControlModel } from "@/lib/admin-api";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/admin/ai-control/models")({
   component: AiControlModelsPage,
@@ -15,34 +17,55 @@ function AiControlModelsPage() {
   const toggle = useMutation({
     mutationFn: ({ model_id, is_active }: { model_id: string; is_active: boolean }) =>
       patchAiControlModel(model_id, { is_active }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["admin", "ai-control", "models"] }),
+    onSuccess: () => {
+      toast.success("Model yangilandi");
+      void qc.invalidateQueries({ queryKey: ["admin", "ai-control", "models"] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Xato"),
   });
-  if (q.isLoading || !q.data) return <CardSkeleton className="h-64" />;
+
+  if (q.isLoading) return <CardSkeleton className="h-64" />;
+  if (q.isError) {
+    return <EmptyState title="Modellar yuklanmadi" description="API ulanishini tekshiring." />;
+  }
+
   return (
-    <table className="w-full text-sm">
-      <thead>
-        <tr className="border-b text-left text-muted-foreground">
-          <th className="py-2">Provider</th>
-          <th>Model</th>
-          <th>Features</th>
-          <th>Active</th>
-        </tr>
-      </thead>
-      <tbody>
-        {q.data.map((row) => (
-          <tr key={row.model_id} className="border-b border-border/60">
-            <td className="py-2">{row.provider}</td>
-            <td className="font-mono text-xs">{row.model_id}</td>
-            <td className="text-xs">{(row.supported_features || []).join(", ")}</td>
-            <td>
-              <Switch
-                checked={row.is_active}
-                onCheckedChange={(v) => toggle.mutate({ model_id: row.model_id, is_active: v })}
-              />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <AdminSectionCard
+      title="Provider modellari"
+      description="Registry — faol model try-on/LLM yo'nalishini belgilaydi."
+    >
+      {!q.data?.length ? (
+        <p className="text-sm text-muted-foreground">Registry bo'sh — ensure_default_registry deployda ishlaydi.</p>
+      ) : (
+        <AdminDataTable stickyHeader>
+          <thead className="text-xs uppercase tracking-wide text-muted-foreground border-b border-border">
+            <tr>
+              <th className="py-2 pr-4">Provider</th>
+              <th className="py-2 pr-4">Model</th>
+              <th className="py-2 pr-4">Features</th>
+              <th className="py-2">Active</th>
+            </tr>
+          </thead>
+          <tbody>
+            {q.data.map((row) => (
+              <tr key={row.model_id} className="border-b border-border/60">
+                <td className="py-3 pr-4">{row.provider}</td>
+                <td className="py-3 pr-4 font-mono text-xs">{row.model_id}</td>
+                <td className="py-3 pr-4 text-xs text-muted-foreground max-w-md truncate">
+                  {(row.supported_features || []).join(", ")}
+                </td>
+                <td className="py-3">
+                  <Switch
+                    checked={row.is_active}
+                    disabled={toggle.isPending}
+                    onCheckedChange={(v) => toggle.mutate({ model_id: row.model_id, is_active: v })}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </AdminDataTable>
+      )}
+    </AdminSectionCard>
   );
 }
