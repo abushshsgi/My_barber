@@ -11,6 +11,8 @@ import {
   rejectAdminProductCandidate,
   requestInfoAdminProductCandidate,
   splitAdminProductCandidate,
+  fetchAdminProductVerificationAlerts,
+  markAdminProductVerificationAlertRead,
 } from "@/lib/admin-api";
 import { KPICard } from "@/components/admin/KPICard";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +49,15 @@ function ProductVerificationPage() {
   const aggJobs = useQuery({
     queryKey: ["admin", "product-verification", "aggregation-jobs"],
     queryFn: () => fetchAdminAggregationJobs({ status: "failed" }),
+  });
+  const alerts = useQuery({
+    queryKey: ["admin", "product-verification", "alerts"],
+    queryFn: fetchAdminProductVerificationAlerts,
+    refetchInterval: 60_000,
+  });
+  const dismissAlert = useMutation({
+    mutationFn: (alertId: number) => markAdminProductVerificationAlertRead(alertId),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["admin", "product-verification", "alerts"] }),
   });
 
   const approve = useMutation({
@@ -101,6 +112,43 @@ function ProductVerificationPage() {
   return (
     <div className="space-y-6">
       <motionHeader />
+
+      {alerts.data?.alerts?.length ? (
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-2">
+          <p className="text-sm font-semibold flex items-center gap-2">
+            <ShieldAlert className="size-4 text-amber-600" />
+            Yangi xabarnomalar ({alerts.data.alerts.length})
+          </p>
+          <ul className="space-y-2 text-sm">
+            {alerts.data.alerts.slice(0, 6).map((a) => (
+              <li key={a.id} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2">
+                <div>
+                  <span className="font-medium">{a.title}</span>
+                  <p className="text-xs text-muted-foreground mt-0.5">{a.body}</p>
+                  {a.candidate_id ? (
+                    <Button
+                      variant="link"
+                      className="h-auto p-0 text-xs"
+                      onClick={() => setSelectedId(a.candidate_id)}
+                    >
+                      Nomzod {a.candidate_id.slice(0, 8)}…
+                    </Button>
+                  ) : null}
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={dismissAlert.isPending}
+                  onClick={() => dismissAlert.mutate(a.id)}
+                >
+                  O&apos;qildi
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       {d ? (
         <buttonRow
           pending={d.pending_candidates}

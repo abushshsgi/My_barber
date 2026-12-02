@@ -3132,6 +3132,39 @@ export async function updateAdmin(
   });
 }
 
+export async function createAdmin(body: {
+  email: string;
+  password: string;
+  is_active?: boolean;
+}): Promise<PlatformAdmin> {
+  return apiJson<PlatformAdmin>("/api/v1/admin/admins/", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export type ProductVerificationAlertRow = {
+  id: number;
+  type: string;
+  title: string;
+  body: string;
+  candidate_id: string | null;
+  created_at: string | null;
+};
+
+export async function fetchAdminProductVerificationAlerts(): Promise<{
+  alerts: ProductVerificationAlertRow[];
+}> {
+  return apiJson("/api/v1/admin/product-verification/alerts/");
+}
+
+export async function markAdminProductVerificationAlertRead(alertId: number): Promise<void> {
+  await apiJson("/api/v1/admin/product-verification/alerts/", {
+    method: "POST",
+    body: JSON.stringify({ alert_id: alertId }),
+  });
+}
+
 // ============= Field agents =============
 
 export type FieldAgentStats = {
@@ -6884,6 +6917,7 @@ export async function fetchAdminSeoSyncHistory(): Promise<{ runs: unknown[] }> {
 
 export type AiControlOverview = {
   monitoring: {
+    period?: { start: string; end: string };
     totals: {
       requests: number;
       success_rate: number;
@@ -6891,13 +6925,46 @@ export type AiControlOverview = {
       cost_usd: string;
     };
     latency_ms: { median: number | null; p95: number | null };
+    by_provider?: Array<{ provider: string; total: number }>;
+  };
+  budget: {
+    settings: { daily_budget_usd: string; budget_enforce: boolean };
+    period: {
+      spent_usd: string;
+      remaining_usd: string | null;
+      percent_used: number;
+      blocked: boolean;
+      generations: number;
+      tryon: number;
+    };
   };
   errors: { summary: { total: number; failed: number; success_rate?: number; success?: number } };
   features: string[];
 };
 
-export async function fetchAiControlOverview(): Promise<AiControlOverview> {
-  return apiJson("/api/v1/admin/ai-control/overview/");
+export async function fetchAiControlOverview(params?: {
+  start?: string;
+  end?: string;
+}): Promise<AiControlOverview> {
+  const qs = new URLSearchParams();
+  if (params?.start) qs.set("start", params.start);
+  if (params?.end) qs.set("end", params.end);
+  const q = qs.toString();
+  const suffix = q ? `?${q}` : "";
+  return apiJson(`/api/v1/admin/ai-control/overview/${suffix}`);
+}
+
+export type AiControlResolveSmoke = {
+  feature: string;
+  resolved_model: { provider?: string; model_id?: string };
+  prompt_override_preview: string;
+  ab_variant: string;
+  prompt_version_id: number | null;
+};
+
+export async function fetchAiControlResolveSmoke(feature = "tryon"): Promise<AiControlResolveSmoke> {
+  const qs = new URLSearchParams({ feature });
+  return apiJson(`/api/v1/admin/ai-control/resolve/?${qs.toString()}`);
 }
 
 export type AiControlModel = {
@@ -6960,7 +7027,7 @@ export type AiControlLogRow = {
 
 export async function fetchAiControlLogs(params?: { limit?: number }): Promise<AiControlLogRow[]> {
   const qs = params?.limit ? `?limit=${params.limit}` : "";
-  return apiJson(`/api/v1/admin/ai-control/logs${qs}`);
+  return apiJson(`/api/v1/admin/ai-control/logs/${qs}`);
 }
 
 export type AiControlPromptRow = {

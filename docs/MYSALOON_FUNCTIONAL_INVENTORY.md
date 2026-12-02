@@ -1,6 +1,6 @@
 # MySaloon — Functional inventory (authoritative)
 
-**Updated:** 2026-12-01 · **Production deploy target:** **`e331bad4`** (Intelligence & Experience 3.2.0)  
+**Updated:** 2026-12-02 · **Production deploy target:** **`cc2cd89f`+** (3.2.3 perf; 3.2.4 admin integration batch A pending deploy)  
 **Production probe:** API health · User `version.json` buildId **`e331bad`** · Device QA **NOT RUN (owner waived)**
 
 Legend: **IV** verified (automated) · **IU** implemented unverified live · **LP** reported live · **EC** needs credentials · **OA** owner approval · **MI** missing/incomplete

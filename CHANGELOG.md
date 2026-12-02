@@ -3,6 +3,25 @@
 All notable changes to the MySaloon monorepo are documented here.  
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.4] — 2026-12-02 — Admin platform integration batch A
+
+### Fixed
+
+- AI Control audit logs: trailing slash on `admin/ai-control/logs/` so Django route resolves.
+- AI Control overview: real budget, provider breakdown, 7-day window, latency and error summary.
+
+### Added
+
+- AI Control monitoring: unpaid provider resolve smoke test (`GET admin/ai-control/resolve/`).
+- Product verification alerts panel on Parvarish verification (list + mark read).
+- Platform admin create dialog (`POST admin/admins/`).
+- Academy guides: design-system list (search, empty/error), editor with configurable spotlight `target_id`, step preview.
+
+### Unchanged / policy
+
+- GSC/GA4 disconnected without Google env; SEO drafts unpublished without owner approval.
+- No paid AI smoke beyond resolve preview; Morf gallery 3.2.2 hotfix preserved.
+
 ## [3.2.3] — 2026-12-02 — Admin performance & launch coordination
 
 ### Changed

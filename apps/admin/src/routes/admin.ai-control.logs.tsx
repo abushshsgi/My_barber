@@ -9,7 +9,17 @@ export const Route = createFileRoute("/admin/ai-control/logs")({
 
 function AiControlLogsPage() {
   const q = useQuery({ queryKey: ["admin", "ai-control", "logs"], queryFn: () => fetchAiControlLogs({ limit: 80 }) });
-  if (q.isLoading || !q.data) return <CardSkeleton className="h-64" />;
+  if (q.isLoading) return <CardSkeleton className="h-64" />;
+  if (q.isError) {
+    return (
+      <p className="text-sm text-destructive">
+        {q.error instanceof Error ? q.error.message : "Audit log yuklanmadi — URL slash tekshirildi."}
+      </p>
+    );
+  }
+  if (!q.data?.length) {
+    return <p className="text-sm text-muted-foreground">Shu davrda audit yozuvi yo&apos;q.</p>;
+  }
   return (
     <motionless className="max-h-[70vh] overflow-auto rounded-xl border border-border">
       <table className="w-full text-xs">
