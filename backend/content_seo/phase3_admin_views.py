@@ -28,6 +28,36 @@ class AdminContentAiJobsHealthView(UnthrottledAPIView):
         return Response(queue_health())
 
 
+class AdminContentAiJobsRecentView(UnthrottledAPIView):
+    """Platform-wide recent Content AI jobs for admin job management."""
+
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_AI
+
+    def get(self, request):
+        from content_seo.admin_serializers import AdminContentAiJobSerializer
+
+        try:
+            limit = min(max(int(request.query_params.get("limit", 50)), 1), 100)
+        except (TypeError, ValueError):
+            limit = 50
+        status_filter = (request.query_params.get("status") or "").strip()
+        qs = (
+            ContentAiJob.objects.select_related("article")
+            .prefetch_related("review_issues")
+            .order_by("-created_at")
+        )
+        if status_filter:
+            qs = qs.filter(status=status_filter)
+        rows = qs[:limit]
+        data = AdminContentAiJobSerializer(rows, many=True).data
+        for job, row in zip(rows, data, strict=True):
+            row["article_id"] = str(job.article_id)
+            row["article_slug"] = job.article.slug
+            row["article_locale"] = job.article.locale
+        return Response(data)
+
+
 class AdminContentAiJobDetailView(UnthrottledAPIView):
     permission_classes = [IsAdmin, RequireContentCapability]
     required_content_capability = CONTENT_AI

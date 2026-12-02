@@ -1,7 +1,7 @@
-import { Link, useLocation } from "@tanstack/react-router";
-import { cn } from "@/lib/utils";
+import type { AdminSectionTab } from "@/components/admin/AdminSectionLayout";
+import { AdminSectionTabNav } from "@/components/admin/AdminSectionLayout";
 
-const TABS = [
+export const MORPH_AI_SECTION_TABS: AdminSectionTab[] = [
   { to: "/admin/morph-ai" as const, label: "Analytics", exact: true },
   { to: "/admin/morph-ai/studio" as const, label: "Studio" },
   { to: "/admin/morph-ai/chat" as const, label: "Chat" },
@@ -28,44 +28,10 @@ const TABS = [
   { to: "/admin/morph-ai/conversion" as const, label: "Konversiya" },
   { to: "/admin/morph-ai/gallery" as const, label: "Gallery" },
   { to: "/admin/morph-ai/settings" as const, label: "Sozlamalar" },
-] as const;
+];
+
+const TABS = MORPH_AI_SECTION_TABS;
 
 export function MorphAiSubNav() {
-  const { pathname } = useLocation();
-  return (
-    <div className="sticky top-0 z-20 -mx-1 space-y-2 bg-background/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-heading text-sm font-semibold tracking-tight text-foreground">
-          Morf AI bo&apos;limlari
-        </h2>
-        <p className="hidden text-xs text-muted-foreground sm:block">Chap menyu yoki shu tablar</p>
-      </div>
-      <div className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-muted/80 p-1.5 shadow-card">
-        {TABS.map((tab) => {
-          const matchPrefix = "matchPrefix" in tab ? tab.matchPrefix : undefined;
-          const active = matchPrefix
-            ? pathname === matchPrefix || pathname.startsWith(`${matchPrefix}/`)
-            : "exact" in tab && tab.exact
-              ? pathname === tab.to || pathname === `${tab.to}/`
-              : pathname === tab.to || pathname.startsWith(`${tab.to}/`);
-          const params = "params" in tab ? tab.params : undefined;
-          return (
-            <Link
-              key={tab.label}
-              to={tab.to}
-              {...(params ? { params } : {})}
-              className={cn(
-                "shrink-0 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
-                active
-                  ? "bg-background text-foreground shadow-sm ring-1 ring-border"
-                  : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
-              )}
-            >
-              {tab.label}
-            </Link>
-          );
-        })}
-      </div>
-    </div>
-  );
+  return <AdminSectionTabNav tabs={TABS} />;
 }

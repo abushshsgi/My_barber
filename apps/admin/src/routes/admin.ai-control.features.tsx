@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CardSkeleton } from "@/components/admin/Skeletons";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
+import { AdminSectionCard } from "@/components/admin/AdminPageShell";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { fetchAiControlFeatures, patchAiControlFeatures } from "@/lib/admin-api";
@@ -40,22 +41,42 @@ function AiControlFeaturesPage() {
       void qc.invalidateQueries({ queryKey: ["admin", "ai-control", "features"] });
     },
   });
-  if (q.isLoading || !q.data) return <CardSkeleton className="h-64" />;
   return (
-    <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-      {TOGGLES.map((t) => (
-        <div key={t.key} className="flex items-center justify-between gap-4">
-          <span className="text-sm font-medium">{t.label}</span>
-          <Switch
-            checked={Boolean(q.data[t.key])}
-            onCheckedChange={(v) => save.mutate({ [t.key]: v })}
-            disabled={save.isPending}
-          />
-        </div>
-      ))}
-      <Button size="sm" variant="outline" onClick={() => void q.refetch()}>
-        Yangilash
-      </Button>
-    </div>
+    <AdminSectionCard
+      title="Feature controls"
+      description="Platform bo'ylab AI funksiyalarni yoqish/o'chirish (backend saqlanadi)."
+    >
+      <AdminQueryBoundary
+        isLoading={q.isLoading}
+        isError={q.isError}
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      >
+        {q.data ? (
+          <motionless className="space-y-3">
+            {TOGGLES.map((t) => (
+              <div
+                key={t.key}
+                className="flex items-center justify-between gap-4 rounded-xl border border-border/60 bg-muted/20 px-4 py-3"
+              >
+                <span className="text-sm font-medium">{t.label}</span>
+                <Switch
+                  checked={Boolean(q.data[t.key])}
+                  onCheckedChange={(v) => save.mutate({ [t.key]: v })}
+                  disabled={save.isPending}
+                />
+              </div>
+            ))}
+            <Button size="sm" variant="outline" onClick={() => void q.refetch()}>
+              Yangilash
+            </Button>
+          </motionless>
+        ) : null}
+      </AdminQueryBoundary>
+    </AdminSectionCard>
   );
+}
+
+function motionless({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={className}>{children}</div>;
 }

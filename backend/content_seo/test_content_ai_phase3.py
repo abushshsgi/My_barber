@@ -100,6 +100,11 @@ class ContentAiEnqueueTests(APITestCase):
         self.assertEqual(res.status_code, 200)
         self.assertIn("enabled", res.json())
 
+    def test_ai_jobs_recent_list(self):
+        res = self.client.get("/api/v1/admin/content/ai/jobs/recent/?limit=5")
+        self.assertEqual(res.status_code, 200)
+        self.assertIsInstance(res.json(), list)
+
 
 class BudgetReservationTests(TestCase):
     @override_settings(CONTENT_AI_DAILY_BUDGET_USD="100")

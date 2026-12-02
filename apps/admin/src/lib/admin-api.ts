@@ -6725,6 +6725,9 @@ export type AdminContentAiIssue = {
 
 export type AdminContentAiJob = {
   id: string;
+  article_id?: string;
+  article_slug?: string;
+  article_locale?: string;
   operation: string;
   status: string;
   provider: string;
@@ -6839,6 +6842,17 @@ export async function postAdminContentAiIssueAction(
 
 export async function fetchAdminContentAiJobsHealth(): Promise<Record<string, unknown>> {
   return apiJson("/api/v1/admin/content/ai/jobs/health/");
+}
+
+export async function fetchAdminContentAiJobsRecent(params?: {
+  limit?: number;
+  status?: string;
+}): Promise<AdminContentAiJob[]> {
+  const q = new URLSearchParams();
+  if (params?.limit) q.set("limit", String(params.limit));
+  if (params?.status) q.set("status", params.status);
+  const suffix = q.toString() ? `?${q.toString()}` : "";
+  return apiJson(`/api/v1/admin/content/ai/jobs/recent${suffix}`);
 }
 
 export async function fetchAdminContentAiJob(jobId: string): Promise<AdminContentAiJob> {

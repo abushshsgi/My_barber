@@ -3,6 +3,23 @@
 All notable changes to the MySaloon monorepo are documented here.  
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.6] — 2026-12-02 — Admin platform batch C (section shell + Content AI jobs)
+
+### Added
+
+- Shared `AdminSectionLayout`, `AdminSectionTabNav`, `AdminQueryBoundary` for premium section chrome across AI Control, Morf, Parvarish, and Content Studio.
+- Content Studio: platform-wide recent AI jobs API (`GET admin/content/ai/jobs/recent/`) and admin UI (health, filters, cancel queued jobs, article deep links).
+
+### Changed
+
+- AI Control: layout padding, audit log table, feature toggles with loading/error states.
+- Morf / Parvarish / Content parent routes use unified section headers and tab navigation.
+
+### Unchanged / policy
+
+- v3.2.5 design system and wallet lock retained; Morf gallery HMAC security unchanged.
+- No fabricated metrics; no paid AI smoke beyond existing resolve preview.
+
 ## [3.2.5] — 2026-12-02 — Admin platform batch B (design system + AI admin)
 
 ### Added

@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { MorphAiSubNav } from "@/components/admin/MorphAiShell";
+import { AdminSectionLayout } from "@/components/admin/AdminSectionLayout";
+import { MORPH_AI_SECTION_TABS } from "@/components/admin/MorphAiShell";
 
 export const Route = createFileRoute("/admin/morph-ai")({
   component: MorphAiLayout,
@@ -7,9 +8,12 @@ export const Route = createFileRoute("/admin/morph-ai")({
 
 function MorphAiLayout() {
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 p-4 sm:p-6 lg:p-8">
-      <MorphAiSubNav />
+    <AdminSectionLayout
+      title="Morf AI Studio"
+      description="Studio, gallery, chat, navbat va katalog — shaxsiy media HMAC imzosi (v3.2.2) saqlanadi."
+      tabs={MORPH_AI_SECTION_TABS}
+    >
       <Outlet />
-    </div>
+    </AdminSectionLayout>
   );
 }
