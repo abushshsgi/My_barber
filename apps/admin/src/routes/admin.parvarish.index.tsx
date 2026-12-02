@@ -11,8 +11,9 @@ import {
 } from "lucide-react";
 import { fetchAdminHairAdvisorStats, fetchAdminParvarishStats } from "@/lib/admin-api";
 import { KPICard } from "@/components/admin/KPICard";
-import { CardSkeleton } from "@/components/admin/Skeletons";
 import { EmptyState } from "@/components/admin/EmptyState";
+import { AdminSectionCard } from "@/components/admin/AdminPageShell";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -44,26 +45,41 @@ function ParvarishIndexPage() {
     queryFn: fetchAdminHairAdvisorStats,
   });
 
-  if (stats.isLoading) {
-    return <CardSkeleton className="h-48" />;
-  }
+  return (
+    <AdminSectionCard
+      title="Parvarish statistikasi"
+      description="Soch mahsulotlari katalogi va Hair Advisor — faqat backend statistikasi."
+    >
+      <AdminQueryBoundary
+        isLoading={stats.isLoading}
+        isError={stats.isError}
+        error={stats.error}
+        onRetry={() => void stats.refetch()}
+      >
+        {stats.data ? (
+          <ParvarishStatsBody
+            data={stats.data}
+            ha={advisor.data}
+            advisorError={advisor.isError}
+          />
+        ) : null}
+      </AdminQueryBoundary>
+    </AdminSectionCard>
+  );
+}
 
-  const data = stats.data;
-  if (!data) {
-    return <EmptyState title="Statistika yuklanmadi" description="Qayta urinib ko'ring." />;
-  }
-
-  const ha = advisor.data;
+function ParvarishStatsBody({
+  data,
+  ha,
+  advisorError,
+}: {
+  data: NonNullable<Awaited<ReturnType<typeof fetchAdminParvarishStats>>>;
+  ha?: Awaited<ReturnType<typeof fetchAdminHairAdvisorStats>>;
+  advisorError: boolean;
+}) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold">Parvarish</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Soch mahsulotlari katalogi va Hair Advisor boshqaruvi — faqat backend statistikasi.
-        </p>
-      </div>
-
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <KPICard label="Care mahsulotlar" value={data.products_total} icon={Package} />
         <KPICard label="Nashr qilingan" value={data.products_published} icon={Sparkles} />
@@ -74,7 +90,7 @@ function ParvarishIndexPage() {
 
       {ha ? (
         <div className="space-y-4">
-          <h2 className="font-heading text-lg font-semibold">Hair Advisor studio</h2>
+          <h3 className="font-heading text-sm font-semibold">Hair Advisor studio</h3>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
             <KPICard label="HA mahsulotlar" value={ha.hair_products_total ?? 0} icon={Package} />
             <KPICard label="Tekshirilgan" value={ha.hair_products_verified ?? 0} icon={Sparkles} />
@@ -113,7 +129,7 @@ function ParvarishIndexPage() {
             </Link>
           </div>
         </div>
-      ) : advisor.isError ? (
+      ) : advisorError ? (
         <EmptyState title="Hair Advisor statistikasi yuklanmadi" description="Admin huquqini tekshiring." />
       ) : null}
 

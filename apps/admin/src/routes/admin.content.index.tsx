@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   FileText,
@@ -13,7 +14,6 @@ import {
 } from "lucide-react";
 import { fetchAdminContentOverview, type AdminContentOverview } from "@/lib/admin-api";
 import { KPICard } from "@/components/admin/KPICard";
-import { CardSkeleton } from "@/components/admin/Skeletons";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -24,7 +24,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { AdminPageShell, AdminQuickLink } from "@/components/admin/AdminPageShell";
+import { AdminQuickLink, AdminSectionCard } from "@/components/admin/AdminPageShell";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/admin/content/")({
   component: ContentOverviewPage,
@@ -44,42 +46,41 @@ function ContentOverviewPage() {
     queryFn: fetchAdminContentOverview,
   });
 
-  if (overview.isLoading) {
-    return (
-      <AdminPageShell title="Content Studio" description="Yuklanmoqda…">
-        <CardSkeleton className="h-48" />
-      </AdminPageShell>
-    );
-  }
-  const data = overview.data;
-  if (!data) {
-    return (
-      <AdminPageShell title="Content Studio">
-        <EmptyState title="Ma'lumot yuklanmadi" description="Qayta urinib ko'ring." />
-      </AdminPageShell>
-    );
-  }
-
   return (
-    <AdminPageShell
-      title="Content Studio"
-      description={`SEO maqolalari — DB: ${data.data_source}. Yangilangan: ${new Date(data.generated_at).toLocaleString()}`}
-      actions={
-        <Link
-          to="/admin/content/articles"
-          className="inline-flex h-9 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
-        >
-          Maqolalar
-        </Link>
+    <AdminSectionCard
+      title="Umumiy ko'rinish"
+      description="Locale, workflow va SEO — nashr owner ruxsatisiz amalga oshirilmaydi."
+      action={
+        <Button asChild size="sm">
+          <Link to="/admin/content/articles">Maqolalar</Link>
+        </Button>
       }
     >
-      <motionless className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <AdminQueryBoundary
+        isLoading={overview.isLoading}
+        isError={overview.isError}
+        error={overview.error}
+        onRetry={() => void overview.refetch()}
+      >
+        {overview.data ? <ContentOverviewBody data={overview.data} /> : null}
+      </AdminQueryBoundary>
+    </AdminSectionCard>
+  );
+}
+
+function ContentOverviewBody({ data }: { data: AdminContentOverview }) {
+  return (
+    <div className="space-y-6">
+      <p className="text-xs text-muted-foreground">
+        DB: {data.data_source} · Yangilangan: {new Date(data.generated_at).toLocaleString()}
+      </p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <AdminQuickLink to="/admin/content/articles" label="Maqolalar" icon={FileText} />
         <AdminQuickLink to="/admin/content/calendar" label="Kalendar" icon={Calendar} />
         <AdminQuickLink to="/admin/content/translations" label="Tarjima" icon={Languages} />
         <AdminQuickLink to="/admin/content/seo-analytics" label="SEO" icon={LineChart} />
         <AdminQuickLink to="/admin/content/ai-writer" label="AI yozuvchi" icon={Sparkles} />
-      </motionless>
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KPICard label="Mavzu (slug)" value={data.article_topics} icon={FileText} />
@@ -96,60 +97,58 @@ function ContentOverviewPage() {
       </div>
 
       <RecentTable rows={data.recent_updates} />
-    </AdminPageShell>
+    </div>
   );
-}
-
-function motionless({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={className}>{children}</div>;
 }
 
 function RecentTable({ rows }: { rows: AdminContentOverview["recent_updates"] }) {
   if (!rows.length) {
     return (
       <EmptyState
-        title="Yangilanishlar yo'q"
-        description="Maqolalar tahrirlanganda shu yerda ko'rinadi."
+        title="So'nggi yangilanishlar yo'q"
+        description="Maqolalar tahrirlanganda bu yerda ko'rinadi."
       />
     );
   }
   return (
-    <div className="rounded-2xl border border-border bg-card">
-      <h2 className="border-b border-border px-4 py-3 font-heading text-sm font-semibold">
-        So'nggi yangilanishlar
-      </h2>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Sarlavha</TableHead>
-            <TableHead>Slug</TableHead>
-            <TableHead>Locale</TableHead>
-            <TableHead>Workflow</TableHead>
-            <TableHead />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={row.id}>
-              <TableCell className="font-medium">{row.title}</TableCell>
-              <TableCell className="text-muted-foreground">{row.slug}</TableCell>
-              <TableCell>{row.locale.toUpperCase()}</TableCell>
-              <TableCell>
-                <Badge variant="outline">{WORKFLOW_LABEL[row.workflow_status] ?? row.workflow_status}</Badge>
-              </TableCell>
-              <TableCell className="text-right">
-                <Link
-                  to="/admin/content/articles/$articleId"
-                  params={{ articleId: row.id }}
-                  className="text-sm font-medium text-primary hover:underline"
-                >
-                  Tahrir
-                </Link>
-              </TableCell>
+    <div>
+      <h3 className="font-heading text-sm font-semibold mb-3">So'nggi tahrirlar</h3>
+      <motionless className="overflow-x-auto rounded-xl border border-border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Sarlavha</TableHead>
+              <TableHead>Slug</TableHead>
+              <TableHead>Locale</TableHead>
+              <TableHead>Workflow</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {rows.map((r) => (
+              <TableRow key={r.id}>
+                <TableCell className="font-medium max-w-[200px] truncate">
+                  <Link
+                    to="/admin/content/articles/$articleId"
+                    params={{ articleId: r.id }}
+                    className="hover:underline"
+                  >
+                    {r.title}
+                  </Link>
+                </TableCell>
+                <TableCell className="text-muted-foreground">{r.slug}</TableCell>
+                <TableCell>{r.locale.toUpperCase()}</TableCell>
+                <TableCell>
+                  <Badge variant="secondary">{WORKFLOW_LABEL[r.workflow_status] ?? r.workflow_status}</Badge>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </motionless>
     </div>
   );
+}
+
+function motionless({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={className}>{children}</div>;
 }

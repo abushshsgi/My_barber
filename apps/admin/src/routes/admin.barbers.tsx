@@ -20,6 +20,8 @@ import type {
   AdminBusinessKind,
 } from "@/lib/admin-api";
 import { getBarberSegmentTitle } from "@/lib/barber-segment-copy";
+import { AdminPageShell } from "@/components/admin/AdminPageShell";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
 import { FilterToolbar } from "@/components/admin/FilterToolbar";
 import { Pagination } from "@/components/admin/Pagination";
 import { Separator } from "@/components/ui/separator";
@@ -184,17 +186,18 @@ function BarbersListPage() {
   const data = barbersQ.data;
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
-      <div>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground">
-          Sartaroshlar
-        </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Har bir sartaroshning profili, bronlari va sharhlari. Hudud faqat ko'rsatiladi (tahrirlab
-          bo'lmaydi) — batafsil uchun ism ustiga bosing.
-        </p>
-      </div>
-
+    <AdminPageShell
+      title="Sartaroshlar"
+      description="Profil, bronlar va sharhlar — batafsil uchun ism ustiga bosing."
+      actions={
+        !barbersQ.isLoading && data ? (
+          <p className="text-sm tabular-nums text-muted-foreground">
+            <span className="font-semibold text-foreground">{data.count}</span> ta · sahifa {data.page}/
+            {data.total_pages}
+          </p>
+        ) : null
+      }
+    >
       <FilterToolbar
         search={q}
         onSearchChange={(v) =>
@@ -295,15 +298,20 @@ function BarbersListPage() {
       </div>
 
       <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-        {barbersQ.isLoading ? (
-          <TableSkeleton rows={8} cols={8} />
-        ) : !data || data.results.length === 0 ? (
-          <EmptyState
-            title="Sartaroshlar topilmadi"
-            description="Qidiruv, viloyat yoki hisob turi bo‘yicha ko‘rinishni o‘zgartirib qayta urinib ko‘ring."
-          />
-        ) : (
-          <>
+        <AdminQueryBoundary
+          isLoading={barbersQ.isLoading}
+          isError={barbersQ.isError}
+          error={barbersQ.error}
+          onRetry={() => void barbersQ.refetch()}
+          skeleton={<TableSkeleton rows={8} cols={8} />}
+        >
+          {!data || data.results.length === 0 ? (
+            <EmptyState
+              title="Sartaroshlar topilmadi"
+              description="Qidiruv, viloyat yoki hisob turi bo‘yicha ko‘rinishni o‘zgartirib qayta urinib ko‘ring."
+            />
+          ) : (
+            <>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="bg-background border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
@@ -437,8 +445,9 @@ function BarbersListPage() {
                 navigate({ search: (prev: SearchState) => ({ ...prev, page: p }) })
               }
             />
-          </>
-        )}
+            </>
+          )}
+        </AdminQueryBoundary>
       </div>
 
       <DeleteConfirmDialog
@@ -453,7 +462,7 @@ function BarbersListPage() {
         loading={removeBarber.isPending}
         onConfirm={() => deleteTarget && removeBarber.mutate(deleteTarget.id)}
       />
-    </div>
+    </AdminPageShell>
   );
 }
 

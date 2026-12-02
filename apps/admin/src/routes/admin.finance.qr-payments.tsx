@@ -3,6 +3,17 @@ import { useQuery } from "@tanstack/react-query";
 import { QrCode, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { formatAdminUzs } from "@/lib/admin-analytics";
+import { AdminSectionCard } from "@/components/admin/AdminPageShell";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { apiJson } from "@/lib/api";
 
 export const Route = createFileRoute("/admin/finance/qr-payments")({
@@ -45,110 +56,114 @@ function AdminQrPaymentsPage() {
   const rows = listQ.data?.results ?? [];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">QR to'lovlar</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Mijozlar sartaroshlarga QR orqali qilgan to'lovlar — platforma nazorati.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void listQ.refetch()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-bold"
-        >
+    <AdminSectionCard
+      title="QR to'lovlar"
+      description="Mijozlar sartaroshlarga QR orqali qilgan to'lovlar — moliyaviy yaxlitlik uchun faqat o'qish."
+      action={
+        <Button type="button" variant="outline" size="sm" onClick={() => void listQ.refetch()}>
           <RefreshCw className="size-3.5" /> Yangilash
-        </button>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-border bg-card p-4">
+        </Button>
+      }
+    >
+      <div className="mb-4 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl border border-border bg-muted/20 p-4">
           <p className="text-[11px] font-semibold text-muted-foreground">Jami hajm</p>
           <p className="mt-1 text-xl font-bold tabular-nums">
             {formatAdminUzs(Number(listQ.data?.total_volume ?? 0))}
           </p>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-4">
+        <div className="rounded-2xl border border-border bg-muted/20 p-4">
           <p className="text-[11px] font-semibold text-muted-foreground">To'lovlar soni</p>
           <p className="mt-1 text-xl font-bold tabular-nums">{listQ.data?.total_count ?? 0}</p>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <input
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Qidiruv: sartarosh, mijoz, ID…"
-          className="min-w-[220px] flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm"
+          className="min-w-[220px] flex-1"
         />
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+        <Select
+          value={status || "all"}
+          onValueChange={(v) => setStatus(v === "all" ? "" : v)}
         >
-          <option value="">Barcha status</option>
-          <option value="completed">Completed</option>
-          <option value="refunded">Refunded</option>
-        </select>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Barcha status</SelectItem>
+            <SelectItem value="completed">Completed</SelectItem>
+            <SelectItem value="refunded">Refunded</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-border">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-surface text-[11px] uppercase tracking-wide text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2.5 font-semibold">Vaqt</th>
-              <th className="px-3 py-2.5 font-semibold">Mijoz</th>
-              <th className="px-3 py-2.5 font-semibold">Sartarosh</th>
-              <th className="px-3 py-2.5 font-semibold">Summa</th>
-              <th className="px-3 py-2.5 font-semibold">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {listQ.isLoading ? (
-              <tr>
-                <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
-                  Yuklanmoqda…
-                </td>
-              </tr>
-            ) : rows.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-3 py-10 text-center text-muted-foreground">
-                  <QrCode className="mx-auto mb-2 size-8 opacity-40" />
-                  QR to'lovlar yo'q
-                </td>
-              </tr>
-            ) : (
-              rows.map((r) => (
-                <tr key={r.id} className="border-t border-border/70">
-                  <td className="whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground">
-                    {new Date(r.created_at).toLocaleString("uz-UZ")}
-                  </td>
-                  <td className="px-3 py-2.5">
-                    <p className="font-semibold">{r.payer_name}</p>
-                    <p className="text-[10px] text-muted-foreground">#{r.payer_id}</p>
-                  </td>
-                  <td className="px-3 py-2.5">
-                    <p className="font-semibold">{r.barber_name}</p>
-                    <p className="text-[10px] text-muted-foreground">#{r.barber_id}</p>
-                  </td>
-                  <td className="px-3 py-2.5 font-bold tabular-nums">
-                    {formatAdminUzs(Number(r.amount))}
-                  </td>
-                  <td className="px-3 py-2.5 text-xs font-semibold">{r.status}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      <AdminQueryBoundary
+        isLoading={listQ.isLoading}
+        isError={listQ.isError}
+        error={listQ.error}
+        onRetry={() => void listQ.refetch()}
+      >
+        <StageTable rows={rows} />
+      </AdminQueryBoundary>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="mt-4 text-xs text-muted-foreground">
         Ledger qidiruv:{" "}
         <Link to="/admin/ledger" className="font-semibold underline underline-offset-2">
           /admin/ledger
         </Link>
       </p>
+    </AdminSectionCard>
+  );
+}
+
+function StageTable({ rows }: { rows: Row[] }) {
+  if (rows.length === 0) {
+    return (
+      <motionless className="rounded-2xl border border-border py-10 text-center text-muted-foreground">
+        <QrCode className="mx-auto mb-2 size-8 opacity-40" />
+        QR to&apos;lovlar yo&apos;q
+      </motionless>
+    );
+  }
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-border">
+      <table className="w-full text-left text-sm">
+        <thead className="bg-muted/40 text-[11px] uppercase tracking-wide text-muted-foreground">
+          <tr>
+            <th className="px-3 py-2.5 font-semibold">Vaqt</th>
+            <th className="px-3 py-2.5 font-semibold">Mijoz</th>
+            <th className="px-3 py-2.5 font-semibold">Sartarosh</th>
+            <th className="px-3 py-2.5 font-semibold">Summa</th>
+            <th className="px-3 py-2.5 font-semibold">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id} className="border-t border-border/70">
+              <td className="whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground">
+                {new Date(r.created_at).toLocaleString("uz-UZ")}
+              </td>
+              <td className="px-3 py-2.5">
+                <p className="font-semibold">{r.payer_name}</p>
+                <p className="text-[10px] text-muted-foreground">#{r.payer_id}</p>
+              </td>
+              <td className="px-3 py-2.5">
+                <p className="font-semibold">{r.barber_name}</p>
+                <p className="text-[10px] text-muted-foreground">#{r.barber_id}</p>
+              </td>
+              <td className="px-3 py-2.5 font-bold tabular-nums">{formatAdminUzs(Number(r.amount))}</td>
+              <td className="px-3 py-2.5 text-xs font-semibold">{r.status}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
+}
+
+function motionless({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={className}>{children}</div>;
 }

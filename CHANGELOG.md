@@ -3,20 +3,22 @@
 All notable changes to the MySaloon monorepo are documented here.  
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.3.0] — 2026-12-02 — Admin Experience (batch C completion)
+## [3.3.0] — 2026-12-02 — Admin Experience (batch C)
 
 ### Added
 
 - Content AI jobs: admin retry (`POST …/ai/jobs/<id>/retry/`) for failed/cancelled jobs; UI actions on Content AI jobs page.
 - Morf try-on queue: admin per-job cancel/retry (`POST admin/morph-ai/queue/` with `cancel_job` / `retry_job`) and UI on queue + list views.
 - Premium section chrome: Finance (12-tab shell), Statistics (`AdminSectionLayout`), Hisob raqam & Payouts shells, Users `AdminPageShell`.
-- Business lists: Subscriptions and Salons on `AdminPageShell` + `AdminQueryBoundary`.
-- Playwright capture: `e2e/admin-experience-screenshots.spec.ts` (1440 / 1024 / 390) when `ADMIN_BATCH_C_SCREENSHOT_DIR` is set.
+- Business lists: Subscriptions, Salons, Barbers, Bookings — `AdminPageShell` / `AdminSectionCard` + `AdminQueryBoundary`.
+- Finance QR: shadcn filters and section card layout.
+- Authenticated capture: `scripts/capture-batch-c.mjs` + `e2e/admin-experience-screenshots.spec.ts` (1440 / 1024 / 390).
 
 ### Changed
 
 - AI Control: models, budgets, monitoring, overview — `AdminQueryBoundary` / `AdminSectionCard` patterns.
 - Morf queue/errors — section cards (no duplicate page title under Morf shell); processing sample + job actions.
+- Content / Parvarish overview, articles, catalog, verification — duplicate headers removed under section layouts.
 - Statistics sub-nav — unified `AdminSectionTabNav` tokens.
 
 ### Unchanged / policy

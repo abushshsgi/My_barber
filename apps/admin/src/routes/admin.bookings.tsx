@@ -3,10 +3,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { fetchAdminBookings, PAGE_SIZE } from "@/lib/admin-api";
+import { AdminPageShell, AdminSectionCard } from "@/components/admin/AdminPageShell";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
 import { Pagination } from "@/components/admin/Pagination";
 import { TableSkeleton } from "@/components/admin/Skeletons";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/bookings")({
@@ -39,17 +43,12 @@ function BookingsPage() {
   const pag = bookingsQ.data;
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
-      <div>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground">
-          Bronlar
-        </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Real vaqt rejimida barcha bronlash hodisalari.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
+    <AdminPageShell
+      title="Bronlar"
+      description="Real vaqt rejimida barcha bronlash hodisalari — filtr, qidiruv va batafsil."
+    >
+      <AdminSectionCard title="Bronlar ro'yxati" description="Holat va qidiruv bo'yicha filtrlang.">
+        <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="inline-flex rounded-lg border border-border bg-card p-1 overflow-x-auto max-w-full">
           {STATUS_TABS.map((t) => (
             <button
@@ -78,45 +77,47 @@ function BookingsPage() {
           }}
           className="flex items-center gap-2"
         >
-          <input
+          <Input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Buyurtma raqami yoki mijoz…"
-            className="w-64 max-w-full rounded-lg border border-border bg-card px-3 py-1.5 text-sm outline-none focus:border-foreground"
+            className="w-64 max-w-full"
           />
-          <button
-            type="submit"
-            className="rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background hover:opacity-90"
-          >
+          <Button type="submit" size="sm">
             Qidirish
-          </button>
+          </Button>
           {search ? (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setSearch("");
                 setSearchInput("");
                 setPage(1);
               }}
-              className="text-xs text-muted-foreground hover:text-foreground"
             >
               Tozalash
-            </button>
+            </Button>
           ) : null}
         </form>
-      </div>
+        </div>
 
-      <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-        {bookingsQ.isLoading ? (
-          <TableSkeleton rows={8} cols={5} />
-        ) : data.length === 0 ? (
-          <EmptyState
-            title="Bronlar topilmadi"
-            description="Tanlangan filter bo'yicha bron yo'q."
-          />
-        ) : (
-          <>
-            <div className="overflow-x-auto">
+        <AdminQueryBoundary
+          isLoading={bookingsQ.isLoading}
+          isError={bookingsQ.isError}
+          error={bookingsQ.error}
+          onRetry={() => void bookingsQ.refetch()}
+          skeleton={<TableSkeleton rows={8} cols={6} />}
+        >
+          {data.length === 0 ? (
+            <EmptyState
+              title="Bronlar topilmadi"
+              description="Tanlangan filter bo'yicha bron yo'q."
+            />
+          ) : (
+            <>
+            <div className="overflow-x-auto -mx-5 sm:-mx-6 px-5 sm:px-6">
               <table className="w-full text-left text-sm">
                 <thead className="bg-background border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
                   <tr>
@@ -180,10 +181,11 @@ function BookingsPage() {
                 onPageChange={setPage}
               />
             ) : null}
-          </>
-        )}
-      </div>
-    </div>
+            </>
+          )}
+        </AdminQueryBoundary>
+      </AdminSectionCard>
+    </AdminPageShell>
   );
 }
 

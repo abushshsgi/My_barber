@@ -5,7 +5,8 @@ import { ChevronLeft, ChevronRight, Package, Search } from "lucide-react";
 import { fetchAdminHairAdvisorProducts } from "@/lib/admin-api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CardSkeleton } from "@/components/admin/Skeletons";
+import { AdminSectionCard } from "@/components/admin/AdminPageShell";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { Input } from "@/components/ui/input";
 import {
@@ -61,23 +62,14 @@ function HairAdvisorCatalogPage() {
       }),
   });
 
-  if (list.isLoading) return <CardSkeleton className="h-72" />;
-  if (list.isError || !list.data) {
-    return <EmptyState title="Katalog yuklanmadi" description="Backend ulanishini tekshiring." />;
-  }
-
-  const totalPages = Math.max(1, Math.ceil(list.data.count / pageSize));
+  const totalPages = Math.max(1, Math.ceil((list.data?.count ?? 0) / pageSize));
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="font-heading text-xl font-semibold">Hair Advisor mahsulotlari</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Tekshirilgan katalog, shtrix-kod va INCI ro&apos;yxati — barchasi backenddan.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
+    <AdminSectionCard
+      title="Hair Advisor katalogi"
+      description="Tekshirilgan mahsulotlar, shtrix-kod va INCI — barchasi backenddan."
+    >
+      <div className="mb-4 flex flex-wrap gap-2">
         <div className="relative min-w-[220px] flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -101,10 +93,16 @@ function HairAdvisorCatalogPage() {
         </Select>
       </div>
 
-      {list.data.results.length === 0 ? (
-        <EmptyState title="Mahsulot topilmadi" description="Filtr yoki qidiruvni o'zgartiring." icon={Package} />
-      ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+      <AdminQueryBoundary
+        isLoading={list.isLoading}
+        isError={list.isError}
+        error={list.error}
+        onRetry={() => void list.refetch()}
+      >
+        {!list.data || list.data.results.length === 0 ? (
+          <EmptyState title="Mahsulot topilmadi" description="Filtr yoki qidiruvni o'zgartiring." icon={Package} />
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -142,10 +140,11 @@ function HairAdvisorCatalogPage() {
               ))}
             </TableBody>
           </Table>
-        </div>
-      )}
+          </div>
+        )}
 
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
+      {list.data && list.data.results.length > 0 ? (
+      <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
         <span>
           Jami {list.data.count} · {page}/{totalPages}
         </span>
@@ -170,6 +169,8 @@ function HairAdvisorCatalogPage() {
           </Button>
         </div>
       </div>
-    </div>
+      ) : null}
+      </AdminQueryBoundary>
+    </AdminSectionCard>
   );
 }

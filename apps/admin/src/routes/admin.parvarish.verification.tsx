@@ -14,6 +14,8 @@ import {
   fetchAdminProductVerificationAlerts,
   markAdminProductVerificationAlertRead,
 } from "@/lib/admin-api";
+import { AdminSectionCard } from "@/components/admin/AdminPageShell";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
 import { KPICard } from "@/components/admin/KPICard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -106,12 +108,23 @@ function ProductVerificationPage() {
     setInciDraft(list.join(", "));
   }, [selectedId, subs]);
 
-  if (dashboard.isLoading || list.isLoading) return <CardSkeleton className="h-56" />;
   const d = dashboard.data;
 
   return (
+    <AdminSectionCard
+      title="Mahsulot tekshiruvi"
+      description="Rasmlar → metadata → konflikt va qaror (merge/split)."
+    >
+      <AdminQueryBoundary
+        isLoading={dashboard.isLoading || list.isLoading}
+        isError={dashboard.isError || list.isError}
+        error={dashboard.error ?? list.error}
+        onRetry={() => {
+          void dashboard.refetch();
+          void list.refetch();
+        }}
+      >
     <div className="space-y-6">
-      <motionHeader />
 
       {alerts.data?.alerts?.length ? (
         <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-2">
@@ -222,17 +235,8 @@ function ProductVerificationPage() {
         }
       />
     </div>
-  );
-}
-
-function motionHeader() {
-  return (
-    <div>
-      <h1 className="font-heading text-2xl font-semibold">Mahsulot tekshiruvi</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Uch ustun: rasmlar → metadata → konflikt va qaror (merge/split)
-      </p>
-    </div>
+      </AdminQueryBoundary>
+    </AdminSectionCard>
   );
 }
 

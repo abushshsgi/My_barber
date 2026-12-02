@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { fetchAdminContentArticles } from "@/lib/admin-api";
-import { CardSkeleton } from "@/components/admin/Skeletons";
+import { AdminSectionCard } from "@/components/admin/AdminPageShell";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,20 +45,12 @@ function ContentArticlesPage() {
     return Math.max(1, Math.ceil(query.data.count / query.data.page_size));
   }, [query.data]);
 
-  if (query.isLoading) return <CardSkeleton className="h-64" />;
-
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold">Maqolalar</h1>
-          <p className="text-sm text-muted-foreground">
-            Mavzular slug bo&apos;yicha guruhlangan (3 locale alohida qator emas).
-          </p>
-        </div>
-      </div>
-
-      <div className="flex w-full max-w-md gap-2">
+    <AdminSectionCard
+      title="Maqolalar kutubxonasi"
+      description="Mavzular slug bo'yicha guruhlangan (3 locale alohida qator emas)."
+    >
+      <div className="mb-4 flex w-full max-w-md gap-2">
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -69,10 +62,16 @@ function ContentArticlesPage() {
         </Button>
       </div>
 
-      {!groups.length ? (
-        <EmptyState title="Maqola topilmadi" description="Filtr yoki qidiruvni o'zgartiring." />
-      ) : (
-        <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <AdminQueryBoundary
+        isLoading={query.isLoading}
+        isError={query.isError}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      >
+        {!groups.length ? (
+          <EmptyState title="Maqola topilmadi" description="Filtr yoki qidiruvni o'zgartiring." />
+        ) : (
+          <motionless className="overflow-hidden rounded-2xl border border-border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -150,8 +149,8 @@ function ContentArticlesPage() {
               ))}
             </TableBody>
           </Table>
-        </div>
-      )}
+          </motionless>
+        )}
 
       {totalPages > 1 ? (
         <div className="flex items-center justify-end gap-2">
@@ -176,6 +175,11 @@ function ContentArticlesPage() {
           </Button>
         </div>
       ) : null}
-    </div>
+      </AdminQueryBoundary>
+    </AdminSectionCard>
   );
+}
+
+function motionless({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={className}>{children}</div>;
 }
