@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
-import { ArrowLeft, ImageOff } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { MorphGalleryImage } from "@/components/admin/MorphGalleryImage";
 import {
   downloadMorphAiListCsv,
   fetchMorphAiList,
@@ -124,21 +124,6 @@ function aiModelLabel(raw: unknown): string {
   return v;
 }
 
-function GalleryThumb({ src, alt }: { src: string | null; alt: string }) {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) {
-    return (
-      <div className="flex aspect-[3/4] flex-col items-center justify-center gap-1 bg-muted text-xs text-muted-foreground">
-        <ImageOff className="size-5 opacity-60" />
-        Yo‘q
-      </div>
-    );
-  }
-  return (
-    <img src={src} alt={alt} className="aspect-[3/4] w-full object-cover" onError={() => setFailed(true)} />
-  );
-}
-
 function MorphAiListPage() {
   const { kind: kindParam } = Route.useParams();
   const { page } = Route.useSearch();
@@ -237,7 +222,11 @@ function MorphAiListPage() {
                   key={String(item.id)}
                   className="overflow-hidden rounded-2xl border border-border bg-card shadow-card"
                 >
-                  <GalleryThumb src={src} alt={String(item.user_name || "")} />
+                  <MorphGalleryImage
+                    src={src}
+                    alt={String(item.user_name || "")}
+                    onRefreshMedia={() => void q.refetch()}
+                  />
                   <figcaption className="space-y-1 p-3">
                     <div className="truncate text-sm font-medium">{String(item.user_name || "—")}</div>
                     {item.title ? (

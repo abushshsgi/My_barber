@@ -465,8 +465,34 @@ def _media_field_url(field) -> tuple[str | None, bool]:
         return None, True
 
 
+def _sign_admin_gallery_photo_url(
+    photo_url: str | None,
+    *,
+    user_id: int,
+    field,
+) -> str | None:
+    """Short-lived signed URLs for private Morf assets (img cannot send Bearer)."""
+    if not photo_url or user_id <= 0:
+        return photo_url
+    name = getattr(field, "name", None) or ""
+    if not name:
+        from media_store.private_signing import sign_client_media_url
+
+        return sign_client_media_url(photo_url, user_id=int(user_id))
+    from media_store.private_signing import append_private_media_auth
+    from media_store.serve_helpers import is_private_media_path
+    from media_store.utils import normalize_media_name
+
+    rel = normalize_media_name(name)
+    if not rel or not is_private_media_path(rel):
+        return photo_url
+    return append_private_media_auth(photo_url, rel=rel, user_id=int(user_id))
+
+
 def _gallery_history_item(row: AiStyleHistoryEntry) -> dict[str, Any]:
     photo_url, missing = _media_field_url(row.photo)
+    if photo_url and not missing:
+        photo_url = _sign_admin_gallery_photo_url(photo_url, user_id=row.user_id, field=row.photo)
     return {
         "id": f"h-{row.id}",
         "entry_id": row.id,
@@ -524,6 +550,10 @@ def lookup_tryon_models_for_entries(entries: list[MorphAiGenerationEntry]) -> di
 
 def _gallery_generation_item(row: MorphAiGenerationEntry, *, ai_model: str = "") -> dict[str, Any]:
     photo_url, missing = _media_field_url(row.after_photo)
+    if photo_url and not missing:
+        photo_url = _sign_admin_gallery_photo_url(
+            photo_url, user_id=row.user_id, field=row.after_photo
+        )
     payload: dict[str, Any] = {
         "id": f"g-{row.id}",
         "entry_id": row.id,

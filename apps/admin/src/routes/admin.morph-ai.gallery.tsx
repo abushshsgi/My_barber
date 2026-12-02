@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
-import { ChevronRight, ImageOff } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { MorphGalleryImage } from "@/components/admin/MorphGalleryImage";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { CardSkeleton } from "@/components/admin/Skeletons";
 import { MorphAiSeeAllLink } from "@/components/admin/MorphAiSeeAllLink";
@@ -14,26 +14,6 @@ import { resolveMediaUrl } from "@/lib/media-url";
 export const Route = createFileRoute("/admin/morph-ai/gallery")({
   component: MorphGalleryPage,
 });
-
-function GalleryImage({ src, alt }: { src: string | null; alt: string }) {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) {
-    return (
-      <div className="flex aspect-[3/4] flex-col items-center justify-center gap-2 bg-muted px-3 text-center text-sm text-muted-foreground">
-        <ImageOff className="size-6 opacity-60" />
-        <span>Rasm fayli yo‘q</span>
-      </div>
-    );
-  }
-  return (
-    <img
-      src={src}
-      alt={alt}
-      className="aspect-[3/4] w-full object-cover"
-      onError={() => setFailed(true)}
-    />
-  );
-}
 
 function aiModelLabel(raw: unknown): string {
   const v = String(raw || "").trim();
@@ -107,7 +87,7 @@ function MorphGalleryPage() {
                   key={String(item.id)}
                   className="overflow-hidden rounded-2xl border border-border bg-card shadow-card"
                 >
-                  <GalleryImage src={src} alt={item.user_name} />
+                  <MorphGalleryImage src={src} alt={item.user_name} onRefreshMedia={() => void q.refetch()} />
                   <figcaption className="space-y-1 p-3">
                     <div className="truncate text-sm font-medium">{item.user_name}</div>
                     {item.title ? (

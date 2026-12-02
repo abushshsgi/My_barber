@@ -3,6 +3,13 @@
 All notable changes to the MySaloon monorepo are documented here.  
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.2] — 2026-12-02 — Admin Morf gallery media hotfix
+
+### Fixed
+
+- Admin Morf preview/list gallery now returns HMAC-signed private media URLs (`pmac`/`puid`/`pexp`) so thumbnails load without exposing anonymous access.
+- Admin gallery UI: lazy-loaded images, single signed-URL refresh on expiry, fallback placeholder on missing files (no 404 retry storm).
+
 ## [3.2.1] — 2026-12-01 — Intelligence & Experience (release integration)
 
 **Release target:** `main` after commits `86a6818d`…`f2e739b8` plus QA entitlement fixes.
