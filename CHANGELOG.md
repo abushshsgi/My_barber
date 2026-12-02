@@ -3,6 +3,23 @@
 All notable changes to the MySaloon monorepo are documented here.  
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.3] — 2026-12-02 — Admin performance & launch coordination
+
+### Changed
+
+- Admin production build: TanStack Router `autoCodeSplitting` plus vendor `manualChunks` (recharts, radix, lucide, query, router). Main entry **~118 kB** minified (**~34 kB gzip**), down from **~1,942 kB** (**~508 kB gzip**); heavy chart routes load on demand.
+
+### Documentation
+
+- Root `ROADMAP.md` (shipped / gated / beta matrix) and multilingual **3.2.3** release notes under `docs/releases/`.
+- Coordinator sign-off: intelligence 3.2.1 scope remains baseline; no gallery hotfix changes.
+
+### Unchanged / policy
+
+- Gemini + Runware architecture unchanged; **$0** paid eval without approval.
+- GSC/GA4: disconnected without `GOOGLE_GSC_PROPERTY_URL`, service account JSON/file, and GA4 property analogs.
+- SEO nine-locale drafts remain unpublished until owner approval.
+
 ## [3.2.2] — 2026-12-02 — Admin Morf gallery media hotfix
 
 ### Fixed

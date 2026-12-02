@@ -24,10 +24,36 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
-    plugins: [TanStackRouterVite(), react(), tailwindcss(), tsconfigPaths()],
+    plugins: [
+      TanStackRouterVite({
+        autoCodeSplitting: true,
+      }),
+      react(),
+      tailwindcss(),
+      tsconfigPaths(),
+    ],
     build: {
       outDir: "dist/client",
       emptyOutDir: true,
+      chunkSizeWarningLimit: 600,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes("node_modules")) return;
+            if (id.includes("recharts")) return "vendor-recharts";
+            if (id.includes("lucide-react")) return "vendor-lucide";
+            if (id.includes("@radix-ui")) return "vendor-radix";
+            if (id.includes("@tanstack/react-query") || id.includes("@tanstack/query-core")) {
+              return "vendor-query";
+            }
+            if (id.includes("@tanstack/react-router") || id.includes("@tanstack/router-core")) {
+              return "vendor-router";
+            }
+            if (id.includes("date-fns")) return "vendor-date-fns";
+            if (id.includes("react-hook-form") || id.includes("@hookform")) return "vendor-forms";
+          },
+        },
+      },
     },
   };
 });

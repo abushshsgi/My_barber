@@ -1,7 +1,7 @@
 # MySaloon product roadmap
 
-**Last updated:** 2026-12-01  
-**Current release:** [3.2.0 Intelligence & Experience Update](../CHANGELOG.md#320--2026-12-01--intelligence--experience-update)
+**Last updated:** 2026-12-02  
+**Current release:** [3.2.2](../CHANGELOG.md#322--2026-12-02--admin-morf-gallery-media-hotfix) · **Next:** [3.2.3](../CHANGELOG.md#323--2026-12-02--admin-performance--launch-coordination) (admin perf)
 
 ## Shipped (3.2.0)
 

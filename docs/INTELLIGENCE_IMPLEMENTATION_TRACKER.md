@@ -32,7 +32,7 @@
 
 **Staging deploy order:** `ai.0039` → `content_seo.0011` → `content_seo.0012` → `manage.py ensure_default_registry` (or migrate hook) → `run_content_ai_worker` service.
 
-**Phase 6:** Baseline captured — see `docs/INTELLIGENCE_PHASE7_FINAL_REPORT.md` (admin 1942kB / user 455kB main chunks).  
+**Phase 6:** DONE — admin main **118 kB** / gzip **34 kB** after `autoCodeSplitting` + `manualChunks` (`apps/admin/vite.config.ts`, v3.2.3); prior baseline admin 1942 kB in Phase 7 report.  
 **Phase 7:** **125/125 pass**, 2 skipped (`morph_care` gate, hybrid fixtures). Redis E2E: `REDIS_URL=redis://127.0.0.1:6379/15` + `test_content_ai_redis_integration`.  
 **Live eval:** $0 spent; Runware creds missing locally; Gemini present — use `run_live_ai_evaluation --dry-run` / `LIVE_AI_EVAL_APPROVED=1`.  
 **QA script:** `backend/scripts/run_intelligence_phase7.ps1`
