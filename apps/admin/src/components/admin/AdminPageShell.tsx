@@ -11,7 +11,7 @@ export function AdminPageShell({
   width = "wide",
 }: {
   title: string;
-  description?: string;
+  description?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -45,7 +45,7 @@ export function AdminSectionCard({
   action,
 }: {
   title: string;
-  description?: string;
+  description?: ReactNode;
   children: ReactNode;
   className?: string;
   action?: ReactNode;

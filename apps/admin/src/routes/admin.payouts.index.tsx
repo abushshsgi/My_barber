@@ -80,17 +80,10 @@ function AdminPayoutsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 p-4 sm:p-6 lg:p-8">
-      <div>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground">
-          Sartarosh yechishlari (Payout)
-        </h1>
-        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-          Sartaroshlar platformadan pul yechish so&apos;rovi yuboradi. Bu yerda kim, qachon, qancha
-          so&apos;ragani, hisob ma&apos;lumotlari va to&apos;lov holati ko&apos;rinadi. Bu platforma
-          daromadi emas — sartaroshga chiqariladigan pul.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <p className="max-w-3xl text-sm text-muted-foreground">
+        Sartarosh yechish so&apos;rovlari — kim, qachon, qancha so&apos;ragani va to&apos;lov holati (platforma daromadi emas).
+      </p>
 
       {listQ.isLoading && !summary ? (
         <CardSkeleton className="min-h-[180px]" />

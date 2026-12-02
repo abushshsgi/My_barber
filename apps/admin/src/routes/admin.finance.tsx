@@ -1,9 +1,6 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { FinanceShell } from "@/components/admin/FinanceShell";
 
 export const Route = createFileRoute("/admin/finance")({
-  component: FinanceLayout,
+  component: FinanceShell,
 });
-
-function FinanceLayout() {
-  return <Outlet />;
-}

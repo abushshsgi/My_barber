@@ -8,6 +8,7 @@ import {
   fetchAdminContentAiJobsHealth,
   fetchAdminContentAiJobsRecent,
   postAdminContentAiJobCancel,
+  postAdminContentAiJobRetry,
   type AdminContentAiJob,
 } from "@/lib/admin-api";
 import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
@@ -63,6 +64,16 @@ function AiJobsPage() {
     onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Bekor qilib bo'lmadi"),
   });
 
+  const retry = useMutation({
+    mutationFn: postAdminContentAiJobRetry,
+    onSuccess: () => {
+      toast.success("Job qayta navbatga qo'yildi");
+      void qc.invalidateQueries({ queryKey: ["admin", "content", "ai-jobs-recent"] });
+      void qc.invalidateQueries({ queryKey: ["admin", "content", "ai-jobs-health"] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Qayta ishga tushirib bo'lmadi"),
+  });
+
   const h = health.data ?? {};
   const list = jobs.data ?? [];
 
@@ -88,7 +99,7 @@ function AiJobsPage() {
 
       <AdminSectionCard
         title="So'nggi AI joblar"
-        description="Bekor qilish faqat navbatdagi (queued) joblar uchun."
+        description="Bekor qilish — faqat navbatda; qayta ishga tushirish — failed/cancelled."
         action={
           <Button
             size="sm"
@@ -144,8 +155,9 @@ function AiJobsPage() {
                   <JobRow
                     key={job.id}
                     job={job}
-                    busy={cancel.isPending}
+                    busy={cancel.isPending || retry.isPending}
                     onCancel={() => cancel.mutate(job.id)}
+                    onRetry={() => retry.mutate(job.id)}
                   />
                 ))}
               </TableBody>
@@ -161,12 +173,15 @@ function JobRow({
   job,
   busy,
   onCancel,
+  onRetry,
 }: {
   job: AdminContentAiJob;
   busy: boolean;
   onCancel: () => void;
+  onRetry: () => void;
 }) {
   const canCancel = job.status === "queued";
+  const canRetry = job.status === "failed" || job.status === "cancelled";
   const articleLink =
     job.article_id != null ? (
       <Link
@@ -205,9 +220,14 @@ function JobRow({
       <TableCell>{articleLink}</TableCell>
       <TableCell className="font-mono text-xs">{job.model_name || job.provider || "—"}</TableCell>
       <TableCell className="text-right">
-        <Button size="sm" variant="outline" disabled={!canCancel || busy} onClick={onCancel}>
-          Bekor qilish
-        </Button>
+        <div className="flex flex-wrap justify-end gap-1.5">
+          <Button size="sm" variant="outline" disabled={!canRetry || busy} onClick={onRetry}>
+            Qayta urinish
+          </Button>
+          <Button size="sm" variant="outline" disabled={!canCancel || busy} onClick={onCancel}>
+            Bekor qilish
+          </Button>
+        </div>
       </TableCell>
     </TableRow>
   );

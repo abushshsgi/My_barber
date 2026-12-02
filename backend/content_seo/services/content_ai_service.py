@@ -5,6 +5,7 @@ from content_seo.services.content_ai.executor import (
     cancel_job,
     enqueue_content_ai_job,
     resolve_review_issue,
+    retry_job,
     run_editorial_review,
 )
 from content_seo.services.content_ai.stale import mark_article_ai_jobs_stale
@@ -17,5 +18,6 @@ __all__ = [
     "enqueue_content_ai_job",
     "mark_article_ai_jobs_stale",
     "resolve_review_issue",
+    "retry_job",
     "run_editorial_review",
 ]

@@ -6863,6 +6863,10 @@ export async function postAdminContentAiJobCancel(jobId: string): Promise<AdminC
   return apiJson(`/api/v1/admin/content/ai/jobs/${jobId}/cancel/`, { method: "POST" });
 }
 
+export async function postAdminContentAiJobRetry(jobId: string): Promise<AdminContentAiJob> {
+  return apiJson(`/api/v1/admin/content/ai/jobs/${jobId}/retry/`, { method: "POST" });
+}
+
 export type BrandKnowledgeEntry = {
   id: string;
   category: string;

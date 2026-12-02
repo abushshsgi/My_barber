@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { fetchAdminUsers, patchAdminUser, PAGE_SIZE } from "@/lib/admin-api";
 import { uzRegionLabel } from "@/lib/uz-regions";
+import { AdminPageShell } from "@/components/admin/AdminPageShell";
 import { FilterToolbar } from "@/components/admin/FilterToolbar";
 import { Pagination } from "@/components/admin/Pagination";
 import { TableSkeleton } from "@/components/admin/Skeletons";
@@ -51,20 +52,18 @@ function UsersPage() {
   const data = usersQ.data;
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
-      <div>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground">
-          Mijozlar
-        </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Har bir mijozning telefoni, hududi, bronlari va boshqa ma&apos;lumotlari. Statistika uchun{" "}
+    <AdminPageShell
+      title="Mijozlar"
+      description={
+        <>
+          Har bir mijozning telefoni, hududi va bronlari. Statistika:{" "}
           <Link to="/admin/statistics/users" className="underline underline-offset-2 hover:text-foreground">
             Statistikalar → Mijozlar
-          </Link>{" "}
-          sahifasiga o&apos;ting.
-        </p>
-      </div>
-
+          </Link>
+          .
+        </>
+      }
+    >
       <FilterToolbar
         search={q}
         onSearchChange={(v) =>
@@ -173,6 +172,6 @@ function UsersPage() {
           </>
         )}
       </div>
-    </div>
+    </AdminPageShell>
   );
 }

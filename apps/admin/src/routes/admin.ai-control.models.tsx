@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CardSkeleton } from "@/components/admin/Skeletons";
-import { EmptyState } from "@/components/admin/EmptyState";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
 import { AdminDataTable, AdminSectionCard } from "@/components/admin/AdminPageShell";
 import { Switch } from "@/components/ui/switch";
 import { fetchAiControlModels, patchAiControlModel } from "@/lib/admin-api";
@@ -24,19 +23,21 @@ function AiControlModelsPage() {
     onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Xato"),
   });
 
-  if (q.isLoading) return <CardSkeleton className="h-64" />;
-  if (q.isError) {
-    return <EmptyState title="Modellar yuklanmadi" description="API ulanishini tekshiring." />;
-  }
-
   return (
     <AdminSectionCard
       title="Provider modellari"
       description="Registry — faol model try-on/LLM yo'nalishini belgilaydi."
     >
-      {!q.data?.length ? (
-        <p className="text-sm text-muted-foreground">Registry bo'sh — ensure_default_registry deployda ishlaydi.</p>
-      ) : (
+      <AdminQueryBoundary
+        isLoading={q.isLoading}
+        isError={q.isError}
+        error={q.error}
+        onRetry={() => void q.refetch()}
+        isEmpty={!q.isLoading && !q.data?.length}
+        emptyTitle="Registry bo'sh"
+        emptyDescription="ensure_default_registry deployda registryni to'ldiradi."
+      >
+        {q.data?.length ? (
         <AdminDataTable stickyHeader>
           <thead className="text-xs uppercase tracking-wide text-muted-foreground border-b border-border">
             <tr>
@@ -65,7 +66,8 @@ function AiControlModelsPage() {
             ))}
           </tbody>
         </AdminDataTable>
-      )}
+        ) : null}
+      </AdminQueryBoundary>
     </AdminSectionCard>
   );
 }

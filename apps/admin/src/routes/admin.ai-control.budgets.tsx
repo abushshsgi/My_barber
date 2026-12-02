@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CardSkeleton } from "@/components/admin/Skeletons";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
+import { AdminSectionCard } from "@/components/admin/AdminPageShell";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -22,16 +23,33 @@ function AiControlBudgetsPage() {
       void qc.invalidateQueries({ queryKey: ["admin", "ai-control", "budgets"] });
     },
   });
-  if (q.isLoading) return <CardSkeleton className="h-48" />;
   const rows = q.data ?? [];
   return (
-    <div className="space-y-3">
-      {rows.length === 0 ? <p className="text-sm text-muted-foreground">Hali feature byudjeti yo&apos;q — quyidagidan qo&apos;shing.</p> : null}
-      {rows.map((row) => (
-        <BudgetRow key={row.feature_key} row={row} onSave={(patch) => save.mutate({ feature_key: row.feature_key, ...patch })} />
-      ))}
-      <NewBudgetForm onAdd={(patch) => save.mutate(patch)} />
-    </div>
+    <AdminSectionCard
+      title="Feature byudjetlari"
+      description="Kunlik USD cap, enforce va concurrent limit — try-on/Gemini xarajatlarini boshqarish."
+    >
+      <AdminQueryBoundary
+        isLoading={q.isLoading}
+        isError={q.isError}
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      >
+        <div className="space-y-3">
+          {rows.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Hali feature byudjeti yo&apos;q — quyidagidan qo&apos;shing.</p>
+          ) : null}
+          {rows.map((row) => (
+            <BudgetRow
+              key={row.feature_key}
+              row={row}
+              onSave={(patch) => save.mutate({ feature_key: row.feature_key, ...patch })}
+            />
+          ))}
+          <NewBudgetForm onAdd={(patch) => save.mutate(patch)} />
+        </div>
+      </AdminQueryBoundary>
+    </AdminSectionCard>
   );
 }
 

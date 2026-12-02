@@ -125,6 +125,58 @@ def cancel_job(job: ContentAiJob) -> ContentAiJob:
     return job
 
 
+@transaction.atomic
+def retry_job(job: ContentAiJob) -> ContentAiJob:
+    """Admin-initiated retry for failed/cancelled jobs (re-enqueues; no duplicate row)."""
+    if job.status not in {ContentAiJob.Status.FAILED, ContentAiJob.Status.CANCELLED}:
+        raise ValidationError({"detail": "Faqat failed yoki cancelled job qayta ishga tushiriladi."})
+
+    from ai.platform.constants import FEATURE_CONTENT_STUDIO
+    from ai.platform.runtime import assert_feature_budget, feature_disabled_message, resolve_provider_model
+
+    disabled = feature_disabled_message(FEATURE_CONTENT_STUDIO)
+    if disabled:
+        raise ValidationError({"detail": disabled})
+
+    article = job.article
+    reserve = estimate_reserve_usd(job.operation)
+    assert_feature_budget(FEATURE_CONTENT_STUDIO, extra_cost=reserve)
+    reserved = reserve_budget(reserve)
+
+    status = content_ai_provider_status()
+    if status["state"] == "unavailable":
+        raise ValidationError({"detail": "AI provayder ulanmagan.", "provider_status": status})
+
+    resolved = resolve_provider_model(FEATURE_CONTENT_STUDIO)
+    async_mode = should_run_async()
+
+    job.source_revision = article.content_revision
+    job.is_stale = False
+    job.status = ContentAiJob.Status.QUEUED if async_mode else ContentAiJob.Status.RUNNING
+    job.error_message = ""
+    job.result_payload = {}
+    job.completed_at = None
+    job.cancelled_at = None
+    job.started_at = None
+    job.lease_expires_at = None
+    job.progress_percent = 0
+    job.progress_message = "Navbatda" if async_mode else "Ishlanmoqda"
+    job.retry_count = (job.retry_count or 0) + 1
+    job.budget_reserved_usd = reserved
+    job.provider = status.get("provider") or job.provider
+    job.model_name = (resolved or status.get("model") or settings.CONTENT_AI_MODEL) or job.model_name
+    job.save()
+
+    if async_mode:
+        if not enqueue_job_id(str(job.id)):
+            job.status = ContentAiJob.Status.RUNNING
+            job.save(update_fields=["status"])
+            return run_job_sync(str(job.id)) or job
+        return job
+
+    return run_job_sync(str(job.id)) or job
+
+
 def resolve_review_issue(issue: ContentAiReviewIssue, *, action: str, admin_id: int | None) -> ContentAiReviewIssue:
     if issue.job.is_stale or issue.job.source_revision != issue.job.article.content_revision:
         raise ValidationError({"detail": "AI review eskirgan — qayta tahlil qiling."})

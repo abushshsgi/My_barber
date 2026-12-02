@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
-import { StatisticsSubNav } from "@/components/admin/StatisticsShell";
+import { AdminSectionLayout } from "@/components/admin/AdminSectionLayout";
+import { STATISTICS_SECTION_TABS } from "@/components/admin/StatisticsShell";
 
 export const Route = createFileRoute("/admin/statistics")({
   component: StatisticsLayout,
@@ -7,15 +8,21 @@ export const Route = createFileRoute("/admin/statistics")({
 
 function StatisticsLayout() {
   const { pathname } = useLocation();
-  // Hamyon → Aylanma; agent statistikasi → Agentlar — yuqori tablar chalkashmasin.
-  const hideSubNav =
+  const hideTabs =
     pathname.startsWith("/admin/statistics/wallet") ||
     pathname.startsWith("/admin/statistics/agents");
 
+  if (hideTabs) {
+    return <Outlet />;
+  }
+
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
-      {hideSubNav ? null : <StatisticsSubNav />}
+    <AdminSectionLayout
+      title="Statistikalar"
+      description="Real vaqt, daromad, bronlar va mijozlar — auditdan olingan haqiqiy ko'rsatkichlar."
+      tabs={STATISTICS_SECTION_TABS}
+    >
       <Outlet />
-    </div>
+    </AdminSectionLayout>
   );
 }

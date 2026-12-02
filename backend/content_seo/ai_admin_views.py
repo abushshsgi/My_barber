@@ -15,6 +15,7 @@ from content_seo.services.content_ai_service import (
     content_ai_provider_status,
     enqueue_content_ai_job,
     resolve_review_issue,
+    retry_job,
     run_editorial_review,
 )
 
@@ -103,6 +104,19 @@ class AdminContentAiJobCancelView(UnthrottledAPIView):
         except ContentAiJob.DoesNotExist as exc:
             raise NotFound() from exc
         job = cancel_job(job)
+        return Response(AdminContentAiJobSerializer(job).data)
+
+
+class AdminContentAiJobRetryView(UnthrottledAPIView):
+    permission_classes = [IsAdmin, RequireContentCapability]
+    required_content_capability = CONTENT_AI
+
+    def post(self, request, job_id: str):
+        try:
+            job = ContentAiJob.objects.select_related("article").get(pk=job_id)
+        except ContentAiJob.DoesNotExist as exc:
+            raise NotFound() from exc
+        job = retry_job(job)
         return Response(AdminContentAiJobSerializer(job).data)
 
 

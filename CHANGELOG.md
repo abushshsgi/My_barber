@@ -3,6 +3,24 @@
 All notable changes to the MySaloon monorepo are documented here.  
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.0] — 2026-12-02 — Admin Experience (batch C completion)
+
+### Added
+
+- Content AI jobs: admin retry (`POST …/ai/jobs/<id>/retry/`) for failed/cancelled jobs; UI actions on Content AI jobs page.
+- Premium section chrome: Finance (12-tab shell), Statistics (`AdminSectionLayout`), Hisob raqam & Payouts shells, Users `AdminPageShell`.
+- Playwright capture: `e2e/admin-experience-screenshots.spec.ts` (1440 / 1024 / 390) when `ADMIN_BATCH_C_SCREENSHOT_DIR` is set.
+
+### Changed
+
+- AI Control: models, budgets, monitoring — `AdminQueryBoundary` / `AdminSectionCard` patterns.
+- Morf queue page — section card layout (no duplicate page title under Morf shell).
+- Statistics sub-nav — unified `AdminSectionTabNav` tokens.
+
+### Unchanged / policy
+
+- v3.2.6 Morf HMAC gallery, wallet lock, unpaid AI smoke-only resolve; SEO publish and live paid eval remain owner-gated.
+
 ## [3.2.6] — 2026-12-02 — Admin platform batch C (section shell + Content AI jobs)
 
 ### Added

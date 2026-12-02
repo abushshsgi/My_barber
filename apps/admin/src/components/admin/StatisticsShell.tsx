@@ -1,51 +1,29 @@
 import { useState } from "react";
-import { Link, useLocation } from "@tanstack/react-router";
 import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { StatsRangeKey } from "@/lib/admin-analytics";
 import { statsRangeToIsoParams } from "@/lib/admin-analytics";
 import type { StatDateRange } from "@/lib/admin-api";
+import { AdminSectionTabNav, type AdminSectionTab } from "@/components/admin/AdminSectionLayout";
 
-const TABS = [
-  { to: "/admin/statistics/live" as const, label: "Real vaqt" },
-  { to: "/admin/statistics/referral-tryon" as const, label: "Do'stlar" },
-  { to: "/admin/statistics" as const, label: "Umumiy", exact: true },
-  { to: "/admin/statistics/revenue" as const, label: "Daromad" },
-  { to: "/admin/statistics/barbers" as const, label: "Sartaroshlar" },
-  { to: "/admin/statistics/users" as const, label: "Mijozlar" },
-  { to: "/admin/statistics/visitors" as const, label: "Tashrif buyuruvchilar" },
-  { to: "/admin/statistics/subscriptions" as const, label: "Obunalar" },
-  { to: "/admin/statistics/customer-invites" as const, label: "Chaqirishlar" },
-  { to: "/admin/statistics/salons" as const, label: "Salonlar" },
-  { to: "/admin/statistics/bookings" as const, label: "Bronlar" },
+export const STATISTICS_SECTION_TABS: AdminSectionTab[] = [
+  { to: "/admin/statistics/live", label: "Real vaqt" },
+  { to: "/admin/statistics/referral-tryon", label: "Do'stlar" },
+  { to: "/admin/statistics", label: "Umumiy", exact: true },
+  { to: "/admin/statistics/revenue", label: "Daromad" },
+  { to: "/admin/statistics/barbers", label: "Sartaroshlar" },
+  { to: "/admin/statistics/users", label: "Mijozlar" },
+  { to: "/admin/statistics/visitors", label: "Tashrif buyuruvchilar" },
+  { to: "/admin/statistics/subscriptions", label: "Obunalar" },
+  { to: "/admin/statistics/customer-invites", label: "Chaqirishlar" },
+  { to: "/admin/statistics/salons", label: "Salonlar" },
+  { to: "/admin/statistics/bookings", label: "Bronlar" },
 ];
 
+/** @deprecated use AdminSectionLayout tabs on /admin/statistics parent */
 export function StatisticsSubNav() {
-  const { pathname } = useLocation();
-  return (
-    <div className="flex gap-1 overflow-x-auto rounded-xl bg-muted p-1">
-      {TABS.map((tab) => {
-        const active = tab.exact
-          ? pathname === tab.to || pathname === `${tab.to}/`
-          : pathname === tab.to || pathname.startsWith(`${tab.to}/`);
-        return (
-          <Link
-            key={tab.to}
-            to={tab.to}
-            className={cn(
-              "shrink-0 rounded-lg px-4 py-2 text-sm transition-colors",
-              active
-                ? "bg-background font-semibold shadow-card text-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {tab.label}
-          </Link>
-        );
-      })}
-    </div>
-  );
+  return <AdminSectionTabNav tabs={STATISTICS_SECTION_TABS} />;
 }
 
 export function useStatsRange(initial: StatsRangeKey = "30d") {

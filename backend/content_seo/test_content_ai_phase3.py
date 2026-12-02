@@ -105,6 +105,22 @@ class ContentAiEnqueueTests(APITestCase):
         self.assertEqual(res.status_code, 200)
         self.assertIsInstance(res.json(), list)
 
+    def test_retry_failed_job(self):
+        job = ContentAiJob.objects.create(
+            article=self.article,
+            source_revision=self.article.content_revision,
+            operation=ContentAiJob.Operation.SEO_ASSIST,
+            status=ContentAiJob.Status.FAILED,
+            error_message="provider_http: timeout",
+        )
+        res = self.client.post(f"/api/v1/admin/content/ai/jobs/{job.id}/retry/")
+        self.assertEqual(res.status_code, 200, res.content)
+        job.refresh_from_db()
+        self.assertIn(
+            job.status,
+            {ContentAiJob.Status.COMPLETED, ContentAiJob.Status.QUEUED, ContentAiJob.Status.RUNNING},
+        )
+
 
 class BudgetReservationTests(TestCase):
     @override_settings(CONTENT_AI_DAILY_BUDGET_USD="100")

@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CardSkeleton } from "@/components/admin/Skeletons";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
+import { AdminSectionCard } from "@/components/admin/AdminPageShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,17 +31,24 @@ function AiControlMonitoringPage() {
     onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Smoke xato"),
   });
 
-  if (q.isLoading || !q.data) return <CardSkeleton className="h-48" />;
-  const lat = q.data.monitoring.latency_ms;
-  const err = q.data.errors.summary;
+  const d = q.data;
+  const lat = d?.monitoring.latency_ms;
+  const err = d?.errors.summary;
 
   return (
+    <AdminQueryBoundary
+      isLoading={q.isLoading}
+      isError={q.isError}
+      error={q.error}
+      onRetry={() => void q.refetch()}
+    >
+      {d ? (
     <div className="grid gap-6">
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-border p-4 text-sm">
           <p className="font-medium">Latency</p>
           <p className="mt-2 text-muted-foreground">
-            Median: {lat.median ?? "—"} ms · P95: {lat.p95 ?? "—"} ms
+            Median: {lat?.median ?? "—"} ms · P95: {lat?.p95 ?? "—"} ms
           </p>
         </div>
         <div className="rounded-2xl border border-border p-4 text-sm">
@@ -51,13 +59,8 @@ function AiControlMonitoringPage() {
         </div>
       </div>
 
-      <section className="rounded-2xl border border-border bg-card p-4 space-y-3 max-w-lg">
-        <div>
-          <h2 className="font-medium text-foreground">Provider resolve (smoke)</h2>
-          <p className="text-xs text-muted-foreground mt-1">
-            Pullik API chaqirmaydi — faqat model/prompt resolution ko&apos;rinadi.
-          </p>
-        </div>
+      <AdminSectionCard title="Provider resolve (smoke)" description="Pullik API chaqirmaydi — faqat model/prompt resolution.">
+      <section className="space-y-3 max-w-lg">
         <div className="grid gap-2">
           <Label htmlFor="smoke-feature">feature_key</Label>
           <Input id="smoke-feature" value={feature} onChange={(e) => setFeature(e.target.value)} />
@@ -71,6 +74,9 @@ function AiControlMonitoringPage() {
           </pre>
         ) : null}
       </section>
+      </AdminSectionCard>
     </div>
+      ) : null}
+    </AdminQueryBoundary>
   );
 }

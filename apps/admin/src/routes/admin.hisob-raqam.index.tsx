@@ -119,14 +119,11 @@ function AdminHisobRaqamPage() {
   const summary = listQ.data?.summary;
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 p-4 sm:p-6 lg:p-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-3xl font-semibold tracking-tight">Hisob raqam</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Har bir sartaroshning MySaloon hisobi, balansi, QR/bron kirimlari va yechish so&apos;rovlari.
-          </p>
-        </div>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Har bir sartaroshning balansi, QR/bron kirimlari va yechish so&apos;rovlari.
+        </p>
         <div className="flex flex-wrap gap-2">
           <Link
             to="/admin/payouts"
