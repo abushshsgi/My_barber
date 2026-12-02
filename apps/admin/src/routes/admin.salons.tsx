@@ -27,6 +27,8 @@ import { fetchAdminSalons, patchAdminSalon, deleteAdminSalon, PAGE_SIZE } from "
 import { formatAdminUzs } from "@/lib/admin-analytics";
 import { uzRegionLabel } from "@/lib/uz-regions";
 import type { AdminSalon } from "@/lib/admin-api";
+import { AdminPageShell } from "@/components/admin/AdminPageShell";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
 import { FilterToolbar } from "@/components/admin/FilterToolbar";
 import { Pagination } from "@/components/admin/Pagination";
 import { TableSkeleton } from "@/components/admin/Skeletons";
@@ -123,33 +125,25 @@ function SalonsListPage() {
   const data = salonsQ.data;
 
   return (
-    <div className="min-h-[calc(100dvh-3.5rem)] bg-muted/30">
-      <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-6 lg:max-w-6xl">
-        {/* Sarlavha — ixcham, natijaga yo‘naltirilgan */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <Store className="size-[1.15rem]" aria-hidden />
-            </div>
-            <div className="min-w-0">
-              <h1 className="font-heading text-lg font-bold tracking-tight text-foreground sm:text-xl">
-                Salonlar
-              </h1>
-              <p className="text-xs text-muted-foreground">
-                MySalon salonlari · egasi, bronlar, daromad · qator — batafsil
-              </p>
-            </div>
-          </div>
-          {!salonsQ.isLoading && data ? (
-            <p className="shrink-0 text-right text-sm tabular-nums text-muted-foreground">
-              <span className="font-semibold text-foreground">{data.count}</span> ta
-              <span className="mx-1.5 text-border">·</span>
-              sahifa {data.page}/{data.total_pages}
-            </p>
-          ) : null}
-        </div>
-
-        {/* Bitta filtr paneli — yon ustun yo‘q, asosiy joy keng */}
+    <AdminPageShell
+      title="Salonlar"
+      description="MySalon salonlari — egasi, bronlar, daromad; qator orqali batafsil."
+      actions={
+        !salonsQ.isLoading && data ? (
+          <p className="text-sm tabular-nums text-muted-foreground">
+            <span className="font-semibold text-foreground">{data.count}</span> ta · sahifa {data.page}/
+            {data.total_pages}
+          </p>
+        ) : null
+      }
+    >
+      <AdminQueryBoundary
+        isLoading={salonsQ.isLoading}
+        isError={salonsQ.isError}
+        error={salonsQ.error}
+        onRetry={() => void salonsQ.refetch()}
+        skeleton={<TableSkeleton rows={8} cols={1} />}
+      >
         <div className="mb-6 space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
           <FilterToolbar
             className="flex-col gap-3 md:flex-row md:flex-wrap md:items-center"
@@ -190,9 +184,7 @@ function SalonsListPage() {
         </div>
 
         <main className="min-w-0">
-          {salonsQ.isLoading ? (
-            <TableSkeleton rows={8} cols={1} />
-          ) : !data || data.results.length === 0 ? (
+          {!data || data.results.length === 0 ? (
             <EmptyState
               title="Salonlar topilmadi"
               description="Qidiruv, viloyat yoki holat filtrini o‘zgartirib qayta urinib ko‘ring."
@@ -229,7 +221,7 @@ function SalonsListPage() {
             </>
           )}
         </main>
-      </div>
+      </AdminQueryBoundary>
 
       <DeleteConfirmDialog
         open={!!deleteTarget}
@@ -243,7 +235,7 @@ function SalonsListPage() {
         loading={removeSalon.isPending}
         onConfirm={() => deleteTarget && removeSalon.mutate(deleteTarget.id)}
       />
-    </div>
+    </AdminPageShell>
   );
 }
 

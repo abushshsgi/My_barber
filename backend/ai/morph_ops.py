@@ -445,6 +445,50 @@ def clear_tryon_queue() -> dict[str, Any]:
     return {"ok": True, "cleared": depth}
 
 
+def _admin_tryon_job_user_id(job_id: str) -> int:
+    from ai.services.tryon_queue import _load_job, _redis_client
+
+    client = _redis_client()
+    if client is not None:
+        meta = _load_job(client, job_id) or {}
+        uid = int(meta.get("user_id") or 0)
+        if uid:
+            return uid
+    try:
+        from ai.models import TryOnTask
+
+        task = TryOnTask.objects.filter(pk=job_id).only("user_id").first()
+        if task and task.user_id:
+            return int(task.user_id)
+    except Exception:
+        pass
+    return 0
+
+
+def admin_tryon_job_action(action: str, job_id: str) -> dict[str, Any]:
+    """Admin cancel/retry for a single try-on job (no end-user auth)."""
+    jid = str(job_id or "").strip()
+    if not jid:
+        return {"ok": False, "detail": "job_id kerak"}
+    user_id = _admin_tryon_job_user_id(jid)
+    if not user_id:
+        return {"ok": False, "detail": "Job topilmadi yoki user_id yo'q"}
+
+    from ai.services.tryon_queue import cancel_tryon_job, retry_tryon_job
+
+    if action == "cancel_job":
+        result = cancel_tryon_job(jid, user_id=user_id)
+        if result is None:
+            return {"ok": False, "detail": "Bekor qilib bo'lmadi"}
+        return {"ok": True, "job": result}
+    if action == "retry_job":
+        result = retry_tryon_job(jid, user_id=user_id)
+        if result is None:
+            return {"ok": False, "detail": "Qayta ishga tushirib bo'lmadi"}
+        return {"ok": True, "job": result}
+    return {"ok": False, "detail": "Noma'lum action"}
+
+
 def _media_field_url(field) -> tuple[str | None, bool]:
     """Returns (url, missing). Prefer relative /media/… paths."""
     if not field:

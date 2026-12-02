@@ -156,3 +156,21 @@ class AdminAiControlApiTests(TestCase):
         self.assertEqual(res.status_code, 200)
         s = MorphAiSettings.load()
         self.assertFalse(s.chat_enabled)
+
+    @patch("ai.admin_views.admin_tryon_job_action", return_value={"ok": True, "job": {"status": "cancelled"}})
+    def test_morph_queue_cancel_job_action(self, mock_action):
+        res = self.client.post(
+            "/api/v1/admin/morph-ai/queue/",
+            {"action": "cancel_job", "job_id": "job-demo-1"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 200, res.content)
+        mock_action.assert_called_once_with("cancel_job", "job-demo-1")
+
+    def test_morph_queue_unknown_action(self):
+        res = self.client.post(
+            "/api/v1/admin/morph-ai/queue/",
+            {"action": "nope"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 400)

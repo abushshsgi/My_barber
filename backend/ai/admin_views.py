@@ -19,6 +19,7 @@ from ai.morph_ops import (
     build_gallery,
     build_limits_overview,
     build_popularity,
+    admin_tryon_job_action,
     clear_tryon_queue,
     get_settings_payload,
     queue_snapshot_admin,
@@ -173,6 +174,12 @@ class AdminMorphAiQueueView(UnthrottledAPIView):
         action = str((request.data or {}).get("action") or "").strip()
         if action == "clear":
             return Response(clear_tryon_queue())
+        if action in ("cancel_job", "retry_job"):
+            job_id = str((request.data or {}).get("job_id") or "").strip()
+            out = admin_tryon_job_action(action, job_id)
+            if not out.get("ok"):
+                return Response(out, status=status.HTTP_400_BAD_REQUEST)
+            return Response(out)
         return Response({"detail": "Unknown action"}, status=status.HTTP_400_BAD_REQUEST)
 
 

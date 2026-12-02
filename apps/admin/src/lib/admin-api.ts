@@ -4411,6 +4411,7 @@ export async function fetchMorphAiQueue() {
       job_id: string;
       user_id?: number;
       style_title: string;
+      status?: string;
       updated_at?: string;
     }>;
   }>("/api/v1/admin/morph-ai/queue/");
@@ -4421,6 +4422,21 @@ export async function clearMorphAiQueue() {
     method: "POST",
     body: JSON.stringify({ action: "clear" }),
   });
+}
+
+export type MorphAiQueueJobAction = "cancel_job" | "retry_job";
+
+export async function postMorphAiQueueJobAction(body: {
+  action: MorphAiQueueJobAction;
+  job_id: string;
+}) {
+  return apiJson<{ ok: boolean; job?: { status?: string }; detail?: string }>(
+    "/api/v1/admin/morph-ai/queue/",
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    },
+  );
 }
 
 export async function fetchMorphAiGallery(limit = 40) {

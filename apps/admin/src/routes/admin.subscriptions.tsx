@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { AdminPageShell } from "@/components/admin/AdminPageShell";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { KPICard } from "@/components/admin/KPICard";
 import { CardSkeleton, TableSkeleton } from "@/components/admin/Skeletons";
@@ -143,15 +144,10 @@ function AdminSubscriptionsPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 p-4 sm:p-6 lg:p-8">
-      <div>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">B2C Obunalar</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Kim qachon sotib olgan, nechta xaridor, chegirma bilan sotuvlar — barcha ma'lumotlar
-          saqlanadi va shu yerda ko'rinadi.
-        </p>
-      </div>
-
+    <AdminPageShell
+      title="B2C Obunalar"
+      description="Kim qachon sotib olgan, nechta xaridor, chegirma bilan sotuvlar — moliyaviy tarix saqlanadi."
+    >
       <div className="flex flex-wrap gap-2">
         {tabs.map((t) => (
           <button
@@ -653,7 +649,7 @@ function AdminSubscriptionsPage() {
           />
         </div>
       ) : null}
-    </div>
+    </AdminPageShell>
   );
 }
 

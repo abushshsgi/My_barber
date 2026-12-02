@@ -7,11 +7,17 @@ const ROUTES = [
   "/admin/ai-control",
   "/admin/ai-control/models",
   "/admin/morph-ai/queue",
+  "/admin/morph-ai/errors",
   "/admin/content/ai-jobs",
   "/admin/parvarish",
+  "/admin/parvarish/verification",
   "/admin/finance",
   "/admin/statistics",
   "/admin/hisob-raqam",
+  "/admin/users",
+  "/admin/salons",
+  "/admin/subscriptions",
+  "/admin/academy/guides",
 ] as const;
 
 const VIEWPORTS = [

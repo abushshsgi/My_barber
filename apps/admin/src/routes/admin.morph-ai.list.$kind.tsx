@@ -16,6 +16,7 @@ import {
   StatsPageHeader,
   useStatsRange,
 } from "@/components/admin/StatisticsShell";
+import { MorphQueueJobActions } from "@/components/admin/MorphQueueJobActions";
 import { Pagination } from "@/components/admin/Pagination";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { CardSkeleton } from "@/components/admin/Skeletons";
@@ -306,6 +307,7 @@ function MorphAiListPage() {
                       <TableHead>User</TableHead>
                       <TableHead>Uslub</TableHead>
                       <TableHead>Holat</TableHead>
+                      <TableHead className="text-right">Amal</TableHead>
                     </>
                   ) : null}
                   {kind === "daily" ? (
@@ -453,6 +455,13 @@ function MorphAiListPage() {
                         <TableCell>{String(j.style_title || "—")}</TableCell>
                         <TableCell>
                           <Badge variant="secondary">{String(j.status || "—")}</Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <MorphQueueJobActions
+                            jobId={String(j.job_id)}
+                            status={String(j.status || "pending")}
+                            compact
+                          />
                         </TableCell>
                       </TableRow>
                     ))

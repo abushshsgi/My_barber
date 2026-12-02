@@ -2,8 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { format, subDays } from "date-fns";
 import { AlertTriangle, Cpu, DollarSign, Gauge, Layers } from "lucide-react";
-import { CardSkeleton } from "@/components/admin/Skeletons";
-import { EmptyState } from "@/components/admin/EmptyState";
+import { AdminQueryBoundary } from "@/components/admin/AdminQueryBoundary";
+import { AdminSectionCard } from "@/components/admin/AdminPageShell";
 import { KPICard } from "@/components/admin/KPICard";
 import { Badge } from "@/components/ui/badge";
 import { fetchAiControlOverview } from "@/lib/admin-api";
@@ -23,28 +23,35 @@ function AiControlOverviewPage() {
     refetchInterval: 30_000,
   });
 
-  if (q.isLoading) return <CardSkeleton className="h-56" />;
-  if (q.isError || !q.data) {
-    return (
-      <EmptyState
-        title="AI Control ma'lumotlari yuklanmadi"
-        description={q.error instanceof Error ? q.error.message : "API ulanishini tekshiring."}
-      />
-    );
-  }
-
-  const { monitoring, budget, errors } = q.data;
-  const mon = monitoring.totals;
-  const bud = budget.period;
-  const periodLabel = monitoring.period
-    ? `${monitoring.period.start.slice(0, 10)} → ${monitoring.period.end.slice(0, 10)}`
+  const periodLabel = q.data?.monitoring.period
+    ? `${q.data.monitoring.period.start.slice(0, 10)} → ${q.data.monitoring.period.end.slice(0, 10)}`
     : "Oxirgi 7 kun";
 
   return (
-    <div className="space-y-6">
-      <p className="text-xs text-muted-foreground">Davr: {periodLabel} (audit log va usage jadvalidan)</p>
+    <AdminSectionCard
+      title="Platforma AI holati"
+      description={`Davr: ${periodLabel} — audit log va usage jadvalidan.`}
+    >
+      <AdminQueryBoundary
+        isLoading={q.isLoading}
+        isError={q.isError}
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      >
+        {q.data ? <AiControlOverviewBody data={q.data} /> : null}
+      </AdminQueryBoundary>
+    </AdminSectionCard>
+  );
+}
 
-      <AiProviderStatusPanel data={q.data} />
+function AiControlOverviewBody({ data }: { data: Awaited<ReturnType<typeof fetchAiControlOverview>> }) {
+  const { monitoring, budget, errors } = data;
+  const mon = monitoring.totals;
+  const bud = budget.period;
+
+  return (
+    <div className="space-y-6">
+      <AiProviderStatusPanel data={data} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KPICard label="So'rovlar" value={mon.requests.toLocaleString()} icon={Layers} />
@@ -116,7 +123,7 @@ function AiControlOverviewPage() {
       <div className="rounded-2xl border border-border bg-muted/30 p-4">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Feature kalitlari</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          {q.data.features.map((f) => (
+          {data.features.map((f) => (
             <Badge key={f} variant="secondary" className="font-mono text-[10px]">
               {f}
             </Badge>
