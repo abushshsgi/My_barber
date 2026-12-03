@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Runs on VPS; uses deploy admin env vars if set. Does not print secrets.
 set -euo pipefail
-set -a
-# shellcheck disable=SC1091
-source /var/www/mysaloon/source/backend/.env 2>/dev/null || true
-set +a
-EMAIL="${MYSALOON_DEPLOY_ADMIN_EMAIL:-${DEPLOY_ADMIN_EMAIL:-}}"
-PASS="${MYSALOON_DEPLOY_ADMIN_PASSWORD:-${DEPLOY_ADMIN_PASSWORD:-}}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=deploy/vps/_read_deploy_env.sh
+source "${SCRIPT_DIR}/_read_deploy_env.sh"
+EMAIL="${MYSALOON_DEPLOY_ADMIN_EMAIL:-$(mysaloon_read_env MYSALOON_DEPLOY_ADMIN_EMAIL || true)}"
+PASS="${MYSALOON_DEPLOY_ADMIN_PASSWORD:-$(mysaloon_read_env MYSALOON_DEPLOY_ADMIN_PASSWORD || true)}"
+EMAIL="${EMAIL:-${DEPLOY_ADMIN_EMAIL:-}}"
+PASS="${PASS:-${DEPLOY_ADMIN_PASSWORD:-}}"
 if [ -z "$EMAIL" ] || [ -z "$PASS" ]; then
   echo "NO_DEPLOY_ADMIN_CREDS"
   exit 2

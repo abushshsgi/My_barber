@@ -18,3 +18,6 @@ if ! grep -q "^${FLAG_KEY}=" "$ENV_FILE"; then
   echo "${FLAG_KEY}=1" >>"$ENV_FILE"
 fi
 echo "DEPLOY_SMOKE_ENV_READY"
+
+# shellcheck source=deploy/vps/_read_deploy_env.sh
+# Optional follow-up (run separately): ensure_deploy_smoke_admin with keys from mysaloon_read_env.
