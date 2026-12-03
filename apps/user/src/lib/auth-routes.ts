@@ -27,6 +27,7 @@ const PUBLIC_EXACT = new Set([
   "/morf-ai/chat",
   "/morf-ai/weather-care",
   "/guides",
+  "/blog",
 ]);
 
 /** /explore/:styleId/try — try-on sahifasini ko'rish. */
@@ -44,6 +45,15 @@ function isGuestExploreCategoryPath(path: string): boolean {
 
 function isGuestGuidePath(path: string): boolean {
   return path === "/guides" || /^\/guides\/[^/]+$/.test(path);
+}
+
+function isGuestBlogPath(path: string): boolean {
+  return (
+    path === "/blog" ||
+    /^\/blog\/[^/]+$/.test(path) ||
+    /^\/blog\/author\/[^/]+$/.test(path) ||
+    /^\/blog\/category\/[^/]+$/.test(path)
+  );
 }
 
 function isGuestSalonPath(path: string): boolean {
@@ -88,6 +98,7 @@ export function pathRequiresAuth(pathname: string): boolean {
   if (isGuestExploreStylePath(path)) return false;
   if (isGuestExploreCategoryPath(path)) return false;
   if (isGuestGuidePath(path)) return false;
+  if (isGuestBlogPath(path)) return false;
   if (isGuestSalonPath(path)) return false;
   if (isGuestBarberPath(path)) return false;
   if (isGuestMorphSharePath(path)) return false;

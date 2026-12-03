@@ -21,6 +21,14 @@ describe("pathRequiresAuth", () => {
     expect(pathRequiresAuth("/ru/morf-ai")).toBe(false);
   });
 
+  it("allows guest read for public blog routes", () => {
+    expect(pathRequiresAuth("/blog")).toBe(false);
+    expect(pathRequiresAuth("/blog/my-slug")).toBe(false);
+    expect(pathRequiresAuth("/blog/author/mysaloon-editorial")).toBe(false);
+    expect(pathRequiresAuth("/blog/category/hair-care")).toBe(false);
+    expect(pathRequiresAuth("/en/blog")).toBe(false);
+  });
+
   it("still requires login for private pages", () => {
     expect(pathRequiresAuth("/ai-style/history")).toBe(true);
     expect(pathRequiresAuth("/ai-style/care")).toBe(true);
