@@ -77,6 +77,7 @@ import { Route as AdminContentCalendarRouteImport } from './routes/admin.content
 import { Route as AdminContentCreativeRouteImport } from './routes/admin.content.creative'
 import { Route as AdminContentGlossaryRouteImport } from './routes/admin.content.glossary'
 import { Route as AdminContentHomepageRouteImport } from './routes/admin.content.homepage'
+import { Route as AdminContentMediaRouteImport } from './routes/admin.content.media'
 import { Route as AdminContentNewsletterRouteImport } from './routes/admin.content.newsletter'
 import { Route as AdminContentSeoAnalyticsRouteImport } from './routes/admin.content.seo-analytics'
 import { Route as AdminContentSettingsRouteImport } from './routes/admin.content.settings'
@@ -502,6 +503,11 @@ const AdminContentGlossaryRoute = AdminContentGlossaryRouteImport.update({
 const AdminContentHomepageRoute = AdminContentHomepageRouteImport.update({
   id: '/homepage',
   path: '/homepage',
+  getParentRoute: () => AdminContentRoute,
+} as any)
+const AdminContentMediaRoute = AdminContentMediaRouteImport.update({
+  id: '/media',
+  path: '/media',
   getParentRoute: () => AdminContentRoute,
 } as any)
 const AdminContentNewsletterRoute = AdminContentNewsletterRouteImport.update({
@@ -1025,6 +1031,7 @@ export interface FileRoutesByFullPath {
   '/admin/content/creative': typeof AdminContentCreativeRoute
   '/admin/content/glossary': typeof AdminContentGlossaryRoute
   '/admin/content/homepage': typeof AdminContentHomepageRoute
+  '/admin/content/media': typeof AdminContentMediaRoute
   '/admin/content/newsletter': typeof AdminContentNewsletterRoute
   '/admin/content/seo-analytics': typeof AdminContentSeoAnalyticsRoute
   '/admin/content/settings': typeof AdminContentSettingsRoute
@@ -1166,6 +1173,7 @@ export interface FileRoutesByTo {
   '/admin/content/creative': typeof AdminContentCreativeRoute
   '/admin/content/glossary': typeof AdminContentGlossaryRoute
   '/admin/content/homepage': typeof AdminContentHomepageRoute
+  '/admin/content/media': typeof AdminContentMediaRoute
   '/admin/content/newsletter': typeof AdminContentNewsletterRoute
   '/admin/content/seo-analytics': typeof AdminContentSeoAnalyticsRoute
   '/admin/content/settings': typeof AdminContentSettingsRoute
@@ -1318,6 +1326,7 @@ export interface FileRoutesById {
   '/admin/content/creative': typeof AdminContentCreativeRoute
   '/admin/content/glossary': typeof AdminContentGlossaryRoute
   '/admin/content/homepage': typeof AdminContentHomepageRoute
+  '/admin/content/media': typeof AdminContentMediaRoute
   '/admin/content/newsletter': typeof AdminContentNewsletterRoute
   '/admin/content/seo-analytics': typeof AdminContentSeoAnalyticsRoute
   '/admin/content/settings': typeof AdminContentSettingsRoute
@@ -1475,6 +1484,7 @@ export interface FileRouteTypes {
     | '/admin/content/creative'
     | '/admin/content/glossary'
     | '/admin/content/homepage'
+    | '/admin/content/media'
     | '/admin/content/newsletter'
     | '/admin/content/seo-analytics'
     | '/admin/content/settings'
@@ -1616,6 +1626,7 @@ export interface FileRouteTypes {
     | '/admin/content/creative'
     | '/admin/content/glossary'
     | '/admin/content/homepage'
+    | '/admin/content/media'
     | '/admin/content/newsletter'
     | '/admin/content/seo-analytics'
     | '/admin/content/settings'
@@ -1767,6 +1778,7 @@ export interface FileRouteTypes {
     | '/admin/content/creative'
     | '/admin/content/glossary'
     | '/admin/content/homepage'
+    | '/admin/content/media'
     | '/admin/content/newsletter'
     | '/admin/content/seo-analytics'
     | '/admin/content/settings'
@@ -2341,6 +2353,13 @@ declare module '@tanstack/react-router' {
       path: '/homepage'
       fullPath: '/admin/content/homepage'
       preLoaderRoute: typeof AdminContentHomepageRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
+    '/admin/content/media': {
+      id: '/admin/content/media'
+      path: '/media'
+      fullPath: '/admin/content/media'
+      preLoaderRoute: typeof AdminContentMediaRouteImport
       parentRoute: typeof AdminContentRoute
     }
     '/admin/content/newsletter': {
@@ -3170,6 +3189,7 @@ interface AdminContentRouteChildren {
   AdminContentCreativeRoute: typeof AdminContentCreativeRoute
   AdminContentGlossaryRoute: typeof AdminContentGlossaryRoute
   AdminContentHomepageRoute: typeof AdminContentHomepageRoute
+  AdminContentMediaRoute: typeof AdminContentMediaRoute
   AdminContentNewsletterRoute: typeof AdminContentNewsletterRoute
   AdminContentSeoAnalyticsRoute: typeof AdminContentSeoAnalyticsRoute
   AdminContentSettingsRoute: typeof AdminContentSettingsRoute
@@ -3189,6 +3209,7 @@ const AdminContentRouteChildren: AdminContentRouteChildren = {
   AdminContentCreativeRoute: AdminContentCreativeRoute,
   AdminContentGlossaryRoute: AdminContentGlossaryRoute,
   AdminContentHomepageRoute: AdminContentHomepageRoute,
+  AdminContentMediaRoute: AdminContentMediaRoute,
   AdminContentNewsletterRoute: AdminContentNewsletterRoute,
   AdminContentSeoAnalyticsRoute: AdminContentSeoAnalyticsRoute,
   AdminContentSettingsRoute: AdminContentSettingsRoute,

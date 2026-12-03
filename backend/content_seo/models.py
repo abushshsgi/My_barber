@@ -624,3 +624,104 @@ class ContentSeoRedirect(models.Model):
 
     class Meta:
         ordering = ["from_path"]
+
+
+class ContentEditorialMedia(models.Model):
+    """Public editorial assets — stored under content/editorial/, never private Morf paths."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    folder = models.CharField(max_length=64, default="general", db_index=True)
+    original_filename = models.CharField(max_length=255, blank=True, default="")
+    storage_path = models.CharField(max_length=320, unique=True)
+    mime_type = models.CharField(max_length=96, blank=True, default="")
+    byte_size = models.PositiveIntegerField(default=0)
+    width = models.PositiveIntegerField(default=0)
+    height = models.PositiveIntegerField(default=0)
+    alt_text = models.CharField(max_length=240, blank=True, default="")
+    caption = models.CharField(max_length=500, blank=True, default="")
+    copyright_notice = models.CharField(max_length=240, blank=True, default="")
+    license = models.CharField(max_length=120, blank=True, default="")
+    is_archived = models.BooleanField(default=False, db_index=True)
+    created_by_admin_id = models.PositiveIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["folder", "-created_at"], name="ct_ed_media_folder_idx"),
+        ]
+
+
+class ContentEditorialMediaUsage(models.Model):
+    class UsageField(models.TextChoices):
+        COVER = "cover", "Cover"
+        BODY = "body", "Body"
+        OTHER = "other", "Other"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    media = models.ForeignKey(
+        ContentEditorialMedia,
+        on_delete=models.CASCADE,
+        related_name="usages",
+    )
+    article = models.ForeignKey(
+        SeoArticle,
+        on_delete=models.CASCADE,
+        related_name="media_usages",
+    )
+    field = models.CharField(max_length=16, choices=UsageField.choices, default=UsageField.OTHER)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["media", "article", "field"],
+                name="uniq_editorial_media_usage",
+            ),
+        ]
+
+
+class SeoArticleDailyAggregate(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    article = models.ForeignKey(
+        SeoArticle,
+        on_delete=models.CASCADE,
+        related_name="daily_aggregates",
+    )
+    metric_date = models.DateField(db_index=True)
+    page_views = models.PositiveIntegerField(default=0)
+    unique_visitors = models.PositiveIntegerField(default=0)
+    helpful_votes = models.PositiveIntegerField(default=0)
+    not_helpful_votes = models.PositiveIntegerField(default=0)
+    bookmarks = models.PositiveIntegerField(default=0)
+    synced_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["article", "metric_date"],
+                name="uniq_article_daily_aggregate",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["metric_date", "article"], name="ct_article_daily_date_idx"),
+        ]
+
+
+class SeoArticleDailyVisit(models.Model):
+    """Privacy-conscious dedupe: one counted view per visitor_key per article per day."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    article = models.ForeignKey(SeoArticle, on_delete=models.CASCADE, related_name="daily_visits")
+    metric_date = models.DateField(db_index=True)
+    visitor_key = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["article", "metric_date", "visitor_key"],
+                name="uniq_article_daily_visit",
+            ),
+        ]

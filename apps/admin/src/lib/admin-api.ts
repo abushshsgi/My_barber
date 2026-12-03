@@ -6603,6 +6603,62 @@ export async function patchAdminContentFeatured(body: {
   return apiJson("/api/v1/admin/content/featured/patch/", { method: "POST", body: JSON.stringify(body) });
 }
 
+export type AdminContentMediaRow = {
+  id: string;
+  folder: string;
+  original_filename: string;
+  storage_path: string;
+  url: string;
+  mime_type: string;
+  byte_size: number;
+  width: number;
+  height: number;
+  alt_text: string;
+  caption: string;
+  copyright_notice: string;
+  license: string;
+  is_archived: boolean;
+  usage_count: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export async function fetchAdminContentMedia(params?: { folder?: string; q?: string; page?: number }) {
+  const sp = new URLSearchParams();
+  if (params?.folder) sp.set("folder", params.folder);
+  if (params?.q) sp.set("q", params.q);
+  if (params?.page) sp.set("page", String(params.page));
+  const suffix = sp.toString() ? `?${sp}` : "";
+  return apiJson<{ count: number; folders: string[]; results: AdminContentMediaRow[] }>(
+    `/api/v1/admin/content/media${suffix}`,
+  );
+}
+
+export async function uploadAdminContentMedia(file: File, folder: string) {
+  const body = new FormData();
+  body.append("file", file);
+  body.append("folder", folder);
+  const res = await fetch(`${import.meta.env.VITE_API_URL ?? ""}/api/v1/admin/content/media/`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${localStorage.getItem("mybarber_admin_access") ?? ""}` },
+    body,
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json() as Promise<AdminContentMediaRow>;
+}
+
+export async function patchAdminContentMedia(id: string, patch: Partial<AdminContentMediaRow>) {
+  return apiJson(`/api/v1/admin/content/media/${id}/`, { method: "PATCH", body: JSON.stringify(patch) });
+}
+
+export async function deleteAdminContentMedia(id: string) {
+  const res = await fetch(`${import.meta.env.VITE_API_URL ?? ""}/api/v1/admin/content/media/${id}/`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${localStorage.getItem("mybarber_admin_access") ?? ""}` },
+  });
+  if (!res.ok) throw new Error(await res.text());
+}
+
 export type AdminContentLocaleCell = {
   id: string;
   title: string;
@@ -6863,6 +6919,16 @@ export type AdminContentSeoAnalyticsOverview = {
   ga4_metrics: Array<Record<string, unknown>>;
   gsc_recent?: Array<Record<string, unknown>>;
   ga4_recent?: Array<Record<string, unknown>>;
+  first_party?: Array<{
+    article_id: string;
+    slug: string;
+    locale: string;
+    title: string;
+    page_views: number;
+    unique_visitors: number;
+    helpful_votes: number;
+    bookmarks: number;
+  }>;
   article_performance: Array<{
     article_id: string;
     slug: string;

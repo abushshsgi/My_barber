@@ -16,6 +16,7 @@ from content_seo.models import (
     SeoArticleEngagement,
 )
 from content_seo.selectors.public_articles import published_queryset
+from content_seo.services.article_analytics import record_article_view
 
 _VISITOR_RE = re.compile(r"^[a-zA-Z0-9_-]{8,64}$")
 
@@ -32,6 +33,17 @@ def _published_article(slug: str, locale: str) -> SeoArticle:
         return published_queryset().get(slug=slug, locale=locale)
     except SeoArticle.DoesNotExist as exc:
         raise NotFound() from exc
+
+
+class SeoArticleViewBeaconView(UnthrottledAPIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request, slug: str):
+        locale = (request.data.get("locale") or request.query_params.get("locale") or "uz").strip()
+        article = _published_article(slug, locale)
+        visitor_key = _visitor_key(request)
+        counted = record_article_view(article=article, visitor_key=visitor_key)
+        return Response({"ok": True, "counted": counted})
 
 
 class SeoArticleFeedbackView(UnthrottledAPIView):

@@ -29,7 +29,15 @@ from content_seo.phase3_admin_views import (
     AdminTranslationMemoryApproveView,
     AdminTranslationMemoryView,
 )
-from content_seo.seo_analytics_views import AdminContentSeoAnalyticsOverviewView, AdminContentSeoAnalyticsSyncView
+from content_seo.seo_analytics_views import (
+    AdminContentAnalyticsExportView,
+    AdminContentSeoAnalyticsOverviewView,
+    AdminContentSeoAnalyticsSyncView,
+)
+from content_seo.media_library_admin_views import (
+    AdminContentMediaDetailView,
+    AdminContentMediaListView,
+)
 from content_seo.studio_admin_views import (
     AdminContentAuthorDetailView,
     AdminContentAuthorsListView,
@@ -77,6 +85,7 @@ urlpatterns = [
     path("topics/<slug:slug>/locales/", AdminContentSlugLocalesView.as_view()),
     path("analytics/overview/", AdminContentSeoAnalyticsOverviewView.as_view()),
     path("analytics/sync/", AdminContentSeoAnalyticsSyncView.as_view()),
+    path("analytics/export.csv", AdminContentAnalyticsExportView.as_view()),
     path("glossary/", AdminContentGlossaryListView.as_view()),
     path("ai/status/", AdminContentAiProviderStatusView.as_view()),
     path("articles/<uuid:article_id>/ai/review/", AdminContentAiReviewView.as_view()),
@@ -108,4 +117,6 @@ urlpatterns = [
     path("featured/", AdminContentFeaturedListView.as_view()),
     path("featured/patch/", AdminContentFeaturedPatchView.as_view()),
     path("categories/", AdminContentCategoriesListView.as_view()),
+    path("media/", AdminContentMediaListView.as_view()),
+    path("media/<uuid:media_id>/", AdminContentMediaDetailView.as_view()),
 ]

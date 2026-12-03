@@ -60,6 +60,12 @@ function ContentSeoAnalyticsPage() {
           <Button size="sm" disabled={sync.isPending} onClick={() => sync.mutate("all")}>
             Hammasi
           </Button>
+          <Button size="sm" variant="outline" asChild>
+            <a href="/api/v1/admin/content/analytics/export.csv?target=combined">CSV (GSC+GA4)</a>
+          </Button>
+          <Button size="sm" variant="outline" asChild>
+            <a href="/api/v1/admin/content/analytics/export.csv?target=first_party">CSV (first-party)</a>
+          </Button>
         </div>
       </header>
 
@@ -68,13 +74,34 @@ function ContentSeoAnalyticsPage() {
         <ConnectionCard provider="Google Analytics 4" connection={data.connections.ga4} lastSync={data.ga4_last_sync} />
       </div>
 
+      <Section title="First-party (28 kun)">
+        {!data.first_party?.length ? (
+          <p className="text-sm text-muted-foreground">
+            Hali kunlik agregat yo&apos;q. Nashr qilingan maqolalar va o&apos;qish beacon ishlagandan keyin chiqadi.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border rounded-xl border border-border text-sm">
+            {data.first_party.slice(0, 20).map((row) => (
+              <li key={row.article_id} className="flex justify-between gap-2 px-4 py-2">
+                <span>
+                  {row.title} ({row.locale})
+                </span>
+                <span className="text-muted-foreground">
+                  {row.page_views} ko&apos;rish · {row.helpful_votes} foydali
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
       <Section title="Maqola darajasidagi samaradorlik (28 kun)">
         {!data.article_performance?.length ? (
           <p className="text-sm text-muted-foreground">
             Published maqola yo&apos;q yoki hali sync qilinmagan. Nashr va GSC/GA4 sync qilinganidan keyin qatorlar chiqadi.
           </p>
         ) : (
-          <motionArticleTable rows={data.article_performance} />
+          <ArticlePerformanceTable rows={data.article_performance} />
         )}
       </Section>
 
@@ -177,7 +204,7 @@ function ConnectionCard({
 
 type ArticlePerf = AdminContentSeoAnalyticsOverview["article_performance"][number];
 
-function motionArticleTable({ rows }: { rows: ArticlePerf[] }) {
+function ArticlePerformanceTable({ rows }: { rows: ArticlePerf[] }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
       <table className="w-full text-left text-sm">

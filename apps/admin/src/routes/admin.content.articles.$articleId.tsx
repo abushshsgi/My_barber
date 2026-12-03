@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { MarkdownInsertToolbar } from "@/components/content/MarkdownInsertToolbar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -234,6 +235,9 @@ function ContentArticleEditorPage() {
               onChange={(e) => onField("excerpt", e.target.value)}
             />
           </div>
+          <MarkdownInsertToolbar
+            onInsert={(snippet) => onField("content", `${draft.content ?? ""}\n\n${snippet}`.trim())}
+          />
           <div>
             <Label className="text-xs text-muted-foreground">Kontent (Markdown)</Label>
             <Textarea
@@ -396,8 +400,22 @@ function ContentArticleEditorPage() {
           <section className="rounded-2xl border border-border bg-card p-4">
             <h2 className="font-heading text-sm font-semibold">Ko&apos;rinish</h2>
             <p className="mt-2 break-all text-xs text-muted-foreground">{previewUrl}</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Draft public preview production&apos;da o&apos;chirilgan. Admin preview API ishlatiladi.
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" asChild>
+                <a href={previewUrl} target="_blank" rel="noopener noreferrer">
+                  Desktop preview
+                </a>
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => window.open(previewUrl, "_blank", "width=390,height=844")}
+              >
+                Mobile preview
+              </Button>
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Draft public preview production&apos;da o&apos;chirilgan. Faqat nashr qilingan ko&apos;rinish.
             </p>
           </section>
 

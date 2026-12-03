@@ -17,5 +17,6 @@ class GoogleIntegrationsTests(TestCase):
 
         data = analytics_overview()
         self.assertIn("article_performance", data)
+        self.assertIn("first_party", data)
         self.assertIn("sync_runs", data)
         self.assertEqual(data["gsc_recent"], data["gsc_metrics"])

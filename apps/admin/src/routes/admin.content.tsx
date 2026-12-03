@@ -9,6 +9,7 @@ const TABS: AdminSectionTab[] = [
   { to: "/admin/content/creative", label: "Creative" },
   { to: "/admin/content/brand", label: "Brand" },
   { to: "/admin/content/articles", label: "Kutubxona" },
+  { to: "/admin/content/media", label: "Media" },
   { to: "/admin/content/homepage", label: "Bosh sahifa" },
   { to: "/admin/content/authors", label: "Mualliflar" },
   { to: "/admin/content/newsletter", label: "Newsletter" },

@@ -20,6 +20,8 @@ from content_seo.test_public_blog_v340 import (  # noqa: F401
     PublicBlogListApiTests,
     RssBuilderTests,
 )
+from content_seo.test_content_media import EditorialMediaApiTests  # noqa: F401
+from content_seo.test_content_media import EditorialMediaApiTests  # noqa: F401
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase

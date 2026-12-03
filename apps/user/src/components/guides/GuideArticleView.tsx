@@ -2,7 +2,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { PageHeader } from "@/components/PageHeader";
-import { trackEvent, type AnalyticsEventName } from "@/lib/analytics";
+import { analyticsSessionId, trackEvent, type AnalyticsEventName } from "@/lib/analytics";
 import {
   parseArticleMarkdown,
   readingMinutes,
@@ -311,7 +311,18 @@ export function GuideArticlePage({
       { slug, locale, surface },
       { dedupeKey: `guide-${locale}-${slug}` },
     );
-  }, [article, locale, slug]);
+    const visitorKey = analyticsSessionId();
+    if (visitorKey.length >= 8) {
+      void fetch(
+        `${resolveFetchBase("")}/api/v1/content/articles/${encodeURIComponent(slug)}/view/`,
+        {
+          method: "POST",
+          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify({ locale, visitor_key: visitorKey }),
+        },
+      );
+    }
+  }, [article, locale, slug, surface]);
 
   if (articleQuery.isLoading) {
     return <div className="px-4 py-10 text-sm text-muted-foreground">…</div>;
@@ -380,7 +391,18 @@ export function GuideArticlePage({
       ) : null}
       <p className="mt-4 text-sm text-muted-foreground">
         <span>
-          {chrome.author}: {article.author || "MySaloon"}
+          {chrome.author}:{" "}
+          {article.author_slug && surface === "blog" ? (
+            <Link
+              to="/blog/author/$authorSlug"
+              params={{ authorSlug: article.author_slug }}
+              className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+            >
+              {article.author || "MySaloon"}
+            </Link>
+          ) : (
+            article.author || "MySaloon"
+          )}
         </span>
         <span className="px-2">·</span>
         <span>

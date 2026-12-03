@@ -17,6 +17,7 @@ from content_seo.models import (
     SeoGa4DailyMetric,
     SeoSearchConsoleDailyMetric,
 )
+from content_seo.services.article_analytics import first_party_article_stats
 
 
 def _service_account_json() -> dict | None:
@@ -214,7 +215,7 @@ def sync_ga4(*, start: date | None = None, end: date | None = None) -> dict[str,
 
 
 def _guide_preview_path(slug: str, locale: str) -> str:
-    base = "/guides" if locale == "uz" else f"/{locale}/guides"
+    base = "/blog" if locale == "uz" else f"/{locale}/blog"
     return f"{base}/{slug}"
 
 
@@ -328,6 +329,7 @@ def analytics_overview() -> dict[str, Any]:
         "gsc_recent": recent_gsc,
         "ga4_recent": recent_ga4,
         "article_performance": article_performance_rows(),
+        "first_party": first_party_article_stats(),
         "sync_runs": sync_runs,
         "gsc_last_sync": conn_gsc.last_sync_at.isoformat() if conn_gsc and conn_gsc.last_sync_at else None,
         "ga4_last_sync": conn_ga4.last_sync_at.isoformat() if conn_ga4 and conn_ga4.last_sync_at else None,

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 from django.db import transaction
@@ -13,6 +14,7 @@ from content_seo.services.revision_service import save_revision
 from content_seo.services.seo_validation_service import persist_validation_run
 from content_seo.public_content import build_public_snapshot
 from content_seo.services.content_ai.stale import mark_article_ai_jobs_stale
+from content_seo.services.media_library import record_usage
 from content_seo.services.snapshot import article_snapshot
 
 WRITE_FIELDS = frozenset(
@@ -83,6 +85,10 @@ def update_article(
     mark_article_ai_jobs_stale(article)
     article.ai_review_status = SeoArticle.AiReviewStatus.NONE
     article.save()
+    if article.cover_image_path:
+        record_usage(storage_path=article.cover_image_path, article=article, field="cover")
+    for path in set(re.findall(r"content/editorial/[^\s\)\"']+", article.content or "")):
+        record_usage(storage_path=path, article=article, field="body")
     return article
 
 
