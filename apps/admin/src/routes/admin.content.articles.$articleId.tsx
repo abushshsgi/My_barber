@@ -254,6 +254,22 @@ function ContentArticleEditorPage() {
             value={draft.conversion_cta_label ?? ""}
             onChange={(v) => onField("conversion_cta_label", v)}
           />
+          <Field label="Author slug" value={draft.author_slug ?? ""} onChange={(v) => onField("author_slug", v)} />
+          <div className="flex flex-wrap items-end gap-4">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={Boolean(draft.is_featured)}
+                onChange={(e) => onField("is_featured", e.target.checked)}
+              />
+              Tanlangan
+            </label>
+            <Field
+              label="Homepage rank"
+              value={String(draft.homepage_rank ?? 0)}
+              onChange={(v) => onField("homepage_rank", Number(v) || 0)}
+            />
+          </div>
         </div>
 
         <aside className="space-y-4">

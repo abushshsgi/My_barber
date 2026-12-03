@@ -30,6 +30,14 @@ from content_seo.phase3_admin_views import (
     AdminTranslationMemoryView,
 )
 from content_seo.seo_analytics_views import AdminContentSeoAnalyticsOverviewView, AdminContentSeoAnalyticsSyncView
+from content_seo.studio_admin_views import (
+    AdminContentAuthorDetailView,
+    AdminContentAuthorsListView,
+    AdminContentCategoriesListView,
+    AdminContentFeaturedListView,
+    AdminContentFeaturedPatchView,
+    AdminContentNewsletterListView,
+)
 from content_seo.admin_views import (
     AdminContentArticleCreateView,
     AdminContentArticleDetailView,
@@ -94,4 +102,10 @@ urlpatterns = [
     path("translation-memory/", AdminTranslationMemoryView.as_view()),
     path("translation-memory/<uuid:entry_id>/approve/", AdminTranslationMemoryApproveView.as_view()),
     path("analytics/sync-history/", AdminSeoSyncHistoryView.as_view()),
+    path("authors/", AdminContentAuthorsListView.as_view()),
+    path("authors/<uuid:author_id>/", AdminContentAuthorDetailView.as_view()),
+    path("newsletter/", AdminContentNewsletterListView.as_view()),
+    path("featured/", AdminContentFeaturedListView.as_view()),
+    path("featured/patch/", AdminContentFeaturedPatchView.as_view()),
+    path("categories/", AdminContentCategoriesListView.as_view()),
 ]

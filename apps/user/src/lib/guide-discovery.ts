@@ -7,6 +7,9 @@ export type GuideCard = {
   cover_alt?: string;
   published_at?: string | null;
   author?: string;
+  author_slug?: string;
+  is_featured?: boolean;
+  homepage_rank?: number;
   reading_minutes?: number;
 };
 

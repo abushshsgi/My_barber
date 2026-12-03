@@ -150,7 +150,7 @@ export async function fetchBlogSitemapUrls(limit = 500): Promise<SitemapUrl[]> {
       if (!slug) continue;
       const prefix = locale === "uz" ? "" : `/${locale}`;
       out.push({
-        loc: `${SITE_ORIGIN}${prefix}/guides/${encodeURIComponent(slug)}`,
+        loc: `${SITE_ORIGIN}${prefix}/blog/${encodeURIComponent(slug)}`,
         lastmod: toIsoDate(row.updated_at),
         changefreq: "monthly",
         priority: 0.65,

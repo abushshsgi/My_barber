@@ -2,6 +2,7 @@ import { resolveFetchBase } from "@/lib/api/base-url";
 import { buildDynamicHead, type HeadLink } from "@/seo/build-head";
 import { SITE_ORIGIN, type SeoLocale } from "@/seo/constants";
 import { breadcrumbJsonLd } from "@/seo/json-ld";
+import { editorialCanonicalArticle, editorialCanonicalIndex } from "@/lib/editorial-paths";
 import { localizedPath } from "@/seo/url";
 
 export type GuideArticleSeo = {
@@ -44,13 +45,13 @@ export function guideAlternates(slug: string, publishedLocales: string[]): HeadL
   if (!locales.length) return [];
   const links: HeadLink[] = locales.map((locale) => ({
     rel: "alternate",
-    href: `${SITE_ORIGIN}${localizedPath(`/guides/${slug}`, locale)}`,
+    href: `${SITE_ORIGIN}${editorialCanonicalArticle(slug, locale)}`,
     hrefLang: locale,
   }));
   const fallback = locales.includes("uz") ? "uz" : locales[0]!;
   links.push({
     rel: "alternate",
-    href: `${SITE_ORIGIN}${localizedPath(`/guides/${slug}`, fallback)}`,
+    href: `${SITE_ORIGIN}${editorialCanonicalArticle(slug, fallback)}`,
     hrefLang: "x-default",
   });
   return links;
@@ -91,9 +92,9 @@ function buildGuideArticleSeo(
       ? cover
       : `${SITE_ORIGIN}${cover.startsWith("/") ? cover : `/${cover}`}`
     : null;
-  const canonicalPath = localizedPath(`/guides/${slug}`, locale);
+  const canonicalPath = editorialCanonicalArticle(slug, locale);
   const canonical = `${SITE_ORIGIN}${canonicalPath}`;
-  const guidesLabel = locale === "ru" ? "Руководства" : locale === "en" ? "Guides" : "Qo'llanmalar";
+  const guidesLabel = locale === "ru" ? "Блог" : locale === "en" ? "Blog" : "Blog";
   const publishedLocales = (data.published_locales ?? []).filter(isLocale);
   const isDraftPreview = previewOn || Boolean(data.status && data.status !== "published");
   return {
@@ -112,7 +113,7 @@ function buildGuideArticleSeo(
     jsonLd: [
       breadcrumbJsonLd([
         { name: "MySaloon", path: "/" },
-        { name: guidesLabel, path: localizedPath("/guides", locale) },
+        { name: guidesLabel, path: editorialCanonicalIndex(locale) },
         { name: title, path: canonicalPath },
       ]),
       {
@@ -229,16 +230,16 @@ export function guideIndexHead(locale: SeoLocale) {
   return buildDynamicHead({
     title: copy.title,
     description: copy.description,
-    canonical: `${SITE_ORIGIN}${localizedPath("/guides", locale)}`,
+    canonical: `${SITE_ORIGIN}${editorialCanonicalIndex(locale)}`,
     alternates: [
       ...locales.map((item) => ({
         rel: "alternate",
-        href: `${SITE_ORIGIN}${localizedPath("/guides", item)}`,
+        href: `${SITE_ORIGIN}${editorialCanonicalIndex(item)}`,
         hrefLang: item,
       })),
       {
         rel: "alternate",
-        href: `${SITE_ORIGIN}${localizedPath("/guides", "uz")}`,
+        href: `${SITE_ORIGIN}${editorialCanonicalIndex("uz")}`,
         hrefLang: "x-default",
       },
     ],
@@ -246,7 +247,7 @@ export function guideIndexHead(locale: SeoLocale) {
 }
 
 export function guideHead(article: GuideArticleSeo, slug: string, locale: SeoLocale) {
-  const canonical = `${SITE_ORIGIN}${localizedPath(`/guides/${slug}`, locale)}`;
+  const canonical = `${SITE_ORIGIN}${editorialCanonicalArticle(slug, locale)}`;
   return buildDynamicHead({
     title: article.seoTitle,
     description: article.metaDescription,

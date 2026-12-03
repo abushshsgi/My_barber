@@ -15,6 +15,11 @@ from content_seo.test_mock_policy import ContentAiMockPolicyTests  # noqa: F401
 from content_seo.test_google_integrations import GoogleIntegrationsTests  # noqa: F401
 from content_seo.test_scheduler import ScheduledPublishCommandTests  # noqa: F401
 from content_seo.test_content_permissions import ContentRolePermissionTests  # noqa: F401
+from content_seo.test_public_blog_v340 import (  # noqa: F401
+    NewsletterSubscribeTests,
+    PublicBlogListApiTests,
+    RssBuilderTests,
+)
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase

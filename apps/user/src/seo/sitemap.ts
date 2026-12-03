@@ -20,7 +20,10 @@ export function staticSitemapUrls(): SitemapUrl[] {
     { loc: `${SITE_ORIGIN}/today`, changefreq: "daily", priority: 0.75 },
     { loc: `${SITE_ORIGIN}/top`, changefreq: "daily", priority: 0.7 },
     { loc: `${SITE_ORIGIN}/compare`, changefreq: "monthly", priority: 0.5 },
-    { loc: `${SITE_ORIGIN}/guides`, changefreq: "weekly", priority: 0.7 },
+    { loc: `${SITE_ORIGIN}/blog`, changefreq: "daily", priority: 0.75 },
+    { loc: `${SITE_ORIGIN}/ru/blog`, changefreq: "daily", priority: 0.72 },
+    { loc: `${SITE_ORIGIN}/en/blog`, changefreq: "daily", priority: 0.72 },
+    { loc: `${SITE_ORIGIN}/guides`, changefreq: "monthly", priority: 0.45 },
   ];
 
   for (const page of LANDING_PAGES) {

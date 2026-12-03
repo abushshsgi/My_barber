@@ -12,6 +12,14 @@ import {
 import { resolveFetchBase } from "@/lib/api/base-url";
 import { SITE_ORIGIN, type SeoLocale } from "@/seo/constants";
 import { lengthCategoryPath } from "@/lib/related-hairstyles";
+import { EditorialEngagement } from "@/components/blog/EditorialEngagement";
+import { ReadingProgressBar } from "@/components/blog/ReadingProgressBar";
+import {
+  editorialArticlePath,
+  editorialCanonicalArticle,
+  editorialIndexPath,
+  type EditorialSurface,
+} from "@/lib/editorial-paths";
 import { localizedPath } from "@/seo/url";
 
 type Source = { title?: string; url?: string };
@@ -33,6 +41,8 @@ export type GuideArticle = {
   sources: Source[];
   related_style_ids: string[];
   related_slugs: string[];
+  related_articles?: Array<{ slug: string; title: string; excerpt?: string }>;
+  author_slug?: string;
   conversion_cta_href: string;
   conversion_cta_label: string;
   conversion_event: string;
@@ -136,7 +146,7 @@ function upsertMeta(attr: "name" | "property", key: string, content: string) {
 function syncGuideDocumentHead(article: GuideArticle, locale: SeoLocale) {
   const title = article.seo_title || article.title;
   const description = article.meta_description || article.excerpt || title;
-  const canonical = `${SITE_ORIGIN}${localizedPath(`/guides/${article.slug}`, locale)}`;
+  const canonical = `${SITE_ORIGIN}${editorialCanonicalArticle(article.slug, locale)}`;
   const published = (article.published_locales ?? []).filter(
     (item): item is SeoLocale => item === "uz" || item === "ru" || item === "en",
   );
@@ -266,8 +276,18 @@ function InlineText({ parts, locale }: { parts: Inline[]; locale: SeoLocale }) {
   );
 }
 
-export function GuideArticlePage({ slug, locale }: { slug: string; locale: SeoLocale }) {
+export function GuideArticlePage({
+  slug,
+  locale,
+  surface = "guides",
+}: {
+  slug: string;
+  locale: SeoLocale;
+  surface?: EditorialSurface;
+}) {
   const chrome = CHROME[locale];
+  const indexPath = editorialIndexPath(locale, surface);
+  const articlePath = (targetSlug: string) => editorialArticlePath(targetSlug, locale, surface);
   const router = useRouter();
   const articleQuery = useQuery({
     queryKey: ["guide", locale, slug, import.meta.env.DEV ? "preview" : "live"],
@@ -288,7 +308,7 @@ export function GuideArticlePage({ slug, locale }: { slug: string; locale: SeoLo
     syncGuideDocumentHead(article, locale);
     trackEvent(
       "blog_article_view",
-      { slug, locale, surface: "guides" },
+      { slug, locale, surface },
       { dedupeKey: `guide-${locale}-${slug}` },
     );
   }, [article, locale, slug]);
@@ -303,7 +323,7 @@ export function GuideArticlePage({ slug, locale }: { slug: string; locale: SeoLo
           title={chrome.guides}
           showBack
           sticky
-          backFallback={localizedPath("/guides", locale)}
+          backFallback={indexPath}
         />
         <p className="mt-6 text-sm text-muted-foreground">{chrome.missing}</p>
       </div>
@@ -327,16 +347,19 @@ export function GuideArticlePage({ slug, locale }: { slug: string; locale: SeoLo
     }
   };
 
+  const shareUrl = `${SITE_ORIGIN}${editorialCanonicalArticle(slug, locale)}`;
+
   return (
     <article className="w-full pb-16 pt-2">
-      <PageHeader showBack sticky backFallback={localizedPath("/guides", locale)} />
+      <ReadingProgressBar />
+      <PageHeader showBack sticky backFallback={indexPath} />
       <nav className="mt-3 text-sm text-muted-foreground" aria-label="Breadcrumb">
         <Link to="/" className="hover:text-foreground">
           MySaloon
         </Link>
         <span className="px-1.5">/</span>
-        <a href={localizedPath("/guides", locale)} className="hover:text-foreground">
-          {chrome.guides}
+        <a href={indexPath} className="hover:text-foreground">
+          {surface === "blog" ? (locale === "ru" ? "Блог" : locale === "en" ? "Blog" : "Blog") : chrome.guides}
         </a>
         <span className="px-1.5">/</span>
         <span className="text-foreground">{article.title}</span>
@@ -495,6 +518,7 @@ export function GuideArticlePage({ slug, locale }: { slug: string; locale: SeoLo
               </div>
             ) : null}
           </footer>
+          <EditorialEngagement slug={slug} locale={locale} shareUrl={shareUrl} />
         </div>
 
         {showToc ? (
@@ -562,25 +586,44 @@ export function GuideArticlePage({ slug, locale }: { slug: string; locale: SeoLo
         </section>
       ) : null}
 
-      {article.related_slugs?.length ? (
+      {article.related_articles?.length || article.related_slugs?.length ? (
         <section className="mt-12">
           <h2 className="font-display text-2xl font-semibold">{chrome.articles}</h2>
-          <ul className="mt-4 space-y-2">
-            {article.related_slugs.map((related) => (
-              <li key={related}>
-                <a
-                  href={localizedPath(`/guides/${related}`, locale)}
-                  className="text-base underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
-                  onClick={(event) => {
-                    if (event.metaKey || event.ctrlKey) return;
-                    event.preventDefault();
-                    void router.navigate({ href: localizedPath(`/guides/${related}`, locale) });
-                  }}
-                >
-                  {RELATED_TITLE[related]?.[locale] || related}
-                </a>
-              </li>
-            ))}
+          <ul className="mt-4 space-y-3">
+            {(article.related_articles?.length
+              ? article.related_articles.map((related) => (
+                  <li key={related.slug}>
+                    <a
+                      href={articlePath(related.slug)}
+                      className="text-base font-medium underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+                      onClick={(event) => {
+                        if (event.metaKey || event.ctrlKey) return;
+                        event.preventDefault();
+                        void router.navigate({ href: articlePath(related.slug) });
+                      }}
+                    >
+                      {related.title}
+                    </a>
+                    {related.excerpt ? (
+                      <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{related.excerpt}</p>
+                    ) : null}
+                  </li>
+                ))
+              : article.related_slugs!.map((related) => (
+                  <li key={related}>
+                    <a
+                      href={articlePath(related)}
+                      className="text-base underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+                      onClick={(event) => {
+                        if (event.metaKey || event.ctrlKey) return;
+                        event.preventDefault();
+                        void router.navigate({ href: articlePath(related) });
+                      }}
+                    >
+                      {RELATED_TITLE[related]?.[locale] || related}
+                    </a>
+                  </li>
+                )))}
           </ul>
         </section>
       ) : null}

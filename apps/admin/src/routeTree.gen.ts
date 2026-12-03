@@ -71,10 +71,13 @@ import { Route as AdminContentIndexRouteImport } from './routes/admin.content.in
 import { Route as AdminContentAiJobsRouteImport } from './routes/admin.content.ai-jobs'
 import { Route as AdminContentAiWriterRouteImport } from './routes/admin.content.ai-writer'
 import { Route as AdminContentArticlesRouteImport } from './routes/admin.content.articles'
+import { Route as AdminContentAuthorsRouteImport } from './routes/admin.content.authors'
 import { Route as AdminContentBrandRouteImport } from './routes/admin.content.brand'
 import { Route as AdminContentCalendarRouteImport } from './routes/admin.content.calendar'
 import { Route as AdminContentCreativeRouteImport } from './routes/admin.content.creative'
 import { Route as AdminContentGlossaryRouteImport } from './routes/admin.content.glossary'
+import { Route as AdminContentHomepageRouteImport } from './routes/admin.content.homepage'
+import { Route as AdminContentNewsletterRouteImport } from './routes/admin.content.newsletter'
 import { Route as AdminContentSeoAnalyticsRouteImport } from './routes/admin.content.seo-analytics'
 import { Route as AdminContentSettingsRouteImport } from './routes/admin.content.settings'
 import { Route as AdminContentSocialRouteImport } from './routes/admin.content.social'
@@ -471,6 +474,11 @@ const AdminContentArticlesRoute = AdminContentArticlesRouteImport.update({
   path: '/articles',
   getParentRoute: () => AdminContentRoute,
 } as any)
+const AdminContentAuthorsRoute = AdminContentAuthorsRouteImport.update({
+  id: '/authors',
+  path: '/authors',
+  getParentRoute: () => AdminContentRoute,
+} as any)
 const AdminContentBrandRoute = AdminContentBrandRouteImport.update({
   id: '/brand',
   path: '/brand',
@@ -489,6 +497,16 @@ const AdminContentCreativeRoute = AdminContentCreativeRouteImport.update({
 const AdminContentGlossaryRoute = AdminContentGlossaryRouteImport.update({
   id: '/glossary',
   path: '/glossary',
+  getParentRoute: () => AdminContentRoute,
+} as any)
+const AdminContentHomepageRoute = AdminContentHomepageRouteImport.update({
+  id: '/homepage',
+  path: '/homepage',
+  getParentRoute: () => AdminContentRoute,
+} as any)
+const AdminContentNewsletterRoute = AdminContentNewsletterRouteImport.update({
+  id: '/newsletter',
+  path: '/newsletter',
   getParentRoute: () => AdminContentRoute,
 } as any)
 const AdminContentSeoAnalyticsRoute =
@@ -1001,10 +1019,13 @@ export interface FileRoutesByFullPath {
   '/admin/content/ai-jobs': typeof AdminContentAiJobsRoute
   '/admin/content/ai-writer': typeof AdminContentAiWriterRoute
   '/admin/content/articles': typeof AdminContentArticlesRouteWithChildren
+  '/admin/content/authors': typeof AdminContentAuthorsRoute
   '/admin/content/brand': typeof AdminContentBrandRoute
   '/admin/content/calendar': typeof AdminContentCalendarRoute
   '/admin/content/creative': typeof AdminContentCreativeRoute
   '/admin/content/glossary': typeof AdminContentGlossaryRoute
+  '/admin/content/homepage': typeof AdminContentHomepageRoute
+  '/admin/content/newsletter': typeof AdminContentNewsletterRoute
   '/admin/content/seo-analytics': typeof AdminContentSeoAnalyticsRoute
   '/admin/content/settings': typeof AdminContentSettingsRoute
   '/admin/content/social': typeof AdminContentSocialRoute
@@ -1139,10 +1160,13 @@ export interface FileRoutesByTo {
   '/admin/bookings/$bookingId': typeof AdminBookingsBookingIdRoute
   '/admin/content/ai-jobs': typeof AdminContentAiJobsRoute
   '/admin/content/ai-writer': typeof AdminContentAiWriterRoute
+  '/admin/content/authors': typeof AdminContentAuthorsRoute
   '/admin/content/brand': typeof AdminContentBrandRoute
   '/admin/content/calendar': typeof AdminContentCalendarRoute
   '/admin/content/creative': typeof AdminContentCreativeRoute
   '/admin/content/glossary': typeof AdminContentGlossaryRoute
+  '/admin/content/homepage': typeof AdminContentHomepageRoute
+  '/admin/content/newsletter': typeof AdminContentNewsletterRoute
   '/admin/content/seo-analytics': typeof AdminContentSeoAnalyticsRoute
   '/admin/content/settings': typeof AdminContentSettingsRoute
   '/admin/content/social': typeof AdminContentSocialRoute
@@ -1288,10 +1312,13 @@ export interface FileRoutesById {
   '/admin/content/ai-jobs': typeof AdminContentAiJobsRoute
   '/admin/content/ai-writer': typeof AdminContentAiWriterRoute
   '/admin/content/articles': typeof AdminContentArticlesRouteWithChildren
+  '/admin/content/authors': typeof AdminContentAuthorsRoute
   '/admin/content/brand': typeof AdminContentBrandRoute
   '/admin/content/calendar': typeof AdminContentCalendarRoute
   '/admin/content/creative': typeof AdminContentCreativeRoute
   '/admin/content/glossary': typeof AdminContentGlossaryRoute
+  '/admin/content/homepage': typeof AdminContentHomepageRoute
+  '/admin/content/newsletter': typeof AdminContentNewsletterRoute
   '/admin/content/seo-analytics': typeof AdminContentSeoAnalyticsRoute
   '/admin/content/settings': typeof AdminContentSettingsRoute
   '/admin/content/social': typeof AdminContentSocialRoute
@@ -1442,10 +1469,13 @@ export interface FileRouteTypes {
     | '/admin/content/ai-jobs'
     | '/admin/content/ai-writer'
     | '/admin/content/articles'
+    | '/admin/content/authors'
     | '/admin/content/brand'
     | '/admin/content/calendar'
     | '/admin/content/creative'
     | '/admin/content/glossary'
+    | '/admin/content/homepage'
+    | '/admin/content/newsletter'
     | '/admin/content/seo-analytics'
     | '/admin/content/settings'
     | '/admin/content/social'
@@ -1580,10 +1610,13 @@ export interface FileRouteTypes {
     | '/admin/bookings/$bookingId'
     | '/admin/content/ai-jobs'
     | '/admin/content/ai-writer'
+    | '/admin/content/authors'
     | '/admin/content/brand'
     | '/admin/content/calendar'
     | '/admin/content/creative'
     | '/admin/content/glossary'
+    | '/admin/content/homepage'
+    | '/admin/content/newsletter'
     | '/admin/content/seo-analytics'
     | '/admin/content/settings'
     | '/admin/content/social'
@@ -1728,10 +1761,13 @@ export interface FileRouteTypes {
     | '/admin/content/ai-jobs'
     | '/admin/content/ai-writer'
     | '/admin/content/articles'
+    | '/admin/content/authors'
     | '/admin/content/brand'
     | '/admin/content/calendar'
     | '/admin/content/creative'
     | '/admin/content/glossary'
+    | '/admin/content/homepage'
+    | '/admin/content/newsletter'
     | '/admin/content/seo-analytics'
     | '/admin/content/settings'
     | '/admin/content/social'
@@ -2265,6 +2301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContentArticlesRouteImport
       parentRoute: typeof AdminContentRoute
     }
+    '/admin/content/authors': {
+      id: '/admin/content/authors'
+      path: '/authors'
+      fullPath: '/admin/content/authors'
+      preLoaderRoute: typeof AdminContentAuthorsRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
     '/admin/content/brand': {
       id: '/admin/content/brand'
       path: '/brand'
@@ -2291,6 +2334,20 @@ declare module '@tanstack/react-router' {
       path: '/glossary'
       fullPath: '/admin/content/glossary'
       preLoaderRoute: typeof AdminContentGlossaryRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
+    '/admin/content/homepage': {
+      id: '/admin/content/homepage'
+      path: '/homepage'
+      fullPath: '/admin/content/homepage'
+      preLoaderRoute: typeof AdminContentHomepageRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
+    '/admin/content/newsletter': {
+      id: '/admin/content/newsletter'
+      path: '/newsletter'
+      fullPath: '/admin/content/newsletter'
+      preLoaderRoute: typeof AdminContentNewsletterRouteImport
       parentRoute: typeof AdminContentRoute
     }
     '/admin/content/seo-analytics': {
@@ -3107,10 +3164,13 @@ interface AdminContentRouteChildren {
   AdminContentAiJobsRoute: typeof AdminContentAiJobsRoute
   AdminContentAiWriterRoute: typeof AdminContentAiWriterRoute
   AdminContentArticlesRoute: typeof AdminContentArticlesRouteWithChildren
+  AdminContentAuthorsRoute: typeof AdminContentAuthorsRoute
   AdminContentBrandRoute: typeof AdminContentBrandRoute
   AdminContentCalendarRoute: typeof AdminContentCalendarRoute
   AdminContentCreativeRoute: typeof AdminContentCreativeRoute
   AdminContentGlossaryRoute: typeof AdminContentGlossaryRoute
+  AdminContentHomepageRoute: typeof AdminContentHomepageRoute
+  AdminContentNewsletterRoute: typeof AdminContentNewsletterRoute
   AdminContentSeoAnalyticsRoute: typeof AdminContentSeoAnalyticsRoute
   AdminContentSettingsRoute: typeof AdminContentSettingsRoute
   AdminContentSocialRoute: typeof AdminContentSocialRoute
@@ -3123,10 +3183,13 @@ const AdminContentRouteChildren: AdminContentRouteChildren = {
   AdminContentAiJobsRoute: AdminContentAiJobsRoute,
   AdminContentAiWriterRoute: AdminContentAiWriterRoute,
   AdminContentArticlesRoute: AdminContentArticlesRouteWithChildren,
+  AdminContentAuthorsRoute: AdminContentAuthorsRoute,
   AdminContentBrandRoute: AdminContentBrandRoute,
   AdminContentCalendarRoute: AdminContentCalendarRoute,
   AdminContentCreativeRoute: AdminContentCreativeRoute,
   AdminContentGlossaryRoute: AdminContentGlossaryRoute,
+  AdminContentHomepageRoute: AdminContentHomepageRoute,
+  AdminContentNewsletterRoute: AdminContentNewsletterRoute,
   AdminContentSeoAnalyticsRoute: AdminContentSeoAnalyticsRoute,
   AdminContentSettingsRoute: AdminContentSettingsRoute,
   AdminContentSocialRoute: AdminContentSocialRoute,

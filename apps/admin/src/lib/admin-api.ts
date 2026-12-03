@@ -6548,6 +6548,61 @@ export async function fetchAdminContentOverview(): Promise<AdminContentOverview>
   return apiJson("/api/v1/admin/content/overview/");
 }
 
+export type AdminContentAuthor = {
+  id: string;
+  slug: string;
+  display_name: string;
+  bio: string;
+  role: string;
+  locale: string;
+  avatar_path: string;
+  is_active: boolean;
+};
+
+export async function fetchAdminContentAuthors(): Promise<AdminContentAuthor[]> {
+  return apiJson("/api/v1/admin/content/authors/");
+}
+
+export type AdminNewsletterRow = {
+  id: string;
+  email: string;
+  locale: string;
+  source_path: string;
+  consent_text: string;
+  created_at: string;
+  unsubscribed_at: string | null;
+};
+
+export async function fetchAdminContentNewsletter(params?: { page?: number }) {
+  const q = new URLSearchParams();
+  if (params?.page) q.set("page", String(params.page));
+  const suffix = q.toString() ? `?${q}` : "";
+  return apiJson<{ count: number; results: AdminNewsletterRow[] }>(`/api/v1/admin/content/newsletter${suffix}`);
+}
+
+export type AdminFeaturedRow = {
+  id: string;
+  slug: string;
+  locale: string;
+  title: string;
+  homepage_rank: number;
+  status: string;
+  workflow_status: string;
+};
+
+export async function fetchAdminContentFeatured(locale?: string): Promise<AdminFeaturedRow[]> {
+  const q = locale ? `?locale=${encodeURIComponent(locale)}` : "";
+  return apiJson(`/api/v1/admin/content/featured${q}`);
+}
+
+export async function patchAdminContentFeatured(body: {
+  article_id: string;
+  is_featured?: boolean;
+  homepage_rank?: number;
+}) {
+  return apiJson("/api/v1/admin/content/featured/patch/", { method: "POST", body: JSON.stringify(body) });
+}
+
 export type AdminContentLocaleCell = {
   id: string;
   title: string;
@@ -6617,6 +6672,9 @@ export type AdminContentArticle = {
   cover_width: number;
   cover_height: number;
   author: string;
+  author_slug: string;
+  is_featured: boolean;
+  homepage_rank: number;
   reviewed_by: string;
   sources: Array<{ title?: string; url?: string }>;
   status: string;

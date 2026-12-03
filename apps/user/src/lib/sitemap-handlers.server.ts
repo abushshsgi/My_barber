@@ -1,3 +1,4 @@
+import { maybeServeBlogRss } from "@/seo/blog-rss.server";
 import { robotsTxtBody } from "@/seo/robots";
 import { buildSitemapSection, sitemapIndexXml } from "@/seo/sitemap";
 
@@ -17,6 +18,9 @@ type SitemapSection =
 export async function maybeServeSeoAsset(request: Request): Promise<Response | null> {
   if (request.method !== "GET") return null;
   const { pathname } = new URL(request.url);
+
+  const rss = await maybeServeBlogRss(request);
+  if (rss) return rss;
 
   if (pathname === "/robots.txt") {
     return new Response(robotsTxtBody(), { status: 200, headers: ROBOTS_HEADERS });

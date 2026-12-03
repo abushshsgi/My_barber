@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AddressesRouteImport } from './routes/addresses'
 import { Route as AiStyleRouteImport } from './routes/ai-style'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BlogRouteImport } from './routes/blog'
 import { Route as BookingsRouteImport } from './routes/bookings'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CompareRouteImport } from './routes/compare'
@@ -49,6 +50,7 @@ import { Route as TopRouteImport } from './routes/top'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as LocaleIndexRouteImport } from './routes/$locale.index'
+import { Route as LocaleBlogRouteImport } from './routes/$locale.blog'
 import { Route as LocaleExploreRouteImport } from './routes/$locale.explore'
 import { Route as LocaleGuidesRouteImport } from './routes/$locale.guides'
 import { Route as AccountActivityRouteImport } from './routes/account.activity'
@@ -63,6 +65,7 @@ import { Route as AiStyleHistoryRouteImport } from './routes/ai-style_.history'
 import { Route as AiStyleReportRouteImport } from './routes/ai-style_.report'
 import { Route as AiStyleStudioRouteImport } from './routes/ai-style_.studio'
 import { Route as BarberBarberIdRouteImport } from './routes/barber.$barberId'
+import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as BookingIndexRouteImport } from './routes/booking.index'
 import { Route as BookingSalonIdRouteImport } from './routes/booking.$salonId'
 import { Route as BookingsBookingIdRouteImport } from './routes/bookings.$bookingId'
@@ -85,6 +88,7 @@ import { Route as WalletGiftsRouteImport } from './routes/wallet_.gifts'
 import { Route as WalletHistoryRouteImport } from './routes/wallet_.history'
 import { Route as WalletQrPayRouteImport } from './routes/wallet_.qr-pay'
 import { Route as WalletTopUpRouteImport } from './routes/wallet_.top-up'
+import { Route as LocaleBlogSlugRouteImport } from './routes/$locale.blog_.$slug'
 import { Route as LocaleBookingIndexRouteImport } from './routes/$locale.booking.index'
 import { Route as LocaleGuidesSlugRouteImport } from './routes/$locale.guides_.$slug'
 import { Route as LocaleMorfAiIndexRouteImport } from './routes/$locale.morf-ai.index'
@@ -96,6 +100,8 @@ import { Route as LocaleMorfAiTryOnRouteImport } from './routes/$locale.morf-ai.
 import { Route as LocaleMorfAiWeatherCareRouteImport } from './routes/$locale.morf-ai.weather-care'
 import { Route as AiStyleCareIngredientRouteImport } from './routes/ai-style_.care_.ingredient'
 import { Route as AiStyleCareProductsRouteImport } from './routes/ai-style_.care_.products'
+import { Route as BlogAuthorAuthorSlugRouteImport } from './routes/blog_.author.$authorSlug'
+import { Route as BlogCategoryCategoryRouteImport } from './routes/blog_.category.$category'
 import { Route as BookingBarberBarberIdRouteImport } from './routes/booking.barber.$barberId'
 import { Route as DevExploreGenIndexRouteImport } from './routes/dev.explore-gen.index'
 import { Route as DevExploreGenAssetsRouteImport } from './routes/dev.explore-gen.assets'
@@ -105,6 +111,7 @@ import { Route as ExploreCategoryCategoryIdRouteImport } from './routes/explore_
 import { Route as MorfAiLookStyleIdRouteImport } from './routes/morf-ai.look.$styleId'
 import { Route as MorfAiShareShareIdRouteImport } from './routes/morf-ai.share.$shareId'
 import { Route as SalonIdLocationRouteImport } from './routes/salon.$id.location'
+import { Route as LocaleBlogCategoryCategoryRouteImport } from './routes/$locale.blog_.category.$category'
 import { Route as AiStyleCareProductsProductIdRouteImport } from './routes/ai-style_.care_.products_.$productId'
 import { Route as AiStyleCareIngredientInciScanIdRouteImport } from './routes/ai-style_.care_.ingredient_.inci.$scanId'
 import { Route as AiStyleCareIngredientPickScanIdRouteImport } from './routes/ai-style_.care_.ingredient_.pick.$scanId'
@@ -130,6 +137,11 @@ const AiStyleRoute = AiStyleRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookingsRoute = BookingsRouteImport.update({
@@ -312,6 +324,11 @@ const LocaleIndexRoute = LocaleIndexRouteImport.update({
   path: '/$locale/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LocaleBlogRoute = LocaleBlogRouteImport.update({
+  id: '/$locale/blog',
+  path: '/$locale/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LocaleExploreRoute = LocaleExploreRouteImport.update({
   id: '/$locale/explore',
   path: '/$locale/explore',
@@ -380,6 +397,11 @@ const AiStyleStudioRoute = AiStyleStudioRouteImport.update({
 const BarberBarberIdRoute = BarberBarberIdRouteImport.update({
   id: '/barber/$barberId',
   path: '/barber/$barberId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog_/$slug',
+  path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookingIndexRoute = BookingIndexRouteImport.update({
@@ -492,6 +514,11 @@ const WalletTopUpRoute = WalletTopUpRouteImport.update({
   path: '/wallet/top-up',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LocaleBlogSlugRoute = LocaleBlogSlugRouteImport.update({
+  id: '/$locale/blog_/$slug',
+  path: '/$locale/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LocaleBookingIndexRoute = LocaleBookingIndexRouteImport.update({
   id: '/$locale/booking/',
   path: '/$locale/booking/',
@@ -548,6 +575,16 @@ const AiStyleCareProductsRoute = AiStyleCareProductsRouteImport.update({
   path: '/ai-style/care/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogAuthorAuthorSlugRoute = BlogAuthorAuthorSlugRouteImport.update({
+  id: '/blog_/author/$authorSlug',
+  path: '/blog/author/$authorSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogCategoryCategoryRoute = BlogCategoryCategoryRouteImport.update({
+  id: '/blog_/category/$category',
+  path: '/blog/category/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BookingBarberBarberIdRoute = BookingBarberBarberIdRouteImport.update({
   id: '/booking/barber/$barberId',
   path: '/booking/barber/$barberId',
@@ -594,6 +631,12 @@ const SalonIdLocationRoute = SalonIdLocationRouteImport.update({
   path: '/location',
   getParentRoute: () => SalonIdRoute,
 } as any)
+const LocaleBlogCategoryCategoryRoute =
+  LocaleBlogCategoryCategoryRouteImport.update({
+    id: '/$locale/blog_/category/$category',
+    path: '/$locale/blog/category/$category',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AiStyleCareProductsProductIdRoute =
   AiStyleCareProductsProductIdRouteImport.update({
     id: '/ai-style_/care_/products_/$productId',
@@ -636,6 +679,7 @@ export interface FileRoutesByFullPath {
   '/addresses': typeof AddressesRoute
   '/ai-style': typeof AiStyleRoute
   '/auth': typeof AuthRoute
+  '/blog': typeof BlogRoute
   '/bookings': typeof BookingsRouteWithChildren
   '/chat': typeof ChatRouteWithChildren
   '/compare': typeof CompareRoute
@@ -671,6 +715,7 @@ export interface FileRoutesByFullPath {
   '/top': typeof TopRoute
   '/verify-email': typeof VerifyEmailRoute
   '/wallet': typeof WalletRoute
+  '/$locale/blog': typeof LocaleBlogRoute
   '/$locale/explore': typeof LocaleExploreRoute
   '/$locale/guides': typeof LocaleGuidesRoute
   '/account/activity': typeof AccountActivityRoute
@@ -685,6 +730,7 @@ export interface FileRoutesByFullPath {
   '/ai-style/report': typeof AiStyleReportRoute
   '/ai-style/studio': typeof AiStyleStudioRoute
   '/barber/$barberId': typeof BarberBarberIdRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/booking/$salonId': typeof BookingSalonIdRoute
   '/bookings/$bookingId': typeof BookingsBookingIdRoute
   '/category/$category': typeof CategoryCategoryRoute
@@ -708,6 +754,7 @@ export interface FileRoutesByFullPath {
   '/$locale/': typeof LocaleIndexRoute
   '/booking/': typeof BookingIndexRoute
   '/morf-ai/': typeof MorfAiIndexRoute
+  '/$locale/blog/$slug': typeof LocaleBlogSlugRoute
   '/$locale/guides/$slug': typeof LocaleGuidesSlugRoute
   '/$locale/morf-ai/chat': typeof LocaleMorfAiChatRoute
   '/$locale/morf-ai/hair-care': typeof LocaleMorfAiHairCareRoute
@@ -717,6 +764,8 @@ export interface FileRoutesByFullPath {
   '/$locale/morf-ai/weather-care': typeof LocaleMorfAiWeatherCareRoute
   '/ai-style/care/ingredient': typeof AiStyleCareIngredientRoute
   '/ai-style/care/products': typeof AiStyleCareProductsRoute
+  '/blog/author/$authorSlug': typeof BlogAuthorAuthorSlugRoute
+  '/blog/category/$category': typeof BlogCategoryCategoryRoute
   '/booking/barber/$barberId': typeof BookingBarberBarberIdRoute
   '/dev/explore-gen/assets': typeof DevExploreGenAssetsRoute
   '/dev/explore-gen/girls': typeof DevExploreGenGirlsRoute
@@ -728,6 +777,7 @@ export interface FileRoutesByFullPath {
   '/$locale/booking/': typeof LocaleBookingIndexRoute
   '/$locale/morf-ai/': typeof LocaleMorfAiIndexRoute
   '/dev/explore-gen/': typeof DevExploreGenIndexRoute
+  '/$locale/blog/category/$category': typeof LocaleBlogCategoryCategoryRoute
   '/ai-style/care/products/$productId': typeof AiStyleCareProductsProductIdRoute
   '/ai-style/care/ingredient/inci/$scanId': typeof AiStyleCareIngredientInciScanIdRoute
   '/ai-style/care/ingredient/pick/$scanId': typeof AiStyleCareIngredientPickScanIdRoute
@@ -740,6 +790,7 @@ export interface FileRoutesByTo {
   '/addresses': typeof AddressesRoute
   '/ai-style': typeof AiStyleRoute
   '/auth': typeof AuthRoute
+  '/blog': typeof BlogRoute
   '/bookings': typeof BookingsRouteWithChildren
   '/chat': typeof ChatRouteWithChildren
   '/compare': typeof CompareRoute
@@ -775,6 +826,7 @@ export interface FileRoutesByTo {
   '/top': typeof TopRoute
   '/verify-email': typeof VerifyEmailRoute
   '/wallet': typeof WalletRoute
+  '/$locale/blog': typeof LocaleBlogRoute
   '/$locale/explore': typeof LocaleExploreRoute
   '/$locale/guides': typeof LocaleGuidesRoute
   '/account/activity': typeof AccountActivityRoute
@@ -789,6 +841,7 @@ export interface FileRoutesByTo {
   '/ai-style/report': typeof AiStyleReportRoute
   '/ai-style/studio': typeof AiStyleStudioRoute
   '/barber/$barberId': typeof BarberBarberIdRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/booking/$salonId': typeof BookingSalonIdRoute
   '/bookings/$bookingId': typeof BookingsBookingIdRoute
   '/category/$category': typeof CategoryCategoryRoute
@@ -811,6 +864,7 @@ export interface FileRoutesByTo {
   '/$locale': typeof LocaleIndexRoute
   '/booking': typeof BookingIndexRoute
   '/morf-ai': typeof MorfAiIndexRoute
+  '/$locale/blog/$slug': typeof LocaleBlogSlugRoute
   '/$locale/guides/$slug': typeof LocaleGuidesSlugRoute
   '/$locale/morf-ai/chat': typeof LocaleMorfAiChatRoute
   '/$locale/morf-ai/hair-care': typeof LocaleMorfAiHairCareRoute
@@ -820,6 +874,8 @@ export interface FileRoutesByTo {
   '/$locale/morf-ai/weather-care': typeof LocaleMorfAiWeatherCareRoute
   '/ai-style/care/ingredient': typeof AiStyleCareIngredientRoute
   '/ai-style/care/products': typeof AiStyleCareProductsRoute
+  '/blog/author/$authorSlug': typeof BlogAuthorAuthorSlugRoute
+  '/blog/category/$category': typeof BlogCategoryCategoryRoute
   '/booking/barber/$barberId': typeof BookingBarberBarberIdRoute
   '/dev/explore-gen/assets': typeof DevExploreGenAssetsRoute
   '/dev/explore-gen/girls': typeof DevExploreGenGirlsRoute
@@ -831,6 +887,7 @@ export interface FileRoutesByTo {
   '/$locale/booking': typeof LocaleBookingIndexRoute
   '/$locale/morf-ai': typeof LocaleMorfAiIndexRoute
   '/dev/explore-gen': typeof DevExploreGenIndexRoute
+  '/$locale/blog/category/$category': typeof LocaleBlogCategoryCategoryRoute
   '/ai-style/care/products/$productId': typeof AiStyleCareProductsProductIdRoute
   '/ai-style/care/ingredient/inci/$scanId': typeof AiStyleCareIngredientInciScanIdRoute
   '/ai-style/care/ingredient/pick/$scanId': typeof AiStyleCareIngredientPickScanIdRoute
@@ -844,6 +901,7 @@ export interface FileRoutesById {
   '/addresses': typeof AddressesRoute
   '/ai-style': typeof AiStyleRoute
   '/auth': typeof AuthRoute
+  '/blog': typeof BlogRoute
   '/bookings': typeof BookingsRouteWithChildren
   '/chat': typeof ChatRouteWithChildren
   '/compare': typeof CompareRoute
@@ -879,6 +937,7 @@ export interface FileRoutesById {
   '/top': typeof TopRoute
   '/verify-email': typeof VerifyEmailRoute
   '/wallet': typeof WalletRoute
+  '/$locale/blog': typeof LocaleBlogRoute
   '/$locale/explore': typeof LocaleExploreRoute
   '/$locale/guides': typeof LocaleGuidesRoute
   '/account/activity': typeof AccountActivityRoute
@@ -893,6 +952,7 @@ export interface FileRoutesById {
   '/ai-style_/report': typeof AiStyleReportRoute
   '/ai-style_/studio': typeof AiStyleStudioRoute
   '/barber/$barberId': typeof BarberBarberIdRoute
+  '/blog_/$slug': typeof BlogSlugRoute
   '/booking/$salonId': typeof BookingSalonIdRoute
   '/bookings/$bookingId': typeof BookingsBookingIdRoute
   '/category/$category': typeof CategoryCategoryRoute
@@ -916,6 +976,7 @@ export interface FileRoutesById {
   '/$locale/': typeof LocaleIndexRoute
   '/booking/': typeof BookingIndexRoute
   '/morf-ai/': typeof MorfAiIndexRoute
+  '/$locale/blog_/$slug': typeof LocaleBlogSlugRoute
   '/$locale/guides_/$slug': typeof LocaleGuidesSlugRoute
   '/$locale/morf-ai/chat': typeof LocaleMorfAiChatRoute
   '/$locale/morf-ai/hair-care': typeof LocaleMorfAiHairCareRoute
@@ -925,6 +986,8 @@ export interface FileRoutesById {
   '/$locale/morf-ai/weather-care': typeof LocaleMorfAiWeatherCareRoute
   '/ai-style_/care_/ingredient': typeof AiStyleCareIngredientRoute
   '/ai-style_/care_/products': typeof AiStyleCareProductsRoute
+  '/blog_/author/$authorSlug': typeof BlogAuthorAuthorSlugRoute
+  '/blog_/category/$category': typeof BlogCategoryCategoryRoute
   '/booking/barber/$barberId': typeof BookingBarberBarberIdRoute
   '/dev/explore-gen/assets': typeof DevExploreGenAssetsRoute
   '/dev/explore-gen/girls': typeof DevExploreGenGirlsRoute
@@ -936,6 +999,7 @@ export interface FileRoutesById {
   '/$locale/booking/': typeof LocaleBookingIndexRoute
   '/$locale/morf-ai/': typeof LocaleMorfAiIndexRoute
   '/dev/explore-gen/': typeof DevExploreGenIndexRoute
+  '/$locale/blog_/category/$category': typeof LocaleBlogCategoryCategoryRoute
   '/ai-style_/care_/products_/$productId': typeof AiStyleCareProductsProductIdRoute
   '/ai-style_/care_/ingredient_/inci/$scanId': typeof AiStyleCareIngredientInciScanIdRoute
   '/ai-style_/care_/ingredient_/pick/$scanId': typeof AiStyleCareIngredientPickScanIdRoute
@@ -950,6 +1014,7 @@ export interface FileRouteTypes {
     | '/addresses'
     | '/ai-style'
     | '/auth'
+    | '/blog'
     | '/bookings'
     | '/chat'
     | '/compare'
@@ -985,6 +1050,7 @@ export interface FileRouteTypes {
     | '/top'
     | '/verify-email'
     | '/wallet'
+    | '/$locale/blog'
     | '/$locale/explore'
     | '/$locale/guides'
     | '/account/activity'
@@ -999,6 +1065,7 @@ export interface FileRouteTypes {
     | '/ai-style/report'
     | '/ai-style/studio'
     | '/barber/$barberId'
+    | '/blog/$slug'
     | '/booking/$salonId'
     | '/bookings/$bookingId'
     | '/category/$category'
@@ -1022,6 +1089,7 @@ export interface FileRouteTypes {
     | '/$locale/'
     | '/booking/'
     | '/morf-ai/'
+    | '/$locale/blog/$slug'
     | '/$locale/guides/$slug'
     | '/$locale/morf-ai/chat'
     | '/$locale/morf-ai/hair-care'
@@ -1031,6 +1099,8 @@ export interface FileRouteTypes {
     | '/$locale/morf-ai/weather-care'
     | '/ai-style/care/ingredient'
     | '/ai-style/care/products'
+    | '/blog/author/$authorSlug'
+    | '/blog/category/$category'
     | '/booking/barber/$barberId'
     | '/dev/explore-gen/assets'
     | '/dev/explore-gen/girls'
@@ -1042,6 +1112,7 @@ export interface FileRouteTypes {
     | '/$locale/booking/'
     | '/$locale/morf-ai/'
     | '/dev/explore-gen/'
+    | '/$locale/blog/category/$category'
     | '/ai-style/care/products/$productId'
     | '/ai-style/care/ingredient/inci/$scanId'
     | '/ai-style/care/ingredient/pick/$scanId'
@@ -1054,6 +1125,7 @@ export interface FileRouteTypes {
     | '/addresses'
     | '/ai-style'
     | '/auth'
+    | '/blog'
     | '/bookings'
     | '/chat'
     | '/compare'
@@ -1089,6 +1161,7 @@ export interface FileRouteTypes {
     | '/top'
     | '/verify-email'
     | '/wallet'
+    | '/$locale/blog'
     | '/$locale/explore'
     | '/$locale/guides'
     | '/account/activity'
@@ -1103,6 +1176,7 @@ export interface FileRouteTypes {
     | '/ai-style/report'
     | '/ai-style/studio'
     | '/barber/$barberId'
+    | '/blog/$slug'
     | '/booking/$salonId'
     | '/bookings/$bookingId'
     | '/category/$category'
@@ -1125,6 +1199,7 @@ export interface FileRouteTypes {
     | '/$locale'
     | '/booking'
     | '/morf-ai'
+    | '/$locale/blog/$slug'
     | '/$locale/guides/$slug'
     | '/$locale/morf-ai/chat'
     | '/$locale/morf-ai/hair-care'
@@ -1134,6 +1209,8 @@ export interface FileRouteTypes {
     | '/$locale/morf-ai/weather-care'
     | '/ai-style/care/ingredient'
     | '/ai-style/care/products'
+    | '/blog/author/$authorSlug'
+    | '/blog/category/$category'
     | '/booking/barber/$barberId'
     | '/dev/explore-gen/assets'
     | '/dev/explore-gen/girls'
@@ -1145,6 +1222,7 @@ export interface FileRouteTypes {
     | '/$locale/booking'
     | '/$locale/morf-ai'
     | '/dev/explore-gen'
+    | '/$locale/blog/category/$category'
     | '/ai-style/care/products/$productId'
     | '/ai-style/care/ingredient/inci/$scanId'
     | '/ai-style/care/ingredient/pick/$scanId'
@@ -1157,6 +1235,7 @@ export interface FileRouteTypes {
     | '/addresses'
     | '/ai-style'
     | '/auth'
+    | '/blog'
     | '/bookings'
     | '/chat'
     | '/compare'
@@ -1192,6 +1271,7 @@ export interface FileRouteTypes {
     | '/top'
     | '/verify-email'
     | '/wallet'
+    | '/$locale/blog'
     | '/$locale/explore'
     | '/$locale/guides'
     | '/account/activity'
@@ -1206,6 +1286,7 @@ export interface FileRouteTypes {
     | '/ai-style_/report'
     | '/ai-style_/studio'
     | '/barber/$barberId'
+    | '/blog_/$slug'
     | '/booking/$salonId'
     | '/bookings/$bookingId'
     | '/category/$category'
@@ -1229,6 +1310,7 @@ export interface FileRouteTypes {
     | '/$locale/'
     | '/booking/'
     | '/morf-ai/'
+    | '/$locale/blog_/$slug'
     | '/$locale/guides_/$slug'
     | '/$locale/morf-ai/chat'
     | '/$locale/morf-ai/hair-care'
@@ -1238,6 +1320,8 @@ export interface FileRouteTypes {
     | '/$locale/morf-ai/weather-care'
     | '/ai-style_/care_/ingredient'
     | '/ai-style_/care_/products'
+    | '/blog_/author/$authorSlug'
+    | '/blog_/category/$category'
     | '/booking/barber/$barberId'
     | '/dev/explore-gen/assets'
     | '/dev/explore-gen/girls'
@@ -1249,6 +1333,7 @@ export interface FileRouteTypes {
     | '/$locale/booking/'
     | '/$locale/morf-ai/'
     | '/dev/explore-gen/'
+    | '/$locale/blog_/category/$category'
     | '/ai-style_/care_/products_/$productId'
     | '/ai-style_/care_/ingredient_/inci/$scanId'
     | '/ai-style_/care_/ingredient_/pick/$scanId'
@@ -1262,6 +1347,7 @@ export interface RootRouteChildren {
   AddressesRoute: typeof AddressesRoute
   AiStyleRoute: typeof AiStyleRoute
   AuthRoute: typeof AuthRoute
+  BlogRoute: typeof BlogRoute
   BookingsRoute: typeof BookingsRouteWithChildren
   ChatRoute: typeof ChatRouteWithChildren
   CompareRoute: typeof CompareRoute
@@ -1297,6 +1383,7 @@ export interface RootRouteChildren {
   TopRoute: typeof TopRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   WalletRoute: typeof WalletRoute
+  LocaleBlogRoute: typeof LocaleBlogRoute
   LocaleExploreRoute: typeof LocaleExploreRoute
   LocaleGuidesRoute: typeof LocaleGuidesRoute
   AccountActivityRoute: typeof AccountActivityRoute
@@ -1311,6 +1398,7 @@ export interface RootRouteChildren {
   AiStyleReportRoute: typeof AiStyleReportRoute
   AiStyleStudioRoute: typeof AiStyleStudioRoute
   BarberBarberIdRoute: typeof BarberBarberIdRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   BookingSalonIdRoute: typeof BookingSalonIdRoute
   CategoryCategoryRoute: typeof CategoryCategoryRoute
   DevExploreGenRoute: typeof DevExploreGenRouteWithChildren
@@ -1331,6 +1419,7 @@ export interface RootRouteChildren {
   LocaleIndexRoute: typeof LocaleIndexRoute
   BookingIndexRoute: typeof BookingIndexRoute
   MorfAiIndexRoute: typeof MorfAiIndexRoute
+  LocaleBlogSlugRoute: typeof LocaleBlogSlugRoute
   LocaleGuidesSlugRoute: typeof LocaleGuidesSlugRoute
   LocaleMorfAiChatRoute: typeof LocaleMorfAiChatRoute
   LocaleMorfAiHairCareRoute: typeof LocaleMorfAiHairCareRoute
@@ -1340,6 +1429,8 @@ export interface RootRouteChildren {
   LocaleMorfAiWeatherCareRoute: typeof LocaleMorfAiWeatherCareRoute
   AiStyleCareIngredientRoute: typeof AiStyleCareIngredientRoute
   AiStyleCareProductsRoute: typeof AiStyleCareProductsRoute
+  BlogAuthorAuthorSlugRoute: typeof BlogAuthorAuthorSlugRoute
+  BlogCategoryCategoryRoute: typeof BlogCategoryCategoryRoute
   BookingBarberBarberIdRoute: typeof BookingBarberBarberIdRoute
   ExploreStyleIdTryRoute: typeof ExploreStyleIdTryRoute
   ExploreCategoryCategoryIdRoute: typeof ExploreCategoryCategoryIdRoute
@@ -1347,6 +1438,7 @@ export interface RootRouteChildren {
   MorfAiShareShareIdRoute: typeof MorfAiShareShareIdRoute
   LocaleBookingIndexRoute: typeof LocaleBookingIndexRoute
   LocaleMorfAiIndexRoute: typeof LocaleMorfAiIndexRoute
+  LocaleBlogCategoryCategoryRoute: typeof LocaleBlogCategoryCategoryRoute
   AiStyleCareProductsProductIdRoute: typeof AiStyleCareProductsProductIdRoute
   AiStyleCareIngredientInciScanIdRoute: typeof AiStyleCareIngredientInciScanIdRoute
   AiStyleCareIngredientPickScanIdRoute: typeof AiStyleCareIngredientPickScanIdRoute
@@ -1383,6 +1475,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bookings': {
@@ -1637,6 +1736,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$locale/blog': {
+      id: '/$locale/blog'
+      path: '/$locale/blog'
+      fullPath: '/$locale/blog'
+      preLoaderRoute: typeof LocaleBlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$locale/explore': {
       id: '/$locale/explore'
       path: '/$locale/explore'
@@ -1733,6 +1839,13 @@ declare module '@tanstack/react-router' {
       path: '/barber/$barberId'
       fullPath: '/barber/$barberId'
       preLoaderRoute: typeof BarberBarberIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog_/$slug': {
+      id: '/blog_/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/booking/': {
@@ -1889,6 +2002,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalletTopUpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$locale/blog_/$slug': {
+      id: '/$locale/blog_/$slug'
+      path: '/$locale/blog/$slug'
+      fullPath: '/$locale/blog/$slug'
+      preLoaderRoute: typeof LocaleBlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$locale/booking/': {
       id: '/$locale/booking/'
       path: '/$locale/booking'
@@ -1966,6 +2086,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AiStyleCareProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog_/author/$authorSlug': {
+      id: '/blog_/author/$authorSlug'
+      path: '/blog/author/$authorSlug'
+      fullPath: '/blog/author/$authorSlug'
+      preLoaderRoute: typeof BlogAuthorAuthorSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog_/category/$category': {
+      id: '/blog_/category/$category'
+      path: '/blog/category/$category'
+      fullPath: '/blog/category/$category'
+      preLoaderRoute: typeof BlogCategoryCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/booking/barber/$barberId': {
       id: '/booking/barber/$barberId'
       path: '/booking/barber/$barberId'
@@ -2028,6 +2162,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/salon/$id/location'
       preLoaderRoute: typeof SalonIdLocationRouteImport
       parentRoute: typeof SalonIdRoute
+    }
+    '/$locale/blog_/category/$category': {
+      id: '/$locale/blog_/category/$category'
+      path: '/$locale/blog/category/$category'
+      fullPath: '/$locale/blog/category/$category'
+      preLoaderRoute: typeof LocaleBlogCategoryCategoryRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/ai-style_/care_/products_/$productId': {
       id: '/ai-style_/care_/products_/$productId'
@@ -2139,6 +2280,7 @@ const rootRouteChildren: RootRouteChildren = {
   AddressesRoute: AddressesRoute,
   AiStyleRoute: AiStyleRoute,
   AuthRoute: AuthRoute,
+  BlogRoute: BlogRoute,
   BookingsRoute: BookingsRouteWithChildren,
   ChatRoute: ChatRouteWithChildren,
   CompareRoute: CompareRoute,
@@ -2174,6 +2316,7 @@ const rootRouteChildren: RootRouteChildren = {
   TopRoute: TopRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   WalletRoute: WalletRoute,
+  LocaleBlogRoute: LocaleBlogRoute,
   LocaleExploreRoute: LocaleExploreRoute,
   LocaleGuidesRoute: LocaleGuidesRoute,
   AccountActivityRoute: AccountActivityRoute,
@@ -2188,6 +2331,7 @@ const rootRouteChildren: RootRouteChildren = {
   AiStyleReportRoute: AiStyleReportRoute,
   AiStyleStudioRoute: AiStyleStudioRoute,
   BarberBarberIdRoute: BarberBarberIdRoute,
+  BlogSlugRoute: BlogSlugRoute,
   BookingSalonIdRoute: BookingSalonIdRoute,
   CategoryCategoryRoute: CategoryCategoryRoute,
   DevExploreGenRoute: DevExploreGenRouteWithChildren,
@@ -2208,6 +2352,7 @@ const rootRouteChildren: RootRouteChildren = {
   LocaleIndexRoute: LocaleIndexRoute,
   BookingIndexRoute: BookingIndexRoute,
   MorfAiIndexRoute: MorfAiIndexRoute,
+  LocaleBlogSlugRoute: LocaleBlogSlugRoute,
   LocaleGuidesSlugRoute: LocaleGuidesSlugRoute,
   LocaleMorfAiChatRoute: LocaleMorfAiChatRoute,
   LocaleMorfAiHairCareRoute: LocaleMorfAiHairCareRoute,
@@ -2217,6 +2362,8 @@ const rootRouteChildren: RootRouteChildren = {
   LocaleMorfAiWeatherCareRoute: LocaleMorfAiWeatherCareRoute,
   AiStyleCareIngredientRoute: AiStyleCareIngredientRoute,
   AiStyleCareProductsRoute: AiStyleCareProductsRoute,
+  BlogAuthorAuthorSlugRoute: BlogAuthorAuthorSlugRoute,
+  BlogCategoryCategoryRoute: BlogCategoryCategoryRoute,
   BookingBarberBarberIdRoute: BookingBarberBarberIdRoute,
   ExploreStyleIdTryRoute: ExploreStyleIdTryRoute,
   ExploreCategoryCategoryIdRoute: ExploreCategoryCategoryIdRoute,
@@ -2224,6 +2371,7 @@ const rootRouteChildren: RootRouteChildren = {
   MorfAiShareShareIdRoute: MorfAiShareShareIdRoute,
   LocaleBookingIndexRoute: LocaleBookingIndexRoute,
   LocaleMorfAiIndexRoute: LocaleMorfAiIndexRoute,
+  LocaleBlogCategoryCategoryRoute: LocaleBlogCategoryCategoryRoute,
   AiStyleCareProductsProductIdRoute: AiStyleCareProductsProductIdRoute,
   AiStyleCareIngredientInciScanIdRoute: AiStyleCareIngredientInciScanIdRoute,
   AiStyleCareIngredientPickScanIdRoute: AiStyleCareIngredientPickScanIdRoute,

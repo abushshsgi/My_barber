@@ -73,6 +73,9 @@ class SeoArticle(models.Model):
     conversion_cta_href = models.CharField(max_length=255, blank=True, default="/ai-style")
     conversion_cta_label = models.CharField(max_length=120, blank=True, default="Boshlash")
     conversion_event = models.CharField(max_length=64, blank=True, default="blog_article_view")
+    is_featured = models.BooleanField(default=False, db_index=True)
+    homepage_rank = models.PositiveSmallIntegerField(default=0, db_index=True)
+    author_slug = models.SlugField(max_length=64, blank=True, default="", db_index=True)
     published_at = models.DateTimeField(null=True, blank=True)
     published_snapshot = models.JSONField(default=dict, blank=True)
     pending_public_changes = models.BooleanField(default=False, db_index=True)
@@ -508,3 +511,116 @@ class ContentAiReviewIssue(models.Model):
 
     class Meta:
         ordering = ["severity", "category"]
+
+
+class ContentEditorialAuthor(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    slug = models.SlugField(max_length=64, unique=True)
+    display_name = models.CharField(max_length=120)
+    bio = models.TextField(blank=True, default="")
+    avatar_path = models.CharField(max_length=255, blank=True, default="")
+    role = models.CharField(max_length=64, blank=True, default="")
+    locale = models.CharField(
+        max_length=8,
+        choices=SeoArticle.Locale.choices,
+        blank=True,
+        default="",
+    )
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["display_name"]
+
+
+class SeoArticleEngagement(models.Model):
+    class FeedbackKind(models.TextChoices):
+        HELPFUL = "helpful", "Helpful"
+        NOT_HELPFUL = "not_helpful", "Not helpful"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    article = models.ForeignKey(
+        SeoArticle,
+        on_delete=models.CASCADE,
+        related_name="engagements",
+    )
+    visitor_key = models.CharField(max_length=64, db_index=True)
+    feedback = models.CharField(
+        max_length=16,
+        choices=FeedbackKind.choices,
+        blank=True,
+        default="",
+    )
+    comment = models.CharField(max_length=500, blank=True, default="")
+    user = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="article_engagements",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["article", "visitor_key"],
+                name="uniq_article_engagement_visitor",
+            ),
+        ]
+
+
+class SeoArticleBookmark(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    article = models.ForeignKey(
+        SeoArticle,
+        on_delete=models.CASCADE,
+        related_name="bookmarks",
+    )
+    visitor_key = models.CharField(max_length=64, db_index=True)
+    user = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="article_bookmarks",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["article", "visitor_key"],
+                name="uniq_article_bookmark_visitor",
+            ),
+        ]
+
+
+class ContentNewsletterSignup(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    email = models.EmailField(db_index=True)
+    locale = models.CharField(max_length=8, choices=SeoArticle.Locale.choices, default=SeoArticle.Locale.UZ)
+    consent_text = models.CharField(max_length=240, blank=True, default="")
+    source_path = models.CharField(max_length=255, blank=True, default="/blog")
+    visitor_key = models.CharField(max_length=64, blank=True, default="")
+    unsubscribed_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["email"], name="uniq_newsletter_email"),
+        ]
+
+
+class ContentSeoRedirect(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    from_path = models.CharField(max_length=255, unique=True)
+    to_path = models.CharField(max_length=255)
+    http_status = models.PositiveSmallIntegerField(default=301)
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["from_path"]

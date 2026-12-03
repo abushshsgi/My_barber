@@ -37,6 +37,9 @@ class AdminSeoArticleSerializer(serializers.ModelSerializer):
             "cover_width",
             "cover_height",
             "author",
+            "author_slug",
+            "is_featured",
+            "homepage_rank",
             "reviewed_by",
             "sources",
             "status",
@@ -87,7 +90,7 @@ class AdminSeoArticleSerializer(serializers.ModelSerializer):
         return AdminSeoValidationRunSerializer(run).data
 
     def get_preview_path(self, obj: SeoArticle) -> str:
-        base = "/guides" if obj.locale == "uz" else f"/{obj.locale}/guides"
+        base = "/blog" if obj.locale == "uz" else f"/{obj.locale}/blog"
         return f"{base}/{obj.slug}"
 
 
@@ -110,6 +113,9 @@ class AdminSeoArticleWriteSerializer(serializers.ModelSerializer):
             "cover_width",
             "cover_height",
             "author",
+            "author_slug",
+            "is_featured",
+            "homepage_rank",
             "reviewed_by",
             "sources",
             "related_morf_service",
