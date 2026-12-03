@@ -38,7 +38,7 @@ describe("guide hreflang", () => {
     expect(langs).toContain("en");
     expect(langs).not.toContain("ru");
     expect(links.find((link) => link.hrefLang === "en")?.href).toBe(
-      "https://mysaloon.uz/en/guides/textured-crop-soch-turmagi",
+      "https://mysaloon.uz/en/blog/textured-crop-soch-turmagi",
     );
   });
 
