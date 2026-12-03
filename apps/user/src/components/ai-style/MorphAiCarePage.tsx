@@ -254,20 +254,20 @@ export function MorphAiCarePage() {
           </div>
           <div className="mt-8 flex-1">
             <div data-guide-target="hair-advisor.chat">
-            <HairConditionAsk
-              lead={t("aiStylePage.chat.hairAsk.lead", {
-                defaultValue:
-                  "Morf AI chatbot yaxshi ishlashi uchun o‘zingizning soch holatingizni kiriting.",
-              })}
-              onDone={(answers) => {
-                setQuiz({
-                  condition: answers.condition,
-                  texture: answers.texture,
-                  colorStatus: answers.color_status,
-                });
-                setForceQuiz(false);
-              }}
-            />
+              <HairConditionAsk
+                lead={t("aiStylePage.chat.hairAsk.lead", {
+                  defaultValue:
+                    "Morf AI chatbot yaxshi ishlashi uchun o‘zingizning soch holatingizni kiriting.",
+                })}
+                onDone={(answers) => {
+                  setQuiz({
+                    condition: answers.condition,
+                    texture: answers.texture,
+                    colorStatus: answers.color_status,
+                  });
+                  setForceQuiz(false);
+                }}
+              />
             </div>
           </div>
         </div>
@@ -378,7 +378,10 @@ export function MorphAiCarePage() {
         </div>
 
         {panel === "hub" ? (
-          <div className="mx-auto flex w-full max-w-[430px] flex-col" data-guide-target="hair-advisor.hub">
+          <div
+            className="mx-auto flex w-full max-w-[430px] flex-col"
+            data-guide-target="hair-advisor.hub"
+          >
             <button
               type="button"
               onClick={() => {
