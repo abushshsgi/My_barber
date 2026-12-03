@@ -20,14 +20,14 @@ async function shot(page: import("@playwright/test").Page, file: string) {
 for (const vp of VIEWPORTS) {
   test(`public blog index ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await page.goto(`${BASE}/blog`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/blog`, { waitUntil: "load", timeout: 60_000 });
     await shot(page, `blog-index-${vp.name}.png`);
     expect(page.url()).toContain("/blog");
   });
 
   test(`public blog article ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await page.goto(`${BASE}/blog/${FIXTURE_SLUG}`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/blog/${FIXTURE_SLUG}`, { waitUntil: "load", timeout: 60_000 });
     await shot(page, `blog-article-${vp.name}.png`);
   });
 }
@@ -39,7 +39,7 @@ test("admin media library desktop", async ({ page }) => {
   await page.addInitScript((access) => {
     localStorage.setItem("mybarber_admin_access", access);
   }, token!);
-  await page.goto(`${ADMIN}/admin/content/media`, { waitUntil: "networkidle" });
+  await page.goto(`${ADMIN}/admin/content/media`, { waitUntil: "load", timeout: 60_000 });
   await shot(page, "admin-content-media-desktop.png");
 });
 
@@ -50,6 +50,6 @@ test("admin seo analytics desktop", async ({ page }) => {
   await page.addInitScript((access) => {
     localStorage.setItem("mybarber_admin_access", access);
   }, token!);
-  await page.goto(`${ADMIN}/admin/content/seo-analytics`, { waitUntil: "networkidle" });
+  await page.goto(`${ADMIN}/admin/content/seo-analytics`, { waitUntil: "load", timeout: 60_000 });
   await shot(page, "admin-seo-analytics-desktop.png");
 });

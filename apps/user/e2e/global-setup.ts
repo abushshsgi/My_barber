@@ -30,6 +30,9 @@ async function apiHealthy(): Promise<boolean> {
 }
 
 export default async function globalSetup() {
+  if (process.env.PLAYWRIGHT_SKIP_GLOBAL_SETUP === "1") {
+    return;
+  }
   execFileSync("python", ["manage.py", "migrate", "--noinput"], {
     cwd: BACKEND_DIR,
     env: isolatedEnv,

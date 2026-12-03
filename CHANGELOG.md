@@ -3,6 +3,23 @@
 All notable changes to the MySaloon monorepo are documented here.  
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.4.0] — 2026-12-03 — Media & Growth
+
+### Added
+
+- Public blog (`/blog`), editorial Media Library, first-party SEO analytics aggregation (bot filter, dedupe, rollup, CSV export).
+- Admin Content Studio: Gemini writer/translator/SEO assistant, Runware Image Studio, human approval and persistent AI jobs (cancel/retry/budget).
+- Author profiles, related articles, reading progress, TOC, blog search; RSS/sitemap/canonical helpers.
+- Draft-only `ensure_v340_release_drafts` and isolated QA fixture command (never auto-published to production).
+
+### Fixed
+
+- Guest access to `/blog` routes (no auth redirect on public editorial surfaces).
+
+### Deploy
+
+- Production backup `release-20261203-185233`; migrations `content_seo` 0013/0014 applied; backend/user/admin pinned; `ensure_v340_release_drafts` idempotent (21 created, 9 updated drafts).
+
 ## [3.3.0] — 2026-12-02 — Admin Experience (batch C)
 
 ### Added
