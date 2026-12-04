@@ -16,6 +16,7 @@ const TABS: AdminSectionTab[] = [
   { to: "/admin/content/calendar", label: "Kalendar" },
   { to: "/admin/content/translations", label: "Tarjima" },
   { to: "/admin/content/seo-analytics", label: "SEO" },
+  { to: "/admin/content/growth", label: "Growth" },
   { to: "/admin/content/ai-jobs", label: "AI Jobs" },
   { to: "/admin/content/settings", label: "Sozlama" },
 ];
