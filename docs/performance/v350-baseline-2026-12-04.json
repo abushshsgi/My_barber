@@ -1,5 +1,5 @@
 {
-  "collected_at": "2026-12-04T06:45:37.495Z",
+  "collected_at": "2026-12-04T08:29:46.925Z",
   "base": "https://mysaloon.uz",
   "note": "Lightweight HTTP probe — run Lighthouse separately for LCP/INP/CLS.",
   "rows": [
@@ -8,7 +8,7 @@
       "path": "/",
       "url": "https://mysaloon.uz/",
       "status": 200,
-      "ttfb_ms": 705,
+      "ttfb_ms": 531,
       "transfer_bytes": 8670,
       "cache_control": "no-cache, must-revalidate",
       "content_encoding": "gzip"
@@ -18,7 +18,7 @@
       "path": "/blog",
       "url": "https://mysaloon.uz/blog",
       "status": 200,
-      "ttfb_ms": 223,
+      "ttfb_ms": 149,
       "transfer_bytes": 5240,
       "cache_control": "no-cache, must-revalidate",
       "content_encoding": "gzip"
@@ -28,7 +28,7 @@
       "path": "/explore",
       "url": "https://mysaloon.uz/explore",
       "status": 200,
-      "ttfb_ms": 833,
+      "ttfb_ms": 256,
       "transfer_bytes": 9520,
       "cache_control": "no-cache, must-revalidate",
       "content_encoding": "gzip"
