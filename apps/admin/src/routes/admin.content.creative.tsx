@@ -45,7 +45,6 @@ function CreativeStudioPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl font-semibold">Creative Studio</h1>
       <p className="text-sm text-muted-foreground">
         Runware grafika — narxni ko&apos;ring, keyin tasdiqlang ({aiStatus.data?.state ?? "…"}).
       </p>

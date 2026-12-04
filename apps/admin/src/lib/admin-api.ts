@@ -6699,6 +6699,7 @@ export async function fetchAdminContentArticles(params?: {
   status?: string;
   workflow?: string;
   page?: number;
+  page_size?: number;
 }): Promise<AdminContentArticleList> {
   const sp = new URLSearchParams();
   if (params?.search) sp.set("search", params.search);
@@ -6707,6 +6708,7 @@ export async function fetchAdminContentArticles(params?: {
   if (params?.status) sp.set("status", params.status);
   if (params?.workflow) sp.set("workflow", params.workflow);
   if (params?.page) sp.set("page", String(params.page));
+  if (params?.page_size) sp.set("page_size", String(params.page_size));
   const q = sp.toString();
   const suffix = q ? `?${q}` : "";
   return apiJson(`/api/v1/admin/content/articles/${suffix}`);
@@ -6767,6 +6769,15 @@ export type AdminContentArticle = {
 
 export async function fetchAdminContentArticle(id: string): Promise<AdminContentArticle> {
   return apiJson(`/api/v1/admin/content/articles/${id}/`);
+}
+
+export async function postAdminContentArticleCreate(
+  body: Partial<AdminContentArticle> & { slug: string; locale: string; title: string },
+): Promise<AdminContentArticle> {
+  return apiJson("/api/v1/admin/content/articles/create/", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
 }
 
 export async function patchAdminContentArticle(
@@ -6885,6 +6896,19 @@ export type AdminContentAiProviderStatus = {
   reason: string;
   is_synthetic?: boolean;
   content_ai_mock_only?: boolean;
+  gemini_api_key_configured?: boolean;
+  content_ai_provider_setting?: string;
+  queue_enabled?: boolean;
+  queue?: {
+    enabled?: boolean;
+    redis?: boolean;
+    depth?: number;
+    workers?: number;
+    queued_db?: number;
+    running_db?: number;
+  };
+  content_ai_fixture_mode?: boolean;
+  content_ai_force_sync?: boolean;
 };
 
 export async function fetchAdminContentAiProviderStatus(): Promise<AdminContentAiProviderStatus> {

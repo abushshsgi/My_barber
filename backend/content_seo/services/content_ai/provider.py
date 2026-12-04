@@ -32,8 +32,25 @@ class ContentAiProviderResult:
     payload: dict[str, Any]
 
 
+def _provider_diagnostics(*, mock_only: bool, gemini_configured: bool) -> dict[str, Any]:
+    from content_seo.services.content_ai.queue import is_queue_enabled, queue_health_lite
+
+    return {
+        "gemini_api_key_configured": gemini_configured,
+        "content_ai_provider_setting": settings.CONTENT_AI_PROVIDER,
+        "queue_enabled": is_queue_enabled(),
+        "queue": queue_health_lite(),
+        "content_ai_fixture_mode": bool(getattr(settings, "CONTENT_AI_FIXTURE_MODE", False)),
+        "content_ai_force_sync": bool(getattr(settings, "CONTENT_AI_FORCE_SYNC", False)),
+    }
+
+
 def content_ai_provider_status() -> dict[str, Any]:
     mock_only = bool(getattr(settings, "CONTENT_AI_MOCK_ONLY", True))
+    key = (getattr(settings, "GEMINI_API_KEY", None) or "").strip()
+    gemini_configured = bool(key)
+    diagnostics = _provider_diagnostics(mock_only=mock_only, gemini_configured=gemini_configured)
+
     if synthetic_fixture_allowed():
         reason = "test_fixture" if getattr(settings, "CONTENT_AI_FIXTURE_MODE", False) else "mock_only_local"
         return {
@@ -43,6 +60,7 @@ def content_ai_provider_status() -> dict[str, Any]:
             "reason": reason,
             "is_synthetic": True,
             "content_ai_mock_only": mock_only,
+            **diagnostics,
         }
     if mock_only or mock_only_blocks_live_provider():
         return {
@@ -52,8 +70,8 @@ def content_ai_provider_status() -> dict[str, Any]:
             "reason": "content_ai_mock_only",
             "is_synthetic": False,
             "content_ai_mock_only": True,
+            **diagnostics,
         }
-    key = (getattr(settings, "GEMINI_API_KEY", None) or "").strip()
     if settings.CONTENT_AI_PROVIDER == "gemini" and key:
         return {
             "state": "ready",
@@ -62,6 +80,7 @@ def content_ai_provider_status() -> dict[str, Any]:
             "reason": "",
             "is_synthetic": False,
             "content_ai_mock_only": False,
+            **diagnostics,
         }
     return {
         "state": "unavailable",
@@ -70,6 +89,7 @@ def content_ai_provider_status() -> dict[str, Any]:
         "reason": "missing_credentials",
         "is_synthetic": False,
         "content_ai_mock_only": mock_only,
+        **diagnostics,
     }
 
 

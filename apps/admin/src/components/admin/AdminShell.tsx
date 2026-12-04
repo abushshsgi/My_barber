@@ -53,6 +53,8 @@ import {
   LineChart,
   BookOpen,
   ListOrdered,
+  Megaphone,
+  TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MysaloonLogo } from "@/components/brand/MysaloonLogo";
@@ -194,10 +196,18 @@ const SECTIONS: Section[] = [
     matchPrefixes: ["/admin/content", "/admin/academy"],
     items: [
       { to: "/admin/content", label: "Umumiy", icon: LayoutDashboard },
+      { to: "/admin/content/ai-writer", label: "AI yozuvchi", icon: Sparkles },
       { to: "/admin/content/articles", label: "Maqolalar", icon: FileText },
+      { to: "/admin/content/social", label: "Social Studio", icon: Megaphone },
+      { to: "/admin/content/creative", label: "Creative", icon: ImagePlus },
+      { to: "/admin/content/brand", label: "Brend", icon: Tag },
+      { to: "/admin/content/media", label: "Media", icon: ImagePlus },
       { to: "/admin/content/calendar", label: "Kalendar", icon: Calendar },
       { to: "/admin/content/translations", label: "Tarjimalar", icon: Languages },
       { to: "/admin/content/seo-analytics", label: "SEO analitika", icon: LineChart },
+      { to: "/admin/content/growth", label: "Growth", icon: TrendingUp },
+      { to: "/admin/content/ai-jobs", label: "AI navbat", icon: ListOrdered },
+      { to: "/admin/content/settings", label: "Content sozlama", icon: UserCog },
       { to: "/admin/academy", label: "Admin Academy", icon: BookOpen },
       { to: "/admin/academy/guides", label: "Guide boshqaruvi", icon: ListOrdered },
       { to: "/admin/academy/guides/editor", label: "Guide editor", icon: FileText },

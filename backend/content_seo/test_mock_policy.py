@@ -35,3 +35,4 @@ class ContentAiMockPolicyTests(SimpleTestCase):
         status = content_ai_provider_status()
         self.assertEqual(status["state"], "ready")
         self.assertFalse(status["is_synthetic"])
+        self.assertTrue(status["gemini_api_key_configured"])

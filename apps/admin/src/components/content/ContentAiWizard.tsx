@@ -21,7 +21,15 @@ const OPS: { id: AdminContentAiJob["operation"]; label: string }[] = [
   { id: "internal_links", label: "Ichki havolalar" },
 ];
 
-export function ContentAiWizard({ articleId, onApplied }: { articleId: string; onApplied?: () => void }) {
+export function ContentAiWizard({
+  articleId,
+  onApplied,
+  extraInput,
+}: {
+  articleId: string;
+  onApplied?: () => void;
+  extraInput?: Record<string, unknown>;
+}) {
   const status = useQuery({
     queryKey: ["admin", "content", "ai-status"],
     queryFn: fetchAdminContentAiProviderStatus,
@@ -44,7 +52,7 @@ export function ContentAiWizard({ articleId, onApplied }: { articleId: string; o
     onError: () => toast.error("AI tahlil muvaffaqiyatsiz"),
   });
   const runOp = useMutation({
-    mutationFn: (operation: string) => postAdminContentAiJob(articleId, operation),
+    mutationFn: (operation: string) => postAdminContentAiJob(articleId, operation, extraInput),
     onSuccess: () => {
       void jobs.refetch();
       toast.success(

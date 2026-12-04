@@ -77,7 +77,6 @@ function SocialStudioPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl font-semibold">Social Studio</h1>
       <p className="text-sm text-muted-foreground">
         Platformaga xos matn — Content AI <code className="text-xs">ad_copy</code> job orqali (async worker + sync fallback).
         Holat: {aiStatus.data?.state ?? "…"}

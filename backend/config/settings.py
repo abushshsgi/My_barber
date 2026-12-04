@@ -411,11 +411,16 @@ MORPH_ENTITLEMENT_BYPASS = os.environ.get("MORPH_ENTITLEMENT_BYPASS", "false").l
     "yes",
 )
 # Draft maqolani ochiq API ga chiqarmaydi. Faqat lokal ko'rik uchun "true".
-CONTENT_AI_MOCK_ONLY = os.environ.get("CONTENT_AI_MOCK_ONLY", "true").lower() in (
-    "1",
-    "true",
-    "yes",
-)
+_content_ai_mock_raw = os.environ.get("CONTENT_AI_MOCK_ONLY")
+if _content_ai_mock_raw is None:
+    # Production: allow live Gemini when key is configured; local DEBUG keeps mock unless overridden.
+    CONTENT_AI_MOCK_ONLY = DEBUG
+else:
+    CONTENT_AI_MOCK_ONLY = _content_ai_mock_raw.lower() in (
+        "1",
+        "true",
+        "yes",
+    )
 CONTENT_AI_PROVIDER = (os.environ.get("CONTENT_AI_PROVIDER", "gemini") or "gemini").strip().lower()
 CONTENT_AI_MODEL = (os.environ.get("CONTENT_AI_MODEL", "gemini-2.5-flash-lite") or "gemini-2.5-flash-lite").strip()
 CONTENT_AI_DAILY_BUDGET_USD = os.environ.get("CONTENT_AI_DAILY_BUDGET_USD", "5").strip() or "5"

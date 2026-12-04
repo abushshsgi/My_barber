@@ -85,7 +85,10 @@ def mark_worker_heartbeat() -> None:
         pass
 
 
-def queue_health() -> dict[str, Any]:
+def queue_health_lite() -> dict[str, Any]:
+    """Redis/worker snapshot without DB — safe for provider status on SimpleTestCase."""
+    if not is_queue_enabled():
+        return {"enabled": False, "redis": False, "depth": 0, "workers": 0}
     client = _redis_client()
     if client is None:
         return {"enabled": False, "redis": False, "depth": 0, "workers": 0}
@@ -94,16 +97,27 @@ def queue_health() -> dict[str, Any]:
         workers = int(client.hlen(WORKERS_KEY) or 0)
     except Exception:
         depth, workers = 0, 0
-    running_db = ContentAiJob.objects.filter(status=ContentAiJob.Status.RUNNING).count()
-    queued_db = ContentAiJob.objects.filter(status=ContentAiJob.Status.QUEUED).count()
     return {
         "enabled": True,
         "redis": True,
         "depth": depth,
         "workers": workers,
+        "worker_id": _WORKER_ID,
+    }
+
+
+def queue_health() -> dict[str, Any]:
+    base = queue_health_lite()
+    if not base.get("redis"):
+        base["queued_db"] = 0
+        base["running_db"] = 0
+        return base
+    running_db = ContentAiJob.objects.filter(status=ContentAiJob.Status.RUNNING).count()
+    queued_db = ContentAiJob.objects.filter(status=ContentAiJob.Status.QUEUED).count()
+    return {
+        **base,
         "queued_db": queued_db,
         "running_db": running_db,
-        "worker_id": _WORKER_ID,
     }
 
 
