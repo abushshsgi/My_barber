@@ -46,6 +46,11 @@ from content_seo.studio_admin_views import (
     AdminContentFeaturedPatchView,
     AdminContentNewsletterListView,
 )
+from content_seo.growth_admin_views import (
+    AdminContentArticleGrowthView,
+    AdminContentGrowthOverviewView,
+    AdminContentSlugGrowthLocalesView,
+)
 from content_seo.admin_views import (
     AdminContentArticleCreateView,
     AdminContentArticleDetailView,
@@ -86,6 +91,9 @@ urlpatterns = [
     path("analytics/overview/", AdminContentSeoAnalyticsOverviewView.as_view()),
     path("analytics/sync/", AdminContentSeoAnalyticsSyncView.as_view()),
     path("analytics/export.csv", AdminContentAnalyticsExportView.as_view()),
+    path("growth/overview/", AdminContentGrowthOverviewView.as_view()),
+    path("articles/<uuid:article_id>/growth/", AdminContentArticleGrowthView.as_view()),
+    path("topics/<slug:slug>/growth-locales/", AdminContentSlugGrowthLocalesView.as_view()),
     path("glossary/", AdminContentGlossaryListView.as_view()),
     path("ai/status/", AdminContentAiProviderStatusView.as_view()),
     path("articles/<uuid:article_id>/ai/review/", AdminContentAiReviewView.as_view()),

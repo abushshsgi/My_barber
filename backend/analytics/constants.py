@@ -36,6 +36,18 @@ CLIENT_EVENTS = frozenset(
         "generation_completed",
         "guides_search",
         "guides_category_selected",
+        "booking_flow_started",
+        "salon_list_viewed",
+        "sign_up",
+        "login",
+        "view_style",
+        "tryon_started",
+        "tryon_completed",
+        "tryon_failed",
+        "begin_checkout",
+        "purchase",
+        "booking_started",
+        "booking_completed",
     }
 )
 
@@ -71,6 +83,42 @@ FUNNEL_STAGES = (
     "payment_confirmed",
     "subscription_activated",
 )
+
+GROWTH_FUNNEL_STAGES = (
+    "website_visited",
+    "catalog_opened",
+    "hairstyle_model_view",
+    "ai_generation_requested",
+    "ai_generation_completed",
+    "payment_initiated",
+    "payment_confirmed",
+)
+
+GROWTH_FUNNEL_LABELS = {
+    "website_visited": "Sayt tashrifi",
+    "catalog_opened": "Katalog / explore",
+    "hairstyle_model_view": "Uslub ko'rildi",
+    "ai_generation_requested": "Try-on boshlandi",
+    "ai_generation_completed": "Try-on yakunlandi",
+    "payment_initiated": "To'lov boshlandi",
+    "payment_confirmed": "To'lov tasdiqlandi",
+}
+
+BOOKING_FUNNEL_STAGES = (
+    "website_visited",
+    "salon_list_viewed",
+    "booking_flow_started",
+    "payment_transaction_created",
+    "payment_confirmed",
+)
+
+BOOKING_FUNNEL_LABELS = {
+    "website_visited": "Sayt tashrifi",
+    "salon_list_viewed": "Salonlar ro'yxati",
+    "booking_flow_started": "Bron boshlandi",
+    "payment_transaction_created": "To'lov tranzaksiyasi",
+    "payment_confirmed": "To'lov tasdiqlandi",
+}
 
 STAGE_LABELS = {
     "website_visited": "Saytga tashrif",

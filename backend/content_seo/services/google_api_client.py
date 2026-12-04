@@ -2,14 +2,17 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, TypeVar
 
 import requests
 from django.conf import settings
 
 logger = logging.getLogger(__name__)
+
+T = TypeVar("T")
 
 GSC_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 GA4_SCOPE = "https://www.googleapis.com/auth/analytics.readonly"
@@ -46,6 +49,25 @@ def _credentials(scopes: tuple[str, ...]):
     return service_account.Credentials.from_service_account_info(info, scopes=list(scopes))
 
 
+def _with_retries(fn: Callable[[], T], *, attempts: int = 3) -> T:
+    delay = 0.6
+    last: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            return fn()
+        except requests.RequestException as exc:
+            last = exc
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            if status in (429, 500, 502, 503, 504) and attempt + 1 < attempts:
+                time.sleep(delay)
+                delay *= 2
+                continue
+            raise
+    if last:
+        raise last
+    raise RuntimeError("retry_failed")
+
+
 def access_token(scopes: tuple[str, ...]) -> str:
     import google.auth.transport.requests
 
@@ -73,13 +95,17 @@ def gsc_search_analytics(
         "dimensions": dimensions,
         "rowLimit": row_limit,
     }
-    res = requests.post(
-        url,
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-        json=payload,
-        timeout=60,
-    )
-    res.raise_for_status()
+    def _call():
+        res = requests.post(
+            url,
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            json=payload,
+            timeout=60,
+        )
+        res.raise_for_status()
+        return res
+
+    res = _with_retries(_call)
     rows = res.json().get("rows") or []
     out: list[dict[str, Any]] = []
     for row in rows:
@@ -114,14 +140,17 @@ def ga4_run_report(
         "metrics": [{"name": m} for m in metrics],
         "limit": limit,
     }
-    res = requests.post(
-        url,
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-        json=body,
-        timeout=60,
-    )
-    res.raise_for_status()
-    data = res.json()
+    def _call():
+        res = requests.post(
+            url,
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            json=body,
+            timeout=60,
+        )
+        res.raise_for_status()
+        return res
+
+    data = _with_retries(_call).json()
     dim_headers = [h.get("name") for h in data.get("dimensionHeaders") or []]
     metric_headers = [h.get("name") for h in data.get("metricHeaders") or []]
     rows_out: list[dict[str, Any]] = []

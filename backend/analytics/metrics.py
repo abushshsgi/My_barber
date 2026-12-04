@@ -14,7 +14,11 @@ from accounts.models import User
 from ai.models import AiGenerationUsage, TryOnTask
 from analytics.compare import compare_numbers
 from analytics.constants import (
+    BOOKING_FUNNEL_LABELS,
+    BOOKING_FUNNEL_STAGES,
     FUNNEL_STAGES,
+    GROWTH_FUNNEL_LABELS,
+    GROWTH_FUNNEL_STAGES,
     STAGE_LABELS,
     UNAVAILABLE_BEFORE_TRACKING,
 )
@@ -861,3 +865,126 @@ def build_overview(period) -> dict:
         "limitations": limitations(period.start),
         "tracking_since": tracking_since().isoformat() if tracking_since() else None,
     }
+
+
+_GROWTH_EVENT_STAGE = {
+    "page_view": "website_visited",
+    "session_start": "website_visited",
+    "catalog_opened": "catalog_opened",
+    "hairstyle_model_view": "hairstyle_model_view",
+    "ai_generation_requested": "ai_generation_requested",
+    "ai_generation_completed": "ai_generation_completed",
+    "payment_initiated": "payment_initiated",
+    "payment_confirmed": "payment_confirmed",
+}
+
+_BOOKING_EVENT_STAGE = {
+    "page_view": "website_visited",
+    "session_start": "website_visited",
+    "salon_list_viewed": "salon_list_viewed",
+    "booking_flow_started": "booking_flow_started",
+    "payment_transaction_created": "payment_transaction_created",
+    "payment_confirmed": "payment_confirmed",
+}
+
+
+def _collect_product_hits(
+    start,
+    end,
+    window: timedelta,
+    *,
+    stages: tuple[str, ...],
+    event_stage: dict[str, str],
+    mode: str,
+) -> list[tuple]:
+    stage_index = {name: index for index, name in enumerate(stages)}
+    load_end = min(timezone.now() + timedelta(seconds=1), end + window)
+    hits: list[tuple] = []
+
+    def append_hit(identity: str, stage_name: str, moment, session_key: str = "") -> None:
+        if stage_name not in stage_index:
+            return
+        hits.append((identity, stage_index[stage_name], moment, session_key or ""))
+
+    if mode == "session":
+        for key, started in AnalyticsSession.objects.filter(started_at__gte=start, started_at__lt=load_end).values_list(
+            "session_key", "started_at"
+        ):
+            append_hit(key, "website_visited", started, key)
+    else:
+        for user_id, key, moment in SiteVisitEvent.objects.filter(
+            created_at__gte=start, created_at__lt=load_end, kind=SiteVisitEvent.Kind.PAGE
+        ).values_list("visitor__user_id", "visitor__visitor_key", "created_at"):
+            append_hit(_identity(user_id, key), "website_visited", moment, "")
+
+    for user_id, visitor_user, key, session_key, name, moment in AnalyticsEvent.objects.filter(
+        occurred_at__gte=start, occurred_at__lt=load_end
+    ).values_list("user_id", "visitor__user_id", "visitor__visitor_key", "session__session_key", "name", "occurred_at"):
+        stage_name = event_stage.get(name)
+        if not stage_name:
+            continue
+        ident = session_key if mode == "session" and session_key else _identity(user_id or visitor_user, key)
+        append_hit(ident, stage_name, moment, session_key or "")
+
+    if "payment_transaction_created" in stage_index or "payment_confirmed" in stage_index:
+        for row in SubscriptionPayment.objects.filter(created_at__gte=start, created_at__lt=load_end).values(
+            "user_id", "session_key", "created_at", "paid_at", "status"
+        ):
+            ident = row["session_key"] if mode == "session" and row["session_key"] else f"u:{row['user_id']}"
+            append_hit(ident, "payment_transaction_created", row["created_at"], row["session_key"] or "")
+            if row["status"] in (SubscriptionPayment.Status.PAID, SubscriptionPayment.Status.REFUNDED) and row["paid_at"]:
+                append_hit(ident, "payment_confirmed", row["paid_at"], row["session_key"] or "")
+
+    return hits
+
+
+def _product_funnel_report(
+    start,
+    end,
+    *,
+    stages: tuple[str, ...],
+    labels: dict[str, str],
+    event_stage: dict[str, str],
+    mode: str = "user",
+    window_days: int | None = None,
+) -> dict:
+    days = window_days or int(getattr(settings, "ANALYTICS_FUNNEL_WINDOW_DAYS", 7))
+    days = max(1, min(90, int(days)))
+    window = timedelta(days=days)
+    hits = _collect_product_hits(start, end, window, stages=stages, event_stage=event_stage, mode=mode)
+    rows = strict_funnel(group_hits(hits), window, start, end)
+    stages_out = []
+    for row in rows:
+        key = row["key"]
+        public = {k: v for k, v in row.items() if k != "identities"}
+        public["label"] = labels.get(key, key)
+        stages_out.append(public)
+    return {"mode": mode, "window_days": days, "stages": stages_out, "funnel": "growth"}
+
+
+def growth_funnel_report(start, end, *, mode: str = "user", window_days: int | None = None) -> dict:
+    report = _product_funnel_report(
+        start,
+        end,
+        stages=GROWTH_FUNNEL_STAGES,
+        labels=GROWTH_FUNNEL_LABELS,
+        event_stage=_GROWTH_EVENT_STAGE,
+        mode=mode,
+        window_days=window_days,
+    )
+    report["funnel"] = "tryon_conversion"
+    return report
+
+
+def booking_funnel_report(start, end, *, mode: str = "user", window_days: int | None = None) -> dict:
+    report = _product_funnel_report(
+        start,
+        end,
+        stages=BOOKING_FUNNEL_STAGES,
+        labels=BOOKING_FUNNEL_LABELS,
+        event_stage=_BOOKING_EVENT_STAGE,
+        mode=mode,
+        window_days=window_days,
+    )
+    report["funnel"] = "salon_booking"
+    return report

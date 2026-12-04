@@ -2,8 +2,10 @@ from django.urls import path
 
 from analytics.views import (
     AnalyticsAiView,
+    AnalyticsBookingFunnelView,
     AnalyticsFunnelStageView,
     AnalyticsFunnelView,
+    AnalyticsGrowthFunnelView,
     AnalyticsIngestView,
     AnalyticsJourneyView,
     AnalyticsOverviewView,
@@ -20,6 +22,8 @@ urlpatterns = [
     path("admin/analytics/overview/", AnalyticsOverviewView.as_view()),
     path("admin/analytics/visitors/", AnalyticsVisitorsView.as_view()),
     path("admin/analytics/funnel/", AnalyticsFunnelView.as_view()),
+    path("admin/analytics/funnel/growth/", AnalyticsGrowthFunnelView.as_view()),
+    path("admin/analytics/funnel/booking/", AnalyticsBookingFunnelView.as_view()),
     path("admin/analytics/funnel/stage/", AnalyticsFunnelStageView.as_view()),
     path("admin/analytics/payments/", AnalyticsPaymentsView.as_view()),
     path("admin/analytics/revenue/", AnalyticsRevenueView.as_view()),

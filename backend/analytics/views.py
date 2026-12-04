@@ -9,9 +9,11 @@ from analytics.hooks import tracking_since
 from analytics.journey import _page, directory, journey
 from analytics.metrics import (
     ai_report,
+    booking_funnel_report,
     build_overview,
     feature_usage,
     funnel_report,
+    growth_funnel_report,
     limitations,
     payment_counts,
     revenue_report,
@@ -183,6 +185,47 @@ class AnalyticsFunnelView(_AdminAnalytics):
                 prefix="analytics-funnel",
                 parts={"period": period.as_dict(), "mode": mode, "window": window},
                 producer=produce,
+                ttl=int(getattr(settings, "ANALYTICS_CACHE_SECONDS", 30)),
+            )
+        )
+
+
+class AnalyticsGrowthFunnelView(_AdminAnalytics):
+    def get(self, request):
+        period = _period(request)
+        mode = "session" if request.query_params.get("funnel") == "session" else "user"
+        window = _window(request)
+
+        def produce():
+            report = growth_funnel_report(period.start, period.end, mode=mode, window_days=window)
+            report["period"] = period.as_dict()
+            return report
+
+        return Response(
+            cached_json(
+                prefix="analytics-growth-funnel",
+                parts={"period": period.as_dict(), "mode": mode, "window": window},
+                producer=produce,
+                ttl=int(getattr(settings, "ANALYTICS_CACHE_SECONDS", 30)),
+            )
+        )
+
+
+class AnalyticsBookingFunnelView(_AdminAnalytics):
+    def get(self, request):
+        period = _period(request)
+        mode = "session" if request.query_params.get("funnel") == "session" else "user"
+        window = _window(request)
+
+        def produce():
+            report = booking_funnel_report(period.start, period.end, mode=mode, window_days=window)
+            report["period"] = period.as_dict()
+            return report
+
+        return Response(
+            cached_json(
+                prefix="analytics-booking-funnel",
+                parts={"period": period.as_dict(), "mode": mode, "window": window},
                 ttl=int(getattr(settings, "ANALYTICS_CACHE_SECONDS", 30)),
             )
         )

@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.cache import cache
 from django.utils import timezone
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny
@@ -30,10 +31,15 @@ class SeoArticleListView(UnthrottledAPIView):
         page_size = int(request.query_params.get("page_size") or 24)
 
         if raw_page is None and not q and not category and not author_slug and not featured:
+            cache_key = f"content:blog:list:{locale}:v1"
+            cached = cache.get(cache_key)
+            if cached is not None:
+                return Response(cached)
             qs = _published().filter(locale=locale).order_by(
                 "-homepage_rank", "-published_at", "-updated_at"
             )[:200]
             data = SeoArticleCardSerializer(qs, many=True, context={"request": request}).data
+            cache.set(cache_key, data, timeout=45)
             return Response(data)
 
         page = int(raw_page or 1)

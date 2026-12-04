@@ -431,20 +431,24 @@ from wallet.views import (
 )
 
 
-def health(_request):
+def health(request):
     from config.redis_health import redis_health_payload
 
     redis = redis_health_payload()
-    return JsonResponse(
-        {
-            "ok": True,
-            "redis": redis,
-            "realtime": {
-                "ready": redis.get("realtime_ready", False),
-                "mode": "redis" if redis.get("realtime_ready") else "polling",
-            },
-        }
-    )
+    payload = {
+        "ok": True,
+        "redis": redis,
+        "realtime": {
+            "ready": redis.get("realtime_ready", False),
+            "mode": "redis" if redis.get("realtime_ready") else "polling",
+        },
+    }
+    if request.GET.get("readiness") == "1":
+        from config.readiness import readiness_payload
+
+        payload["readiness"] = readiness_payload()
+        payload["ok"] = bool(payload["readiness"].get("ready", False))
+    return JsonResponse(payload)
 
 
 router = DefaultRouter()
@@ -479,6 +483,7 @@ router.register(r"barber/promos", MyBarberPromoViewSet, basename="barber-promos"
 router.register(r"barber/support", MyBarberSupportTicketViewSet, basename="barber-support")
 # Shared API routes (mounted at both /api/v1/ and /api/ for compatibility).
 api_routes = [
+    path("", include("ops_monitoring.urls")),
     path("", include("analytics.urls")),
     path("admin/stats/", AdminStatsView.as_view()),
     path("admin/platform-settings/", AdminPlatformSettingsView.as_view()),

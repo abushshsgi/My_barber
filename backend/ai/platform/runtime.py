@@ -252,6 +252,20 @@ def monitoring_summary(*, start, end) -> dict[str, Any]:
     p95 = latencies[int(len(latencies) * 0.95)] if latencies else None
     median = latencies[len(latencies) // 2] if latencies else None
     rollup = rollup_usage_facts(load_usage_facts(qs))
+    queue_block: dict[str, Any] = {}
+    try:
+        from ai.models import TryOnTask
+
+        queue_block = {
+            "tryon_pending": TryOnTask.objects.filter(status=TryOnTask.Status.PENDING).count(),
+            "tryon_processing": TryOnTask.objects.filter(
+                status__in=(TryOnTask.Status.PROCESSING, TryOnTask.Status.RETRYING)
+            ).count(),
+        }
+    except Exception:
+        queue_block = {"tryon_pending": None, "tryon_processing": None}
+
+    timeouts = qs.filter(status=AiGenerationUsage.Status.FAILED).count()
     return {
         "features_tracked": list(AI_FEATURES),
         "period": {"start": start.isoformat(), "end": end.isoformat()},
@@ -262,9 +276,11 @@ def monitoring_summary(*, start, end) -> dict[str, Any]:
             "success_rate": round((success / total) * 100, 2) if total else 100.0,
             "failure_rate": round((failed / total) * 100, 2) if total else 0.0,
             "cost_usd": str(rollup["totals"]["cost"]),
+            "failed_including_timeouts": timeouts,
         },
         "latency_ms": {"median": median, "p95": p95},
         "by_provider": by_provider,
+        "queues": queue_block,
     }
 
 

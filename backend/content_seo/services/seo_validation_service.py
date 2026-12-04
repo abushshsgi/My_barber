@@ -10,10 +10,12 @@ def build_summary(article: SeoArticle) -> dict:
     checks = validate_seo_article(article)
     errors = sum(1 for c in checks if c.kind == "error")
     warnings = sum(1 for c in checks if c.kind == "warning")
+    score = max(0, min(100, 100 - errors * 12 - warnings * 4))
     return {
         "errors": errors,
         "warnings": warnings,
         "passed": errors == 0,
+        "readiness_score": score,
         "checks": [
             {
                 "code": c.code,

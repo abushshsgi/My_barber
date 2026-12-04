@@ -14,6 +14,7 @@ from django.utils.dateparse import parse_datetime
 
 from analytics.attribution import apply_attribution, clean_utm, device_category
 from analytics.constants import CLIENT_EVENTS, EVENT_VERSION, FORBIDDEN_CLIENT_EVENTS
+from analytics.event_aliases import normalize_client_event_name
 from analytics.models import AnalyticsEvent, AnalyticsSession
 from control_panel.models import SiteVisitor
 
@@ -193,7 +194,7 @@ def ingest_client_events(body: dict, *, user=None, user_agent: str = "") -> tupl
     for item in raw_events[:_MAX_EVENTS]:
         if not isinstance(item, dict):
             continue
-        name = item.get("name")
+        name = normalize_client_event_name(str(item.get("name") or ""))
         if name not in CLIENT_EVENTS:
             continue
         event_id = clip(item.get("event_id"), 80)

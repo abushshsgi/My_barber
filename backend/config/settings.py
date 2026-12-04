@@ -124,6 +124,7 @@ INSTALLED_APPS = [
     "hair_advisor.apps.HairAdvisorConfig",
     "content_seo.apps.ContentSeoConfig",
     "product_guides.apps.ProductGuidesConfig",
+    "ops_monitoring.apps.OpsMonitoringConfig",
 ]
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
