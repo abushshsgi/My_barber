@@ -50,4 +50,6 @@ export type GuideEngineConfig = {
   getAccessToken?: () => string | null;
   navigate?: (path: string) => void;
   reducedMotion?: boolean;
+  /** When false, skip per-route suggestion fetch (manual Help Center guides only). */
+  enableRouteSuggestions?: boolean;
 };

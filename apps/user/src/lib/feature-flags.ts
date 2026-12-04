@@ -1,5 +1,5 @@
 /**
- * Vaqtincha o‘chirish: mehmon onboarding slaydlari va login keyin /onboarding majburiy yo‘nalish.
- * Qayta yoqish: true qiling va user ilovasini deploy qiling.
+ * Mehmon first-visit slaydlari va login keyin /onboarding majburiy yo‘nalish.
+ * Avtomatik onboarding o‘chiq; qo‘lda Yordam markazi / interaktiv qo‘llanmalar saqlanadi.
  */
-export const USER_ONBOARDING_ENABLED = true;
+export const USER_ONBOARDING_ENABLED = false;

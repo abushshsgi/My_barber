@@ -1,10 +1,5 @@
 import { lazy, Suspense, type ReactNode } from "react";
 
-const FirstVisitOnboarding = lazy(() =>
-  import("@/components/first-visit/FirstVisitOnboarding").then((m) => ({
-    default: m.FirstVisitOnboarding,
-  })),
-);
 const ExternalBrowserPrompt = lazy(() =>
   import("@/components/ExternalBrowserPrompt").then((m) => ({ default: m.ExternalBrowserPrompt })),
 );
@@ -30,9 +25,6 @@ function Defer({ children }: { children: ReactNode }) {
 export function DeferredClientWidgets() {
   return (
     <>
-      <Defer>
-        <FirstVisitOnboarding />
-      </Defer>
       <Defer>
         <ExternalBrowserPrompt />
       </Defer>

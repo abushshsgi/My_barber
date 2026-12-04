@@ -48,7 +48,13 @@ export function GuideProvider({ config, children }: { config: GuideEngineConfig;
   const [stepIndex, setStepIndex] = useState(0);
   const [open, setOpen] = useState(false);
 
+  const routeSuggestionsEnabled = config.enableRouteSuggestions !== false;
+
   useEffect(() => {
+    if (!routeSuggestionsEnabled) {
+      setSuggestions([]);
+      return;
+    }
     let cancelled = false;
     fetchGuidesForRoute(config.apiBase, {
       audience: config.audience,
@@ -64,7 +70,13 @@ export function GuideProvider({ config, children }: { config: GuideEngineConfig;
     return () => {
       cancelled = true;
     };
-  }, [config.apiBase, config.audience, config.locale, config.routePath]);
+  }, [
+    config.apiBase,
+    config.audience,
+    config.locale,
+    config.routePath,
+    routeSuggestionsEnabled,
+  ]);
 
   const persist = useCallback(
     async (stableId: string, status: string, index: number) => {

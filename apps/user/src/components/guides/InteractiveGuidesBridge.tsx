@@ -31,6 +31,7 @@ export function InteractiveGuidesBridge({ children }: { children: ReactNode }) {
         void navigate({ to: path });
       },
       reducedMotion,
+      enableRouteSuggestions: false,
     }),
     [apiBase, locale, navigate, pathname, reducedMotion],
   );

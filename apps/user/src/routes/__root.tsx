@@ -26,7 +26,6 @@ import { CurrencyProvider } from "../hooks/use-currency";
 import { AuthSessionGuard } from "../components/AuthSessionGuard";
 import { OnboardingGuard } from "../components/OnboardingGuard";
 import { InteractiveGuidesBridge } from "@/components/guides/InteractiveGuidesBridge";
-import { RouteGuideAutostart } from "@/components/guides/RouteGuideAutostart";
 import { MaintenanceBanner } from "../components/MaintenanceBanner";
 import { MorphLcpRouteGuard } from "../components/MorphLcpRouteGuard";
 function NotFoundComponent() {
@@ -207,7 +206,6 @@ function AppShell() {
           <AuthSessionGuard>
             <OnboardingGuard>
               <InteractiveGuidesBridge>
-                <RouteGuideAutostart />
                 <UserLayout>
                   <LangAwareOutlet />
                 </UserLayout>
