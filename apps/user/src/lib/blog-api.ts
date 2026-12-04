@@ -48,7 +48,10 @@ export type AuthorProfile = {
   article_count: number;
 };
 
-export async function fetchAuthorProfile(authorSlug: string, locale: string): Promise<AuthorProfile> {
+export async function fetchAuthorProfile(
+  authorSlug: string,
+  locale: string,
+): Promise<AuthorProfile> {
   const res = await fetch(
     `${resolveFetchBase("")}/api/v1/content/authors/${encodeURIComponent(authorSlug)}/?locale=${encodeURIComponent(locale)}`,
     { headers: { Accept: "application/json" } },

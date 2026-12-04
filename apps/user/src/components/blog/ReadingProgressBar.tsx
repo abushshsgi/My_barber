@@ -22,7 +22,10 @@ export function ReadingProgressBar() {
       aria-hidden
       role="presentation"
     >
-      <div className="h-full bg-foreground transition-[width] duration-150" style={{ width: `${pct}%` }} />
+      <div
+        className="h-full bg-foreground transition-[width] duration-150"
+        style={{ width: `${pct}%` }}
+      />
     </div>
   );
 }

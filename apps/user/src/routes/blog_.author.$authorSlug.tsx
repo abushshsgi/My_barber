@@ -29,7 +29,9 @@ function BlogAuthorPage() {
             <p className="mt-1 text-sm text-muted-foreground">{profile.data.role}</p>
           ) : null}
           {profile.data.bio ? (
-            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">{profile.data.bio}</p>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
+              {profile.data.bio}
+            </p>
           ) : null}
           <ul className="mt-10 grid gap-8 sm:grid-cols-2">
             {profile.data.articles.map((article) => (

@@ -175,7 +175,11 @@ function cleanProps(properties: Props | undefined): Props {
   return cleaned;
 }
 
-export function trackGa4Alias(name: Ga4AnalyticsAlias, properties?: Props, options?: { dedupeKey?: string }): void {
+export function trackGa4Alias(
+  name: Ga4AnalyticsAlias,
+  properties?: Props,
+  options?: { dedupeKey?: string },
+): void {
   trackEvent(name, properties, options);
 }
 

@@ -330,12 +330,7 @@ export function GuideArticlePage({
   if (!article) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <PageHeader
-          title={chrome.guides}
-          showBack
-          sticky
-          backFallback={indexPath}
-        />
+        <PageHeader title={chrome.guides} showBack sticky backFallback={indexPath} />
         <p className="mt-6 text-sm text-muted-foreground">{chrome.missing}</p>
       </div>
     );
@@ -370,7 +365,13 @@ export function GuideArticlePage({
         </Link>
         <span className="px-1.5">/</span>
         <a href={indexPath} className="hover:text-foreground">
-          {surface === "blog" ? (locale === "ru" ? "Блог" : locale === "en" ? "Blog" : "Blog") : chrome.guides}
+          {surface === "blog"
+            ? locale === "ru"
+              ? "Блог"
+              : locale === "en"
+                ? "Blog"
+                : "Blog"
+            : chrome.guides}
         </a>
         <span className="px-1.5">/</span>
         <span className="text-foreground">{article.title}</span>
@@ -612,7 +613,7 @@ export function GuideArticlePage({
         <section className="mt-12">
           <h2 className="font-display text-2xl font-semibold">{chrome.articles}</h2>
           <ul className="mt-4 space-y-3">
-            {(article.related_articles?.length
+            {article.related_articles?.length
               ? article.related_articles.map((related) => (
                   <li key={related.slug}>
                     <a
@@ -627,7 +628,9 @@ export function GuideArticlePage({
                       {related.title}
                     </a>
                     {related.excerpt ? (
-                      <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{related.excerpt}</p>
+                      <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+                        {related.excerpt}
+                      </p>
                     ) : null}
                   </li>
                 ))
@@ -645,7 +648,7 @@ export function GuideArticlePage({
                       {RELATED_TITLE[related]?.[locale] || related}
                     </a>
                   </li>
-                )))}
+                ))}
           </ul>
         </section>
       ) : null}

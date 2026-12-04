@@ -7,8 +7,6 @@ export const Route = createFileRoute("/$locale/blog_/category/$category")({
   head: ({ params }) => blogIndexHead(params.locale as SeoLocale),
   component: function LocaleBlogCategory() {
     const { locale, category } = Route.useParams();
-    return (
-      <BlogDiscovery locale={locale as SeoLocale} surface="blog" initialCategory={category} />
-    );
+    return <BlogDiscovery locale={locale as SeoLocale} surface="blog" initialCategory={category} />;
   },
 });

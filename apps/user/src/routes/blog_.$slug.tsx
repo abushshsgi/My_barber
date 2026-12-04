@@ -6,7 +6,9 @@ export const Route = createFileRoute("/blog_/$slug")({
   loader: async ({ params }) => {
     const probe = await probeBlogArticle(params.slug, "uz");
     if (probe.status === "not_found") throw notFound();
-    return { head: probe.status === "found" ? blogArticleHead(probe.article, params.slug, "uz") : null };
+    return {
+      head: probe.status === "found" ? blogArticleHead(probe.article, params.slug, "uz") : null,
+    };
   },
   head: ({ loaderData, params }) =>
     loaderData?.head ?? { meta: [{ title: `${params.slug} | MySaloon Blog` }] },
