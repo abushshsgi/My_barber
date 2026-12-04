@@ -6915,6 +6915,14 @@ export type AdminContentSeoAnalyticsOverview = {
     gsc: { state: string; property: string; reason: string };
     ga4: { state: string; property: string; reason: string };
   };
+  integration_setup?: {
+    env_vars: string[];
+    has_service_account: boolean;
+    credential_issue: string;
+    gsc_property_configured: boolean;
+    ga4_property_configured: boolean;
+    steps: string[];
+  };
   gsc_metrics: Array<Record<string, unknown>>;
   ga4_metrics: Array<Record<string, unknown>>;
   gsc_recent?: Array<Record<string, unknown>>;
@@ -6957,6 +6965,33 @@ export type AdminContentSeoAnalyticsOverview = {
 
 export async function fetchAdminContentSeoAnalytics(): Promise<AdminContentSeoAnalyticsOverview> {
   return apiJson("/api/v1/admin/content/analytics/overview/");
+}
+
+export type AdminContentGrowthOverview = {
+  workflow_counts: Record<string, number>;
+  topic_clusters: string[];
+  publishing_queue_size: number;
+  publishing_queue: Array<{
+    article_id: string;
+    slug: string;
+    locale: string;
+    title: string;
+    readiness_score: number;
+    publish_ready: boolean;
+    priority_rank: number;
+  }>;
+  content_performance: Array<{
+    article_id: string;
+    slug: string;
+    locale: string;
+    title: string;
+    views: number;
+    readiness_score: number;
+  }>;
+};
+
+export async function fetchAdminContentGrowthOverview(): Promise<AdminContentGrowthOverview> {
+  return apiJson("/api/v1/admin/content/growth/overview/");
 }
 
 export async function postAdminContentSeoAnalyticsSync(target: "gsc" | "ga4" | "all" = "all"): Promise<unknown> {

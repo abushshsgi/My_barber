@@ -20,41 +20,78 @@ from content_seo.models import (
 from content_seo.services.article_analytics import first_party_article_stats
 
 
+def _read_service_account_credential() -> tuple[dict | None, str]:
+    """Return (parsed service account dict, disconnect reason if credentials are unusable)."""
+    candidates: list[tuple[str, str]] = []
+    gsc_json = (getattr(settings, "GOOGLE_GSC_SERVICE_ACCOUNT_JSON", "") or "").strip()
+    if gsc_json:
+        candidates.append(("env_json", gsc_json))
+    gsc_file = (getattr(settings, "GOOGLE_GSC_SERVICE_ACCOUNT_FILE", "") or "").strip()
+    if gsc_file:
+        candidates.append(("gsc_file", gsc_file))
+    ga4_json = (getattr(settings, "GOOGLE_GA4_SERVICE_ACCOUNT_JSON", "") or "").strip()
+    if ga4_json:
+        candidates.append(("env_json", ga4_json))
+    ga4_file = (getattr(settings, "GOOGLE_GA4_SERVICE_ACCOUNT_FILE", "") or "").strip()
+    if ga4_file:
+        candidates.append(("ga4_file", ga4_file))
+
+    if not candidates:
+        return None, "missing_credentials"
+
+    for kind, value in candidates:
+        if kind in {"env_json",}:
+            try:
+                parsed = json.loads(value)
+            except json.JSONDecodeError:
+                return None, "invalid_credentials"
+            if isinstance(parsed, dict) and parsed.get("client_email"):
+                return parsed, ""
+            return None, "invalid_credentials"
+        path = Path(value)
+        if not path.is_file():
+            continue
+        try:
+            parsed = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None, "invalid_credentials"
+        if isinstance(parsed, dict) and parsed.get("client_email"):
+            return parsed, ""
+        return None, "invalid_credentials"
+
+    return None, "missing_credentials"
+
+
 def _service_account_json() -> dict | None:
-    raw = (getattr(settings, "GOOGLE_GSC_SERVICE_ACCOUNT_JSON", "") or "").strip()
-    if raw:
-        try:
-            return json.loads(raw)
-        except json.JSONDecodeError:
-            return None
-    path = (getattr(settings, "GOOGLE_GSC_SERVICE_ACCOUNT_FILE", "") or "").strip()
-    if path and Path(path).is_file():
-        return json.loads(Path(path).read_text(encoding="utf-8"))
-    ga4_raw = (getattr(settings, "GOOGLE_GA4_SERVICE_ACCOUNT_JSON", "") or "").strip()
-    if ga4_raw:
-        try:
-            return json.loads(ga4_raw)
-        except json.JSONDecodeError:
-            return None
-    ga4_path = (getattr(settings, "GOOGLE_GA4_SERVICE_ACCOUNT_FILE", "") or "").strip()
-    if ga4_path and Path(ga4_path).is_file():
-        return json.loads(Path(ga4_path).read_text(encoding="utf-8"))
-    return None
+    creds, _reason = _read_service_account_credential()
+    return creds
+
+
+def _provider_disconnect_reason(*, has_property: bool, creds: dict | None, cred_reason: str) -> str:
+    if cred_reason == "invalid_credentials":
+        return "invalid_credentials"
+    if not creds:
+        return cred_reason or "missing_credentials"
+    if not has_property:
+        return "missing_property"
+    return ""
 
 
 def integration_snapshot() -> dict[str, Any]:
     gsc_property = (getattr(settings, "GOOGLE_GSC_PROPERTY_URL", "") or "").strip()
     ga4_property = (getattr(settings, "GOOGLE_GA4_PROPERTY_ID", "") or "").strip()
-    creds = _service_account_json() is not None
-    gsc_connected = bool(gsc_property and creds)
-    ga4_connected = bool(ga4_property and creds)
+    creds, cred_reason = _read_service_account_credential()
+    gsc_reason = _provider_disconnect_reason(has_property=bool(gsc_property), creds=creds, cred_reason=cred_reason)
+    ga4_reason = _provider_disconnect_reason(has_property=bool(ga4_property), creds=creds, cred_reason=cred_reason)
+    gsc_connected = not gsc_reason
+    ga4_connected = not ga4_reason
     SeoAnalyticsConnection.objects.update_or_create(
         provider=SeoAnalyticsConnection.Provider.GSC,
         defaults={
             "is_connected": gsc_connected,
             "property_identifier": gsc_property,
             "last_sync_status": "disconnected" if not gsc_connected else "idle",
-            "last_sync_error": "" if gsc_connected else "missing_credentials",
+            "last_sync_error": "" if gsc_connected else gsc_reason,
         },
     )
     SeoAnalyticsConnection.objects.update_or_create(
@@ -63,20 +100,46 @@ def integration_snapshot() -> dict[str, Any]:
             "is_connected": ga4_connected,
             "property_identifier": ga4_property,
             "last_sync_status": "disconnected" if not ga4_connected else "idle",
-            "last_sync_error": "" if ga4_connected else "missing_credentials",
+            "last_sync_error": "" if ga4_connected else ga4_reason,
         },
     )
     return {
         "gsc": {
             "state": "connected" if gsc_connected else "disconnected",
             "property": gsc_property,
-            "reason": "" if gsc_connected else "missing_credentials",
+            "reason": gsc_reason,
         },
         "ga4": {
             "state": "connected" if ga4_connected else "disconnected",
             "property": ga4_property,
-            "reason": "" if ga4_connected else "missing_credentials",
+            "reason": ga4_reason,
         },
+    }
+
+
+def google_integration_setup() -> dict[str, Any]:
+    """Owner-facing checklist — no secret values."""
+    creds, cred_reason = _read_service_account_credential()
+    gsc_property = (getattr(settings, "GOOGLE_GSC_PROPERTY_URL", "") or "").strip()
+    ga4_property = (getattr(settings, "GOOGLE_GA4_PROPERTY_ID", "") or "").strip()
+    return {
+        "env_vars": [
+            "GOOGLE_GSC_PROPERTY_URL",
+            "GOOGLE_GA4_PROPERTY_ID",
+            "GOOGLE_GSC_SERVICE_ACCOUNT_JSON or GOOGLE_GSC_SERVICE_ACCOUNT_FILE",
+            "GOOGLE_GA4_SERVICE_ACCOUNT_JSON or GOOGLE_GA4_SERVICE_ACCOUNT_FILE",
+        ],
+        "has_service_account": bool(creds),
+        "credential_issue": cred_reason,
+        "gsc_property_configured": bool(gsc_property),
+        "ga4_property_configured": bool(ga4_property),
+        "steps": [
+            "Create a Google Cloud service account with Search Console + Analytics Data API access.",
+            "Add the service account email as a user in GSC (property level) and GA4 (Viewer or Analyst).",
+            "Set property URL (sc-domain: or https://) in GOOGLE_GSC_PROPERTY_URL and numeric GA4 property ID in GOOGLE_GA4_PROPERTY_ID.",
+            "Store JSON in Railway/VPS env (GOOGLE_*_SERVICE_ACCOUNT_JSON) or mount a file path.",
+            "Run manual sync from Admin → Content Studio → SEO analitika after deploy.",
+        ],
     }
 
 
@@ -324,6 +387,7 @@ def analytics_overview() -> dict[str, Any]:
             run["finished_at"] = run["finished_at"].isoformat()
     return {
         "connections": snap,
+        "integration_setup": google_integration_setup(),
         "gsc_metrics": recent_gsc,
         "ga4_metrics": recent_ga4,
         "gsc_recent": recent_gsc,

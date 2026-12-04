@@ -74,6 +74,10 @@ function ContentSeoAnalyticsPage() {
         <ConnectionCard provider="Google Analytics 4" connection={data.connections.ga4} lastSync={data.ga4_last_sync} />
       </div>
 
+      {data.connections.gsc.state !== "connected" || data.connections.ga4.state !== "connected" ? (
+        <IntegrationSetupPanel setup={data.integration_setup} />
+      ) : null}
+
       <Section title="First-party (28 kun)">
         {!data.first_party?.length ? (
           <p className="text-sm text-muted-foreground">
@@ -169,6 +173,18 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+const REASON_LABELS: Record<string, string> = {
+  missing_credentials: "Service account JSON yoki fayl yo'q",
+  invalid_credentials: "Service account JSON noto'g'ri yoki client_email yo'q",
+  missing_property: "Property URL/ID server env da belgilanmagan",
+  sync_failed: "Oxirgi sinxronlash muvaffaqiyatsiz",
+};
+
+function reasonLabel(code: string): string {
+  if (!code) return "";
+  return REASON_LABELS[code] ?? code;
+}
+
 function ConnectionCard({
   provider,
   connection,
@@ -191,13 +207,46 @@ function ConnectionCard({
         Holat: <span className={tone}>{connection.state}</span>
       </p>
       {connection.property ? <p className="mt-1 text-xs text-muted-foreground">Property: {connection.property}</p> : null}
-      {connection.reason ? <p className="mt-2 text-xs text-muted-foreground">Sabab: {connection.reason}</p> : null}
-      {lastSync ? <p className="mt-2 text-xs text-muted-foreground">Oxirgi sync: {new Date(lastSync).toLocaleString()}</p> : null}
-      {connection.state === "disconnected" ? (
+      {connection.reason ? (
         <p className="mt-2 text-xs text-muted-foreground">
-          GOOGLE_GSC_PROPERTY_URL / GOOGLE_GA4_PROPERTY_ID va service account JSON server env da sozlang.
+          Sabab: <span className="font-medium text-foreground">{reasonLabel(connection.reason)}</span>
         </p>
       ) : null}
+      {lastSync ? <p className="mt-2 text-xs text-muted-foreground">Oxirgi sync: {new Date(lastSync).toLocaleString()}</p> : null}
+    </div>
+  );
+}
+
+function IntegrationSetupPanel({
+  setup,
+}: {
+  setup: AdminContentSeoAnalyticsOverview["integration_setup"];
+}) {
+  if (!setup) return null;
+  return (
+    <div className="rounded-xl border border-dashed border-amber-500/40 bg-amber-500/5 p-4">
+      <h2 className="text-base font-semibold">Google integratsiya sozlash</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Service account: {setup.has_service_account ? "topildi" : "yo'q"}
+        {setup.credential_issue ? ` (${reasonLabel(setup.credential_issue)})` : ""}
+        {" · "}
+        GSC property: {setup.gsc_property_configured ? "ha" : "yo'q"}
+        {" · "}
+        GA4 property: {setup.ga4_property_configured ? "ha" : "yo'q"}
+      </p>
+      <p className="mt-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Env o&apos;zgaruvchilar</p>
+      <ul className="mt-1 list-disc pl-5 text-sm text-muted-foreground">
+        {setup.env_vars.map((v) => (
+          <li key={v}>
+            <code className="text-xs">{v}</code>
+          </li>
+        ))}
+      </ul>
+      <ol className="mt-3 list-decimal pl-5 text-sm text-muted-foreground space-y-1">
+        {setup.steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
     </div>
   );
 }

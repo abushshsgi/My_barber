@@ -191,7 +191,7 @@ const SECTIONS: Section[] = [
     key: "content",
     label: "Content Studio",
     icon: FileText,
-    matchPrefixes: ["/admin/content"],
+    matchPrefixes: ["/admin/content", "/admin/academy"],
     items: [
       { to: "/admin/content", label: "Umumiy", icon: LayoutDashboard },
       { to: "/admin/content/articles", label: "Maqolalar", icon: FileText },

@@ -17,7 +17,14 @@ import {
 import { CardSkeleton } from "@/components/admin/Skeletons";
 import { fetchProductGuidesAdminList } from "@/lib/product-guides-api";
 
+type GuideEditorSearch = {
+  stableId?: string;
+};
+
 export const Route = createFileRoute("/admin/academy/guides/editor")({
+  validateSearch: (search: Record<string, unknown>): GuideEditorSearch => ({
+    stableId: typeof search.stableId === "string" && search.stableId.trim() ? search.stableId.trim() : undefined,
+  }),
   component: GuideEditorPage,
 });
 
@@ -43,8 +50,9 @@ function defaultSpotlightTarget(audience: string, routePattern: string): string 
 }
 
 function GuideEditorPage() {
+  const { stableId: stableIdFromSearch } = Route.useSearch();
   const qc = useQueryClient();
-  const [stableId, setStableId] = useState("admin.custom.route");
+  const [stableId, setStableId] = useState(stableIdFromSearch ?? "admin.custom.route");
   const [audience, setAudience] = useState("admin");
   const [category, setCategory] = useState("general");
   const [routePattern, setRoutePattern] = useState("/admin/content");
@@ -58,6 +66,17 @@ function GuideEditorPage() {
   });
 
   const rows = (listQ.data?.guides ?? []) as GuideListRow[];
+
+  useEffect(() => {
+    if (stableIdFromSearch) {
+      setStableId(stableIdFromSearch);
+      const row = rows.find((r) => r.stable_id === stableIdFromSearch);
+      if (row) {
+        setAudience(row.audience);
+        setCategory(row.category);
+      }
+    }
+  }, [stableIdFromSearch, rows]);
 
   useEffect(() => {
     setSpotlightTarget((prev) => {

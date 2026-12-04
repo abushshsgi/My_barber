@@ -1,6 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AdminAcademyPage } from "@/components/guides/AdminAcademyPage";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin/academy")({
-  component: AdminAcademyPage,
+  component: AdminAcademyLayout,
 });
+
+/** Layout — overview, guides, and editor render in child routes. */
+function AdminAcademyLayout() {
+  return <Outlet />;
+}

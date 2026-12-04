@@ -41,6 +41,7 @@ import { Route as AdminStatisticsRouteImport } from './routes/admin.statistics'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscriptions'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminAcademyIndexRouteImport } from './routes/admin.academy.index'
 import { Route as AdminAcademyGuidesRouteImport } from './routes/admin.academy.guides'
 import { Route as AdminAgentsIndexRouteImport } from './routes/admin.agents.index'
 import { Route as AdminAgentsAgentIdRouteImport } from './routes/admin.agents.$agentId'
@@ -76,6 +77,7 @@ import { Route as AdminContentBrandRouteImport } from './routes/admin.content.br
 import { Route as AdminContentCalendarRouteImport } from './routes/admin.content.calendar'
 import { Route as AdminContentCreativeRouteImport } from './routes/admin.content.creative'
 import { Route as AdminContentGlossaryRouteImport } from './routes/admin.content.glossary'
+import { Route as AdminContentGrowthRouteImport } from './routes/admin.content.growth'
 import { Route as AdminContentHomepageRouteImport } from './routes/admin.content.homepage'
 import { Route as AdminContentMediaRouteImport } from './routes/admin.content.media'
 import { Route as AdminContentNewsletterRouteImport } from './routes/admin.content.newsletter'
@@ -142,6 +144,7 @@ import { Route as AdminSubscriptionsSubIdRouteImport } from './routes/admin.subs
 import { Route as AdminSupportTicketIdRouteImport } from './routes/admin.support.$ticketId'
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users.$userId'
 import { Route as AdminUsersSignupsRouteImport } from './routes/admin.users.signups'
+import { Route as AdminAcademyGuidesIndexRouteImport } from './routes/admin.academy.guides.index'
 import { Route as AdminAcademyGuidesEditorRouteImport } from './routes/admin.academy.guides.editor'
 import { Route as AdminAiControlPromptsTemplateIdRouteImport } from './routes/admin.ai-control.prompts.$templateId'
 import { Route as AdminAnalyticsUsersUserIdRouteImport } from './routes/admin.analytics.users.$userId'
@@ -324,6 +327,11 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAcademyIndexRoute = AdminAcademyIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminAcademyRoute,
+} as any)
 const AdminAcademyGuidesRoute = AdminAcademyGuidesRouteImport.update({
   id: '/guides',
   path: '/guides',
@@ -498,6 +506,11 @@ const AdminContentCreativeRoute = AdminContentCreativeRouteImport.update({
 const AdminContentGlossaryRoute = AdminContentGlossaryRouteImport.update({
   id: '/glossary',
   path: '/glossary',
+  getParentRoute: () => AdminContentRoute,
+} as any)
+const AdminContentGrowthRoute = AdminContentGrowthRouteImport.update({
+  id: '/growth',
+  path: '/growth',
   getParentRoute: () => AdminContentRoute,
 } as any)
 const AdminContentHomepageRoute = AdminContentHomepageRouteImport.update({
@@ -844,6 +857,11 @@ const AdminUsersSignupsRoute = AdminUsersSignupsRouteImport.update({
   path: '/signups',
   getParentRoute: () => AdminUsersRoute,
 } as any)
+const AdminAcademyGuidesIndexRoute = AdminAcademyGuidesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminAcademyGuidesRoute,
+} as any)
 const AdminAcademyGuidesEditorRoute =
   AdminAcademyGuidesEditorRouteImport.update({
     id: '/editor',
@@ -1030,6 +1048,7 @@ export interface FileRoutesByFullPath {
   '/admin/content/calendar': typeof AdminContentCalendarRoute
   '/admin/content/creative': typeof AdminContentCreativeRoute
   '/admin/content/glossary': typeof AdminContentGlossaryRoute
+  '/admin/content/growth': typeof AdminContentGrowthRoute
   '/admin/content/homepage': typeof AdminContentHomepageRoute
   '/admin/content/media': typeof AdminContentMediaRoute
   '/admin/content/newsletter': typeof AdminContentNewsletterRoute
@@ -1090,6 +1109,7 @@ export interface FileRoutesByFullPath {
   '/admin/support/$ticketId': typeof AdminSupportTicketIdRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/admin/users/signups': typeof AdminUsersSignupsRoute
+  '/admin/academy/': typeof AdminAcademyIndexRoute
   '/admin/agents/': typeof AdminAgentsIndexRoute
   '/admin/ai-control/': typeof AdminAiControlIndexRoute
   '/admin/analytics/': typeof AdminAnalyticsIndexRoute
@@ -1114,6 +1134,7 @@ export interface FileRoutesByFullPath {
   '/admin/parvarish/catalog/$productId': typeof AdminParvarishCatalogProductIdRoute
   '/admin/salons/$salonId/stats': typeof AdminSalonsSalonIdStatsRouteWithChildren
   '/admin/salons/$salonId/team': typeof AdminSalonsSalonIdTeamRoute
+  '/admin/academy/guides/': typeof AdminAcademyGuidesIndexRoute
   '/admin/barbers/$barberId/': typeof AdminBarbersBarberIdIndexRoute
   '/admin/content/articles/': typeof AdminContentArticlesIndexRoute
   '/admin/content/translations/': typeof AdminContentTranslationsIndexRoute
@@ -1126,7 +1147,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/admin/academy': typeof AdminAcademyRouteWithChildren
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/barbers': typeof AdminBarbersRouteWithChildren
@@ -1144,7 +1164,6 @@ export interface FileRoutesByTo {
   '/admin/support': typeof AdminSupportRouteWithChildren
   '/admin/users': typeof AdminUsersRouteWithChildren
   '/admin': typeof AdminIndexRoute
-  '/admin/academy/guides': typeof AdminAcademyGuidesRouteWithChildren
   '/admin/agents/$agentId': typeof AdminAgentsAgentIdRoute
   '/admin/agents/aylanma': typeof AdminAgentsAylanmaRoute
   '/admin/agents/payouts': typeof AdminAgentsPayoutsRoute
@@ -1172,6 +1191,7 @@ export interface FileRoutesByTo {
   '/admin/content/calendar': typeof AdminContentCalendarRoute
   '/admin/content/creative': typeof AdminContentCreativeRoute
   '/admin/content/glossary': typeof AdminContentGlossaryRoute
+  '/admin/content/growth': typeof AdminContentGrowthRoute
   '/admin/content/homepage': typeof AdminContentHomepageRoute
   '/admin/content/media': typeof AdminContentMediaRoute
   '/admin/content/newsletter': typeof AdminContentNewsletterRoute
@@ -1230,6 +1250,7 @@ export interface FileRoutesByTo {
   '/admin/support/$ticketId': typeof AdminSupportTicketIdRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/admin/users/signups': typeof AdminUsersSignupsRoute
+  '/admin/academy': typeof AdminAcademyIndexRoute
   '/admin/agents': typeof AdminAgentsIndexRoute
   '/admin/ai-control': typeof AdminAiControlIndexRoute
   '/admin/analytics': typeof AdminAnalyticsIndexRoute
@@ -1252,6 +1273,7 @@ export interface FileRoutesByTo {
   '/admin/morph-ai/support/$ticketId': typeof AdminMorphAiSupportTicketIdRoute
   '/admin/parvarish/catalog/$productId': typeof AdminParvarishCatalogProductIdRoute
   '/admin/salons/$salonId/team': typeof AdminSalonsSalonIdTeamRoute
+  '/admin/academy/guides': typeof AdminAcademyGuidesIndexRoute
   '/admin/barbers/$barberId': typeof AdminBarbersBarberIdIndexRoute
   '/admin/content/articles': typeof AdminContentArticlesIndexRoute
   '/admin/content/translations': typeof AdminContentTranslationsIndexRoute
@@ -1325,6 +1347,7 @@ export interface FileRoutesById {
   '/admin/content/calendar': typeof AdminContentCalendarRoute
   '/admin/content/creative': typeof AdminContentCreativeRoute
   '/admin/content/glossary': typeof AdminContentGlossaryRoute
+  '/admin/content/growth': typeof AdminContentGrowthRoute
   '/admin/content/homepage': typeof AdminContentHomepageRoute
   '/admin/content/media': typeof AdminContentMediaRoute
   '/admin/content/newsletter': typeof AdminContentNewsletterRoute
@@ -1385,6 +1408,7 @@ export interface FileRoutesById {
   '/admin/support/$ticketId': typeof AdminSupportTicketIdRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/admin/users/signups': typeof AdminUsersSignupsRoute
+  '/admin/academy/': typeof AdminAcademyIndexRoute
   '/admin/agents/': typeof AdminAgentsIndexRoute
   '/admin/ai-control/': typeof AdminAiControlIndexRoute
   '/admin/analytics/': typeof AdminAnalyticsIndexRoute
@@ -1409,6 +1433,7 @@ export interface FileRoutesById {
   '/admin/parvarish/catalog/$productId': typeof AdminParvarishCatalogProductIdRoute
   '/admin/salons/$salonId/stats': typeof AdminSalonsSalonIdStatsRouteWithChildren
   '/admin/salons/$salonId/team': typeof AdminSalonsSalonIdTeamRoute
+  '/admin/academy/guides/': typeof AdminAcademyGuidesIndexRoute
   '/admin/barbers/$barberId/': typeof AdminBarbersBarberIdIndexRoute
   '/admin/content/articles/': typeof AdminContentArticlesIndexRoute
   '/admin/content/translations/': typeof AdminContentTranslationsIndexRoute
@@ -1483,6 +1508,7 @@ export interface FileRouteTypes {
     | '/admin/content/calendar'
     | '/admin/content/creative'
     | '/admin/content/glossary'
+    | '/admin/content/growth'
     | '/admin/content/homepage'
     | '/admin/content/media'
     | '/admin/content/newsletter'
@@ -1543,6 +1569,7 @@ export interface FileRouteTypes {
     | '/admin/support/$ticketId'
     | '/admin/users/$userId'
     | '/admin/users/signups'
+    | '/admin/academy/'
     | '/admin/agents/'
     | '/admin/ai-control/'
     | '/admin/analytics/'
@@ -1567,6 +1594,7 @@ export interface FileRouteTypes {
     | '/admin/parvarish/catalog/$productId'
     | '/admin/salons/$salonId/stats'
     | '/admin/salons/$salonId/team'
+    | '/admin/academy/guides/'
     | '/admin/barbers/$barberId/'
     | '/admin/content/articles/'
     | '/admin/content/translations/'
@@ -1579,7 +1607,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
-    | '/admin/academy'
     | '/admin/admins'
     | '/admin/audit'
     | '/admin/barbers'
@@ -1597,7 +1624,6 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin'
-    | '/admin/academy/guides'
     | '/admin/agents/$agentId'
     | '/admin/agents/aylanma'
     | '/admin/agents/payouts'
@@ -1625,6 +1651,7 @@ export interface FileRouteTypes {
     | '/admin/content/calendar'
     | '/admin/content/creative'
     | '/admin/content/glossary'
+    | '/admin/content/growth'
     | '/admin/content/homepage'
     | '/admin/content/media'
     | '/admin/content/newsletter'
@@ -1683,6 +1710,7 @@ export interface FileRouteTypes {
     | '/admin/support/$ticketId'
     | '/admin/users/$userId'
     | '/admin/users/signups'
+    | '/admin/academy'
     | '/admin/agents'
     | '/admin/ai-control'
     | '/admin/analytics'
@@ -1705,6 +1733,7 @@ export interface FileRouteTypes {
     | '/admin/morph-ai/support/$ticketId'
     | '/admin/parvarish/catalog/$productId'
     | '/admin/salons/$salonId/team'
+    | '/admin/academy/guides'
     | '/admin/barbers/$barberId'
     | '/admin/content/articles'
     | '/admin/content/translations'
@@ -1777,6 +1806,7 @@ export interface FileRouteTypes {
     | '/admin/content/calendar'
     | '/admin/content/creative'
     | '/admin/content/glossary'
+    | '/admin/content/growth'
     | '/admin/content/homepage'
     | '/admin/content/media'
     | '/admin/content/newsletter'
@@ -1837,6 +1867,7 @@ export interface FileRouteTypes {
     | '/admin/support/$ticketId'
     | '/admin/users/$userId'
     | '/admin/users/signups'
+    | '/admin/academy/'
     | '/admin/agents/'
     | '/admin/ai-control/'
     | '/admin/analytics/'
@@ -1861,6 +1892,7 @@ export interface FileRouteTypes {
     | '/admin/parvarish/catalog/$productId'
     | '/admin/salons/$salonId/stats'
     | '/admin/salons/$salonId/team'
+    | '/admin/academy/guides/'
     | '/admin/barbers/$barberId/'
     | '/admin/content/articles/'
     | '/admin/content/translations/'
@@ -2102,6 +2134,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/users'
       preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/admin/academy/': {
+      id: '/admin/academy/'
+      path: '/'
+      fullPath: '/admin/academy/'
+      preLoaderRoute: typeof AdminAcademyIndexRouteImport
+      parentRoute: typeof AdminAcademyRoute
     }
     '/admin/academy/guides': {
       id: '/admin/academy/guides'
@@ -2346,6 +2385,13 @@ declare module '@tanstack/react-router' {
       path: '/glossary'
       fullPath: '/admin/content/glossary'
       preLoaderRoute: typeof AdminContentGlossaryRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
+    '/admin/content/growth': {
+      id: '/admin/content/growth'
+      path: '/growth'
+      fullPath: '/admin/content/growth'
+      preLoaderRoute: typeof AdminContentGrowthRouteImport
       parentRoute: typeof AdminContentRoute
     }
     '/admin/content/homepage': {
@@ -2810,6 +2856,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersSignupsRouteImport
       parentRoute: typeof AdminUsersRoute
     }
+    '/admin/academy/guides/': {
+      id: '/admin/academy/guides/'
+      path: '/'
+      fullPath: '/admin/academy/guides/'
+      preLoaderRoute: typeof AdminAcademyGuidesIndexRouteImport
+      parentRoute: typeof AdminAcademyGuidesRoute
+    }
     '/admin/academy/guides/editor': {
       id: '/admin/academy/guides/editor'
       path: '/editor'
@@ -2962,10 +3015,12 @@ declare module '@tanstack/react-router' {
 
 interface AdminAcademyGuidesRouteChildren {
   AdminAcademyGuidesEditorRoute: typeof AdminAcademyGuidesEditorRoute
+  AdminAcademyGuidesIndexRoute: typeof AdminAcademyGuidesIndexRoute
 }
 
 const AdminAcademyGuidesRouteChildren: AdminAcademyGuidesRouteChildren = {
   AdminAcademyGuidesEditorRoute: AdminAcademyGuidesEditorRoute,
+  AdminAcademyGuidesIndexRoute: AdminAcademyGuidesIndexRoute,
 }
 
 const AdminAcademyGuidesRouteWithChildren =
@@ -2973,10 +3028,12 @@ const AdminAcademyGuidesRouteWithChildren =
 
 interface AdminAcademyRouteChildren {
   AdminAcademyGuidesRoute: typeof AdminAcademyGuidesRouteWithChildren
+  AdminAcademyIndexRoute: typeof AdminAcademyIndexRoute
 }
 
 const AdminAcademyRouteChildren: AdminAcademyRouteChildren = {
   AdminAcademyGuidesRoute: AdminAcademyGuidesRouteWithChildren,
+  AdminAcademyIndexRoute: AdminAcademyIndexRoute,
 }
 
 const AdminAcademyRouteWithChildren = AdminAcademyRoute._addFileChildren(
@@ -3188,6 +3245,7 @@ interface AdminContentRouteChildren {
   AdminContentCalendarRoute: typeof AdminContentCalendarRoute
   AdminContentCreativeRoute: typeof AdminContentCreativeRoute
   AdminContentGlossaryRoute: typeof AdminContentGlossaryRoute
+  AdminContentGrowthRoute: typeof AdminContentGrowthRoute
   AdminContentHomepageRoute: typeof AdminContentHomepageRoute
   AdminContentMediaRoute: typeof AdminContentMediaRoute
   AdminContentNewsletterRoute: typeof AdminContentNewsletterRoute
@@ -3208,6 +3266,7 @@ const AdminContentRouteChildren: AdminContentRouteChildren = {
   AdminContentCalendarRoute: AdminContentCalendarRoute,
   AdminContentCreativeRoute: AdminContentCreativeRoute,
   AdminContentGlossaryRoute: AdminContentGlossaryRoute,
+  AdminContentGrowthRoute: AdminContentGrowthRoute,
   AdminContentHomepageRoute: AdminContentHomepageRoute,
   AdminContentMediaRoute: AdminContentMediaRoute,
   AdminContentNewsletterRoute: AdminContentNewsletterRoute,
