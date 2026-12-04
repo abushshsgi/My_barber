@@ -69,7 +69,8 @@ export function EditorialEngagement({
       });
       if (!res.ok) throw new Error("bookmark");
     },
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["article-bookmark", slug, locale] }),
+    onSuccess: () =>
+      void queryClient.invalidateQueries({ queryKey: ["article-bookmark", slug, locale] }),
   });
 
   const feedbackMut = useMutation({

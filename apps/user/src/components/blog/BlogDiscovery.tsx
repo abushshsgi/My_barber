@@ -202,8 +202,11 @@ export function BlogDiscovery({
   }, [rows, debounced, category, usePagination]);
 
   const featured =
-    !usePagination && !debounced && !category ? ranked.find((r) => (r as GuideCard & { is_featured?: boolean }).is_featured) || ranked[0] : ranked.find((r) => (r as GuideCard & { is_featured?: boolean }).is_featured);
-  const list = featured && ranked.includes(featured) ? ranked.filter((r) => r.slug !== featured.slug) : ranked;
+    !usePagination && !debounced && !category
+      ? ranked.find((r) => (r as GuideCard & { is_featured?: boolean }).is_featured) || ranked[0]
+      : ranked.find((r) => (r as GuideCard & { is_featured?: boolean }).is_featured);
+  const list =
+    featured && ranked.includes(featured) ? ranked.filter((r) => r.slug !== featured.slug) : ranked;
   const pageMeta = data && !Array.isArray(data) ? data : null;
 
   const [email, setEmail] = useState("");
@@ -222,7 +225,9 @@ export function BlogDiscovery({
   return (
     <div className="w-full pb-16 pt-2">
       <PageHeader title={copy.title} showBack sticky backFallback="/" />
-      <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground md:text-lg">{copy.lead}</p>
+      <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground md:text-lg">
+        {copy.lead}
+      </p>
 
       <FeaturedHero featured={featured} locale={locale} surface={surface} copy={copy} />
 
@@ -386,7 +391,10 @@ function FeaturedHero({
   if (!featured) return null;
   const link = articleLinkTo(surface, locale, featured.slug);
   return (
-    <Link {...link} className="mt-8 grid gap-6 overflow-hidden rounded-3xl border border-border md:grid-cols-2">
+    <Link
+      {...link}
+      className="mt-8 grid gap-6 overflow-hidden rounded-3xl border border-border md:grid-cols-2"
+    >
       {featured.cover_image_url ? (
         <img
           src={featured.cover_image_url}
@@ -404,7 +412,9 @@ function FeaturedHero({
           {featured.title}
         </h2>
         {featured.excerpt ? (
-          <p className="mt-3 text-base leading-7 text-muted-foreground line-clamp-4">{featured.excerpt}</p>
+          <p className="mt-3 text-base leading-7 text-muted-foreground line-clamp-4">
+            {featured.excerpt}
+          </p>
         ) : null}
         <p className="mt-4 text-sm text-muted-foreground">
           {featured.reading_minutes ? `${featured.reading_minutes} ${copy.minutes}` : copy.read}
@@ -445,7 +455,9 @@ function ArticleCard({
         {article.title}
       </h2>
       {article.excerpt ? (
-        <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">{article.excerpt}</p>
+        <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">
+          {article.excerpt}
+        </p>
       ) : null}
       {article.reading_minutes ? (
         <p className="mt-2 text-sm text-muted-foreground">
