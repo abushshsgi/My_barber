@@ -7,20 +7,19 @@ import {
   type HairstyleSeoSource,
 } from "@/seo/hairstyles/image-seo";
 
-const SEO_CACHE_MS = 60_000;
+const SEO_CACHE_MS = 300_000;
 let catalogCache: { at: number; rows: HairstyleSeoSource[] } | null = null;
+let catalogInflight: Promise<HairstyleSeoSource[]> | null = null;
 
 function apiBase(): string {
   return resolveFetchBase("");
 }
 
-export async function fetchPublishedHairstyles(): Promise<HairstyleSeoSource[]> {
-  if (catalogCache && Date.now() - catalogCache.at < SEO_CACHE_MS) {
-    return catalogCache.rows;
-  }
+async function loadPublishedHairstyles(): Promise<HairstyleSeoSource[]> {
   try {
-    const res = await fetch(`${apiBase()}/api/v1/hairstyles/`, {
+    const res = await fetch(`${apiBase()}/api/v1/hairstyles/?scope=seo`, {
       headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return catalogCache?.rows ?? [];
     const list = (await res.json()) as HairstyleSeoSource[];
@@ -29,6 +28,18 @@ export async function fetchPublishedHairstyles(): Promise<HairstyleSeoSource[]> 
   } catch {
     return catalogCache?.rows ?? [];
   }
+}
+
+export async function fetchPublishedHairstyles(): Promise<HairstyleSeoSource[]> {
+  if (catalogCache && Date.now() - catalogCache.at < SEO_CACHE_MS) {
+    return catalogCache.rows;
+  }
+  if (!catalogInflight) {
+    catalogInflight = loadPublishedHairstyles().finally(() => {
+      catalogInflight = null;
+    });
+  }
+  return catalogInflight;
 }
 
 export type ExploreStyleSeoPack = {

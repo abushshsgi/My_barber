@@ -9,6 +9,7 @@ export type HairstyleSeoSource = {
   audience: "men" | "women";
   hair_length: "short" | "medium" | "long";
   image_url?: string;
+  image_path?: string;
   description_uz?: string;
   tags?: string[];
 };
@@ -224,7 +225,7 @@ function buildPageTitle(row: HairstyleSeoSource, locale: SeoLocale): string {
 }
 
 export function buildHairstyleImageSeo(row: HairstyleSeoSource): HairstyleImageSeo {
-  const imageUrl = absoluteCatalogImageUrl(row.image_url);
+  const imageUrl = absoluteCatalogImageUrl(row.image_url ?? row.image_path);
   return {
     filename: seoImageFilename(row.slug, row.audience),
     imageUrl,
@@ -269,7 +270,7 @@ export function exploreDocumentTitle(styleId: string, seoTitle?: string | null):
 export function hairstylePassesSitemapGate(row: HairstyleSeoSource): boolean {
   const id = row.id?.trim() || row.slug?.trim();
   if (!id) return false;
-  const hasImage = Boolean(row.image_url?.trim());
+  const hasImage = Boolean(row.image_url?.trim() || row.image_path?.trim());
   const hasDesc = Boolean(row.description_uz?.trim());
   const hasTags = Boolean(row.tags?.length);
   return hasImage && (hasDesc || hasTags);

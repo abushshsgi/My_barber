@@ -161,11 +161,41 @@ class HairstyleListView(UnthrottledAPIView):
         audience = (request.query_params.get("audience") or "").strip().lower()
         age_group = _resolve_age_group(request)
         persona_id = _resolve_persona_id(request, audience if audience in {"men", "women"} else None)
+        scope = (request.query_params.get("scope") or "").strip().lower()
         cache_parts = {
             "audience": audience,
             "age_group": age_group or "",
             "persona_id": persona_id or "",
+            "scope": scope,
         }
+
+        if scope == "seo":
+
+            def seo_produce():
+                rows = Hairstyle.objects.filter(is_published=True).values(
+                    "style_id",
+                    "slug",
+                    "audience",
+                    "title",
+                    "title_uz",
+                    "hair_length",
+                    "image_path",
+                )
+                return [
+                    {
+                        "id": r["style_id"],
+                        "slug": r["slug"],
+                        "audience": r["audience"],
+                        "title": r["title"],
+                        "title_uz": r["title_uz"],
+                        "hair_length": r["hair_length"],
+                        "image_path": r["image_path"] or "",
+                    }
+                    for r in rows
+                ]
+
+            payload = cached_json(prefix="hairstyles_list", parts=cache_parts, producer=seo_produce, ttl=600)
+            return Response(payload)
 
         def produce():
             qs = Hairstyle.objects.filter(is_published=True)

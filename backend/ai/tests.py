@@ -211,6 +211,15 @@ class HairstyleApiTests(TestCase):
         self.assertEqual(body[0]["id"], "men-mid-fade")
         self.assertIn("image_url", body[0])
 
+    def test_hairstyles_seo_scope_is_lightweight(self):
+        res = self.client.get("/api/v1/hairstyles/", {"scope": "seo"})
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(len(body), 62)
+        self.assertNotIn("image_url", body[0])
+        self.assertIn("id", body[0])
+        self.assertIn("slug", body[0])
+
     def test_hairstyles_list_filters_audience(self):
         res = self.client.get("/api/v1/hairstyles/", {"audience": "women"})
         self.assertEqual(res.status_code, 200)
