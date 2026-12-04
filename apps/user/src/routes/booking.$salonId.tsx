@@ -34,6 +34,7 @@ import { MOBILE_STICKY_CONTENT_PADDING_CLASS } from "@/lib/layout-constants";
 import { withMasterCardBookingFields } from "@/lib/master-card-booking";
 import { hapticSuccess } from "@/lib/native-haptics";
 import { cn } from "@/lib/utils";
+import { trackEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/booking/$salonId")({
   head: () => ({ meta: [{ title: "Band qilish — mysaloon.uz" }] }),
@@ -87,6 +88,10 @@ function useBookingSalonState(
   const [notes, setNotes] = useState("");
   const { balance: walletBalance, isLoading: walletLoading } = useWalletBalance();
   const phoneGate = useBookingPhoneGate(user.phone);
+
+  useEffect(() => {
+    trackEvent("booking_flow_started", { salon_id: salonId }, { dedupeKey: `booking-${salonId}` });
+  }, [salonId]);
 
   useEffect(() => {
     if (!salon?.staff.length) return;

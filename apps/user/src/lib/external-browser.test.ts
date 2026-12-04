@@ -28,6 +28,8 @@ const FACEBOOK_ANDROID =
   "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.39 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/490.0.0.0;]";
 const FACEBOOK_IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 [FBAN/FBIOS;FBAV/490.0.0.0;]";
+const TIKTOK_ANDROID =
+  "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.39 Mobile Safari/537.36 musical_ly_2024100420 JsSdk/1.0 NetType/WIFI Channel/googleplay AppName/musical_ly app_version/35.1.0 ByteLocale/en ByteFullLocale/en Region/US AppId/1233";
 
 describe("detectInAppBrowser", () => {
   it("detects Instagram on Android and keeps the page on the Chrome flow", () => {
@@ -62,6 +64,14 @@ describe("detectInAppBrowser", () => {
     });
     expect(info.isInAppBrowser).toBe(false);
     expect(info.os).toBe("ios");
+  });
+
+  it("detects TikTok in-app browser", () => {
+    expect(detectInAppBrowser({ userAgent: TIKTOK_ANDROID })).toMatchObject({
+      isInAppBrowser: true,
+      source: "tiktok",
+      os: "android",
+    });
   });
 
   it("detects Facebook in-app browsers", () => {

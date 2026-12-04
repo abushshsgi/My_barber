@@ -35,7 +35,33 @@ export type AnalyticsEventName =
   | "scan_cta_click"
   | "generation_completed"
   | "guides_search"
-  | "guides_category_selected";
+  | "guides_category_selected"
+  | "booking_flow_started"
+  | "salon_list_viewed"
+  | "sign_up"
+  | "login"
+  | "view_style"
+  | "tryon_started"
+  | "tryon_completed"
+  | "tryon_failed"
+  | "begin_checkout"
+  | "purchase"
+  | "booking_started"
+  | "booking_completed";
+
+export type Ga4AnalyticsAlias = Extract<
+  AnalyticsEventName,
+  | "sign_up"
+  | "login"
+  | "view_style"
+  | "tryon_started"
+  | "tryon_completed"
+  | "tryon_failed"
+  | "begin_checkout"
+  | "purchase"
+  | "booking_started"
+  | "booking_completed"
+>;
 
 type Props = Record<string, string | number | boolean>;
 
@@ -147,6 +173,10 @@ function cleanProps(properties: Props | undefined): Props {
       cleaned[key.slice(0, 40)] = value;
   }
   return cleaned;
+}
+
+export function trackGa4Alias(name: Ga4AnalyticsAlias, properties?: Props, options?: { dedupeKey?: string }): void {
+  trackEvent(name, properties, options);
 }
 
 export function trackEvent(

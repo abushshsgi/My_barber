@@ -20,7 +20,7 @@ const SENSITIVE_QUERY_KEYS = new Set([
 export const EXTERNAL_BROWSER_DISMISS_KEY = "mysaloon.externalBrowserPrompt.dismissed";
 export const EXTERNAL_BROWSER_PROMPT_EVENT = "mysaloon:external-browser-prompt";
 
-export type InAppBrowserSource = "instagram" | "facebook" | "messenger";
+export type InAppBrowserSource = "instagram" | "facebook" | "messenger" | "tiktok";
 export type DeviceOs = "android" | "ios" | "other";
 
 export type BrowserSignals = {
@@ -44,6 +44,7 @@ export type IosExternalBrowser = "safari" | "chrome";
 export function detectInAppSource(userAgent: string): InAppBrowserSource | null {
   const ua = userAgent || "";
   if (/Instagram/i.test(ua)) return "instagram";
+  if (/\bTikTok\b|musical_ly|BytedanceWebview/i.test(ua)) return "tiktok";
   if (/Messenger|FB_IAB\/MESSENGER|FBAN\/Messenger/i.test(ua)) return "messenger";
   if (/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(ua)) return "facebook";
   return null;

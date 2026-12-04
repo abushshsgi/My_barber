@@ -37,6 +37,7 @@ import { filterSalonsByViewport, normalizeMapCoords } from "@/lib/map-viewport";
 import { rankBarbersForUser, rankSalonsForUser } from "@/lib/recommendations";
 import { parseMapRouteSearch } from "@/lib/map-route-search";
 import { NoSalonsEmpty } from "@/components/NoSalonsEmpty";
+import { trackEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/map")({
   head: () => ({
@@ -179,6 +180,9 @@ function MapView() {
   const [mounted, setMounted] = useState(false);
   const isLgUp = useIsLgUp();
   useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    trackEvent("salon_list_viewed", { surface: "map" }, { dedupeKey: "map-salons" });
+  }, []);
 
   const ctx = useRecommendContext();
   const catalog = useCatalogScope();
