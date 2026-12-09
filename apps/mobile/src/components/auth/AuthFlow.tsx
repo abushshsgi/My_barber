@@ -43,8 +43,8 @@ import {
   useAuthLandingTopInset,
 } from "./AuthControls";
 import { AuthOtpInput } from "./OtpCodeField";
+import { OtpDevCodeHint } from "./OtpDevCodeHint";
 import { OtpRateLimitStatus } from "./OtpRateLimitStatus";
-import { useAppToast } from "../ui/ToastProvider";
 import {
   canRequestOtpResend,
   isOtpRateLimitRunning,
@@ -76,8 +76,6 @@ export function AuthFlow({ onExit }: Props) {
   const reduced = useReducedMotion();
   const auth = useAuth();
   const google = useGoogleAuth();
-  const toast = useAppToast();
-
   const [step, setStep] = useState<Step>("landing");
   const [otpFrom, setOtpFrom] = useState<OtpFrom>("landing");
   const [intent, setIntent] = useState<PhoneIntent>("login");
@@ -99,6 +97,7 @@ export function AuthFlow({ onExit }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState({ title: "", body: "" });
+  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
   const lock = useRef(false);
   const otpCooldown = useOtpResendCooldown({
     flowActive: true,
@@ -169,9 +168,7 @@ export function AuthFlow({ onExit }: Props) {
         setCode("");
         lastAutoCode.current = "";
         otpCooldown.startCooldown(sent.resendAfter, "resend");
-        if (sent.debugOtp) {
-          toast.show(`Dev OTP: ${sent.debugOtp}`, { tone: "info", durationMs: 14_000 });
-        }
+        setDevOtpHint(sent.debugOtp ?? null);
         setStep("otp");
       } catch (err) {
         fail(err, t("auth.codeSendFailed"));
@@ -459,6 +456,7 @@ export function AuthFlow({ onExit }: Props) {
           disabled={busy}
           hasError={Boolean(showError)}
         />
+        {devOtpHint ? <OtpDevCodeHint code={devOtpHint} /> : null}
         <AuthErrorText message={showError} />
         <AuthPrimaryButton
           label={t("auth.verify")}

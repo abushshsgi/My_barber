@@ -9,9 +9,8 @@ export function phoneToE164Uz(input: string): string | null {
   return `+998${nine}`;
 }
 
-/** Production buildlarda `__DEV__` false — yoqib bo‘lmaydi. */
+/** `.env` dagi `EXPO_PUBLIC_OTP_DEBUG_DISPLAY` — faqat allowlist + backend `debug_code` bilan ishlaydi. */
 export function isOtpDebugDisplayClientEnabled(): boolean {
-  if (typeof __DEV__ === "undefined" || !__DEV__) return false;
   const raw = process.env.EXPO_PUBLIC_OTP_DEBUG_DISPLAY?.trim().toLowerCase();
   return raw === "1" || raw === "true" || raw === "yes";
 }
