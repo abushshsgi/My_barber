@@ -27,5 +27,6 @@ describe("auth login layout regressions", () => {
     expect(src).toContain("useAuthLandingShellMinHeight");
     expect(src).toContain("BackHandler");
     expect(src).toContain("AuthEditorialStage");
+    expect(src).toContain("signupLegal");
   });
 });

@@ -36,6 +36,8 @@ import {
   AuthTextField,
   AuthTitle,
   GoogleMark,
+  useAuthEditorialShellMinHeight,
+  useAuthEditorialTopInset,
   useAuthLandingShellMinHeight,
   useAuthLandingTopInset,
 } from "./AuthControls";
@@ -82,6 +84,8 @@ export function AuthFlow({ onExit }: Props) {
   const [legal, setLegal] = useState<"terms" | "privacy" | null>(null);
   const landingTopInset = useAuthLandingTopInset();
   const landingShellMinHeight = useAuthLandingShellMinHeight();
+  const signupTopInset = useAuthEditorialTopInset();
+  const signupShellMinHeight = useAuthEditorialShellMinHeight();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState({ title: "", body: "" });
@@ -461,52 +465,57 @@ export function AuthFlow({ onExit }: Props) {
     );
   } else if (step === "signup") {
     body = (
-      <AuthEditorialStage>
-        <AuthHeading title={t("auth.signupTitle")} subtitle={t("auth.signupSub")} />
-        <AuthLabeledTextField
-          label={t("auth.fullName")}
-          placeholder={t("auth.fullName")}
-          value={displayName}
-          onChangeText={setDisplayName}
-          autoCapitalize="words"
-          autoComplete="name"
-          textContentType="name"
-          autoCorrect
-        />
-        <AuthLabeledPhoneInput
-          label={t("auth.phoneTitle")}
-          value={phone}
-          onChangeText={(value) => setPhone(formatUzPhoneDisplay(value))}
-        />
-        <AuthInviteField
-          open={inviteOpen}
-          onToggle={() => setInviteOpen((open) => !open)}
-          value={referralCode}
-          onChangeText={setReferralCode}
-        />
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: termsAccepted }}
-          accessibilityLabel={t("auth.signupAgree")}
-          onPress={() => setTermsAccepted((value) => !value)}
-          style={styles.checkRow}
-        >
-          <View style={[styles.check, termsAccepted && styles.checkOn]}>
-            {termsAccepted ? <Ionicons name="checkmark" size={16} color={C.onAccent} /> : null}
-          </View>
-          <Text maxFontSizeMultiplier={1.4} style={[styles.checkLabel, { fontWeight: "400" }]}>
-            {t("auth.signupAgree")}
-          </Text>
-        </Pressable>
-        <AuthErrorText message={showError} />
-        <AuthPrimaryButton
-          label={t("common.continue")}
-          busy={busy}
-          showArrow={false}
-          onPress={() => void sendCode("register", "signup")}
-        />
-        <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
-      </AuthEditorialStage>
+      <View style={[styles.signupShell, { minHeight: signupShellMinHeight }]}>
+        <View style={[styles.signupForm, { paddingTop: signupTopInset }]}>
+          <AuthHeading title={t("auth.signupTitle")} subtitle={t("auth.signupSub")} />
+          <AuthLabeledTextField
+            label={t("auth.fullName")}
+            placeholder={t("auth.fullName")}
+            value={displayName}
+            onChangeText={setDisplayName}
+            autoCapitalize="words"
+            autoComplete="name"
+            textContentType="name"
+            autoCorrect
+          />
+          <AuthLabeledPhoneInput
+            label={t("auth.phoneTitle")}
+            value={phone}
+            onChangeText={(value) => setPhone(formatUzPhoneDisplay(value))}
+          />
+          <AuthInviteField
+            open={inviteOpen}
+            onToggle={() => setInviteOpen((open) => !open)}
+            value={referralCode}
+            onChangeText={setReferralCode}
+          />
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: termsAccepted }}
+            accessibilityLabel={t("auth.signupAgree")}
+            onPress={() => setTermsAccepted((value) => !value)}
+            style={styles.checkRow}
+          >
+            <View style={[styles.check, termsAccepted && styles.checkOn]}>
+              {termsAccepted ? <Ionicons name="checkmark" size={16} color={C.onAccent} /> : null}
+            </View>
+            <Text maxFontSizeMultiplier={1.4} style={[styles.checkLabel, { fontWeight: "400" }]}>
+              {t("auth.signupAgree")}
+            </Text>
+          </Pressable>
+          <AuthErrorText message={showError} />
+          <AuthPrimaryButton
+            label={t("common.continue")}
+            busy={busy}
+            showArrow={false}
+            onPress={() => void sendCode("register", "signup")}
+          />
+        </View>
+        <View style={styles.signupFlexSpacer} />
+        <View style={styles.signupLegal}>
+          <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
+        </View>
+      </View>
     );
   } else if (step === "password") {
     body = (
@@ -691,6 +700,7 @@ export function AuthFlow({ onExit }: Props) {
       <AuthScreenContainer
         landing={step === "landing"}
         editorial={editorial}
+        flushLegalBottom={step === "signup"}
         onBack={step === "landing" ? undefined : onBack}
       >
         <Animated.View
@@ -733,6 +743,27 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     gap: verticalScale(12),
     paddingTop: verticalScale(14),
+  },
+  signupShell: {
+    width: "100%",
+    flexGrow: 1,
+    justifyContent: "space-between",
+  },
+  signupForm: {
+    width: "100%",
+    gap: 18,
+  },
+  signupFlexSpacer: {
+    width: "100%",
+    flexGrow: 1,
+    flexShrink: 1,
+    minHeight: verticalScale(12),
+  },
+  signupLegal: {
+    width: "100%",
+    flexShrink: 0,
+    alignItems: "center",
+    paddingTop: verticalScale(8),
   },
   hint: {
     textAlign: "center",

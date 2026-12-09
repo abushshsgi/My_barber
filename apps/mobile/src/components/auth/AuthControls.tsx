@@ -112,6 +112,7 @@ export function useAuthEditorialShellMinHeight(): number {
 export function AuthScreenContainer({
   landing,
   editorial,
+  flushLegalBottom,
   onBack,
   children,
 }: {
@@ -119,6 +120,8 @@ export function AuthScreenContainer({
   landing?: boolean;
   /** OTP / parol / ro‘yxatdan o‘tish editorial layout. */
   editorial?: boolean;
+  /** Ro‘yxatdan o‘tish: huquqiy matn safe area ustida, ortiqcha scroll pastki bo‘shliqsiz. */
+  flushLegalBottom?: boolean;
   onBack?: () => void;
   children: ReactNode;
 }) {
@@ -145,7 +148,7 @@ export function AuthScreenContainer({
               editorial && shellMin != null ? { minHeight: shellMin } : null,
               {
                 paddingTop: landing || editorial ? 0 : isSmall ? 20 : 32,
-                paddingBottom: landing ? 0 : isSmall ? 8 : 12,
+                paddingBottom: landing || flushLegalBottom ? 0 : isSmall ? 8 : 12,
               },
             ]}
             keyboardShouldPersistTaps="handled"
