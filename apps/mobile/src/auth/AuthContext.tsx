@@ -322,6 +322,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       detail: res.detail,
       delivery: res.delivery,
       resendAfter: typeof res.resend_after === "number" ? res.resend_after : 60,
+      nextResendAt: typeof res.next_resend_at === "number" ? res.next_resend_at : undefined,
       debugOtp,
     };
   }, []);

@@ -44,7 +44,7 @@ import {
 } from "./AuthControls";
 import { AuthOtpInput } from "./OtpCodeField";
 import { OtpDevCodeHint } from "./OtpDevCodeHint";
-import { OtpRateLimitStatus } from "./OtpRateLimitStatus";
+import { OtpResendHint } from "./OtpResendHint";
 import {
   canRequestOtpResend,
   isOtpRateLimitRunning,
@@ -99,17 +99,18 @@ export function AuthFlow({ onExit }: Props) {
   const [notice, setNotice] = useState({ title: "", body: "" });
   const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
   const lock = useRef(false);
+  const phoneE164 = isCompleteUzPhone(phone) ? normalizeUzPhone(phone) : null;
   const otpCooldown = useOtpResendCooldown({
     flowActive: true,
-    resendTimerActive: step === "otp",
+    phoneE164,
   });
   const lastAutoCode = useRef("");
 
   const rateLimitRunning = isOtpRateLimitRunning(otpCooldown.model);
   const resendRunning = isOtpResendRunning(otpCooldown.model);
-  const resendSecondsLeft = resendRunning ? otpCooldown.secondsLeft : 0;
   const canResendOtp = canRequestOtpResend(otpCooldown.model, busy);
-  const phoneCodeBlocked = rateLimitRunning;
+  const otpCooldownRunning = resendRunning || rateLimitRunning;
+  const phoneCodeBlocked = otpCooldownRunning;
 
   const showError =
     (rateLimitRunning ? null : error) || (step === "landing" ? google.error : null);
@@ -167,7 +168,11 @@ export function AuthFlow({ onExit }: Props) {
         setOtpFrom(from);
         setCode("");
         lastAutoCode.current = "";
-        otpCooldown.startCooldown(sent.resendAfter, "resend");
+        if (sent.nextResendAt) {
+          otpCooldown.startCooldownFromEndsAt(sent.nextResendAt * 1000, "resend");
+        } else {
+          otpCooldown.startCooldown(sent.resendAfter, "resend");
+        }
         setDevOtpHint(sent.debugOtp ?? null);
         setStep("otp");
       } catch (err) {
@@ -370,8 +375,8 @@ export function AuthFlow({ onExit }: Props) {
   );
 
   const landingPhoneNote =
-    rateLimitRunning ? (
-      <OtpRateLimitStatus secondsLeft={otpCooldown.secondsLeft} />
+    otpCooldownRunning ? (
+      <OtpResendHint secondsLeft={otpCooldown.secondsLeft} />
     ) : showError ? (
       <Text
         accessibilityRole="alert"
@@ -464,11 +469,11 @@ export function AuthFlow({ onExit }: Props) {
           showArrow={false}
           onPress={() => void verifyCode(code)}
         />
-        {resendRunning && !rateLimitRunning ? (
-          <Text maxFontSizeMultiplier={1.3} style={[styles.hint, { fontWeight: "400" }]}>
-            {t("auth.resendIn", { seconds: resendSecondsLeft })}
-          </Text>
-        ) : null}
+        {otpCooldownRunning ? (
+          <OtpResendHint secondsLeft={otpCooldown.secondsLeft} />
+        ) : (
+          <OtpResendHint secondsLeft={0} />
+        )}
         {canResendOtp ? (
           <AuthInlineLink
             label={t("auth.resend")}

@@ -22,8 +22,16 @@ export type PhoneSendCodeResponse = {
   phone: string;
   delivery?: string;
   resend_after?: number;
+  next_resend_at?: number;
   /** Faqat server ruxsat berganda. UI va loglarda ko‘rsatilmaydi. */
   debug_code?: string;
+};
+
+export type PhoneOtpSendStatusResponse = {
+  phone: string;
+  can_resend: boolean;
+  retry_after: number;
+  next_resend_at?: number | null;
 };
 
 function clientMeta() {
@@ -67,6 +75,15 @@ export async function sendPhoneCode(
   return apiJson("/api/v1/auth/phone/send-code/", {
     method: "POST",
     body: JSON.stringify({ phone, intent }),
+  });
+}
+
+export async function fetchPhoneOtpSendStatus(
+  phone: string,
+): Promise<PhoneOtpSendStatusResponse> {
+  return apiJson("/api/v1/auth/phone/send-status/", {
+    method: "POST",
+    body: JSON.stringify({ phone }),
   });
 }
 

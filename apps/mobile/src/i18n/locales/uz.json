@@ -684,6 +684,8 @@
     "otpRateLimitTitle": "Juda ko‘p urinish qilindi",
     "otpRateLimitWait": "Qayta kod so‘rash uchun kuting.",
     "otpRetryCountdown": "Kodni qayta yuborish mumkin: {{time}}",
+    "otpResendCountdownPrefix": "Kodni qayta yuborish mumkin: ",
+    "otpResendReady": "Yangi kodni yuborish mumkin",
     "devOtpHint": "Test kodi: {{code}}",
     "otpRateLimitReadyTitle": "Qayta urinish mumkin",
     "otpRateLimitReadySub": "Yangi tasdiqlash kodini so‘rashingiz mumkin.",

@@ -30,6 +30,22 @@ export function startOtpCooldown(
   };
 }
 
+export function startOtpCooldownFromEndsAt(
+  _prev: OtpCooldownModel,
+  endsAtMs: number,
+  kind: OtpCooldownKind,
+  nowMs: number,
+): OtpCooldownModel {
+  if (!Number.isFinite(endsAtMs) || endsAtMs <= nowMs) {
+    return OTP_COOLDOWN_IDLE;
+  }
+  return {
+    phase: "running",
+    kind,
+    endsAtMs,
+  };
+}
+
 export function tickOtpCooldown(model: OtpCooldownModel, nowMs: number): OtpCooldownModel {
   if (model.phase !== "running" || model.endsAtMs <= 0) return model;
   if (nowMs < model.endsAtMs) return model;

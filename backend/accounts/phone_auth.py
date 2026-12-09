@@ -14,7 +14,8 @@ from django.core.cache import cache
 OTP_TTL_SECONDS = 300
 OTP_RESEND_COOLDOWN_SECONDS = 60
 OTP_MAX_ATTEMPTS = 5
-OTP_DAILY_SEND_LIMIT = 12
+OTP_DAILY_SEND_LIMIT = 10
+OTP_VERIFY_LOCK_SECONDS = 300
 
 PASSWORD_MAX_ATTEMPTS = 5
 PASSWORD_LOCK_SECONDS = 900
@@ -23,6 +24,7 @@ _CODE_KEY = "phone_otp:code:"
 _ATTEMPTS_KEY = "phone_otp:attempts:"
 _SENT_KEY = "phone_otp:sent:"
 _DAILY_SEND_KEY = "phone_otp:daily:"
+_VERIFY_LOCK_KEY = "phone_otp:verify_lock:"
 _PW_FAIL_KEY = "phone_auth:pw_fail:"
 _PW_LOCK_KEY = "phone_auth:pw_lock:"
 
@@ -58,7 +60,30 @@ def store_otp(phone: str, code: str) -> None:
     cache.set(f"{_ATTEMPTS_KEY}{phone}", 0, OTP_TTL_SECONDS)
 
 
+def otp_verify_lock_seconds_remaining(phone: str) -> int:
+    expires_at = cache.get(f"{_VERIFY_LOCK_KEY}{phone}")
+    if not expires_at:
+        return 0
+    try:
+        remaining = int(float(expires_at) - time.time())
+    except (TypeError, ValueError):
+        return 0
+    return max(0, remaining)
+
+
+def otp_verify_locked(phone: str) -> bool:
+    return otp_verify_lock_seconds_remaining(phone) > 0
+
+
+def _lock_otp_verify(phone: str) -> None:
+    lock_until = time.time() + OTP_VERIFY_LOCK_SECONDS
+    cache.set(f"{_VERIFY_LOCK_KEY}{phone}", lock_until, OTP_VERIFY_LOCK_SECONDS)
+
+
 def verify_otp(phone: str, code: str) -> tuple[bool, str | None]:
+    if otp_verify_locked(phone):
+        return False, "Juda ko'p noto'g'ri urinish. Biroz kuting."
+
     stored = cache.get(f"{_CODE_KEY}{phone}")
     if not stored:
         return False, "Kod muddati tugagan yoki yuborilmagan. Yangi kod so'rang."
@@ -66,15 +91,22 @@ def verify_otp(phone: str, code: str) -> tuple[bool, str | None]:
     attempts = int(cache.get(f"{_ATTEMPTS_KEY}{phone}", 0) or 0)
     if attempts >= OTP_MAX_ATTEMPTS:
         cache.delete(f"{_CODE_KEY}{phone}")
-        return False, "Juda ko'p noto'g'ri urinish. Yangi kod so'rang."
+        _lock_otp_verify(phone)
+        return False, "Juda ko'p noto'g'ri urinish. Biroz kuting."
 
     submitted = (code or "").strip()
     if not hmac.compare_digest(stored, hash_otp_code(submitted)):
-        cache.set(f"{_ATTEMPTS_KEY}{phone}", attempts + 1, OTP_TTL_SECONDS)
+        next_attempts = attempts + 1
+        cache.set(f"{_ATTEMPTS_KEY}{phone}", next_attempts, OTP_TTL_SECONDS)
+        if next_attempts >= OTP_MAX_ATTEMPTS:
+            cache.delete(f"{_CODE_KEY}{phone}")
+            _lock_otp_verify(phone)
+            return False, "Juda ko'p noto'g'ri urinish. Biroz kuting."
         return False, "Noto'g'ri kod."
 
     cache.delete(f"{_CODE_KEY}{phone}")
     cache.delete(f"{_ATTEMPTS_KEY}{phone}")
+    cache.delete(f"{_VERIFY_LOCK_KEY}{phone}")
     return True, None
 
 
@@ -98,6 +130,28 @@ def mark_otp_sent(phone: str) -> None:
     cache.set(f"{_SENT_KEY}{phone}", expires_at, OTP_RESEND_COOLDOWN_SECONDS)
 
 
+def release_resend_cooldown(phone: str) -> None:
+    cache.delete(f"{_SENT_KEY}{phone}")
+
+
+def reserve_resend_cooldown(phone: str) -> tuple[bool, int]:
+    """60 soniya oralig'ida faqat bitta muvaffaqiyatli band — parallel so'rovlarni ushlab qoladi."""
+    if resend_blocked(phone):
+        return False, resend_seconds_remaining(phone) or OTP_RESEND_COOLDOWN_SECONDS
+    expires_at = time.time() + OTP_RESEND_COOLDOWN_SECONDS
+    added = cache.add(f"{_SENT_KEY}{phone}", expires_at, OTP_RESEND_COOLDOWN_SECONDS)
+    if not added:
+        return False, resend_seconds_remaining(phone) or OTP_RESEND_COOLDOWN_SECONDS
+    return True, 0
+
+
+def next_resend_at_unix(phone: str) -> int | None:
+    remaining = resend_seconds_remaining(phone)
+    if remaining <= 0:
+        return None
+    return int(time.time()) + remaining
+
+
 def daily_send_count(phone: str) -> int:
     return int(cache.get(f"{_DAILY_SEND_KEY}{phone}", 0) or 0)
 
@@ -106,11 +160,50 @@ def daily_send_blocked(phone: str) -> bool:
     return daily_send_count(phone) >= OTP_DAILY_SEND_LIMIT
 
 
+def daily_send_retry_after(phone: str) -> int:
+    key = f"{_DAILY_SEND_KEY}{phone}"
+    ttl = getattr(cache, "ttl", None)
+    if callable(ttl):
+        remaining = ttl(key)
+        if remaining is not None and remaining > 0:
+            return int(remaining)
+    return 3600
+
+
+def consume_daily_send_quota(phone: str) -> tuple[bool, int]:
+    """24 soatlik limit — atomik `incr`."""
+    key = f"{_DAILY_SEND_KEY}{phone}"
+    try:
+        count = cache.incr(key)
+    except ValueError:
+        if cache.add(key, 1, 86400):
+            count = 1
+        else:
+            try:
+                count = cache.incr(key)
+            except ValueError:
+                return False, daily_send_retry_after(phone)
+    if count > OTP_DAILY_SEND_LIMIT:
+        return False, daily_send_retry_after(phone)
+    return True, 0
+
+
 def increment_daily_send(phone: str) -> int:
     key = f"{_DAILY_SEND_KEY}{phone}"
-    count = daily_send_count(phone) + 1
-    cache.set(key, count, 86400)
-    return count
+    try:
+        return cache.incr(key)
+    except ValueError:
+        cache.add(key, 1, 86400)
+        return 1
+
+
+def otp_send_gate_retry_after(phone: str) -> int:
+    """Qayta yuborishdan oldin kutish (sekund) — eng uzoq faol cheklov."""
+    parts = [
+        resend_seconds_remaining(phone),
+        daily_send_retry_after(phone) if daily_send_blocked(phone) else 0,
+    ]
+    return max(parts) if any(parts) else 0
 
 
 def password_lock_seconds_remaining(phone: str) -> int:

@@ -682,6 +682,8 @@
     "otpRateLimitTitle": "Too many attempts",
     "otpRateLimitWait": "Please wait before requesting a code again.",
     "otpRetryCountdown": "You can resend the code: {{time}}",
+    "otpResendCountdownPrefix": "You can resend the code: ",
+    "otpResendReady": "You can request a new code",
     "devOtpHint": "Test code: {{code}}",
     "otpRateLimitReadyTitle": "You can try again",
     "otpRateLimitReadySub": "You may request a new verification code.",

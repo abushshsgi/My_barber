@@ -1,3 +1,11 @@
+jest.mock("@react-native-async-storage/async-storage", () =>
+  require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
+);
+
+jest.mock("../api/auth", () => ({
+  fetchPhoneOtpSendStatus: jest.fn().mockRejectedValue(new Error("offline")),
+}));
+
 import { readRetryAfter } from "../auth/auth-errors";
 import {
   OTP_COOLDOWN_IDLE,
@@ -8,6 +16,7 @@ import {
   isOtpResendRunning,
   otpCooldownSecondsLeft,
   startOtpCooldown,
+  startOtpCooldownFromEndsAt,
   tickOtpCooldown,
 } from "../auth/otp-resend-cooldown";
 import React from "react";
@@ -25,7 +34,6 @@ function CooldownProbe({
 }) {
   const api = useOtpResendCooldown({
     flowActive: active,
-    resendTimerActive: active,
   });
   apiRef.current = api;
   return null;
@@ -51,6 +59,11 @@ describe("otp resend cooldown model", () => {
     expect(otpCooldownSecondsLeft(model, t0 + 60_000)).toBe(0);
     expect(isOtpRateLimitRunning(model)).toBe(false);
     expect(isOtpRateLimitReady(model)).toBe(true);
+  });
+
+  it("starts cooldown from server next_resend_at unix seconds", () => {
+    const model = startOtpCooldownFromEndsAt(OTP_COOLDOWN_IDLE, t0 + 45_000, "resend", t0);
+    expect(otpCooldownSecondsLeft(model, t0)).toBe(45);
   });
 
   it("returns to idle after a normal resend cooldown completes", () => {

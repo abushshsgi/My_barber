@@ -682,6 +682,8 @@
     "otpRateLimitTitle": "Слишком много попыток",
     "otpRateLimitWait": "Подождите перед повторным запросом кода.",
     "otpRetryCountdown": "Код можно отправить снова: {{time}}",
+    "otpResendCountdownPrefix": "Код можно отправить снова: ",
+    "otpResendReady": "Можно запросить новый код",
     "devOtpHint": "Тестовый код: {{code}}",
     "otpRateLimitReadyTitle": "Можно повторить",
     "otpRateLimitReadySub": "Вы можете запросить новый код подтверждения.",

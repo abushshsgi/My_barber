@@ -109,6 +109,12 @@ from accounts.email_views import (
     UserEmailVerifyLinkView,
     UserEmailVerifyView,
 )
+from accounts.views_email_password import (
+    EmailForgotView,
+    EmailLoginView,
+    EmailRegisterView,
+    EmailResetView,
+)
 from accounts.family_views import FamilyMemberDetailView, FamilyMemberListCreateView
 from accounts.referral_views import MyReferralView
 from subscriptions.views import (
@@ -134,7 +140,9 @@ from subscriptions.admin_views import (
     AdminSubscriptionStatsView,
     AdminSubscriptionUsageListView,
 )
+from accounts.views_csrf import CsrfCookieView
 from accounts.session_views import (
+    CustomerLogoutView,
     UserSessionListView,
     UserSessionRevokeOthersView,
     UserSessionRevokeView,
@@ -153,14 +161,24 @@ from accounts.views import (
 )
 from accounts.views_google_auth import GoogleLoginView
 from accounts.views_phone_auth import (
+    AccountReverifyView,
     PhoneChangePasswordView,
+    PhoneChangeView,
     PhoneCheckView,
+    PhoneOtpSendStatusView,
     PhonePasswordLoginView,
     PhoneSendCodeView,
     PhoneSetPasswordView,
     PhoneVerifyView,
 )
 from accounts.views_admin_auth import AdminMeView, AdminTokenRefreshView, AdminTokenView
+from accounts.views_admin_mfa import (
+    AdminMfaConfirmView,
+    AdminMfaDisableView,
+    AdminMfaEnrollView,
+    AdminMfaStatusView,
+    AdminMfaVerifyView,
+)
 from bookings.views import (
     AnalyticsView,
     BookingAvailabilityMonthView,
@@ -272,6 +290,14 @@ from ai.admin_views import (
     AdminMorphAiQueueView,
     AdminMorphAiSettingsView,
     AdminMorphAiStudioView,
+)
+from control_panel.notification_center_views import (
+    AdminNotificationAnnouncementActionView,
+    AdminNotificationAnnouncementsView,
+    AdminNotificationDispatchesView,
+    AdminNotificationMonitoringView,
+    AdminNotificationOverviewView,
+    AdminNotificationTemplatesView,
 )
 from ai.platform.admin_api import (
     AdminAiControlBudgetsView,
@@ -388,6 +414,7 @@ from ai.views import (
 from chat.views import ConversationListCreateView, ConversationMarkReadView, ConversationMessagesView
 from geo.views import CurrencyRatesView, GeocodeView, MapConfigView, ReverseGeocodeView, ValidateLocationView
 from notifications.push_views import BarberPushTokenView, UserPushTokenView
+from notifications.preference_views import NotificationPreferencesView
 from wallet.card_deposit_views import (
     AdminPaymentPingsView,
     AdminWalletDepositApproveView,
@@ -433,6 +460,7 @@ from wallet.views import (
 
 def health(request):
     from config.redis_health import redis_health_payload
+    from platform_releases.services.metadata import public_release_metadata
 
     redis = redis_health_payload()
     payload = {
@@ -443,6 +471,13 @@ def health(request):
             "mode": "redis" if redis.get("realtime_ready") else "polling",
         },
     }
+    if request.GET.get("releases") == "1":
+        meta = public_release_metadata()
+        payload["releases"] = {
+            "platform": meta.get("platform"),
+            "api_compatibility": meta.get("api_compatibility"),
+            "git_commit_sha": (meta.get("runtime") or {}).get("git_commit_sha"),
+        }
     if request.GET.get("readiness") == "1":
         from config.readiness import readiness_payload
 
@@ -484,6 +519,7 @@ router.register(r"barber/support", MyBarberSupportTicketViewSet, basename="barbe
 # Shared API routes (mounted at both /api/v1/ and /api/ for compatibility).
 api_routes = [
     path("", include("ops_monitoring.urls")),
+    path("", include("platform_releases.urls")),
     path("", include("analytics.urls")),
     path("admin/stats/", AdminStatsView.as_view()),
     path("admin/platform-settings/", AdminPlatformSettingsView.as_view()),
@@ -519,6 +555,15 @@ api_routes = [
     path("admin/ai-control/budgets/", AdminAiControlBudgetsView.as_view()),
     path("admin/ai-control/logs/", AdminAiControlLogsView.as_view()),
     path("admin/ai-control/resolve/", AdminAiControlResolveSmokeView.as_view()),
+    path("admin/notifications/overview/", AdminNotificationOverviewView.as_view()),
+    path("admin/notifications/dispatches/", AdminNotificationDispatchesView.as_view()),
+    path("admin/notifications/templates/", AdminNotificationTemplatesView.as_view()),
+    path("admin/notifications/announcements/", AdminNotificationAnnouncementsView.as_view()),
+    path(
+        "admin/notifications/announcements/<int:announcement_id>/action/",
+        AdminNotificationAnnouncementActionView.as_view(),
+    ),
+    path("admin/notifications/monitoring/", AdminNotificationMonitoringView.as_view()),
     path("admin/morph-ai/export/", AdminMorphAiExportView.as_view()),
     path("admin/morph-ai/list/<str:kind>/export/", AdminMorphAiListExportView.as_view()),
     path("admin/morph-ai/list/<str:kind>/", AdminMorphAiListView.as_view()),
@@ -695,11 +740,18 @@ api_routes = [
     path("launch-interest/", LaunchInterestCreateView.as_view()),
     path("auth/google/", GoogleLoginView.as_view()),
     path("auth/phone/send-code/", PhoneSendCodeView.as_view()),
+    path("auth/phone/send-status/", PhoneOtpSendStatusView.as_view()),
     path("auth/phone/verify/", PhoneVerifyView.as_view()),
     path("auth/phone/check/", PhoneCheckView.as_view()),
+    path("auth/email/register/", EmailRegisterView.as_view()),
+    path("auth/email/login/", EmailLoginView.as_view()),
+    path("auth/email/forgot/", EmailForgotView.as_view()),
+    path("auth/email/reset/", EmailResetView.as_view()),
     path("auth/phone/password-login/", PhonePasswordLoginView.as_view()),
     path("auth/phone/set-password/", PhoneSetPasswordView.as_view()),
     path("auth/phone/change-password/", PhoneChangePasswordView.as_view()),
+    path("auth/phone/change/", PhoneChangeView.as_view()),
+    path("auth/account/reverify/", AccountReverifyView.as_view()),
     path("ai/style-analyze/", AiStyleAnalyzeView.as_view()),
     path("ai/style-tryon/", AiStyleTryOnView.as_view()),
     path("ai/style-tryon-views/", AiStyleTryOnViewsView.as_view()),
@@ -760,10 +812,17 @@ api_routes = [
     path("auth/barber-register-join-salon/", BarberRegisterJoinSalonView.as_view()),
     path("auth/barber-check-availability/", BarberCheckAvailabilityView.as_view()),
     path("auth/agent-code-check/", AgentCodeCheckView.as_view()),
+    path("auth/csrf/", CsrfCookieView.as_view()),
+    path("auth/logout/", CustomerLogoutView.as_view()),
     path("auth/token/refresh/", UserTokenRefreshView.as_view()),
     path("admin/auth/token/", AdminTokenView.as_view()),
     path("admin/auth/token/refresh/", AdminTokenRefreshView.as_view()),
     path("admin/auth/me/", AdminMeView.as_view()),
+    path("admin/auth/mfa/", AdminMfaStatusView.as_view()),
+    path("admin/auth/mfa/enroll/", AdminMfaEnrollView.as_view()),
+    path("admin/auth/mfa/confirm/", AdminMfaConfirmView.as_view()),
+    path("admin/auth/mfa/disable/", AdminMfaDisableView.as_view()),
+    path("admin/auth/mfa/verify/", AdminMfaVerifyView.as_view()),
     path("auth/email/verify-link/", UserEmailVerifyLinkView.as_view()),
     path("users/me/email/send-code/", UserEmailSendCodeView.as_view()),
     path("users/me/email/verify/", UserEmailVerifyView.as_view()),
@@ -837,6 +896,7 @@ api_routes = [
     path("notifications/<int:pk>/read/", NotificationMarkReadView.as_view()),
     path("notifications/mark-all-read/", NotificationMarkAllReadView.as_view()),
     path("notifications/push-token/", UserPushTokenView.as_view()),
+    path("notifications/preferences/", NotificationPreferencesView.as_view()),
     path("analytics/", AnalyticsView.as_view()),
     path("analytics/clients/", SalonClientsView.as_view()),
     path("analytics/clients/independent/", IndependentClientsView.as_view()),

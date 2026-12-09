@@ -11,7 +11,9 @@ type Props = {
 /** Telegram uslubidagi qisqa kutish qatori — faqat taymer ishlayotganda. */
 export function OtpRateLimitStatus({ secondsLeft }: Props) {
   const { t } = useTranslation();
-  const label = t("auth.otpRetryCountdown", { time: formatOtpCooldownMmSs(secondsLeft) });
+  const timeLabel = formatOtpCooldownMmSs(secondsLeft);
+  const prefix = t("auth.otpResendCountdownPrefix");
+  const label = `${prefix}${timeLabel}`;
 
   return (
     <Text
@@ -21,7 +23,8 @@ export function OtpRateLimitStatus({ secondsLeft }: Props) {
       accessibilityLiveRegion="polite"
       accessibilityLabel={label}
     >
-      {label}
+      {prefix}
+      <Text style={styles.time}>{timeLabel}</Text>
     </Text>
   );
 }
@@ -34,6 +37,11 @@ const styles = StyleSheet.create({
     fontSize: fontSize(12),
     lineHeight: fontSize(16),
     fontWeight: "400",
+    fontVariant: ["tabular-nums"],
+    color: C.muted,
+  },
+  time: {
+    fontWeight: "600",
     fontVariant: ["tabular-nums"],
     color: C.muted,
   },

@@ -16,17 +16,23 @@ from .phone_utils import (
 )
 from .phone_auth import (
     OTP_RESEND_COOLDOWN_SECONDS,
+    OTP_VERIFY_LOCK_SECONDS,
     clear_password_failures,
+    consume_daily_send_quota,
     daily_send_blocked,
+    daily_send_retry_after,
     generate_otp_code,
-    increment_daily_send,
-    mark_otp_sent,
+    next_resend_at_unix,
     normalize_uz_phone,
+    otp_send_gate_retry_after,
+    otp_verify_lock_seconds_remaining,
+    otp_verify_locked,
     password_lock_seconds_remaining,
     password_login_locked,
     phone_to_internal_email,
     record_password_failure,
-    resend_blocked,
+    release_resend_cooldown,
+    reserve_resend_cooldown,
     resend_seconds_remaining,
     store_otp,
     verify_otp,
@@ -128,20 +134,33 @@ class PhoneSendCodeView(APIView):
             return Response({"detail": block_reason}, status=400)
 
         if daily_send_blocked(phone):
+            retry_after = daily_send_retry_after(phone)
             return Response(
                 {
                     "detail": "Bugun juda ko'p kod so'raldi. Ertaga yoki parol bilan kiring.",
-                    "retry_after": 3600,
+                    "retry_after": retry_after,
                 },
                 status=429,
             )
 
-        if resend_blocked(phone):
-            retry_after = resend_seconds_remaining(phone) or OTP_RESEND_COOLDOWN_SECONDS
+        allowed, retry_after = reserve_resend_cooldown(phone)
+        if not allowed:
             return Response(
                 {
                     "detail": "Yangi kod uchun biroz kuting.",
                     "retry_after": retry_after,
+                    "next_resend_at": next_resend_at_unix(phone),
+                },
+                status=429,
+            )
+
+        quota_ok, quota_retry = consume_daily_send_quota(phone)
+        if not quota_ok:
+            release_resend_cooldown(phone)
+            return Response(
+                {
+                    "detail": "Bugun juda ko'p kod so'raldi. Ertaga yoki parol bilan kiring.",
+                    "retry_after": quota_retry,
                 },
                 status=429,
             )
@@ -169,6 +188,7 @@ class PhoneSendCodeView(APIView):
             logging.getLogger(__name__).error(
                 "OTP delivery failed phone=%s error=%s", phone, type(exc).__name__
             )
+            release_resend_cooldown(phone)
             return Response(
                 {
                     "detail": "Tasdiq kodi yuborilmadi. SMS xizmati hozircha ishlamayapti.",
@@ -176,8 +196,6 @@ class PhoneSendCodeView(APIView):
                 },
                 status=503,
             )
-        mark_otp_sent(phone)
-        increment_daily_send(phone)
 
         channel = otp_delivery_channel()
         if channel == "telegram":
@@ -188,11 +206,13 @@ class PhoneSendCodeView(APIView):
             detail = "Tasdiq kodi tayyor — quyidagi kodni kiriting (SMS hali ulanmagan)."
         # `registered` qaytarilmaydi — raqam bandligini ochiq tekshiruv orqali
         # aytish hisobni ro‘yxatdan o‘tkazishni taxmin qilishga imkon beradi.
-        body: dict[str, str | int | bool] = {
+        resend_left = resend_seconds_remaining(phone) or OTP_RESEND_COOLDOWN_SECONDS
+        body: dict[str, str | int | bool | None] = {
             "detail": detail,
             "phone": phone,
             "delivery": channel,
-            "resend_after": OTP_RESEND_COOLDOWN_SECONDS,
+            "resend_after": resend_left,
+            "next_resend_at": next_resend_at_unix(phone),
         }
         if _expose_debug_code_for_phone(phone):
             body["debug_code"] = code
@@ -213,6 +233,28 @@ def _auth_success_body(user: User, is_new: bool = False, request=None) -> dict:
     if session_id is not None:
         body["session_id"] = session_id
     return body
+
+
+class PhoneOtpSendStatusView(APIView):
+    """POST { phone } — qayta yuborish taymeri (ilova qayta ochilganda)."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [PhoneCheckThrottle, AuthIPThrottle]
+
+    def post(self, request):
+        phone = normalize_uz_phone(request.data.get("phone"))
+        if not phone:
+            return Response({"detail": "Telefon raqami noto'g'ri."}, status=400)
+
+        retry_after = otp_send_gate_retry_after(phone)
+        can_resend = retry_after <= 0
+        body: dict[str, int | bool | None] = {
+            "phone": phone,
+            "can_resend": can_resend,
+            "retry_after": max(0, retry_after),
+            "next_resend_at": next_resend_at_unix(phone),
+        }
+        return Response(body)
 
 
 class PhoneCheckView(APIView):
@@ -355,11 +397,30 @@ class PhoneVerifyView(APIView):
         intent = _parse_phone_auth_intent(request.data.get("intent"))
         if not phone:
             return Response({"detail": "Telefon raqami noto'g'ri."}, status=400)
-        if len(code) != 4 or not code.isdigit():
-            return Response({"detail": "4 raqamli kodni kiriting."}, status=400)
+        if len(code) not in (4, 6) or not code.isdigit():
+            return Response({"detail": "4 yoki 6 raqamli kodni kiriting."}, status=400)
+
+        if otp_verify_locked(phone):
+            retry_after = otp_verify_lock_seconds_remaining(phone) or OTP_VERIFY_LOCK_SECONDS
+            return Response(
+                {
+                    "detail": "Juda ko'p noto'g'ri urinish. Biroz kuting.",
+                    "retry_after": retry_after,
+                },
+                status=429,
+            )
 
         ok, err = verify_otp(phone, code)
         if not ok:
+            if otp_verify_locked(phone):
+                retry_after = otp_verify_lock_seconds_remaining(phone) or OTP_VERIFY_LOCK_SECONDS
+                return Response(
+                    {
+                        "detail": err,
+                        "retry_after": retry_after,
+                    },
+                    status=429,
+                )
             return Response({"detail": err}, status=400)
 
         block_reason = customer_signup_blocked_reason(phone, intent)
