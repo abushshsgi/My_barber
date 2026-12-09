@@ -88,7 +88,7 @@ export function AuthScreenContainer({
 }) {
   const insets = useSafeAreaInsets();
   const { isSmall } = useResponsive();
-  const bottomPad = Math.max(insets.bottom, SAFE_BOTTOM_MIN) + (landing ? 4 : 0);
+  const bottomPad = Math.max(insets.bottom, SAFE_BOTTOM_MIN);
 
   return (
     <KeyboardAvoidingView
@@ -106,7 +106,7 @@ export function AuthScreenContainer({
               landing && styles.scrollContentLanding,
               {
                 paddingTop: landing ? 0 : isSmall ? 20 : 32,
-                paddingBottom: isSmall ? 8 : 12,
+                paddingBottom: landing ? 0 : isSmall ? 8 : 12,
               },
             ]}
             keyboardShouldPersistTaps="handled"
@@ -675,6 +675,5 @@ const styles = StyleSheet.create({
   invite: {
     gap: 10,
     width: "100%",
-    paddingTop: verticalScale(4),
   },
 });

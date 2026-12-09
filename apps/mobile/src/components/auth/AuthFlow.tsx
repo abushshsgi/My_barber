@@ -353,51 +353,48 @@ export function AuthFlow({ onExit }: Props) {
   if (step === "landing") {
     body = (
       <View style={styles.landingShell}>
-        <View style={[styles.landingMain, { paddingTop: landingTopInset }]}>
-          <View style={styles.landingForm}>
-            <View style={styles.landingHeadline}>
-              <AuthTitle title={t("auth.discoverTitle")} subtitle={t("auth.discoverSub")} />
-            </View>
-            {phoneRow}
-            <AuthPrimaryButton
-              label={t("common.continue")}
-              busy={busy}
-              onPress={() => void sendCode("login", "landing")}
-            />
-            <AuthErrorText message={showError} />
-            <AuthDivider />
-            <AuthSecondaryButton
-              label={t("auth.googleContinue")}
-              onPress={onGoogle}
-              disabled={google.busy || busy}
-              icon={<GoogleMark />}
-            />
-            <AuthSecondaryButton
-              label={t("auth.emailLogin")}
-              onPress={() => {
-                setError(null);
-                setStep("email");
-              }}
-              icon={<Ionicons name="mail-outline" size={22} color={C.fg} />}
-            />
-            <AuthInlineLink
-              label={t("auth.passwordLoginLink")}
-              onPress={() => {
-                setError(null);
-                setStep("password");
-              }}
-            />
+        <View style={[styles.landingForm, { paddingTop: landingTopInset }]}>
+          <View style={styles.landingHeadline}>
+            <AuthTitle title={t("auth.discoverTitle")} subtitle={t("auth.discoverSub")} />
           </View>
-          <View style={styles.landingLower}>
-            <AuthInviteField
-              open={inviteOpen}
-              onToggle={() => setInviteOpen((open) => !open)}
-              value={referralCode}
-              onChangeText={setReferralCode}
-            />
-          </View>
+          {phoneRow}
+          <AuthPrimaryButton
+            label={t("common.continue")}
+            busy={busy}
+            onPress={() => void sendCode("login", "landing")}
+          />
+          <AuthErrorText message={showError} />
+          <AuthDivider />
+          <AuthSecondaryButton
+            label={t("auth.googleContinue")}
+            onPress={onGoogle}
+            disabled={google.busy || busy}
+            icon={<GoogleMark />}
+          />
+          <AuthSecondaryButton
+            label={t("auth.emailLogin")}
+            onPress={() => {
+              setError(null);
+              setStep("email");
+            }}
+            icon={<Ionicons name="mail-outline" size={22} color={C.fg} />}
+          />
+          <AuthInlineLink
+            label={t("auth.passwordLoginLink")}
+            onPress={() => {
+              setError(null);
+              setStep("password");
+            }}
+          />
         </View>
-        <View style={styles.landingLegal}>
+        <View style={styles.landingFlexSpacer} />
+        <View style={styles.landingBottom}>
+          <AuthInviteField
+            open={inviteOpen}
+            onToggle={() => setInviteOpen((open) => !open)}
+            value={referralCode}
+            onChangeText={setReferralCode}
+          />
           <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
         </View>
       </View>
@@ -686,12 +683,6 @@ const styles = StyleSheet.create({
   landingShell: {
     width: "100%",
     flexGrow: 1,
-    justifyContent: "space-between",
-  },
-  landingMain: {
-    width: "100%",
-    flexGrow: 1,
-    justifyContent: "flex-start",
   },
   landingForm: {
     width: "100%",
@@ -701,16 +692,17 @@ const styles = StyleSheet.create({
     width: "100%",
     marginBottom: 8,
   },
-  landingLower: {
+  landingFlexSpacer: {
     width: "100%",
     flexGrow: 1,
-    justifyContent: "flex-end",
-    paddingTop: verticalScale(20),
-    minHeight: verticalScale(44),
+    flexShrink: 1,
+    minHeight: verticalScale(10),
   },
-  landingLegal: {
+  landingBottom: {
     width: "100%",
-    paddingTop: verticalScale(8),
+    flexShrink: 0,
+    gap: verticalScale(12),
+    paddingTop: verticalScale(6),
   },
   hint: {
     textAlign: "center",
