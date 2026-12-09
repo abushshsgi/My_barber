@@ -1,0 +1,761 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
+import { useTranslation } from "react-i18next";
+import {
+  forgotEmailPassword,
+  formatUzPhoneDisplay,
+  registerWithEmail,
+} from "../../api/auth";
+import { mapAuthError, readRetryAfter } from "../../auth/auth-errors";
+import { isCompleteOtp, OTP_LENGTH } from "../../auth/otp";
+import { isCompleteUzPhone, normalizeUzPhone } from "../../auth/phone-format";
+import { useAuth } from "../../auth/AuthContext";
+import { useGoogleAuth } from "../../auth/GoogleAuthSession";
+import { getLastPhone } from "../../auth/storage";
+import { PrivacyPolicyView } from "../legal/PrivacyPolicyView";
+import { TermsOfUseView } from "../legal/TermsOfUseView";
+import { Ionicons } from "@expo/vector-icons";
+import { setPendingReferralCode } from "../../lib/referral-storage";
+import { AUTH_CANVAS as C } from "../../theme/auth-canvas";
+import { fontSize, moderateScale, scale, verticalScale } from "../../utils/responsive";
+import {
+  AuthDivider,
+  AuthErrorText,
+  AuthFooter,
+  AuthInlineLink,
+  AuthInviteField,
+  AuthPhoneInput,
+  AuthPrimaryButton,
+  AuthScreenContainer,
+  AuthSecondaryButton,
+  AuthTextField,
+  AuthTitle,
+  GoogleMark,
+} from "./AuthControls";
+import { AuthOtpInput } from "./OtpCodeField";
+
+type Step =
+  | "landing"
+  | "otp"
+  | "name"
+  | "signup"
+  | "password"
+  | "email"
+  | "email-register"
+  | "email-verify"
+  | "email-forgot"
+  | "notice";
+
+type OtpFrom = "landing" | "signup" | "password";
+type PhoneIntent = "login" | "register";
+
+type Props = {
+  onExit: () => void;
+};
+
+export function AuthFlow({ onExit }: Props) {
+  const { t, i18n } = useTranslation();
+  const reduced = useReducedMotion();
+  const auth = useAuth();
+  const google = useGoogleAuth();
+
+  const [step, setStep] = useState<Step>("landing");
+  const [otpFrom, setOtpFrom] = useState<OtpFrom>("landing");
+  const [intent, setIntent] = useState<PhoneIntent>("login");
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("");
+  const [referralCode, setReferralCode] = useState("");
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [email, setEmail] = useState("");
+  const [emailName, setEmailName] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [countryOpen, setCountryOpen] = useState(false);
+  const [legal, setLegal] = useState<"terms" | "privacy" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState({ title: "", body: "" });
+  const [resendAt, setResendAt] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const lock = useRef(false);
+  const lastAutoCode = useRef("");
+
+  const showError = error || (step === "landing" ? google.error : null);
+  const secondsLeft = Math.max(0, Math.ceil((resendAt - now) / 1000));
+
+  useEffect(() => {
+    void getLastPhone().then((saved) => {
+      if (saved) setPhone(formatUzPhoneDisplay(saved));
+    });
+  }, []);
+
+  useEffect(() => {
+    setError(null);
+  }, [i18n.language]);
+
+  useEffect(() => {
+    if (step !== "otp" || secondsLeft <= 0) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [step, secondsLeft]);
+
+  const startCooldown = (seconds: number) => {
+    const wait = Math.max(1, seconds);
+    setResendAt(Date.now() + wait * 1000);
+    setNow(Date.now());
+  };
+
+  const fail = (err: unknown, fallback: string) => {
+    const retry = readRetryAfter(err);
+    if (retry) startCooldown(retry);
+    setError(mapAuthError(err, fallback));
+  };
+
+  const run = async (task: () => Promise<void>) => {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      await task();
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  };
+
+  const sendCode = async (nextIntent: PhoneIntent, from: OtpFrom) => {
+    if (from === "signup" && displayName.trim().length < 2) {
+      setError(t("auth.nameRequired"));
+      return;
+    }
+    if (from === "signup" && !termsAccepted) {
+      setError(t("auth.termsRequired"));
+      return;
+    }
+    if (!isCompleteUzPhone(phone)) {
+      setError(t("auth.phoneFull"));
+      return;
+    }
+    await run(async () => {
+      try {
+        const sent = await auth.requestPhoneCode(normalizeUzPhone(phone), nextIntent);
+        setIntent(nextIntent);
+        setOtpFrom(from);
+        setCode("");
+        lastAutoCode.current = "";
+        startCooldown(sent.resendAfter);
+        setStep("otp");
+      } catch (err) {
+        fail(err, t("auth.codeSendFailed"));
+      }
+    });
+  };
+
+  const verifyCode = async (raw: string) => {
+    if (!isCompleteOtp(raw)) {
+      setError(t("auth.smsRequired"));
+      return;
+    }
+    await run(async () => {
+      try {
+        const result = await auth.signInWithPhoneCode(
+          normalizeUzPhone(phone),
+          raw,
+          referralCode.trim() || undefined,
+          intent,
+        );
+        if (!result.isNew) return;
+        setStep("name");
+        if (otpFrom === "signup" && displayName.trim().length >= 2) {
+          await auth.finishNewUserName(displayName.trim());
+        }
+      } catch (err) {
+        fail(err, t("auth.wrongCode"));
+      }
+    });
+  };
+
+  useEffect(() => {
+    if (step !== "otp" || !isCompleteOtp(code) || busy) return;
+    if (lastAutoCode.current === code) return;
+    lastAutoCode.current = code;
+    void verifyCode(code);
+    // verifyCode identity changes every render; the last-code guard stops repeats.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, step]);
+
+  const onBack = () => {
+    setError(null);
+    if (step === "otp") {
+      setStep(otpFrom === "signup" ? "signup" : otpFrom === "password" ? "password" : "landing");
+      return;
+    }
+    if (step === "name") {
+      setError(t("auth.nameRequired"));
+      return;
+    }
+    if (step === "landing") {
+      onExit();
+      return;
+    }
+    if (step === "email-register" || step === "email-forgot" || step === "email-verify") {
+      setStep("email");
+      return;
+    }
+    if (step === "notice") {
+      setStep("email");
+      return;
+    }
+    setStep("landing");
+  };
+
+  const onGoogle = () => {
+    setError(null);
+    google.clearError();
+    void setPendingReferralCode(referralCode);
+    void google.promptGoogle();
+  };
+
+  const onPasswordLogin = () => {
+    if (!isCompleteUzPhone(phone)) {
+      setError(t("auth.phoneFull"));
+      return;
+    }
+    if (password.length < 1) {
+      setError(t("auth.passwordRequired"));
+      return;
+    }
+    void run(async () => {
+      try {
+        await auth.signInWithPassword(normalizeUzPhone(phone), password);
+      } catch (err) {
+        fail(err, t("auth.wrongPassword"));
+      }
+    });
+  };
+
+  const onEmailLogin = () => {
+    const address = email.trim();
+    if (!address.includes("@")) {
+      setError(t("auth.emailInvalid"));
+      return;
+    }
+    if (password.length < 8) {
+      setError(t("auth.passwordRequired"));
+      return;
+    }
+    void run(async () => {
+      try {
+        await auth.signInWithEmail(address, password);
+      } catch (err) {
+        fail(err, t("auth.emailOrPassword"));
+      }
+    });
+  };
+
+  const onEmailRegister = () => {
+    const address = email.trim();
+    if (emailName.trim().length < 2) {
+      setError(t("auth.nameRequired"));
+      return;
+    }
+    if (!address.includes("@")) {
+      setError(t("auth.emailInvalid"));
+      return;
+    }
+    if (password.length < 8) {
+      setError(t("auth.passwordShort"));
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError(t("auth.passwordMismatch"));
+      return;
+    }
+    if (!termsAccepted) {
+      setError(t("auth.termsRequired"));
+      return;
+    }
+    void run(async () => {
+      try {
+        await registerWithEmail(address, password, emailName.trim());
+        setPassword("");
+        setConfirmPassword("");
+        setStep("email-verify");
+      } catch (err) {
+        fail(err, t("auth.emailDeliveryFailed"));
+      }
+    });
+  };
+
+  const onForgot = () => {
+    const address = email.trim();
+    if (!address.includes("@")) {
+      setError(t("auth.emailInvalid"));
+      return;
+    }
+    void run(async () => {
+      try {
+        await forgotEmailPassword(address);
+        setNotice({
+          title: t("auth.emailSent"),
+          body: t("auth.forgotGeneric"),
+        });
+        setStep("notice");
+      } catch (err) {
+        fail(err, t("auth.emailDeliveryFailed"));
+      }
+    });
+  };
+
+  const onSaveName = () => {
+    const name = displayName.trim();
+    if (name.length < 2) {
+      setError(t("auth.nameRequired"));
+      return;
+    }
+    void run(async () => {
+      try {
+        await auth.finishNewUserName(name);
+      } catch (err) {
+        fail(err, t("auth.saveError"));
+      }
+    });
+  };
+
+  if (legal === "terms") {
+    return <TermsOfUseView onBack={() => setLegal(null)} />;
+  }
+  if (legal === "privacy") {
+    return <PrivacyPolicyView onBack={() => setLegal(null)} />;
+  }
+
+  const phoneRow = (
+    <AuthPhoneInput
+      value={phone}
+      onChangeText={(value) => setPhone(formatUzPhoneDisplay(value))}
+      onCountryPress={() => setCountryOpen(true)}
+    />
+  );
+
+  let body: ReactNode = null;
+  if (step === "landing") {
+    body = (
+      <View style={styles.landing}>
+        <AuthTitle title={t("auth.discoverTitle")} subtitle={t("auth.discoverSub")} />
+        <View style={styles.phoneSlot}>{phoneRow}</View>
+        <View style={styles.primarySlot}>
+          <AuthPrimaryButton
+            label={t("common.continue")}
+            busy={busy}
+            onPress={() => void sendCode("login", "landing")}
+          />
+        </View>
+        <AuthErrorText message={showError} />
+        <View style={styles.dividerSlot}>
+          <AuthDivider />
+        </View>
+        <View style={styles.googleSlot}>
+          <AuthSecondaryButton
+            label={t("auth.googleContinue")}
+            onPress={onGoogle}
+            disabled={google.busy || busy}
+            icon={<GoogleMark />}
+          />
+        </View>
+        <View style={styles.emailSlot}>
+          <AuthSecondaryButton
+            label={t("auth.emailLogin")}
+            onPress={() => {
+              setError(null);
+              setStep("email");
+            }}
+            icon={<Ionicons name="mail-outline" size={20} color={C.fg} />}
+          />
+        </View>
+        <View style={styles.passwordSlot}>
+          <AuthInlineLink
+            label={t("auth.passwordLoginLink")}
+            onPress={() => {
+              setError(null);
+              setStep("password");
+            }}
+          />
+        </View>
+        <View style={styles.inviteSlot}>
+          <AuthInviteField
+            open={inviteOpen}
+            onToggle={() => setInviteOpen((open) => !open)}
+            value={referralCode}
+            onChangeText={setReferralCode}
+          />
+        </View>
+        <View style={styles.footerSlot}>
+          <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
+        </View>
+      </View>
+    );
+  } else if (step === "otp") {
+    body = (
+      <>
+        <AuthTitle
+          title={t("auth.otpTitle")}
+          subtitle={t("auth.otpSub", { phone: `+998 ${formatUzPhoneDisplay(phone)}` })}
+        />
+        <AuthOtpInput
+          value={code}
+          onChange={(next) => {
+            setCode(next);
+            if (next.length < OTP_LENGTH) lastAutoCode.current = "";
+          }}
+          label={t("auth.otpTitle")}
+          disabled={busy}
+        />
+        <AuthPrimaryButton
+          label={t("auth.verify")}
+          busy={busy}
+          onPress={() => void verifyCode(code)}
+        />
+        {secondsLeft > 0 ? (
+          <Text maxFontSizeMultiplier={1.3} style={[styles.hint, { fontWeight: "400" }]}>
+            {t("auth.resendIn", { seconds: secondsLeft })}
+          </Text>
+        ) : (
+          <AuthInlineLink
+            label={t("auth.resend")}
+            disabled={busy}
+            onPress={() => void sendCode(intent, otpFrom)}
+          />
+        )}
+      </>
+    );
+  } else if (step === "name") {
+    body = (
+      <>
+        <AuthTitle title={t("auth.nameTitle")} subtitle={t("auth.nameHint")} />
+        <AuthTextField
+          label={t("auth.fullName")}
+          placeholder={t("auth.fullName")}
+          value={displayName}
+          onChangeText={setDisplayName}
+          autoCapitalize="words"
+          autoComplete="name"
+          textContentType="name"
+          autoCorrect
+        />
+        <AuthPrimaryButton label={t("common.continue")} busy={busy} onPress={onSaveName} />
+      </>
+    );
+  } else if (step === "signup") {
+    body = (
+      <>
+        <AuthTitle title={t("auth.signupTitle")} subtitle={t("auth.signupSub")} />
+        <AuthTextField
+          label={t("auth.fullName")}
+          placeholder={t("auth.fullName")}
+          value={displayName}
+          onChangeText={setDisplayName}
+          autoCapitalize="words"
+          autoComplete="name"
+          textContentType="name"
+          autoCorrect
+        />
+        {phoneRow}
+        <AuthInviteField
+          open={inviteOpen}
+          onToggle={() => setInviteOpen((open) => !open)}
+          value={referralCode}
+          onChangeText={setReferralCode}
+        />
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: termsAccepted }}
+          accessibilityLabel={t("auth.signupAgree")}
+          onPress={() => setTermsAccepted((value) => !value)}
+          style={styles.checkRow}
+        >
+          <View style={[styles.check, termsAccepted && styles.checkOn]}>
+            {termsAccepted ? <Ionicons name="checkmark" size={16} color={C.onAccent} /> : null}
+          </View>
+          <Text maxFontSizeMultiplier={1.4} style={[styles.checkLabel, { fontWeight: "400" }]}>
+            {t("auth.signupAgree")}
+          </Text>
+        </Pressable>
+        <AuthPrimaryButton
+          label={t("common.continue")}
+          busy={busy}
+          onPress={() => void sendCode("register", "signup")}
+        />
+        <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
+      </>
+    );
+  } else if (step === "password") {
+    body = (
+      <>
+        <AuthTitle title={t("auth.passwordTitle")} subtitle={t("auth.passwordScreenSub")} />
+        {phoneRow}
+        <AuthTextField
+          label={t("auth.passwordPlaceholder")}
+          placeholder={t("auth.passwordPlaceholder")}
+          value={password}
+          onChangeText={setPassword}
+          secure
+          autoComplete="password"
+          textContentType="password"
+        />
+        <AuthPrimaryButton label={t("auth.login")} busy={busy} onPress={onPasswordLogin} />
+        <AuthInlineLink
+          label={t("auth.forgotPassword")}
+          disabled={busy}
+          onPress={() => void sendCode("login", "password")}
+        />
+        <AuthInlineLink
+          label={t("auth.createAccount")}
+          onPress={() => {
+            setError(null);
+            setStep("signup");
+          }}
+        />
+      </>
+    );
+  } else if (step === "email" || step === "email-register") {
+    const registering = step === "email-register";
+    body = (
+      <>
+        <AuthTitle
+          title={registering ? t("auth.emailRegisterTitle") : t("auth.emailLoginTitle")}
+          subtitle={registering ? t("auth.emailRegisterSub") : t("auth.emailLoginSub")}
+        />
+        {registering ? (
+          <AuthTextField
+            label={t("auth.fullName")}
+            placeholder={t("auth.fullName")}
+            value={emailName}
+            onChangeText={setEmailName}
+            autoCapitalize="words"
+            autoComplete="name"
+            textContentType="name"
+            autoCorrect
+          />
+        ) : null}
+        <AuthTextField
+          label={t("auth.email")}
+          placeholder={t("auth.email")}
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoComplete="email"
+          textContentType="emailAddress"
+          inputMode="email"
+        />
+        <AuthTextField
+          label={t("auth.passwordPlaceholder")}
+          placeholder={t("auth.passwordPlaceholder")}
+          value={password}
+          onChangeText={setPassword}
+          secure
+          autoComplete={registering ? "password-new" : "password"}
+          textContentType={registering ? "newPassword" : "password"}
+        />
+        {registering ? (
+          <AuthTextField
+            label={t("auth.confirmPassword")}
+            placeholder={t("auth.confirmPassword")}
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            secure
+            autoComplete="password-new"
+            textContentType="newPassword"
+          />
+        ) : null}
+        {registering ? (
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: termsAccepted }}
+            accessibilityLabel={t("auth.signupAgree")}
+            onPress={() => setTermsAccepted((value) => !value)}
+            style={styles.checkRow}
+          >
+            <View style={[styles.check, termsAccepted && styles.checkOn]}>
+              {termsAccepted ? <Ionicons name="checkmark" size={16} color={C.onAccent} /> : null}
+            </View>
+            <Text maxFontSizeMultiplier={1.4} style={[styles.checkLabel, { fontWeight: "400" }]}>
+              {t("auth.signupAgree")}
+            </Text>
+          </Pressable>
+        ) : null}
+        <AuthPrimaryButton
+          label={registering ? t("auth.emailRegister") : t("auth.login")}
+          busy={busy}
+          onPress={registering ? onEmailRegister : onEmailLogin}
+        />
+        <AuthInlineLink
+          label={registering ? t("auth.login") : t("auth.emailRegister")}
+          onPress={() => {
+            setError(null);
+            setStep(registering ? "email" : "email-register");
+          }}
+        />
+        {registering ? null : (
+          <AuthInlineLink
+            label={t("auth.emailForgot")}
+            onPress={() => {
+              setError(null);
+              setStep("email-forgot");
+            }}
+          />
+        )}
+        {registering ? (
+          <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
+        ) : null}
+      </>
+    );
+  } else if (step === "email-forgot") {
+    body = (
+      <>
+        <AuthTitle title={t("auth.forgotTitle")} subtitle={t("auth.forgotSub")} />
+        <AuthTextField
+          label={t("auth.email")}
+          placeholder={t("auth.email")}
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoComplete="email"
+          textContentType="emailAddress"
+          inputMode="email"
+        />
+        <AuthPrimaryButton label={t("common.continue")} busy={busy} onPress={onForgot} />
+      </>
+    );
+  } else if (step === "email-verify") {
+    body = (
+      <>
+        <AuthTitle title={t("auth.emailVerifyTitle")} subtitle={t("auth.emailVerifySub")} />
+        <AuthPrimaryButton
+          label={t("auth.login")}
+          onPress={() => {
+            setError(null);
+            setStep("email");
+          }}
+        />
+      </>
+    );
+  } else {
+    body = (
+      <>
+        <AuthTitle title={notice.title} subtitle={notice.body} />
+        <AuthPrimaryButton
+          label={t("auth.login")}
+          onPress={() => {
+            setError(null);
+            setStep("email");
+          }}
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <AuthScreenContainer onBack={onBack}>
+        <Animated.View
+          key={step}
+          entering={reduced ? undefined : FadeIn.duration(200)}
+          style={[styles.stack, step === "landing" && styles.stackFill]}
+        >
+          {body}
+          {step === "landing" ? null : <AuthErrorText message={showError} />}
+        </Animated.View>
+      </AuthScreenContainer>
+      <Modal
+        visible={countryOpen}
+        transparent
+        animationType={reduced ? "none" : "fade"}
+        onRequestClose={() => setCountryOpen(false)}
+      >
+        <Pressable style={styles.modalBackdrop} onPress={() => setCountryOpen(false)}>
+          <View style={styles.modalCard}>
+            <Text style={[styles.modalTitle, { fontWeight: "600" }]}>
+              {t("auth.countryTitle")}
+            </Text>
+            <Text style={[styles.modalBody, { fontWeight: "400" }]}>
+              {t("auth.countryOnly")}
+            </Text>
+            <AuthPrimaryButton label={t("auth.countryUz")} onPress={() => setCountryOpen(false)} />
+          </View>
+        </Pressable>
+      </Modal>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  stack: {
+    width: "100%",
+    gap: 16,
+  },
+  stackFill: {
+    flexGrow: 1,
+  },
+  landing: {
+    width: "100%",
+    flexGrow: 1,
+  },
+  phoneSlot: { marginTop: 28, width: "100%" },
+  primarySlot: { marginTop: 12, width: "100%" },
+  dividerSlot: { marginTop: 20, width: "100%" },
+  googleSlot: { marginTop: 16, width: "100%" },
+  emailSlot: { marginTop: 12, width: "100%" },
+  passwordSlot: { marginTop: 20, width: "100%" },
+  inviteSlot: { marginTop: 8, width: "100%" },
+  footerSlot: { marginTop: "auto", paddingTop: 28, width: "100%" },
+  hint: {
+    textAlign: "center",
+    fontSize: fontSize(14),
+    lineHeight: fontSize(20),
+    color: C.muted,
+  },
+  checkRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(12),
+    minHeight: scale(48),
+  },
+  check: {
+    width: scale(24),
+    height: scale(24),
+    borderRadius: moderateScale(7),
+    borderWidth: 1.5,
+    borderColor: C.fg,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkOn: {
+    backgroundColor: C.fg,
+  },
+  checkLabel: {
+    flex: 1,
+    fontSize: fontSize(14),
+    lineHeight: fontSize(20),
+    color: C.fg,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(17,17,17,0.35)",
+    justifyContent: "flex-end",
+    padding: scale(16),
+  },
+  modalCard: {
+    borderRadius: moderateScale(20),
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: C.card,
+    padding: scale(20),
+    gap: verticalScale(12),
+  },
+  modalTitle: { fontSize: fontSize(18), color: C.fg },
+  modalBody: { fontSize: fontSize(14), lineHeight: fontSize(20), color: C.muted },
+});

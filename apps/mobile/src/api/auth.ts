@@ -1,7 +1,13 @@
 import { Platform } from "react-native";
+import {
+  formatUzPhoneDisplay,
+  normalizeUzPhone,
+} from "../auth/phone-format";
 import { apiJson } from "./client";
 import { getExtraGoogleClientId, apiUrl } from "./config";
 import type { ApiUser } from "./user";
+
+export { formatUzPhoneDisplay, normalizeUzPhone };
 
 export type AuthSuccess = {
   access: string;
@@ -14,9 +20,9 @@ export type AuthSuccess = {
 export type PhoneSendCodeResponse = {
   detail: string;
   phone: string;
-  registered?: boolean;
   delivery?: string;
   resend_after?: number;
+  /** Faqat server ruxsat berganda. UI va loglarda ko‘rsatilmaydi. */
   debug_code?: string;
 };
 
@@ -44,8 +50,7 @@ export async function loginWithGoogle(
 
 export async function checkPhone(phone: string): Promise<{
   phone: string;
-  has_password: boolean;
-  registered: boolean;
+  next: "password" | "otp";
 }> {
   // Network/5xx ni yutib yubormaymiz — LoginScreen catch da ko‘rsatiladi.
   // Aks holda offline bo‘lsa ham “yangi user” kabi kod yuborishga o‘tib ketardi.
@@ -90,6 +95,68 @@ export async function loginWithPassword(
   return apiJson("/api/v1/auth/phone/password-login/", {
     method: "POST",
     body: JSON.stringify({ phone, password, ...clientMeta() }),
+  });
+}
+
+export async function registerWithEmail(
+  email: string,
+  password: string,
+  fullName: string,
+): Promise<{ detail: string }> {
+  return apiJson("/api/v1/auth/email/register/", {
+    method: "POST",
+    body: JSON.stringify({ email, password, full_name: fullName }),
+  });
+}
+
+export async function loginWithEmail(email: string, password: string): Promise<AuthSuccess> {
+  return apiJson("/api/v1/auth/email/login/", {
+    method: "POST",
+    body: JSON.stringify({ email, password, ...clientMeta() }),
+  });
+}
+
+export async function reverifyAccount(payload: {
+  password?: string;
+  code?: string;
+}): Promise<{ detail: string }> {
+  return apiJson("/api/v1/auth/account/reverify/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function changeAccountPhone(
+  phone: string,
+  code: string,
+): Promise<{ detail: string; user: ApiUser }> {
+  return apiJson("/api/v1/auth/phone/change/", {
+    method: "POST",
+    body: JSON.stringify({ phone, code }),
+  });
+}
+
+export async function forgotEmailPassword(email: string): Promise<{ detail: string }> {
+  return apiJson("/api/v1/auth/email/forgot/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function resetEmailPassword(
+  token: string,
+  password: string,
+): Promise<{ detail: string }> {
+  return apiJson("/api/v1/auth/email/reset/", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
+  });
+}
+
+export async function verifyEmailLink(token: string): Promise<{ detail: string }> {
+  return apiJson("/api/v1/auth/email/verify-link/", {
+    method: "POST",
+    body: JSON.stringify({ token }),
   });
 }
 
@@ -140,16 +207,3 @@ export function getGoogleWebClientId(): string {
   return getGoogleClientId();
 }
 
-export function normalizeUzPhone(input: string): string {
-  const digits = input.replace(/\D/g, "");
-  if (digits.startsWith("998")) return digits.slice(3, 12);
-  return digits.slice(0, 9);
-}
-
-export function formatUzPhoneDisplay(nine: string): string {
-  const d = normalizeUzPhone(nine);
-  if (d.length <= 2) return d;
-  if (d.length <= 5) return `${d.slice(0, 2)} ${d.slice(2)}`;
-  if (d.length <= 7) return `${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5)}`;
-  return `${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5, 7)} ${d.slice(7, 9)}`;
-}

@@ -1,0 +1,46 @@
+import { AUTH_CANVAS } from "../theme/auth-canvas";
+import { authErrorKey } from "../auth/auth-errors";
+import { isCompleteOtp, OTP_LENGTH, otpDigits } from "../auth/otp";
+import {
+  formatUzPhoneDisplay,
+  isCompleteUzPhone,
+  normalizeUzPhone,
+} from "../auth/phone-format";
+
+describe("auth canvas", () => {
+  it("keeps the login on a warm light paper", () => {
+    expect(AUTH_CANVAS.bg).toBe("#F6F3EE");
+    expect(AUTH_CANVAS.fg).toBe("#111111");
+    expect(AUTH_CANVAS.beige).toBe("#EDE7DF");
+  });
+});
+
+describe("uz phone format", () => {
+  it("keeps nine local digits", () => {
+    expect(normalizeUzPhone("+998 90 123 45 67")).toBe("901234567");
+    expect(normalizeUzPhone("90 123 45 67")).toBe("901234567");
+    expect(isCompleteUzPhone("901234567")).toBe(true);
+    expect(isCompleteUzPhone("90123")).toBe(false);
+  });
+
+  it("formats the display mask", () => {
+    expect(formatUzPhoneDisplay("901234567")).toBe("90 123 45 67");
+  });
+});
+
+describe("otp entry", () => {
+  it("matches the 4-digit backend code", () => {
+    expect(OTP_LENGTH).toBe(4);
+    expect(otpDigits("12ab3456")).toBe("1234");
+    expect(isCompleteOtp("1234")).toBe(true);
+    expect(isCompleteOtp("123")).toBe(false);
+  });
+});
+
+describe("auth error keys", () => {
+  it("maps known server phrases without keeping the API prefix", () => {
+    expect(authErrorKey("API 400: Noto'g'ri kod.")).toBe("auth.wrongCode");
+    expect(authErrorKey("Avval emailni tasdiqlang.")).toBe("auth.emailNotVerified");
+    expect(authErrorKey("random")).toBeNull();
+  });
+});

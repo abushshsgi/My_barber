@@ -9,13 +9,14 @@ import {
   type ReactNode,
 } from "react";
 import {
+  loginWithEmail as apiEmail,
   loginWithGoogle as apiGoogle,
   loginWithPassword as apiPassword,
   sendPhoneCode,
   verifyPhoneCode,
   type AuthSuccess,
 } from "../api/auth";
-import { fetchMe, type ApiUser } from "../api/user";
+import { fetchMe, updateMe, type ApiUser } from "../api/user";
 import { needsOnboarding } from "../lib/onboarding";
 import { prefetchCareCatalog } from "../lib/care-catalog-cache";
 import { isOnline } from "../lib/network-status";
@@ -47,9 +48,19 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   needsOnboarding: boolean;
   signInWithGoogle: (idToken: string, referralCode?: string) => Promise<void>;
-  signInWithPhoneCode: (phone: string, code: string, referralCode?: string) => Promise<void>;
+  signInWithPhoneCode: (
+    phone: string,
+    code: string,
+    referralCode?: string,
+    intent?: "login" | "register",
+  ) => Promise<{ isNew: boolean }>;
+  signInWithEmail: (email: string, password: string) => Promise<void>;
+  finishNewUserName: (name: string) => Promise<void>;
   signInWithPassword: (phone: string, password: string) => Promise<void>;
-  requestPhoneCode: (phone: string) => Promise<{ debug_code?: string; detail: string }>;
+  requestPhoneCode: (
+    phone: string,
+    intent?: "login" | "register",
+  ) => Promise<{ detail: string; resendAfter: number; delivery?: string }>;
   signOut: () => Promise<void>;
   refreshMe: () => Promise<void>;
 };
@@ -239,12 +250,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyAuthSuccess],
   );
 
+  const stashAuth = useCallback(async (data: AuthSuccess) => {
+    signedInRef.current = true;
+    bootGenRef.current += 1;
+    await persistAuth(data);
+  }, []);
+
   const signInWithPhoneCode = useCallback(
-    async (phone: string, code: string, referralCode?: string) => {
-      const data = await verifyPhoneCode(phone, code, "login", referralCode);
-      await applyAuthSuccess(data);
+    async (
+      phone: string,
+      code: string,
+      referralCode?: string,
+      intent: "login" | "register" = "login",
+    ) => {
+      const data = await verifyPhoneCode(phone, code, intent, referralCode);
       const { trackAuthSuccess } = await import("../lib/analytics");
       trackAuthSuccess({ isNewUser: Boolean(data.is_new_user), method: "phone" });
+      if (data.is_new_user) {
+        await stashAuth(data);
+        return { isNew: true };
+      }
+      await applyAuthSuccess(data);
+      return { isNew: false };
+    },
+    [applyAuthSuccess, stashAuth],
+  );
+
+  const finishNewUserName = useCallback(async (name: string) => {
+    const me = await updateMe({ full_name: name.trim() });
+    const merged = { ...me, onboarding_completed: false as const };
+    setUser(merged);
+    setLoading(false);
+    await persistUserCache(merged);
+  }, []);
+
+  const signInWithEmail = useCallback(
+    async (email: string, password: string) => {
+      const data = await apiEmail(email, password);
+      await applyAuthSuccess(data);
+      const { trackAuthSuccess } = await import("../lib/analytics");
+      trackAuthSuccess({ isNewUser: Boolean(data.is_new_user), method: "password" });
     },
     [applyAuthSuccess],
   );
@@ -259,14 +304,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyAuthSuccess],
   );
 
-  const requestPhoneCode = useCallback(async (phone: string) => {
+  const requestPhoneCode = useCallback(async (
+    phone: string,
+    intent: "login" | "register" = "login",
+  ) => {
     await setLastPhone(phone);
-    const res = await sendPhoneCode(phone, "login");
-    return { debug_code: res.debug_code, detail: res.detail };
+    const res = await sendPhoneCode(phone, intent);
+    return {
+      detail: res.detail,
+      delivery: res.delivery,
+      resendAfter: typeof res.resend_after === "number" ? res.resend_after : 60,
+    };
   }, []);
 
   const signOut = useCallback(async () => {
     signedInRef.current = false;
+    try {
+      const { unregisterUserPushTokens } = await import("../lib/user-push");
+      await unregisterUserPushTokens();
+    } catch {
+      /* offline */
+    }
     await clearSession();
     setUser(null);
   }, []);
@@ -280,6 +338,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       signInWithPhoneCode,
       signInWithPassword,
+      signInWithEmail,
+      finishNewUserName,
       requestPhoneCode,
       signOut,
       refreshMe,
@@ -290,6 +350,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       signInWithPhoneCode,
       signInWithPassword,
+      signInWithEmail,
+      finishNewUserName,
       requestPhoneCode,
       signOut,
       refreshMe,
