@@ -71,8 +71,10 @@ export function useAuthLandingTopInset(): number {
     const legalBlock = isTiny ? 64 : isSmall ? 72 : 80;
     const chrome = insets.top + insets.bottom + AUTH_HEADER_H + legalBlock + verticalScale(32);
     const usable = Math.max(260, height - chrome);
-    const ratio = isTiny ? 0.09 : isSmall ? 0.12 : 0.15;
-    return verticalScale(10) + Math.round(usable * ratio);
+    const ratio = isTiny ? 0.07 : isSmall ? 0.09 : 0.11;
+    const headlineLift = verticalScale(isTiny ? 14 : isSmall ? 22 : 26);
+    const offset = verticalScale(6) + Math.round(usable * ratio);
+    return Math.max(verticalScale(2), offset - headlineLift);
   }, [height, insets.bottom, insets.top, isSmall, isTiny]);
 }
 
@@ -103,7 +105,7 @@ export function AuthScreenContainer({
               styles.scrollContent,
               landing && styles.scrollContentLanding,
               {
-                paddingTop: landing ? verticalScale(4) : isSmall ? 20 : 32,
+                paddingTop: landing ? 0 : isSmall ? 20 : 32,
                 paddingBottom: isSmall ? 8 : 12,
               },
             ]}

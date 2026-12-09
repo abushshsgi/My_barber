@@ -699,14 +699,14 @@ const styles = StyleSheet.create({
   },
   landingHeadline: {
     width: "100%",
-    marginBottom: 10,
+    marginBottom: 8,
   },
   landingLower: {
     width: "100%",
     flexGrow: 1,
     justifyContent: "flex-end",
-    paddingTop: verticalScale(24),
-    minHeight: verticalScale(48),
+    paddingTop: verticalScale(20),
+    minHeight: verticalScale(44),
   },
   landingLegal: {
     width: "100%",
