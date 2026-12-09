@@ -100,8 +100,8 @@ export function useAuthEditorialTopInset(): number {
   return useMemo(() => {
     const chrome = insets.top + insets.bottom + AUTH_HEADER_H + verticalScale(40);
     const usable = Math.max(220, height - chrome);
-    const ratio = isTiny ? 0.035 : isSmall ? 0.05 : 0.065;
-    return verticalScale(6) + Math.round(usable * ratio);
+    const ratio = isTiny ? 0.055 : isSmall ? 0.075 : 0.095;
+    return verticalScale(8) + Math.round(usable * ratio);
   }, [height, insets.bottom, insets.top, isSmall, isTiny]);
 }
 
@@ -195,19 +195,87 @@ export function AuthEditorialStage({
   centered,
 }: {
   children: ReactNode;
+  /** OTP kabi ekranlar — gorizontal markaz, vertikal biroz pastda. */
   centered?: boolean;
 }) {
   const topInset = useAuthEditorialTopInset();
+  const { height } = useWindowDimensions();
+  const nudgeBelowCenter = useMemo(
+    () => verticalScale(height < 640 ? 12 : 20),
+    [height],
+  );
   return (
     <View
       style={[
         styles.editorialStage,
-        { paddingTop: topInset },
+        centered
+          ? {
+              flexGrow: 1,
+              justifyContent: "center",
+              paddingTop: nudgeBelowCenter,
+              paddingBottom: nudgeBelowCenter,
+            }
+          : { paddingTop: topInset },
         centered ? styles.editorialStageCentered : null,
       ]}
     >
       {children}
     </View>
+  );
+}
+
+/** Forma yuqorida, ixtiyoriy footer pastda (huquqiy matn) — signup / email ro‘yxat. */
+export function AuthFormShell({
+  minHeight,
+  topInset,
+  footer,
+  children,
+}: {
+  minHeight: number;
+  topInset: number;
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <View style={[styles.formShell, { minHeight }]}>
+      <View style={[styles.formShellBody, { paddingTop: topInset }]}>{children}</View>
+      {footer ? (
+        <>
+          <View style={styles.formShellSpacer} />
+          <View style={styles.formShellFooter}>{footer}</View>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+export function AuthTermsCheckbox({
+  checked,
+  onToggle,
+}: {
+  checked: boolean;
+  onToggle: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
+      accessibilityLabel={t("auth.signupAgree")}
+      onPress={onToggle}
+      style={({ pressed }) => [
+        styles.checkRow,
+        Platform.OS === "web" ? styles.checkRowNoOutline : null,
+        pressed && styles.pressed,
+      ]}
+    >
+      <View style={[styles.check, checked && styles.checkOn]}>
+        {checked ? <Ionicons name="checkmark" size={16} color={C.onAccent} /> : null}
+      </View>
+      <Text maxFontSizeMultiplier={1.4} style={[styles.checkLabel, { fontWeight: "400" }]}>
+        {t("auth.signupAgree")}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -675,6 +743,55 @@ const styles = StyleSheet.create({
   },
   editorialStageCentered: {
     alignItems: "center",
+  },
+  formShell: {
+    width: "100%",
+    flexGrow: 1,
+    justifyContent: "space-between",
+  },
+  formShellBody: {
+    width: "100%",
+    gap: 18,
+  },
+  formShellSpacer: {
+    width: "100%",
+    flexGrow: 1,
+    flexShrink: 1,
+    minHeight: verticalScale(12),
+  },
+  formShellFooter: {
+    width: "100%",
+    flexShrink: 0,
+    alignItems: "center",
+    gap: verticalScale(12),
+    paddingTop: verticalScale(8),
+  },
+  checkRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(12),
+    minHeight: scale(48),
+  },
+  check: {
+    width: scale(24),
+    height: scale(24),
+    borderRadius: moderateScale(7),
+    borderWidth: 1.5,
+    borderColor: C.fg,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkOn: {
+    backgroundColor: C.fg,
+  },
+  checkRowNoOutline: {
+    outlineWidth: 0,
+  },
+  checkLabel: {
+    flex: 1,
+    fontSize: fontSize(14),
+    lineHeight: fontSize(20),
+    color: C.fg,
   },
   titleBlock: {
     gap: 10,

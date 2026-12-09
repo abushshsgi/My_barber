@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
+import { BackHandler, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import {
@@ -18,12 +18,13 @@ import { TermsOfUseView } from "../legal/TermsOfUseView";
 import { Ionicons } from "@expo/vector-icons";
 import { setPendingReferralCode } from "../../lib/referral-storage";
 import { AUTH_CANVAS as C } from "../../theme/auth-canvas";
-import { fontSize, moderateScale, scale, verticalScale } from "../../utils/responsive";
+import { fontSize, verticalScale } from "../../utils/responsive";
 import {
   AuthDivider,
   AuthEditorialStage,
   AuthErrorText,
   AuthFooter,
+  AuthFormShell,
   AuthHeading,
   AuthInlineLink,
   AuthInviteField,
@@ -33,7 +34,7 @@ import {
   AuthPrimaryButton,
   AuthScreenContainer,
   AuthSecondaryButton,
-  AuthTextField,
+  AuthTermsCheckbox,
   AuthTitle,
   GoogleMark,
   useAuthEditorialShellMinHeight,
@@ -362,51 +363,54 @@ export function AuthFlow({ onExit }: Props) {
   let body: ReactNode = null;
   if (step === "landing") {
     body = (
-      <View style={[styles.landingShell, { minHeight: landingShellMinHeight }]}>
-        <View style={[styles.landingForm, { paddingTop: landingTopInset }]}>
-          <View style={styles.landingHeadline}>
-            <AuthTitle title={t("auth.discoverTitle")} subtitle={t("auth.discoverSub")} />
-          </View>
-          {phoneRow}
-          <AuthPrimaryButton
-            label={t("common.continue")}
-            busy={busy}
-            onPress={() => void sendCode("login", "landing")}
-          />
-          <AuthErrorText message={showError} />
-          <AuthDivider />
-          <AuthSecondaryButton
-            label={t("auth.googleContinue")}
-            onPress={onGoogle}
-            disabled={google.busy || busy}
-            icon={<GoogleMark />}
-          />
-          <AuthSecondaryButton
-            label={t("auth.emailLogin")}
-            onPress={() => {
-              setError(null);
-              setStep("email");
-            }}
-            icon={<Ionicons name="mail-outline" size={22} color={C.fg} />}
-          />
-          <AuthInlineLink
-            label={t("auth.passwordLoginLink")}
-            onPress={() => {
-              setError(null);
-              setStep("password");
-            }}
-          />
+      <AuthFormShell
+        minHeight={landingShellMinHeight}
+        topInset={landingTopInset}
+        footer={
+          <>
+            <AuthInviteField
+              open={inviteOpen}
+              onToggle={() => setInviteOpen((open) => !open)}
+              value={referralCode}
+              onChangeText={setReferralCode}
+            />
+            <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
+          </>
+        }
+      >
+        <View style={styles.landingHeadline}>
+          <AuthTitle title={t("auth.discoverTitle")} subtitle={t("auth.discoverSub")} />
         </View>
-        <View style={styles.landingBottom}>
-          <AuthInviteField
-            open={inviteOpen}
-            onToggle={() => setInviteOpen((open) => !open)}
-            value={referralCode}
-            onChangeText={setReferralCode}
-          />
-          <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
-        </View>
-      </View>
+        {phoneRow}
+        <AuthPrimaryButton
+          label={t("common.continue")}
+          busy={busy}
+          onPress={() => void sendCode("login", "landing")}
+        />
+        <AuthErrorText message={showError} />
+        <AuthDivider />
+        <AuthSecondaryButton
+          label={t("auth.googleContinue")}
+          onPress={onGoogle}
+          disabled={google.busy || busy}
+          icon={<GoogleMark />}
+        />
+        <AuthSecondaryButton
+          label={t("auth.emailLogin")}
+          onPress={() => {
+            setError(null);
+            setStep("email");
+          }}
+          icon={<Ionicons name="mail-outline" size={22} color={C.fg} />}
+        />
+        <AuthInlineLink
+          label={t("auth.passwordLoginLink")}
+          onPress={() => {
+            setError(null);
+            setStep("password");
+          }}
+        />
+      </AuthFormShell>
     );
   } else if (step === "otp") {
     body = (
@@ -448,9 +452,35 @@ export function AuthFlow({ onExit }: Props) {
     );
   } else if (step === "name") {
     body = (
-      <>
-        <AuthTitle title={t("auth.nameTitle")} subtitle={t("auth.nameHint")} />
-        <AuthTextField
+      <AuthEditorialStage>
+        <AuthHeading title={t("auth.nameTitle")} subtitle={t("auth.nameHint")} />
+        <AuthLabeledTextField
+          label={t("auth.fullName")}
+          placeholder={t("auth.fullName")}
+          value={displayName}
+          onChangeText={setDisplayName}
+          autoCapitalize="words"
+          autoComplete="name"
+          textContentType="name"
+          autoCorrect
+          autoFocus
+        />
+        <AuthErrorText message={showError} />
+        <AuthPrimaryButton label={t("common.continue")} busy={busy} onPress={onSaveName} />
+      </AuthEditorialStage>
+    );
+  } else if (step === "signup") {
+    const signupLegal = (
+      <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
+    );
+    body = (
+      <AuthFormShell
+        minHeight={signupShellMinHeight}
+        topInset={signupTopInset}
+        footer={signupLegal}
+      >
+        <AuthHeading title={t("auth.signupTitle")} subtitle={t("auth.signupSub")} />
+        <AuthLabeledTextField
           label={t("auth.fullName")}
           placeholder={t("auth.fullName")}
           value={displayName}
@@ -460,62 +490,29 @@ export function AuthFlow({ onExit }: Props) {
           textContentType="name"
           autoCorrect
         />
-        <AuthPrimaryButton label={t("common.continue")} busy={busy} onPress={onSaveName} />
-      </>
-    );
-  } else if (step === "signup") {
-    body = (
-      <View style={[styles.signupShell, { minHeight: signupShellMinHeight }]}>
-        <View style={[styles.signupForm, { paddingTop: signupTopInset }]}>
-          <AuthHeading title={t("auth.signupTitle")} subtitle={t("auth.signupSub")} />
-          <AuthLabeledTextField
-            label={t("auth.fullName")}
-            placeholder={t("auth.fullName")}
-            value={displayName}
-            onChangeText={setDisplayName}
-            autoCapitalize="words"
-            autoComplete="name"
-            textContentType="name"
-            autoCorrect
-          />
-          <AuthLabeledPhoneInput
-            label={t("auth.phoneTitle")}
-            value={phone}
-            onChangeText={(value) => setPhone(formatUzPhoneDisplay(value))}
-          />
-          <AuthInviteField
-            open={inviteOpen}
-            onToggle={() => setInviteOpen((open) => !open)}
-            value={referralCode}
-            onChangeText={setReferralCode}
-          />
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: termsAccepted }}
-            accessibilityLabel={t("auth.signupAgree")}
-            onPress={() => setTermsAccepted((value) => !value)}
-            style={styles.checkRow}
-          >
-            <View style={[styles.check, termsAccepted && styles.checkOn]}>
-              {termsAccepted ? <Ionicons name="checkmark" size={16} color={C.onAccent} /> : null}
-            </View>
-            <Text maxFontSizeMultiplier={1.4} style={[styles.checkLabel, { fontWeight: "400" }]}>
-              {t("auth.signupAgree")}
-            </Text>
-          </Pressable>
-          <AuthErrorText message={showError} />
-          <AuthPrimaryButton
-            label={t("common.continue")}
-            busy={busy}
-            showArrow={false}
-            onPress={() => void sendCode("register", "signup")}
-          />
-        </View>
-        <View style={styles.signupFlexSpacer} />
-        <View style={styles.signupLegal}>
-          <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
-        </View>
-      </View>
+        <AuthLabeledPhoneInput
+          label={t("auth.phoneTitle")}
+          value={phone}
+          onChangeText={(value) => setPhone(formatUzPhoneDisplay(value))}
+        />
+        <AuthInviteField
+          open={inviteOpen}
+          onToggle={() => setInviteOpen((open) => !open)}
+          value={referralCode}
+          onChangeText={setReferralCode}
+        />
+        <AuthTermsCheckbox
+          checked={termsAccepted}
+          onToggle={() => setTermsAccepted((value) => !value)}
+        />
+        <AuthErrorText message={showError} />
+        <AuthPrimaryButton
+          label={t("common.continue")}
+          busy={busy}
+          showArrow={false}
+          onPress={() => void sendCode("register", "signup")}
+        />
+      </AuthFormShell>
     );
   } else if (step === "password") {
     body = (
@@ -558,14 +555,14 @@ export function AuthFlow({ onExit }: Props) {
     );
   } else if (step === "email" || step === "email-register") {
     const registering = step === "email-register";
-    body = (
+    const emailForm = (
       <>
-        <AuthTitle
+        <AuthHeading
           title={registering ? t("auth.emailRegisterTitle") : t("auth.emailLoginTitle")}
           subtitle={registering ? t("auth.emailRegisterSub") : t("auth.emailLoginSub")}
         />
         {registering ? (
-          <AuthTextField
+          <AuthLabeledTextField
             label={t("auth.fullName")}
             placeholder={t("auth.fullName")}
             value={emailName}
@@ -576,7 +573,7 @@ export function AuthFlow({ onExit }: Props) {
             autoCorrect
           />
         ) : null}
-        <AuthTextField
+        <AuthLabeledTextField
           label={t("auth.email")}
           placeholder={t("auth.email")}
           value={email}
@@ -586,7 +583,7 @@ export function AuthFlow({ onExit }: Props) {
           textContentType="emailAddress"
           inputMode="email"
         />
-        <AuthTextField
+        <AuthLabeledTextField
           label={t("auth.passwordPlaceholder")}
           placeholder={t("auth.passwordPlaceholder")}
           value={password}
@@ -596,7 +593,7 @@ export function AuthFlow({ onExit }: Props) {
           textContentType={registering ? "newPassword" : "password"}
         />
         {registering ? (
-          <AuthTextField
+          <AuthLabeledTextField
             label={t("auth.confirmPassword")}
             placeholder={t("auth.confirmPassword")}
             value={confirmPassword}
@@ -607,24 +604,16 @@ export function AuthFlow({ onExit }: Props) {
           />
         ) : null}
         {registering ? (
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: termsAccepted }}
-            accessibilityLabel={t("auth.signupAgree")}
-            onPress={() => setTermsAccepted((value) => !value)}
-            style={styles.checkRow}
-          >
-            <View style={[styles.check, termsAccepted && styles.checkOn]}>
-              {termsAccepted ? <Ionicons name="checkmark" size={16} color={C.onAccent} /> : null}
-            </View>
-            <Text maxFontSizeMultiplier={1.4} style={[styles.checkLabel, { fontWeight: "400" }]}>
-              {t("auth.signupAgree")}
-            </Text>
-          </Pressable>
+          <AuthTermsCheckbox
+            checked={termsAccepted}
+            onToggle={() => setTermsAccepted((value) => !value)}
+          />
         ) : null}
+        <AuthErrorText message={showError} />
         <AuthPrimaryButton
           label={registering ? t("auth.emailRegister") : t("auth.login")}
           busy={busy}
+          showArrow={false}
           onPress={registering ? onEmailRegister : onEmailLogin}
         />
         <AuthInlineLink
@@ -643,16 +632,28 @@ export function AuthFlow({ onExit }: Props) {
             }}
           />
         )}
-        {registering ? (
-          <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
-        ) : null}
       </>
     );
+    if (registering) {
+      body = (
+        <AuthFormShell
+          minHeight={signupShellMinHeight}
+          topInset={signupTopInset}
+          footer={
+            <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
+          }
+        >
+          {emailForm}
+        </AuthFormShell>
+      );
+    } else {
+      body = <AuthEditorialStage>{emailForm}</AuthEditorialStage>;
+    }
   } else if (step === "email-forgot") {
     body = (
-      <>
-        <AuthTitle title={t("auth.forgotTitle")} subtitle={t("auth.forgotSub")} />
-        <AuthTextField
+      <AuthEditorialStage>
+        <AuthHeading title={t("auth.forgotTitle")} subtitle={t("auth.forgotSub")} />
+        <AuthLabeledTextField
           label={t("auth.email")}
           placeholder={t("auth.email")}
           value={email}
@@ -662,45 +663,57 @@ export function AuthFlow({ onExit }: Props) {
           textContentType="emailAddress"
           inputMode="email"
         />
-        <AuthPrimaryButton label={t("common.continue")} busy={busy} onPress={onForgot} />
-      </>
+        <AuthErrorText message={showError} />
+        <AuthPrimaryButton
+          label={t("common.continue")}
+          busy={busy}
+          showArrow={false}
+          onPress={onForgot}
+        />
+      </AuthEditorialStage>
     );
   } else if (step === "email-verify") {
     body = (
-      <>
-        <AuthTitle title={t("auth.emailVerifyTitle")} subtitle={t("auth.emailVerifySub")} />
+      <AuthEditorialStage>
+        <AuthHeading
+          title={t("auth.emailVerifyTitle")}
+          subtitle={t("auth.emailVerifySub")}
+          align="center"
+        />
         <AuthPrimaryButton
           label={t("auth.login")}
+          showArrow={false}
           onPress={() => {
             setError(null);
             setStep("email");
           }}
         />
-      </>
+      </AuthEditorialStage>
     );
   } else {
     body = (
-      <>
-        <AuthTitle title={notice.title} subtitle={notice.body} />
+      <AuthEditorialStage>
+        <AuthHeading title={notice.title} subtitle={notice.body} align="center" />
         <AuthPrimaryButton
           label={t("auth.login")}
+          showArrow={false}
           onPress={() => {
             setError(null);
             setStep("email");
           }}
         />
-      </>
+      </AuthEditorialStage>
     );
   }
 
-  const editorial = step === "otp" || step === "password" || step === "signup";
+  const editorial = step !== "landing";
 
   return (
     <>
       <AuthScreenContainer
         landing={step === "landing"}
         editorial={editorial}
-        flushLegalBottom={step === "signup"}
+        flushLegalBottom={step === "landing" || step === "signup" || step === "email-register"}
         onBack={step === "landing" ? undefined : onBack}
       >
         <Animated.View
@@ -709,7 +722,6 @@ export function AuthFlow({ onExit }: Props) {
           style={[styles.stack, editorial && styles.stackEditorial]}
         >
           {body}
-          {step === "landing" || editorial ? null : <AuthErrorText message={showError} />}
         </Animated.View>
       </AuthScreenContainer>
     </>
@@ -725,74 +737,14 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     width: "100%",
   },
-  landingShell: {
-    width: "100%",
-    flexGrow: 1,
-    justifyContent: "space-between",
-  },
-  landingForm: {
-    width: "100%",
-    gap: 14,
-  },
   landingHeadline: {
     width: "100%",
-    marginBottom: 8,
-  },
-  landingBottom: {
-    width: "100%",
-    flexShrink: 0,
-    gap: verticalScale(12),
-    paddingTop: verticalScale(14),
-  },
-  signupShell: {
-    width: "100%",
-    flexGrow: 1,
-    justifyContent: "space-between",
-  },
-  signupForm: {
-    width: "100%",
-    gap: 18,
-  },
-  signupFlexSpacer: {
-    width: "100%",
-    flexGrow: 1,
-    flexShrink: 1,
-    minHeight: verticalScale(12),
-  },
-  signupLegal: {
-    width: "100%",
-    flexShrink: 0,
-    alignItems: "center",
-    paddingTop: verticalScale(8),
+    marginBottom: 4,
   },
   hint: {
     textAlign: "center",
     fontSize: fontSize(14),
     lineHeight: fontSize(20),
     color: C.muted,
-  },
-  checkRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: scale(12),
-    minHeight: scale(48),
-  },
-  check: {
-    width: scale(24),
-    height: scale(24),
-    borderRadius: moderateScale(7),
-    borderWidth: 1.5,
-    borderColor: C.fg,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkOn: {
-    backgroundColor: C.fg,
-  },
-  checkLabel: {
-    flex: 1,
-    fontSize: fontSize(14),
-    lineHeight: fontSize(20),
-    color: C.fg,
   },
 });
