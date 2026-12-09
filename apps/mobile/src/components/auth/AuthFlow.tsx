@@ -344,58 +344,50 @@ export function AuthFlow({ onExit }: Props) {
   let body: ReactNode = null;
   if (step === "landing") {
     body = (
-      <View style={styles.landing}>
-        <AuthTitle title={t("auth.discoverTitle")} subtitle={t("auth.discoverSub")} />
-        <View style={styles.phoneSlot}>{phoneRow}</View>
-        <View style={styles.primarySlot}>
-          <AuthPrimaryButton
-            label={t("common.continue")}
-            busy={busy}
-            onPress={() => void sendCode("login", "landing")}
-          />
+      <View style={styles.landingShell}>
+        <View style={styles.landingMain}>
+          <View style={styles.landingForm}>
+            <View style={styles.landingHeadline}>
+              <AuthTitle title={t("auth.discoverTitle")} subtitle={t("auth.discoverSub")} />
+            </View>
+            {phoneRow}
+            <AuthPrimaryButton
+              label={t("common.continue")}
+              busy={busy}
+              onPress={() => void sendCode("login", "landing")}
+            />
+            <AuthErrorText message={showError} />
+            <AuthDivider />
+            <AuthSecondaryButton
+              label={t("auth.googleContinue")}
+              onPress={onGoogle}
+              disabled={google.busy || busy}
+              icon={<GoogleMark />}
+            />
+            <AuthSecondaryButton
+              label={t("auth.emailLogin")}
+              onPress={() => {
+                setError(null);
+                setStep("email");
+              }}
+              icon={<Ionicons name="mail-outline" size={20} color={C.fg} />}
+            />
+            <AuthInlineLink
+              label={t("auth.passwordLoginLink")}
+              onPress={() => {
+                setError(null);
+                setStep("password");
+              }}
+            />
+            <AuthInviteField
+              open={inviteOpen}
+              onToggle={() => setInviteOpen((open) => !open)}
+              value={referralCode}
+              onChangeText={setReferralCode}
+            />
+          </View>
         </View>
-        <AuthErrorText message={showError} />
-        <View style={styles.dividerSlot}>
-          <AuthDivider />
-        </View>
-        <View style={styles.googleSlot}>
-          <AuthSecondaryButton
-            label={t("auth.googleContinue")}
-            onPress={onGoogle}
-            disabled={google.busy || busy}
-            icon={<GoogleMark />}
-          />
-        </View>
-        <View style={styles.emailSlot}>
-          <AuthSecondaryButton
-            label={t("auth.emailLogin")}
-            onPress={() => {
-              setError(null);
-              setStep("email");
-            }}
-            icon={<Ionicons name="mail-outline" size={20} color={C.fg} />}
-          />
-        </View>
-        <View style={styles.passwordSlot}>
-          <AuthInlineLink
-            label={t("auth.passwordLoginLink")}
-            onPress={() => {
-              setError(null);
-              setStep("password");
-            }}
-          />
-        </View>
-        <View style={styles.inviteSlot}>
-          <AuthInviteField
-            open={inviteOpen}
-            onToggle={() => setInviteOpen((open) => !open)}
-            value={referralCode}
-            onChangeText={setReferralCode}
-          />
-        </View>
-        <View style={styles.footerSlot}>
-          <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
-        </View>
+        <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
       </View>
     );
   } else if (step === "otp") {
@@ -660,11 +652,11 @@ export function AuthFlow({ onExit }: Props) {
 
   return (
     <>
-      <AuthScreenContainer onBack={onBack}>
+      <AuthScreenContainer onBack={onBack} landing={step === "landing"}>
         <Animated.View
           key={step}
           entering={reduced ? undefined : FadeIn.duration(200)}
-          style={[styles.stack, step === "landing" && styles.stackFill]}
+          style={styles.stack}
         >
           {body}
           {step === "landing" ? null : <AuthErrorText message={showError} />}
@@ -697,21 +689,25 @@ const styles = StyleSheet.create({
     width: "100%",
     gap: 16,
   },
-  stackFill: {
-    flexGrow: 1,
-  },
-  landing: {
+  landingShell: {
     width: "100%",
     flexGrow: 1,
+    justifyContent: "space-between",
+    gap: verticalScale(20),
   },
-  phoneSlot: { marginTop: 28, width: "100%" },
-  primarySlot: { marginTop: 12, width: "100%" },
-  dividerSlot: { marginTop: 20, width: "100%" },
-  googleSlot: { marginTop: 16, width: "100%" },
-  emailSlot: { marginTop: 12, width: "100%" },
-  passwordSlot: { marginTop: 20, width: "100%" },
-  inviteSlot: { marginTop: 8, width: "100%" },
-  footerSlot: { marginTop: "auto", paddingTop: 28, width: "100%" },
+  landingMain: {
+    width: "100%",
+    flexGrow: 1,
+    justifyContent: "center",
+  },
+  landingForm: {
+    width: "100%",
+    gap: 12,
+  },
+  landingHeadline: {
+    width: "100%",
+    marginBottom: 8,
+  },
   hint: {
     textAlign: "center",
     fontSize: fontSize(14),

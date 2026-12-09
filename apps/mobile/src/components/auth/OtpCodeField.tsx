@@ -33,7 +33,7 @@ export function OtpCodeField({ value, onChange, label, disabled }: Props) {
               style={[
                 styles.cell,
                 {
-                  borderColor: focused || filled ? C.fg : C.border,
+                  borderColor: focused ? C.accent : filled ? C.fg : C.border,
                 },
               ]}
             >

@@ -8,10 +8,12 @@ import {
 } from "../auth/phone-format";
 
 describe("auth canvas", () => {
-  it("keeps the login on a warm light paper", () => {
-    expect(AUTH_CANVAS.bg).toBe("#F6F3EE");
+  it("keeps the login on a pure white minimal canvas", () => {
+    expect(AUTH_CANVAS.bg).toBe("#FFFFFF");
+    expect(AUTH_CANVAS.field).toBe("#F7F7F8");
     expect(AUTH_CANVAS.fg).toBe("#111111");
-    expect(AUTH_CANVAS.beige).toBe("#EDE7DF");
+    expect(AUTH_CANVAS.muted).toBe("#6B7280");
+    expect(AUTH_CANVAS.border).toBe("#E5E7EB");
   });
 });
 

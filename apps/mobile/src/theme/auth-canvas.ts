@@ -3,14 +3,14 @@
  * cannot invert the login against the product reference.
  */
 export const AUTH_CANVAS = {
-  bg: "#F6F3EE",
-  beige: "#EDE7DF",
-  field: "#EFE9E1",
+  bg: "#FFFFFF",
+  field: "#F7F7F8",
   fg: "#111111",
-  muted: "#8B8680",
-  border: "#DDD6CC",
-  line: "#E3DCD3",
+  muted: "#6B7280",
+  border: "#E5E7EB",
+  line: "#E5E7EB",
   card: "#FFFFFF",
+  accent: "#3976E8",
   onAccent: "#FFFFFF",
   destructive: "#DC2626",
 } as const;

@@ -63,9 +63,12 @@ function GoogleMark() {
 
 export function AuthScreenContainer({
   onBack,
+  landing,
   children,
 }: {
   onBack: () => void;
+  /** Kirish bosqichi: forma vertikal markazda, huquqiy matn pastda. */
+  landing?: boolean;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -82,7 +85,7 @@ export function AuthScreenContainer({
           styles.frame,
           {
             paddingTop: safeTop(insets.top, 4),
-            paddingBottom: safeBottom(insets.bottom, 8),
+            paddingBottom: safeBottom(insets.bottom, landing ? 12 : 8),
           },
         ]}
       >
@@ -91,7 +94,11 @@ export function AuthScreenContainer({
           style={styles.scroll}
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingTop: isSmall ? 20 : 32, paddingBottom: isSmall ? 8 : 12 },
+            landing && styles.scrollContentLanding,
+            {
+              paddingTop: landing ? (isSmall ? 4 : 8) : isSmall ? 20 : 32,
+              paddingBottom: isSmall ? 8 : 12,
+            },
           ]}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
@@ -113,15 +120,6 @@ export function AuthHeader({ onBack }: { onBack: () => void }) {
 
   return (
     <View style={styles.header}>
-      <View style={styles.headerSide}>
-        <NativeBackButton
-          onPress={onBack}
-          accessibilityLabel={t("common.back")}
-          color={C.fg}
-          backgroundColor={C.beige}
-          style={styles.backBtn}
-        />
-      </View>
       <View style={styles.logoSlot} pointerEvents="none">
         <Image
           source={WORDMARK}
@@ -130,7 +128,14 @@ export function AuthHeader({ onBack }: { onBack: () => void }) {
           style={styles.logo}
         />
       </View>
-      <View style={[styles.headerSide, styles.headerSideEnd]}>
+      <View style={styles.headerBar}>
+        <NativeBackButton
+          onPress={onBack}
+          accessibilityLabel={t("common.back")}
+          color={C.fg}
+          backgroundColor={C.bg}
+          style={styles.backBtn}
+        />
         <Pressable
           onPress={() => setOpen(true)}
           accessibilityRole="button"
@@ -142,7 +147,7 @@ export function AuthHeader({ onBack }: { onBack: () => void }) {
           <Text maxFontSizeMultiplier={1.2} style={[styles.langText, { fontWeight: "600" }]}>
             {selected.toUpperCase()}
           </Text>
-          <Ionicons name="chevron-down" size={12} color={C.fg} />
+          <Ionicons name="chevron-down" size={12} color={C.muted} />
         </Pressable>
       </View>
       <Modal
@@ -554,28 +559,33 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     flexGrow: 1,
   },
+  scrollContentLanding: {
+    minHeight: "100%",
+  },
   header: {
     height: 56,
     width: "100%",
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  headerSide: {
-    flex: 1,
-    alignItems: "flex-start",
+    position: "relative",
     justifyContent: "center",
   },
-  headerSideEnd: {
-    alignItems: "flex-end",
+  headerBar: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    zIndex: 1,
   },
   backBtn: {
     width: CHIP_H,
     height: CHIP_H,
     borderRadius: CHIP_RADIUS,
-    borderWidth: 0,
-    backgroundColor: C.beige,
   },
   logoSlot: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -586,7 +596,9 @@ const styles = StyleSheet.create({
   langChip: {
     minHeight: CHIP_H,
     borderRadius: CHIP_RADIUS,
-    backgroundColor: C.beige,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: C.border,
+    backgroundColor: C.bg,
     flexDirection: "row",
     alignItems: "center",
     gap: 2,
@@ -655,7 +667,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   fieldFocused: {
-    borderColor: C.fg,
+    borderColor: C.accent,
   },
   fieldInput: {
     flex: 1,
@@ -783,7 +795,7 @@ const styles = StyleSheet.create({
   legalLink: {
     fontSize: 12,
     lineHeight: 18,
-    color: C.fg,
+    color: C.accent,
     textDecorationLine: "underline",
   },
   invite: {
