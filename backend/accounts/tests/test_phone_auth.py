@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.conf import settings as django_settings
 from django.core.cache import cache
 from django.test import TestCase, override_settings
@@ -22,6 +24,8 @@ _TEST_THROTTLE_RATES = {
 
 
 @override_settings(
+    DEBUG=True,
+    OTP_EXPOSE_CODE=True,
     CACHES={
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -41,23 +45,63 @@ class PhoneAuthTests(TestCase):
     def tearDown(self):
         cache.clear()
 
+    def test_phone_change_requires_fresh_reauth(self):
+        user = User.objects.create_user(
+            username="phone-change@test",
+            email="phone-change@test.com",
+            password="correct-horse-battery",
+        )
+        user.phone = "+998901112233"
+        user.save(update_fields=["phone"])
+        self.client.force_authenticate(user=user)
+        blocked = self.client.post(
+            "/api/v1/auth/phone/change/",
+            {"phone": "901112244", "code": "1234"},
+            format="json",
+        )
+        self.assertEqual(blocked.status_code, 403)
+        reauth = self.client.post(
+            "/api/v1/auth/account/reverify/",
+            {"password": "correct-horse-battery"},
+            format="json",
+        )
+        self.assertEqual(reauth.status_code, 200, reauth.content)
+        with patch("accounts.views_phone_auth.generate_otp_code", return_value="2468"):
+            sent = self.client.post(
+                "/api/v1/auth/phone/send-code/",
+                {"phone": "901112244", "intent": "login"},
+                format="json",
+            )
+        self.assertEqual(sent.status_code, 200, sent.content)
+        self.assertNotIn("debug_code", sent.json())
+        changed = self.client.post(
+            "/api/v1/auth/phone/change/",
+            {"phone": "901112244", "code": "2468"},
+            format="json",
+        )
+        self.assertEqual(changed.status_code, 200, changed.content)
+        user.refresh_from_db()
+        self.assertEqual(user.phone, "+998901112244")
+
     def test_normalize_uz_phone(self):
         self.assertEqual(normalize_uz_phone("901234567"), "+998901234567")
         self.assertEqual(normalize_uz_phone("+998901234567"), "+998901234567")
         self.assertIsNone(normalize_uz_phone("123"))
 
-    def test_send_code_and_verify_creates_user(self):
+    @patch("accounts.views_phone_auth.generate_otp_code", return_value="1357")
+    def test_send_code_and_verify_creates_user(self, _mock):
         res = self.client.post(
             "/api/v1/auth/phone/send-code/",
             {"phone": "901112233"},
             format="json",
         )
         self.assertEqual(res.status_code, 200)
-        self.assertIn("debug_code", res.json())
+        self.assertNotIn("debug_code", res.json())
+        self.assertNotIn("registered", res.json())
 
         verify = self.client.post(
             "/api/v1/auth/phone/verify/",
-            {"phone": "901112233", "code": res.json()["debug_code"]},
+            {"phone": "901112233", "code": "1357"},
             format="json",
         )
         self.assertEqual(verify.status_code, 200)
@@ -107,14 +151,16 @@ class PhoneAuthTests(TestCase):
         )
         self.assertEqual(verify.status_code, 400)
 
-    def test_only_one_user_per_phone_after_repeated_login(self):
+    @patch("accounts.views_phone_auth.generate_otp_code", return_value="4242")
+    def test_only_one_user_per_phone_after_repeated_login(self, _mock):
         send = self.client.post(
             "/api/v1/auth/phone/send-code/",
             {"phone": "901777888", "intent": "register"},
             format="json",
         )
         self.assertEqual(send.status_code, 200)
-        code = send.json()["debug_code"]
+        self.assertNotIn("debug_code", send.json())
+        code = "4242"
 
         first = self.client.post(
             "/api/v1/auth/phone/verify/",
@@ -211,7 +257,8 @@ class PhoneAuthTests(TestCase):
             format="json",
         )
         self.assertEqual(check.status_code, 200)
-        self.assertTrue(check.json()["has_password"])
+        self.assertEqual(check.json()["next"], "password")
+        self.assertNotIn("registered", check.json())
 
         bad = self.client.post(
             "/api/v1/auth/phone/password-login/",

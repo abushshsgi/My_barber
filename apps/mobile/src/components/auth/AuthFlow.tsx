@@ -43,6 +43,7 @@ import {
   useAuthLandingTopInset,
 } from "./AuthControls";
 import { AuthOtpInput } from "./OtpCodeField";
+import { useAppToast } from "../ui/ToastProvider";
 
 type Step =
   | "landing"
@@ -68,6 +69,7 @@ export function AuthFlow({ onExit }: Props) {
   const reduced = useReducedMotion();
   const auth = useAuth();
   const google = useGoogleAuth();
+  const toast = useAppToast();
 
   const [step, setStep] = useState<Step>("landing");
   const [otpFrom, setOtpFrom] = useState<OtpFrom>("landing");
@@ -160,6 +162,9 @@ export function AuthFlow({ onExit }: Props) {
         setCode("");
         lastAutoCode.current = "";
         startCooldown(sent.resendAfter);
+        if (sent.debugOtp) {
+          toast.show(`Dev OTP: ${sent.debugOtp}`, { tone: "info", durationMs: 14_000 });
+        }
         setStep("otp");
       } catch (err) {
         fail(err, t("auth.codeSendFailed"));

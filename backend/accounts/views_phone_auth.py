@@ -1,5 +1,3 @@
-import os
-
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.db import IntegrityError, transaction
@@ -14,7 +12,6 @@ from barbers.models import Barber
 from .models import User
 from .phone_utils import (
     PHONE_ALREADY_REGISTERED,
-    customer_has_account,
     customer_signup_blocked_reason,
 )
 from .phone_auth import (
@@ -47,16 +44,15 @@ from .throttles import (
 
 
 def _expose_debug_code() -> bool:
-    """SMS ulanmagan — kod ilovada; yoki DEBUG + OTP_EXPOSE_CODE (dev)."""
-    if not is_sms_provider_configured():
-        return True
-    if not settings.DEBUG:
-        return False
-    return os.environ.get("OTP_EXPOSE_CODE", "").lower() in (
-        "1",
-        "true",
-        "yes",
-    )
+    from accounts.otp_exposure import otp_debug_code_allowed
+
+    return otp_debug_code_allowed()
+
+
+def _expose_debug_code_for_phone(phone: str) -> bool:
+    from accounts.otp_exposure import otp_debug_code_exposable_for_phone
+
+    return otp_debug_code_exposable_for_phone(phone)
 
 
 def _issue_tokens(user: User, request=None) -> tuple[str, str, int | None]:
@@ -127,7 +123,6 @@ class PhoneSendCodeView(APIView):
         if not phone:
             return Response({"detail": "Telefon raqami noto'g'ri."}, status=400)
 
-        registered = customer_has_account(phone)
         block_reason = customer_signup_blocked_reason(phone, intent)
         if block_reason:
             return Response({"detail": block_reason}, status=400)
@@ -151,9 +146,32 @@ class PhoneSendCodeView(APIView):
                 status=429,
             )
 
+        if not is_sms_provider_configured() and not _expose_debug_code():
+            return Response(
+                {
+                    "detail": "Tasdiq kodi yuborilmadi. SMS xizmati hozircha sozlanmagan.",
+                    "delivery": "unavailable",
+                },
+                status=503,
+            )
+
         code = generate_otp_code()
         store_otp(phone, code)
-        send_login_otp(phone, code)
+        try:
+            send_login_otp(phone, code)
+        except Exception as exc:
+            import logging
+
+            logging.getLogger(__name__).error(
+                "OTP delivery failed phone=%s error=%s", phone, type(exc).__name__
+            )
+            return Response(
+                {
+                    "detail": "Tasdiq kodi yuborilmadi. SMS xizmati hozircha ishlamayapti.",
+                    "delivery": "unavailable",
+                },
+                status=503,
+            )
         mark_otp_sent(phone)
         increment_daily_send(phone)
 
@@ -164,19 +182,23 @@ class PhoneSendCodeView(APIView):
             detail = "Tasdiq kodi SMS orqali yuborildi."
         else:
             detail = "Tasdiq kodi tayyor — quyidagi kodni kiriting (SMS hali ulanmagan)."
+        # `registered` qaytarilmaydi — raqam bandligini ochiq tekshiruv orqali
+        # aytish hisobni ro‘yxatdan o‘tkazishni taxmin qilishga imkon beradi.
         body: dict[str, str | int | bool] = {
             "detail": detail,
             "phone": phone,
-            "registered": registered,
             "delivery": channel,
             "resend_after": OTP_RESEND_COOLDOWN_SECONDS,
         }
-        if _expose_debug_code():
+        if _expose_debug_code_for_phone(phone):
             body["debug_code"] = code
         return Response(body)
 
 
 def _auth_success_body(user: User, is_new: bool = False, request=None) -> dict:
+    from accounts.reauth import mark_reauth
+
+    mark_reauth(user.pk)
     access, refresh, session_id = _issue_tokens(user, request)
     body: dict = {
         "access": access,
@@ -201,13 +223,10 @@ class PhoneCheckView(APIView):
             return Response({"detail": "Telefon raqami noto'g'ri."}, status=400)
 
         user = User.objects.filter(phone=phone, role=User.Role.USER, is_active=True).first()
-        return Response(
-            {
-                "phone": phone,
-                "has_password": bool(user and user.has_usable_password()),
-                "registered": user is not None,
-            }
-        )
+        # Unknown numbers and password-less accounts share the OTP step, so this
+        # response does not say whether the phone is registered.
+        next_step = "password" if user and user.has_usable_password() else "otp"
+        return Response({"phone": phone, "next": next_step})
 
 
 class PhonePasswordLoginView(APIView):
@@ -305,6 +324,14 @@ class PhoneChangePasswordView(APIView):
             )
         user.set_password(new_password)
         user.save(update_fields=["password"])
+        from accounts.reauth import clear_reauth
+
+        clear_reauth(user.pk)
+        from accounts.security_log import security_event
+        from accounts.session_service import current_session_jti_from_request, revoke_other_sessions
+
+        revoke_other_sessions(user, current_session_jti_from_request(request))
+        security_event("password_changed", user_id=user.pk)
         return Response({"detail": "Parol yangilandi.", "user": UserSerializer(user).data})
 
 
@@ -361,3 +388,60 @@ class PhoneVerifyView(APIView):
         except Exception:
             pass
         return Response(_auth_success_body(user, is_new=is_new, request=request))
+
+
+class AccountReverifyView(APIView):
+    """POST { password } or { code } — keyingi telefon/email o'zgarishi uchun 10 daqiqa."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [AuthIPThrottle]
+
+    def post(self, request):
+        from accounts.reauth import mark_reauth
+
+        user = request.user
+        password = request.data.get("password") or ""
+        code = (request.data.get("code") or "").strip()
+        if password and user.has_usable_password() and user.check_password(password):
+            mark_reauth(user.pk)
+            return Response({"detail": "Tasdiqlandi."})
+        phone = (user.phone or "").strip()
+        if code and phone:
+            ok, err = verify_otp(phone, code)
+            if ok:
+                mark_reauth(user.pk)
+                return Response({"detail": "Tasdiqlandi."})
+            return Response({"detail": err or "Tasdiqlab bo'lmadi."}, status=400)
+        return Response({"detail": "Tasdiqlab bo'lmadi."}, status=400)
+
+
+class PhoneChangeView(APIView):
+    """POST { phone, code } — yangi raqam OTP dan keyin. Hisoblar birlashtirilmaydi."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [AuthIPThrottle]
+
+    def post(self, request):
+        from accounts.reauth import clear_reauth, reauth_is_fresh
+
+        if not reauth_is_fresh(request.user.pk):
+            return Response({"detail": "Avval shaxsingizni tasdiqlang."}, status=403)
+        phone = normalize_uz_phone(request.data.get("phone"))
+        code = (request.data.get("code") or "").strip()
+        if not phone:
+            return Response({"detail": "Telefon raqami noto'g'ri."}, status=400)
+        if User.objects.filter(phone=phone).exclude(pk=request.user.pk).exists():
+            return Response({"detail": "Bu raqamni ishlatib bo'lmaydi."}, status=400)
+        if Barber.objects.filter(phone=phone).exists():
+            return Response({"detail": "Bu raqamni ishlatib bo'lmaydi."}, status=400)
+        ok, err = verify_otp(phone, code)
+        if not ok:
+            return Response({"detail": err}, status=400)
+        user = request.user
+        user.phone = phone
+        user.save(update_fields=["phone"])
+        clear_reauth(user.pk)
+        from accounts.security_log import security_event
+
+        security_event("phone_changed", user_id=user.pk)
+        return Response({"detail": "Telefon yangilandi.", "user": UserSerializer(user).data})

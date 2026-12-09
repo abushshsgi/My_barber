@@ -1,3 +1,6 @@
+from unittest.mock import patch
+
+from django.conf import settings as django_settings
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
@@ -22,6 +25,8 @@ def _make_user(phone_suffix: str) -> User:
 
 
 @override_settings(
+    DEBUG=True,
+    OTP_EXPOSE_CODE=True,
     CACHES={
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -118,13 +123,30 @@ class ReferralServiceTests(TestCase):
         self.assertEqual(referee.referred_by_id, first.pk)
 
 
+_REFERRAL_API_THROTTLE_RATES = {
+    **django_settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"],
+    "auth": "10000/minute",
+    "anon": "10000/minute",
+    "phone_send": "10000/minute",
+    "phone_send_per_number": "10000/minute",
+    "phone_verify": "10000/minute",
+    "phone_verify_per_number": "10000/minute",
+}
+
+
 @override_settings(
+    DEBUG=True,
+    OTP_EXPOSE_CODE=True,
     CACHES={
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
             "LOCATION": "referral-api-tests",
         }
-    }
+    },
+    REST_FRAMEWORK={
+        **django_settings.REST_FRAMEWORK,
+        "DEFAULT_THROTTLE_RATES": _REFERRAL_API_THROTTLE_RATES,
+    },
 )
 class ReferralApiTests(TestCase):
     def setUp(self):
@@ -175,7 +197,8 @@ class ReferralApiTests(TestCase):
         res = self.client.get("/api/v1/users/me/referral/")
         self.assertIn(res.status_code, (401, 403))
 
-    def test_signup_with_referral_code_attributes(self):
+    @patch("accounts.views_phone_auth.generate_otp_code", return_value="1111")
+    def test_signup_with_referral_code_attributes(self, _mock):
         referrer = _make_user("1112211")
         code = ensure_referral_code(referrer)
 
@@ -189,7 +212,7 @@ class ReferralApiTests(TestCase):
             "/api/v1/auth/phone/verify/",
             {
                 "phone": "912223344",
-                "code": send.json()["debug_code"],
+                "code": "1111",
                 "referral_code": code.lower(),
             },
             format="json",
@@ -199,7 +222,8 @@ class ReferralApiTests(TestCase):
         new_user = User.objects.get(phone="+998912223344")
         self.assertEqual(new_user.referred_by_id, referrer.pk)
 
-    def test_signup_invalid_referral_code_still_succeeds(self):
+    @patch("accounts.views_phone_auth.generate_otp_code", return_value="2222")
+    def test_signup_invalid_referral_code_still_succeeds(self, _mock):
         send = self.client.post(
             "/api/v1/auth/phone/send-code/",
             {"phone": "913334455"},
@@ -209,7 +233,7 @@ class ReferralApiTests(TestCase):
             "/api/v1/auth/phone/verify/",
             {
                 "phone": "913334455",
-                "code": send.json()["debug_code"],
+                "code": "2222",
                 "referral_code": "NOPE0000",
             },
             format="json",
@@ -218,7 +242,8 @@ class ReferralApiTests(TestCase):
         new_user = User.objects.get(phone="+998913334455")
         self.assertIsNone(new_user.referred_by_id)
 
-    def test_existing_user_login_ignores_referral_code(self):
+    @patch("accounts.views_phone_auth.generate_otp_code", return_value="3333")
+    def test_existing_user_login_ignores_referral_code(self, _mock):
         referrer = _make_user("1112212")
         code = ensure_referral_code(referrer)
         existing = _make_user("1112213")
@@ -233,7 +258,7 @@ class ReferralApiTests(TestCase):
             "/api/v1/auth/phone/verify/",
             {
                 "phone": "901112213",
-                "code": send.json()["debug_code"],
+                "code": "3333",
                 "referral_code": code,
             },
             format="json",

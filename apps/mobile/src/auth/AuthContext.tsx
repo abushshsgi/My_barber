@@ -29,6 +29,7 @@ import {
   setLastPhone,
   type StoredUser,
 } from "./storage";
+import { pickOtpDebugCodeForUi } from "./otp-debug";
 
 function warmCareWeather(
   lat: number | string | null | undefined,
@@ -60,7 +61,13 @@ type AuthContextValue = {
   requestPhoneCode: (
     phone: string,
     intent?: "login" | "register",
-  ) => Promise<{ detail: string; resendAfter: number; delivery?: string }>;
+  ) => Promise<{
+    detail: string;
+    resendAfter: number;
+    delivery?: string;
+    /** Faqat dev + allowlist raqam; log/analyticsga yuborilmaydi. */
+    debugOtp?: string;
+  }>;
   signOut: () => Promise<void>;
   refreshMe: () => Promise<void>;
 };
@@ -310,10 +317,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   ) => {
     await setLastPhone(phone);
     const res = await sendPhoneCode(phone, intent);
+    const debugOtp = pickOtpDebugCodeForUi(phone, res.debug_code);
     return {
       detail: res.detail,
       delivery: res.delivery,
       resendAfter: typeof res.resend_after === "number" ? res.resend_after : 60,
+      debugOtp,
     };
   }, []);
 
