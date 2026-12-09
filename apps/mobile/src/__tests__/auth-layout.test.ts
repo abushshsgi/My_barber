@@ -22,7 +22,7 @@ describe("auth login layout regressions", () => {
     expect(src).not.toContain("countryOpen");
     expect(src).not.toContain("onCountryPress");
     expect(src).toContain("useAuthLandingTopInset");
-    expect(src).toContain("landingFlexSpacer");
+    expect(src).toContain("useAuthLandingShellMinHeight");
     expect(src).toContain("BackHandler");
   });
 });

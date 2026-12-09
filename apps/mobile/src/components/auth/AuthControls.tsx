@@ -78,6 +78,17 @@ export function useAuthLandingTopInset(): number {
   }, [height, insets.bottom, insets.top, isSmall, isTiny]);
 }
 
+/** Landing scroll ichida pastki blokni home indicator ustiga biriktirish. */
+export function useAuthLandingShellMinHeight(): number {
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+
+  return useMemo(() => {
+    const bottomPad = Math.max(insets.bottom, SAFE_BOTTOM_MIN);
+    return height - insets.top - bottomPad - AUTH_HEADER_H;
+  }, [height, insets.bottom, insets.top]);
+}
+
 export function AuthScreenContainer({
   landing,
   children,

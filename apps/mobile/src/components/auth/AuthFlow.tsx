@@ -32,6 +32,7 @@ import {
   AuthTextField,
   AuthTitle,
   GoogleMark,
+  useAuthLandingShellMinHeight,
   useAuthLandingTopInset,
 } from "./AuthControls";
 import { AuthOtpInput } from "./OtpCodeField";
@@ -76,6 +77,7 @@ export function AuthFlow({ onExit }: Props) {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [legal, setLegal] = useState<"terms" | "privacy" | null>(null);
   const landingTopInset = useAuthLandingTopInset();
+  const landingShellMinHeight = useAuthLandingShellMinHeight();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState({ title: "", body: "" });
@@ -352,7 +354,7 @@ export function AuthFlow({ onExit }: Props) {
   let body: ReactNode = null;
   if (step === "landing") {
     body = (
-      <View style={styles.landingShell}>
+      <View style={[styles.landingShell, { minHeight: landingShellMinHeight }]}>
         <View style={[styles.landingForm, { paddingTop: landingTopInset }]}>
           <View style={styles.landingHeadline}>
             <AuthTitle title={t("auth.discoverTitle")} subtitle={t("auth.discoverSub")} />
@@ -387,7 +389,6 @@ export function AuthFlow({ onExit }: Props) {
             }}
           />
         </View>
-        <View style={styles.landingFlexSpacer} />
         <View style={styles.landingBottom}>
           <AuthInviteField
             open={inviteOpen}
@@ -683,6 +684,7 @@ const styles = StyleSheet.create({
   landingShell: {
     width: "100%",
     flexGrow: 1,
+    justifyContent: "space-between",
   },
   landingForm: {
     width: "100%",
@@ -692,17 +694,11 @@ const styles = StyleSheet.create({
     width: "100%",
     marginBottom: 8,
   },
-  landingFlexSpacer: {
-    width: "100%",
-    flexGrow: 1,
-    flexShrink: 1,
-    minHeight: verticalScale(10),
-  },
   landingBottom: {
     width: "100%",
     flexShrink: 0,
     gap: verticalScale(12),
-    paddingTop: verticalScale(6),
+    paddingTop: verticalScale(14),
   },
   hint: {
     textAlign: "center",
