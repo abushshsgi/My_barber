@@ -47,7 +47,6 @@ import { OtpRateLimitStatus } from "./OtpRateLimitStatus";
 import { useAppToast } from "../ui/ToastProvider";
 import {
   canRequestOtpResend,
-  isOtpRateLimitReady,
   isOtpRateLimitRunning,
   isOtpResendRunning,
 } from "../../auth/otp-resend-cooldown";
@@ -108,7 +107,6 @@ export function AuthFlow({ onExit }: Props) {
   const lastAutoCode = useRef("");
 
   const rateLimitRunning = isOtpRateLimitRunning(otpCooldown.model);
-  const rateLimitReady = isOtpRateLimitReady(otpCooldown.model);
   const resendRunning = isOtpResendRunning(otpCooldown.model);
   const resendSecondsLeft = resendRunning ? otpCooldown.secondsLeft : 0;
   const canResendOtp = canRequestOtpResend(otpCooldown.model, busy);
@@ -375,11 +373,8 @@ export function AuthFlow({ onExit }: Props) {
   );
 
   const landingPhoneNote =
-    rateLimitRunning || rateLimitReady ? (
-      <OtpRateLimitStatus
-        mode={rateLimitRunning ? "running" : "ready"}
-        secondsLeft={otpCooldown.secondsLeft}
-      />
+    rateLimitRunning ? (
+      <OtpRateLimitStatus secondsLeft={otpCooldown.secondsLeft} />
     ) : showError ? (
       <Text
         accessibilityRole="alert"

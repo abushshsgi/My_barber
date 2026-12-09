@@ -2,26 +2,23 @@ import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { formatOtpCooldownMmSs } from "../../auth/otp-resend-cooldown";
 import { AUTH_CANVAS as C } from "../../theme/auth-canvas";
-import { fontSize } from "../../utils/responsive";
+import { fontSize, scale } from "../../utils/responsive";
 
 type Props = {
-  mode: "running" | "ready";
   secondsLeft: number;
 };
 
-export function OtpRateLimitStatus({ mode, secondsLeft }: Props) {
+/** Telegram uslubidagi qisqa kutish qatori — faqat taymer ishlayotganda. */
+export function OtpRateLimitStatus({ secondsLeft }: Props) {
   const { t } = useTranslation();
-
-  const label =
-    mode === "running"
-      ? t("auth.otpRetryCountdown", { time: formatOtpCooldownMmSs(secondsLeft) })
-      : t("auth.otpRateLimitReadyTitle");
+  const label = t("auth.otpRetryCountdown", { time: formatOtpCooldownMmSs(secondsLeft) });
 
   return (
     <Text
       maxFontSizeMultiplier={1.3}
       style={styles.inline}
-      accessibilityRole={mode === "running" ? "alert" : "text"}
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
       accessibilityLabel={label}
     >
       {label}
@@ -33,10 +30,11 @@ const styles = StyleSheet.create({
   inline: {
     alignSelf: "stretch",
     textAlign: "left",
-    fontSize: fontSize(13),
-    lineHeight: fontSize(18),
-    fontWeight: "700",
+    paddingLeft: scale(6),
+    fontSize: fontSize(12),
+    lineHeight: fontSize(16),
+    fontWeight: "400",
     fontVariant: ["tabular-nums"],
-    color: C.fg,
+    color: C.muted,
   },
 });
