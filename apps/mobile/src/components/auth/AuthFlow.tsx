@@ -746,8 +746,8 @@ export function AuthFlow({ onExit }: Props) {
           entering={reduced ? undefined : FadeIn.duration(200)}
           style={[styles.stack, editorial && styles.stackEditorial]}
         >
-          {rateLimitBanner}
           {body}
+          {rateLimitBanner}
         </Animated.View>
       </AuthScreenContainer>
     </>

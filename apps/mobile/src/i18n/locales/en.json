@@ -681,6 +681,7 @@
     "resendWait": "Wait a moment before requesting a new code.",
     "otpRateLimitTitle": "Too many attempts",
     "otpRateLimitWait": "Please wait before requesting a code again.",
+    "otpRetryCountdown": "Try again: {{time}}",
     "otpRateLimitReadyTitle": "You can try again",
     "otpRateLimitReadySub": "You may request a new verification code.",
     "otpRateLimitTimerA11y": "Try again in {{time}}",
