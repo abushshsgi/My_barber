@@ -10,8 +10,9 @@ describe("auth login layout regressions", () => {
     const src = fs.readFileSync(controls, "utf8");
     expect(src).not.toContain("NativeBackButton");
     expect(src).not.toContain("setAppLanguage");
-    expect(src).toContain("🇺🇿");
+    expect(src).toContain("FlagUzbekistan");
     expect(src).toContain("+998");
+    expect(src).not.toContain("chevron-down");
     expect(src).toContain("SafeAreaView");
     expect(src).toContain("useAuthLandingTopInset");
   });

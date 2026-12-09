@@ -378,7 +378,7 @@ export function AuthFlow({ onExit }: Props) {
                 setError(null);
                 setStep("email");
               }}
-              icon={<Ionicons name="mail-outline" size={20} color={C.fg} />}
+              icon={<Ionicons name="mail-outline" size={22} color={C.fg} />}
             />
             <AuthInlineLink
               label={t("auth.passwordLoginLink")}
@@ -387,6 +387,8 @@ export function AuthFlow({ onExit }: Props) {
                 setStep("password");
               }}
             />
+          </View>
+          <View style={styles.landingLower}>
             <AuthInviteField
               open={inviteOpen}
               onToggle={() => setInviteOpen((open) => !open)}
@@ -395,7 +397,9 @@ export function AuthFlow({ onExit }: Props) {
             />
           </View>
         </View>
-        <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
+        <View style={styles.landingLegal}>
+          <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
+        </View>
       </View>
     );
   } else if (step === "otp") {
@@ -683,7 +687,6 @@ const styles = StyleSheet.create({
     width: "100%",
     flexGrow: 1,
     justifyContent: "space-between",
-    gap: verticalScale(20),
   },
   landingMain: {
     width: "100%",
@@ -692,11 +695,22 @@ const styles = StyleSheet.create({
   },
   landingForm: {
     width: "100%",
-    gap: 12,
+    gap: 14,
   },
   landingHeadline: {
     width: "100%",
-    marginBottom: 8,
+    marginBottom: 10,
+  },
+  landingLower: {
+    width: "100%",
+    flexGrow: 1,
+    justifyContent: "flex-end",
+    paddingTop: verticalScale(24),
+    minHeight: verticalScale(48),
+  },
+  landingLegal: {
+    width: "100%",
+    paddingTop: verticalScale(8),
   },
   hint: {
     textAlign: "center",

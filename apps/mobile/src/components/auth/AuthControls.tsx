@@ -22,21 +22,24 @@ import { useTranslation } from "react-i18next";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { SAFE_BOTTOM_MIN } from "../../lib/safe-area";
 import { AUTH_CANVAS as C } from "../../theme/auth-canvas";
-import { fontSize, IS_TINY_DEVICE, useResponsive, verticalScale } from "../../utils/responsive";
+import { FlagUzbekistan } from "../profile/LanguageFlags";
+import { fontSize, IS_TINY_DEVICE, moderateScale, scale, useResponsive, verticalScale } from "../../utils/responsive";
 
-const AUTH_HEADER_H = 56;
-const FIELD_H = 58;
-const PRIMARY_H = 56;
-const SECONDARY_H = 52;
-const RADIUS = 20;
-const PRIMARY_RADIUS = 28;
-const LOGO_W = 120;
+const AUTH_HEADER_H = 60;
+const FIELD_H = 62;
+const PRIMARY_H = 58;
+const SECONDARY_H = 56;
+const RADIUS = moderateScale(20);
+const PRIMARY_RADIUS = moderateScale(28);
+const LOGO_W = 136;
+const FLAG_W = scale(26);
+const FLAG_H = verticalScale(19);
 const LOGO_H = Math.round((LOGO_W * 89) / 359);
 const WORDMARK = require("../../../assets/brand/mysaloon-wordmark-on-light.png");
 
 function GoogleMark() {
   return (
-    <Svg width={18} height={18} viewBox="0 0 48 48">
+    <Svg width={20} height={20} viewBox="0 0 48 48">
       <Path
         fill="#FFC107"
         d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"
@@ -68,7 +71,7 @@ export function useAuthLandingTopInset(): number {
     const legalBlock = isTiny ? 64 : isSmall ? 72 : 80;
     const chrome = insets.top + insets.bottom + AUTH_HEADER_H + legalBlock + verticalScale(32);
     const usable = Math.max(260, height - chrome);
-    const ratio = isTiny ? 0.08 : isSmall ? 0.11 : 0.14;
+    const ratio = isTiny ? 0.09 : isSmall ? 0.12 : 0.15;
     return verticalScale(10) + Math.round(usable * ratio);
   }, [height, insets.bottom, insets.top, isSmall, isTiny]);
 }
@@ -240,9 +243,7 @@ export function AuthPhoneInput({
         importantForAccessibility="yes"
         style={styles.country}
       >
-        <Text maxFontSizeMultiplier={1.2} style={styles.flag} accessible={false}>
-          🇺🇿
-        </Text>
+        <FlagUzbekistan width={FLAG_W} height={FLAG_H} />
         <Text maxFontSizeMultiplier={1.3} style={[styles.prefix, { fontWeight: "600" }]}>
           +998
         </Text>
@@ -298,7 +299,7 @@ export function AuthPrimaryButton({
             {label}
           </Text>
           <View style={styles.primaryArrow} pointerEvents="none">
-            <Ionicons name="arrow-forward" size={20} color={C.onAccent} />
+            <Ionicons name="arrow-forward" size={22} color={C.onAccent} />
           </View>
         </>
       )}
@@ -512,21 +513,21 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   title: {
-    fontSize: 32,
-    lineHeight: 38,
-    letterSpacing: -0.6,
+    fontSize: fontSize(34),
+    lineHeight: fontSize(40),
+    letterSpacing: -0.7,
     color: C.fg,
     textAlign: "left",
     fontWeight: "700",
   },
   pressed: { opacity: 0.92 },
   titleSmall: {
-    fontSize: 28,
-    lineHeight: 34,
+    fontSize: fontSize(30),
+    lineHeight: fontSize(36),
   },
   subtitle: {
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: fontSize(16),
+    lineHeight: fontSize(24),
     color: C.muted,
   },
   field: {
@@ -545,7 +546,7 @@ const styles = StyleSheet.create({
   fieldInput: {
     flex: 1,
     minHeight: FIELD_H - 2,
-    fontSize: fontSize(16),
+    fontSize: fontSize(17),
     paddingVertical: 12,
     color: C.fg,
   },
@@ -568,20 +569,19 @@ const styles = StyleSheet.create({
   },
   country: {
     minHeight: FIELD_H - 2,
-    paddingLeft: 14,
-    paddingRight: 10,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: C.line,
+    paddingLeft: 16,
+    paddingRight: 12,
+    borderRightWidth: 1,
+    borderRightColor: C.border,
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 8,
   },
-  flag: { fontSize: 22, lineHeight: 26 },
-  prefix: { fontSize: 16, color: C.fg },
+  prefix: { fontSize: fontSize(17), color: C.fg },
   phoneInput: {
     flex: 1,
     minHeight: FIELD_H - 2,
-    fontSize: fontSize(16),
+    fontSize: fontSize(17),
     paddingHorizontal: 14,
     paddingVertical: 12,
     color: C.fg,
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
     right: 18,
   },
   primaryText: {
-    fontSize: fontSize(16),
+    fontSize: fontSize(17),
     textAlign: "center",
     color: C.onAccent,
   },
@@ -614,12 +614,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
-    gap: 10,
+    gap: 12,
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   secondaryText: {
-    fontSize: fontSize(15),
+    fontSize: fontSize(16),
     textAlign: "center",
     flexShrink: 1,
     color: C.fg,
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    marginVertical: 2,
+    marginVertical: 6,
   },
   orLine: {
     flex: 1,
@@ -659,19 +659,20 @@ const styles = StyleSheet.create({
     color: C.muted,
   },
   legal: {
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: fontSize(12),
+    lineHeight: fontSize(18),
     textAlign: "center",
-    marginTop: 4,
     color: C.muted,
   },
   legalLink: {
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: fontSize(12),
+    lineHeight: fontSize(18),
     color: C.accent,
     textDecorationLine: "underline",
   },
   invite: {
-    gap: 8,
+    gap: 10,
+    width: "100%",
+    paddingTop: verticalScale(4),
   },
 });
