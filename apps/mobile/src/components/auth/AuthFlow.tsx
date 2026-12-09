@@ -43,7 +43,15 @@ import {
   useAuthLandingTopInset,
 } from "./AuthControls";
 import { AuthOtpInput } from "./OtpCodeField";
+import { OtpRateLimitStatus } from "./OtpRateLimitStatus";
 import { useAppToast } from "../ui/ToastProvider";
+import {
+  canRequestOtpResend,
+  isOtpRateLimitReady,
+  isOtpRateLimitRunning,
+  isOtpResendRunning,
+} from "../../auth/otp-resend-cooldown";
+import { useOtpResendCooldown } from "../../auth/useOtpResendCooldown";
 
 type Step =
   | "landing"
@@ -92,13 +100,16 @@ export function AuthFlow({ onExit }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState({ title: "", body: "" });
-  const [resendAt, setResendAt] = useState(0);
-  const [now, setNow] = useState(() => Date.now());
   const lock = useRef(false);
+  const otpCooldown = useOtpResendCooldown({ active: step === "otp" });
   const lastAutoCode = useRef("");
 
   const showError = error || (step === "landing" ? google.error : null);
-  const secondsLeft = Math.max(0, Math.ceil((resendAt - now) / 1000));
+  const rateLimitRunning = isOtpRateLimitRunning(otpCooldown.model);
+  const rateLimitReady = isOtpRateLimitReady(otpCooldown.model);
+  const resendRunning = isOtpResendRunning(otpCooldown.model);
+  const resendSecondsLeft = resendRunning ? otpCooldown.secondsLeft : 0;
+  const canResendOtp = canRequestOtpResend(otpCooldown.model, busy);
 
   useEffect(() => {
     void getLastPhone().then((saved) => {
@@ -110,21 +121,9 @@ export function AuthFlow({ onExit }: Props) {
     setError(null);
   }, [i18n.language]);
 
-  useEffect(() => {
-    if (step !== "otp" || secondsLeft <= 0) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [step, secondsLeft]);
-
-  const startCooldown = (seconds: number) => {
-    const wait = Math.max(1, seconds);
-    setResendAt(Date.now() + wait * 1000);
-    setNow(Date.now());
-  };
-
   const fail = (err: unknown, fallback: string) => {
     const retry = readRetryAfter(err);
-    if (retry) startCooldown(retry);
+    if (retry) otpCooldown.startCooldown(retry, "rateLimit");
     setError(mapAuthError(err, fallback));
   };
 
@@ -161,7 +160,7 @@ export function AuthFlow({ onExit }: Props) {
         setOtpFrom(from);
         setCode("");
         lastAutoCode.current = "";
-        startCooldown(sent.resendAfter);
+        otpCooldown.startCooldown(sent.resendAfter, "resend");
         if (sent.debugOtp) {
           toast.show(`Dev OTP: ${sent.debugOtp}`, { tone: "info", durationMs: 14_000 });
         }
@@ -442,17 +441,22 @@ export function AuthFlow({ onExit }: Props) {
           showArrow={false}
           onPress={() => void verifyCode(code)}
         />
-        {secondsLeft > 0 ? (
+        {rateLimitRunning ? (
+          <OtpRateLimitStatus mode="running" secondsLeft={otpCooldown.secondsLeft} />
+        ) : null}
+        {!rateLimitRunning && rateLimitReady ? <OtpRateLimitStatus mode="ready" secondsLeft={0} /> : null}
+        {resendRunning && !rateLimitRunning ? (
           <Text maxFontSizeMultiplier={1.3} style={[styles.hint, { fontWeight: "400" }]}>
-            {t("auth.resendIn", { seconds: secondsLeft })}
+            {t("auth.resendIn", { seconds: resendSecondsLeft })}
           </Text>
-        ) : (
+        ) : null}
+        {canResendOtp ? (
           <AuthInlineLink
             label={t("auth.resend")}
             disabled={busy}
             onPress={() => void sendCode(intent, otpFrom)}
           />
-        )}
+        ) : null}
       </AuthEditorialStage>
     );
   } else if (step === "name") {
