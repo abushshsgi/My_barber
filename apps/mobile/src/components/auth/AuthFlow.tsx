@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import {
@@ -32,6 +32,7 @@ import {
   AuthTextField,
   AuthTitle,
   GoogleMark,
+  useAuthLandingTopInset,
 } from "./AuthControls";
 import { AuthOtpInput } from "./OtpCodeField";
 
@@ -73,8 +74,8 @@ export function AuthFlow({ onExit }: Props) {
   const [emailName, setEmailName] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [countryOpen, setCountryOpen] = useState(false);
   const [legal, setLegal] = useState<"terms" | "privacy" | null>(null);
+  const landingTopInset = useAuthLandingTopInset();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState({ title: "", body: "" });
@@ -188,7 +189,7 @@ export function AuthFlow({ onExit }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, step]);
 
-  const onBack = () => {
+  const onBack = useCallback(() => {
     setError(null);
     if (step === "otp") {
       setStep(otpFrom === "signup" ? "signup" : otpFrom === "password" ? "password" : "landing");
@@ -211,7 +212,15 @@ export function AuthFlow({ onExit }: Props) {
       return;
     }
     setStep("landing");
-  };
+  }, [onExit, otpFrom, step, t]);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      onBack();
+      return true;
+    });
+    return () => sub.remove();
+  }, [onBack]);
 
   const onGoogle = () => {
     setError(null);
@@ -337,7 +346,6 @@ export function AuthFlow({ onExit }: Props) {
     <AuthPhoneInput
       value={phone}
       onChangeText={(value) => setPhone(formatUzPhoneDisplay(value))}
-      onCountryPress={() => setCountryOpen(true)}
     />
   );
 
@@ -345,7 +353,7 @@ export function AuthFlow({ onExit }: Props) {
   if (step === "landing") {
     body = (
       <View style={styles.landingShell}>
-        <View style={styles.landingMain}>
+        <View style={[styles.landingMain, { paddingTop: landingTopInset }]}>
           <View style={styles.landingForm}>
             <View style={styles.landingHeadline}>
               <AuthTitle title={t("auth.discoverTitle")} subtitle={t("auth.discoverSub")} />
@@ -652,7 +660,7 @@ export function AuthFlow({ onExit }: Props) {
 
   return (
     <>
-      <AuthScreenContainer onBack={onBack} landing={step === "landing"}>
+      <AuthScreenContainer landing={step === "landing"}>
         <Animated.View
           key={step}
           entering={reduced ? undefined : FadeIn.duration(200)}
@@ -662,24 +670,6 @@ export function AuthFlow({ onExit }: Props) {
           {step === "landing" ? null : <AuthErrorText message={showError} />}
         </Animated.View>
       </AuthScreenContainer>
-      <Modal
-        visible={countryOpen}
-        transparent
-        animationType={reduced ? "none" : "fade"}
-        onRequestClose={() => setCountryOpen(false)}
-      >
-        <Pressable style={styles.modalBackdrop} onPress={() => setCountryOpen(false)}>
-          <View style={styles.modalCard}>
-            <Text style={[styles.modalTitle, { fontWeight: "600" }]}>
-              {t("auth.countryTitle")}
-            </Text>
-            <Text style={[styles.modalBody, { fontWeight: "400" }]}>
-              {t("auth.countryOnly")}
-            </Text>
-            <AuthPrimaryButton label={t("auth.countryUz")} onPress={() => setCountryOpen(false)} />
-          </View>
-        </Pressable>
-      </Modal>
     </>
   );
 }
@@ -698,7 +688,7 @@ const styles = StyleSheet.create({
   landingMain: {
     width: "100%",
     flexGrow: 1,
-    justifyContent: "center",
+    justifyContent: "flex-start",
   },
   landingForm: {
     width: "100%",
@@ -738,20 +728,4 @@ const styles = StyleSheet.create({
     lineHeight: fontSize(20),
     color: C.fg,
   },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(17,17,17,0.35)",
-    justifyContent: "flex-end",
-    padding: scale(16),
-  },
-  modalCard: {
-    borderRadius: moderateScale(20),
-    borderWidth: 1,
-    borderColor: C.border,
-    backgroundColor: C.card,
-    padding: scale(20),
-    gap: verticalScale(12),
-  },
-  modalTitle: { fontSize: fontSize(18), color: C.fg },
-  modalBody: { fontSize: fontSize(14), lineHeight: fontSize(20), color: C.muted },
 });

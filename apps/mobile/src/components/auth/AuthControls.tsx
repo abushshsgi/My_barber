@@ -1,15 +1,15 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Image,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
   type KeyboardTypeOptions,
   type TextInputProps,
@@ -19,21 +19,17 @@ import Svg, { Path } from "react-native-svg";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { NativeBackButton } from "../ui/NativeBackButton";
-import { setAppLanguage, type AppLang } from "../../i18n/config";
-import { safeBottom, safeTop } from "../../lib/safe-area";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { SAFE_BOTTOM_MIN } from "../../lib/safe-area";
 import { AUTH_CANVAS as C } from "../../theme/auth-canvas";
-import { fontSize, useResponsive } from "../../utils/responsive";
+import { fontSize, IS_TINY_DEVICE, useResponsive, verticalScale } from "../../utils/responsive";
 
-const LANGS: AppLang[] = ["uz", "ru", "en"];
+const AUTH_HEADER_H = 56;
 const FIELD_H = 58;
 const PRIMARY_H = 56;
 const SECONDARY_H = 52;
 const RADIUS = 20;
 const PRIMARY_RADIUS = 28;
-const CHIP_H = 40;
-const CHIP_RADIUS = 12;
 const LOGO_W = 120;
 const LOGO_H = Math.round((LOGO_W * 89) / 359);
 const WORDMARK = require("../../../assets/brand/mysaloon-wordmark-on-light.png");
@@ -61,132 +57,74 @@ function GoogleMark() {
   );
 }
 
+/** Kirish ekranidagi forma — markazdan biroz pastda, balandlikka moslashadi. */
+export function useAuthLandingTopInset(): number {
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const { isSmall } = useResponsive();
+  const isTiny = IS_TINY_DEVICE || height < 640;
+
+  return useMemo(() => {
+    const legalBlock = isTiny ? 64 : isSmall ? 72 : 80;
+    const chrome = insets.top + insets.bottom + AUTH_HEADER_H + legalBlock + verticalScale(32);
+    const usable = Math.max(260, height - chrome);
+    const ratio = isTiny ? 0.08 : isSmall ? 0.11 : 0.14;
+    return verticalScale(10) + Math.round(usable * ratio);
+  }, [height, insets.bottom, insets.top, isSmall, isTiny]);
+}
+
 export function AuthScreenContainer({
-  onBack,
   landing,
   children,
 }: {
-  onBack: () => void;
-  /** Kirish bosqichi: forma vertikal markazda, huquqiy matn pastda. */
+  /** Kirish bosqichi: forma vertikal markazdan pastda, huquqiy matn pastda. */
   landing?: boolean;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   const { isSmall } = useResponsive();
+  const bottomPad = Math.max(insets.bottom, SAFE_BOTTOM_MIN) + (landing ? 4 : 0);
 
   return (
     <KeyboardAvoidingView
       style={[styles.root, { backgroundColor: C.bg }]}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={Platform.OS === "android" ? undefined : "padding"}
     >
       <StatusBar style="dark" />
-      <View
-        style={[
-          styles.frame,
-          {
-            paddingTop: safeTop(insets.top, 4),
-            paddingBottom: safeBottom(insets.bottom, landing ? 12 : 8),
-          },
-        ]}
-      >
-        <AuthHeader onBack={onBack} />
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={[
-            styles.scrollContent,
-            landing && styles.scrollContentLanding,
-            {
-              paddingTop: landing ? (isSmall ? 4 : 8) : isSmall ? 20 : 32,
-              paddingBottom: isSmall ? 8 : 12,
-            },
-          ]}
-          keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-          showsVerticalScrollIndicator={false}
-        >
-          {children}
-        </ScrollView>
-      </View>
+      <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
+        <View style={[styles.frame, { paddingBottom: bottomPad }]}>
+          <AuthHeader />
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={[
+              styles.scrollContent,
+              landing && styles.scrollContentLanding,
+              {
+                paddingTop: landing ? verticalScale(4) : isSmall ? 20 : 32,
+                paddingBottom: isSmall ? 8 : 12,
+              },
+            ]}
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
+            showsVerticalScrollIndicator={false}
+          >
+            {children}
+          </ScrollView>
+        </View>
+      </SafeAreaView>
     </KeyboardAvoidingView>
   );
 }
 
-export function AuthHeader({ onBack }: { onBack: () => void }) {
-  const { t, i18n } = useTranslation();
-  const reduced = useReducedMotion();
-  const [open, setOpen] = useState(false);
-  const current = (i18n.resolvedLanguage || i18n.language || "uz").slice(0, 2) as AppLang;
-  const selected = LANGS.includes(current) ? current : "uz";
-
+export function AuthHeader() {
   return (
     <View style={styles.header}>
-      <View style={styles.logoSlot} pointerEvents="none">
-        <Image
-          source={WORDMARK}
-          accessibilityLabel="MySaloon"
-          resizeMode="contain"
-          style={styles.logo}
-        />
-      </View>
-      <View style={styles.headerBar}>
-        <NativeBackButton
-          onPress={onBack}
-          accessibilityLabel={t("common.back")}
-          color={C.fg}
-          backgroundColor={C.bg}
-          style={styles.backBtn}
-        />
-        <Pressable
-          onPress={() => setOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t(`auth.lang.${selected}`)}
-          accessibilityState={{ expanded: open }}
-          hitSlop={6}
-          style={styles.langChip}
-        >
-          <Text maxFontSizeMultiplier={1.2} style={[styles.langText, { fontWeight: "600" }]}>
-            {selected.toUpperCase()}
-          </Text>
-          <Ionicons name="chevron-down" size={12} color={C.muted} />
-        </Pressable>
-      </View>
-      <Modal
-        visible={open}
-        transparent
-        animationType={reduced ? "none" : "fade"}
-        onRequestClose={() => setOpen(false)}
-      >
-        <Pressable style={styles.langBackdrop} onPress={() => setOpen(false)}>
-          <View style={styles.langMenu}>
-            {LANGS.map((lang) => {
-              const active = selected === lang;
-              return (
-                <Pressable
-                  key={lang}
-                  onPress={() => {
-                    void setAppLanguage(lang);
-                    setOpen(false);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  accessibilityLabel={t(`auth.lang.${lang}`)}
-                  style={styles.langOption}
-                >
-                  <Text
-                    style={[
-                      styles.langOptionText,
-                      active ? { fontWeight: "700" } : { fontWeight: "500" },
-                      { color: active ? C.fg : C.muted },
-                    ]}
-                  >
-                    {lang.toUpperCase()}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </Pressable>
-      </Modal>
+      <Image
+        source={WORDMARK}
+        accessibilityLabel="MySaloon"
+        resizeMode="contain"
+        style={styles.logo}
+      />
     </View>
   );
 }
@@ -289,30 +227,26 @@ export function AuthField({
 export function AuthPhoneInput({
   value,
   onChangeText,
-  onCountryPress,
 }: {
   value: string;
   onChangeText: (value: string) => void;
-  onCountryPress: () => void;
 }) {
   const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
   return (
     <View style={[styles.phone, focused && styles.fieldFocused]}>
-      <Pressable
-        accessibilityRole="button"
+      <View
         accessibilityLabel={t("auth.countryUz")}
-        onPress={onCountryPress}
+        importantForAccessibility="yes"
         style={styles.country}
       >
-        <Text maxFontSizeMultiplier={1.2} style={[styles.iso, { fontWeight: "500" }]}>
-          uz
+        <Text maxFontSizeMultiplier={1.2} style={styles.flag} accessible={false}>
+          🇺🇿
         </Text>
         <Text maxFontSizeMultiplier={1.3} style={[styles.prefix, { fontWeight: "600" }]}>
           +998
         </Text>
-        <Ionicons name="chevron-down" size={12} color={C.muted} />
-      </Pressable>
+      </View>
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -547,6 +481,7 @@ export { GoogleMark };
 
 const styles = StyleSheet.create({
   root: { flex: 1, width: "100%", alignSelf: "stretch" },
+  safe: { flex: 1, width: "100%" },
   frame: {
     flex: 1,
     width: "100%",
@@ -563,76 +498,14 @@ const styles = StyleSheet.create({
     minHeight: "100%",
   },
   header: {
-    height: 56,
-    width: "100%",
-    position: "relative",
-    justifyContent: "center",
-  },
-  headerBar: {
-    width: "100%",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    zIndex: 1,
-  },
-  backBtn: {
-    width: CHIP_H,
-    height: CHIP_H,
-    borderRadius: CHIP_RADIUS,
-  },
-  logoSlot: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
+    height: AUTH_HEADER_H,
+    marginHorizontal: -24,
     alignItems: "center",
     justifyContent: "center",
   },
   logo: {
     width: LOGO_W,
     height: LOGO_H,
-  },
-  langChip: {
-    minHeight: CHIP_H,
-    borderRadius: CHIP_RADIUS,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: C.border,
-    backgroundColor: C.bg,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-    paddingLeft: 12,
-    paddingRight: 8,
-  },
-  langText: {
-    fontSize: 13,
-    letterSpacing: 0.4,
-    color: C.fg,
-  },
-  langBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(17,17,17,0.18)",
-    justifyContent: "flex-start",
-    alignItems: "flex-end",
-    paddingTop: 72,
-    paddingRight: 28,
-  },
-  langMenu: {
-    borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: C.border,
-    backgroundColor: C.card,
-    minWidth: 96,
-    overflow: "hidden",
-  },
-  langOption: {
-    minHeight: 44,
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
-  langOptionText: {
-    fontSize: 14,
   },
   titleBlock: {
     gap: 10,
@@ -703,7 +576,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
   },
-  iso: { fontSize: 13, letterSpacing: 0.2, color: C.muted },
+  flag: { fontSize: 22, lineHeight: 26 },
   prefix: { fontSize: 16, color: C.fg },
   phoneInput: {
     flex: 1,
