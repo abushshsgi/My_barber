@@ -21,10 +21,14 @@ import { AUTH_CANVAS as C } from "../../theme/auth-canvas";
 import { fontSize, moderateScale, scale, verticalScale } from "../../utils/responsive";
 import {
   AuthDivider,
+  AuthEditorialStage,
   AuthErrorText,
   AuthFooter,
+  AuthHeading,
   AuthInlineLink,
   AuthInviteField,
+  AuthLabeledPhoneInput,
+  AuthLabeledTextField,
   AuthPhoneInput,
   AuthPrimaryButton,
   AuthScreenContainer,
@@ -402,10 +406,11 @@ export function AuthFlow({ onExit }: Props) {
     );
   } else if (step === "otp") {
     body = (
-      <>
-        <AuthTitle
+      <AuthEditorialStage centered>
+        <AuthHeading
           title={t("auth.otpTitle")}
           subtitle={t("auth.otpSub", { phone: `+998 ${formatUzPhoneDisplay(phone)}` })}
+          align="center"
         />
         <AuthOtpInput
           value={code}
@@ -415,10 +420,13 @@ export function AuthFlow({ onExit }: Props) {
           }}
           label={t("auth.otpTitle")}
           disabled={busy}
+          hasError={Boolean(showError)}
         />
+        <AuthErrorText message={showError} />
         <AuthPrimaryButton
           label={t("auth.verify")}
           busy={busy}
+          showArrow={false}
           onPress={() => void verifyCode(code)}
         />
         {secondsLeft > 0 ? (
@@ -432,7 +440,7 @@ export function AuthFlow({ onExit }: Props) {
             onPress={() => void sendCode(intent, otpFrom)}
           />
         )}
-      </>
+      </AuthEditorialStage>
     );
   } else if (step === "name") {
     body = (
@@ -453,9 +461,9 @@ export function AuthFlow({ onExit }: Props) {
     );
   } else if (step === "signup") {
     body = (
-      <>
-        <AuthTitle title={t("auth.signupTitle")} subtitle={t("auth.signupSub")} />
-        <AuthTextField
+      <AuthEditorialStage>
+        <AuthHeading title={t("auth.signupTitle")} subtitle={t("auth.signupSub")} />
+        <AuthLabeledTextField
           label={t("auth.fullName")}
           placeholder={t("auth.fullName")}
           value={displayName}
@@ -465,7 +473,11 @@ export function AuthFlow({ onExit }: Props) {
           textContentType="name"
           autoCorrect
         />
-        {phoneRow}
+        <AuthLabeledPhoneInput
+          label={t("auth.phoneTitle")}
+          value={phone}
+          onChangeText={(value) => setPhone(formatUzPhoneDisplay(value))}
+        />
         <AuthInviteField
           open={inviteOpen}
           onToggle={() => setInviteOpen((open) => !open)}
@@ -486,20 +498,26 @@ export function AuthFlow({ onExit }: Props) {
             {t("auth.signupAgree")}
           </Text>
         </Pressable>
+        <AuthErrorText message={showError} />
         <AuthPrimaryButton
           label={t("common.continue")}
           busy={busy}
+          showArrow={false}
           onPress={() => void sendCode("register", "signup")}
         />
         <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
-      </>
+      </AuthEditorialStage>
     );
   } else if (step === "password") {
     body = (
-      <>
-        <AuthTitle title={t("auth.passwordTitle")} subtitle={t("auth.passwordScreenSub")} />
-        {phoneRow}
-        <AuthTextField
+      <AuthEditorialStage>
+        <AuthHeading title={t("auth.passwordTitle")} subtitle={t("auth.passwordScreenSub")} />
+        <AuthLabeledPhoneInput
+          label={t("auth.phoneTitle")}
+          value={phone}
+          onChangeText={(value) => setPhone(formatUzPhoneDisplay(value))}
+        />
+        <AuthLabeledTextField
           label={t("auth.passwordPlaceholder")}
           placeholder={t("auth.passwordPlaceholder")}
           value={password}
@@ -508,11 +526,17 @@ export function AuthFlow({ onExit }: Props) {
           autoComplete="password"
           textContentType="password"
         />
-        <AuthPrimaryButton label={t("auth.login")} busy={busy} onPress={onPasswordLogin} />
         <AuthInlineLink
           label={t("auth.forgotPassword")}
           disabled={busy}
           onPress={() => void sendCode("login", "password")}
+        />
+        <AuthErrorText message={showError} />
+        <AuthPrimaryButton
+          label={t("auth.login")}
+          busy={busy}
+          showArrow={false}
+          onPress={onPasswordLogin}
         />
         <AuthInlineLink
           label={t("auth.createAccount")}
@@ -521,7 +545,7 @@ export function AuthFlow({ onExit }: Props) {
             setStep("signup");
           }}
         />
-      </>
+      </AuthEditorialStage>
     );
   } else if (step === "email" || step === "email-register") {
     const registering = step === "email-register";
@@ -660,16 +684,22 @@ export function AuthFlow({ onExit }: Props) {
     );
   }
 
+  const editorial = step === "otp" || step === "password" || step === "signup";
+
   return (
     <>
-      <AuthScreenContainer landing={step === "landing"}>
+      <AuthScreenContainer
+        landing={step === "landing"}
+        editorial={editorial}
+        onBack={step === "landing" ? undefined : onBack}
+      >
         <Animated.View
           key={step}
           entering={reduced ? undefined : FadeIn.duration(200)}
-          style={styles.stack}
+          style={[styles.stack, editorial && styles.stackEditorial]}
         >
           {body}
-          {step === "landing" ? null : <AuthErrorText message={showError} />}
+          {step === "landing" || editorial ? null : <AuthErrorText message={showError} />}
         </Animated.View>
       </AuthScreenContainer>
     </>
@@ -680,6 +710,10 @@ const styles = StyleSheet.create({
   stack: {
     width: "100%",
     gap: 16,
+  },
+  stackEditorial: {
+    flexGrow: 1,
+    width: "100%",
   },
   landingShell: {
     width: "100%",

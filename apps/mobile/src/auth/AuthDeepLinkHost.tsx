@@ -126,7 +126,7 @@ export function AuthDeepLinkHost() {
 
   return (
     <View style={styles.fill}>
-      <AuthScreenContainer>
+      <AuthScreenContainer onBack={close}>
         <AuthTitle
           title={pending.kind === "verify" && done ? t("auth.verifySuccess") : title}
           subtitle={

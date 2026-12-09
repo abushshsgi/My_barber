@@ -2,17 +2,18 @@ import { useRef } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { OTP_LENGTH, otpDigits } from "../../auth/otp";
 import { AUTH_CANVAS as C } from "../../theme/auth-canvas";
-import { fontSize } from "../../utils/responsive";
+import { fontSize, moderateScale } from "../../utils/responsive";
 
 type Props = {
   value: string;
   onChange: (next: string) => void;
   label: string;
   disabled?: boolean;
+  hasError?: boolean;
 };
 
 /** Bitta maydon — SMS autofill va backenddagi 4 raqamli kod. */
-export function OtpCodeField({ value, onChange, label, disabled }: Props) {
+export function OtpCodeField({ value, onChange, label, disabled, hasError }: Props) {
   const inputRef = useRef<TextInput>(null);
   const digits = otpDigits(value);
   const active = Math.min(digits.length, OTP_LENGTH - 1);
@@ -26,21 +27,19 @@ export function OtpCodeField({ value, onChange, label, disabled }: Props) {
       <View style={styles.row} pointerEvents="none">
         {Array.from({ length: OTP_LENGTH }, (_, index) => {
           const filled = Boolean(digits[index]);
-          const focused = digits.length < OTP_LENGTH ? index === digits.length : index === active;
+          const focused =
+            !hasError && (digits.length < OTP_LENGTH ? index === digits.length : index === active);
+          const borderColor = hasError
+            ? C.destructive
+            : focused
+              ? C.accent
+              : filled
+                ? C.fg
+                : C.border;
+
           return (
-            <View
-              key={index}
-              style={[
-                styles.cell,
-                {
-                  borderColor: focused ? C.accent : filled ? C.fg : C.border,
-                },
-              ]}
-            >
-              <Text
-                style={styles.digit}
-                maxFontSizeMultiplier={1.4}
-              >
+            <View key={index} style={[styles.cell, { borderColor }]}>
+              <Text style={styles.digit} maxFontSizeMultiplier={1.4}>
                 {filled ? digits[index] : ""}
               </Text>
             </View>
@@ -71,27 +70,30 @@ export const AuthOtpInput = OtpCodeField;
 
 const styles = StyleSheet.create({
   wrap: {
-    minHeight: 60,
+    width: "100%",
+    minHeight: 68,
     justifyContent: "center",
+    alignItems: "center",
   },
   row: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 10,
+    justifyContent: "center",
+    gap: 12,
+    width: "100%",
+    maxWidth: 320,
   },
   cell: {
-    flex: 1,
-    maxWidth: 72,
-    height: 60,
-    borderRadius: 16,
-    borderWidth: 1,
+    width: 64,
+    height: 64,
+    borderRadius: moderateScale(18),
+    borderWidth: 1.5,
     backgroundColor: C.field,
     alignItems: "center",
     justifyContent: "center",
   },
   digit: {
-    fontSize: fontSize(24),
-    lineHeight: fontSize(30),
+    fontSize: fontSize(26),
+    lineHeight: fontSize(32),
     color: C.fg,
     fontWeight: "600",
   },

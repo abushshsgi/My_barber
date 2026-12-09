@@ -23,6 +23,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { SAFE_BOTTOM_MIN } from "../../lib/safe-area";
 import { AUTH_CANVAS as C } from "../../theme/auth-canvas";
 import { FlagUzbekistan } from "../profile/LanguageFlags";
+import { NativeBackButton } from "../ui/NativeBackButton";
 import { fontSize, IS_TINY_DEVICE, moderateScale, scale, useResponsive, verticalScale } from "../../utils/responsive";
 
 const AUTH_HEADER_H = 60;
@@ -89,17 +90,43 @@ export function useAuthLandingShellMinHeight(): number {
   }, [height, insets.bottom, insets.top]);
 }
 
+/** OTP / parol / ro‘yxatdan o‘tish — forma biroz pastda, flex asosida. */
+export function useAuthEditorialTopInset(): number {
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const { isSmall } = useResponsive();
+  const isTiny = IS_TINY_DEVICE || height < 640;
+
+  return useMemo(() => {
+    const chrome = insets.top + insets.bottom + AUTH_HEADER_H + verticalScale(40);
+    const usable = Math.max(220, height - chrome);
+    const ratio = isTiny ? 0.035 : isSmall ? 0.05 : 0.065;
+    return verticalScale(6) + Math.round(usable * ratio);
+  }, [height, insets.bottom, insets.top, isSmall, isTiny]);
+}
+
+export function useAuthEditorialShellMinHeight(): number {
+  return useAuthLandingShellMinHeight();
+}
+
 export function AuthScreenContainer({
   landing,
+  editorial,
+  onBack,
   children,
 }: {
   /** Kirish bosqichi: forma vertikal markazdan pastda, huquqiy matn pastda. */
   landing?: boolean;
+  /** OTP / parol / ro‘yxatdan o‘tish editorial layout. */
+  editorial?: boolean;
+  onBack?: () => void;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   const { isSmall } = useResponsive();
   const bottomPad = Math.max(insets.bottom, SAFE_BOTTOM_MIN);
+  const editorialShellMin = useAuthEditorialShellMinHeight();
+  const shellMin = editorial ? editorialShellMin : undefined;
 
   return (
     <KeyboardAvoidingView
@@ -109,14 +136,15 @@ export function AuthScreenContainer({
       <StatusBar style="dark" />
       <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
         <View style={[styles.frame, { paddingBottom: bottomPad }]}>
-          <AuthHeader />
+          <AuthHeader onBack={landing ? undefined : onBack} />
           <ScrollView
             style={styles.scroll}
             contentContainerStyle={[
               styles.scrollContent,
-              landing && styles.scrollContentLanding,
+              (landing || editorial) && styles.scrollContentLanding,
+              editorial && shellMin != null ? { minHeight: shellMin } : null,
               {
-                paddingTop: landing ? 0 : isSmall ? 20 : 32,
+                paddingTop: landing || editorial ? 0 : isSmall ? 20 : 32,
                 paddingBottom: landing ? 0 : isSmall ? 8 : 12,
               },
             ]}
@@ -132,32 +160,95 @@ export function AuthScreenContainer({
   );
 }
 
-export function AuthHeader() {
+export function AuthHeader({ onBack }: { onBack?: () => void }) {
+  const { t } = useTranslation();
+
   return (
     <View style={styles.header}>
-      <Image
-        source={WORDMARK}
-        accessibilityLabel="MySaloon"
-        resizeMode="contain"
-        style={styles.logo}
-      />
+      <View style={styles.logoSlot} pointerEvents="none">
+        <Image
+          source={WORDMARK}
+          accessibilityLabel="MySaloon"
+          resizeMode="contain"
+          style={styles.logo}
+        />
+      </View>
+      {onBack ? (
+        <View style={styles.headerBar}>
+          <NativeBackButton
+            onPress={onBack}
+            accessibilityLabel={t("common.back")}
+            color={C.fg}
+            backgroundColor={C.bg}
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+export function AuthEditorialStage({
+  children,
+  centered,
+}: {
+  children: ReactNode;
+  centered?: boolean;
+}) {
+  const topInset = useAuthEditorialTopInset();
+  return (
+    <View
+      style={[
+        styles.editorialStage,
+        { paddingTop: topInset },
+        centered ? styles.editorialStageCentered : null,
+      ]}
+    >
+      {children}
     </View>
   );
 }
 
 export function AuthTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  return <AuthHeading title={title} subtitle={subtitle} variant="landing" />;
+}
+
+export function AuthHeading({
+  title,
+  subtitle,
+  variant = "editorial",
+  align = "left",
+}: {
+  title: string;
+  subtitle?: string;
+  variant?: "landing" | "editorial";
+  align?: "left" | "center";
+}) {
   const { isSmall } = useResponsive();
+  const editorial = variant === "editorial";
+  const centered = align === "center";
+
   return (
-    <View style={styles.titleBlock}>
+    <View style={[styles.titleBlock, centered && styles.titleBlockCenter]}>
       <Text
         accessibilityRole="header"
         maxFontSizeMultiplier={1.35}
-        style={[styles.title, isSmall && styles.titleSmall]}
+        style={[
+          editorial ? styles.editorialTitle : styles.title,
+          isSmall && (editorial ? styles.editorialTitleSmall : styles.titleSmall),
+          centered && styles.textCenter,
+        ]}
       >
         {title}
       </Text>
       {subtitle ? (
-        <Text maxFontSizeMultiplier={1.45} style={[styles.subtitle, { fontWeight: "400" }]}>
+        <Text
+          maxFontSizeMultiplier={1.45}
+          style={[
+            styles.subtitle,
+            centered && styles.textCenter,
+            { fontWeight: "400" },
+          ]}
+        >
           {subtitle}
         </Text>
       ) : null}
@@ -183,6 +274,17 @@ type FieldProps = {
 
 export function AuthTextField(props: FieldProps) {
   return <AuthField {...props} />;
+}
+
+export function AuthLabeledTextField(props: FieldProps) {
+  return (
+    <View style={styles.labeledField}>
+      <Text maxFontSizeMultiplier={1.3} style={[styles.fieldLabel, { fontWeight: "500" }]}>
+        {props.label}
+      </Text>
+      <AuthField {...props} />
+    </View>
+  );
 }
 
 export function AuthField({
@@ -240,6 +342,25 @@ export function AuthField({
   );
 }
 
+export function AuthLabeledPhoneInput({
+  label,
+  value,
+  onChangeText,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+}) {
+  return (
+    <View style={styles.labeledField}>
+      <Text maxFontSizeMultiplier={1.3} style={[styles.fieldLabel, { fontWeight: "500" }]}>
+        {label}
+      </Text>
+      <AuthPhoneInput value={value} onChangeText={onChangeText} />
+    </View>
+  );
+}
+
 export function AuthPhoneInput({
   value,
   onChangeText,
@@ -287,11 +408,13 @@ export function AuthPrimaryButton({
   onPress,
   busy,
   disabled,
+  showArrow = true,
 }: {
   label: string;
   onPress: () => void;
   busy?: boolean;
   disabled?: boolean;
+  showArrow?: boolean;
 }) {
   const { t } = useTranslation();
   const blocked = Boolean(busy || disabled);
@@ -311,9 +434,11 @@ export function AuthPrimaryButton({
           <Text maxFontSizeMultiplier={1.35} style={[styles.primaryText, { fontWeight: "600" }]}>
             {label}
           </Text>
-          <View style={styles.primaryArrow} pointerEvents="none">
-            <Ionicons name="arrow-forward" size={22} color={C.onAccent} />
-          </View>
+          {showArrow ? (
+            <View style={styles.primaryArrow} pointerEvents="none">
+              <Ionicons name="arrow-forward" size={22} color={C.onAccent} />
+            </View>
+          ) : null}
         </>
       )}
     </Pressable>
@@ -361,8 +486,10 @@ export function AuthInlineLink({
   onPress: () => void;
   disabled?: boolean;
 }) {
-  return <AuthTextButton label={label} onPress={onPress} disabled={disabled} />;
+  return <AuthTextLink label={label} onPress={onPress} disabled={disabled} />;
 }
+
+export const AuthTextLink = AuthTextButton;
 
 export function AuthTextButton({
   label,
@@ -458,6 +585,8 @@ export function AuthLegal({
   );
 }
 
+export const ConsentText = AuthLegal;
+
 export function AuthInviteField({
   open,
   onToggle,
@@ -514,16 +643,65 @@ const styles = StyleSheet.create({
   header: {
     height: AUTH_HEADER_H,
     marginHorizontal: -24,
+    position: "relative",
+    justifyContent: "center",
+  },
+  logoSlot: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
     alignItems: "center",
     justifyContent: "center",
+  },
+  headerBar: {
+    width: "100%",
+    paddingHorizontal: 24,
+    zIndex: 1,
+    alignItems: "flex-start",
   },
   logo: {
     width: LOGO_W,
     height: LOGO_H,
   },
+  editorialStage: {
+    width: "100%",
+    flexGrow: 1,
+    gap: 18,
+  },
+  editorialStageCentered: {
+    alignItems: "center",
+  },
   titleBlock: {
     gap: 10,
     width: "100%",
+  },
+  titleBlockCenter: {
+    alignItems: "center",
+  },
+  textCenter: {
+    textAlign: "center",
+  },
+  editorialTitle: {
+    fontSize: fontSize(36),
+    lineHeight: fontSize(42),
+    letterSpacing: -0.8,
+    color: C.fg,
+    fontWeight: "700",
+  },
+  editorialTitleSmall: {
+    fontSize: fontSize(32),
+    lineHeight: fontSize(38),
+  },
+  labeledField: {
+    width: "100%",
+    gap: 8,
+  },
+  fieldLabel: {
+    fontSize: fontSize(14),
+    lineHeight: fontSize(20),
+    color: C.fg,
   },
   title: {
     fontSize: fontSize(34),

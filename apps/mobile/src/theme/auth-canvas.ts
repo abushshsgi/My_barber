@@ -4,7 +4,7 @@
  */
 export const AUTH_CANVAS = {
   bg: "#FFFFFF",
-  field: "#F7F7F8",
+  field: "#F5F5F5",
   fg: "#111111",
   muted: "#6B7280",
   border: "#E5E7EB",

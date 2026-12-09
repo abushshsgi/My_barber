@@ -10,7 +10,7 @@ import {
 describe("auth canvas", () => {
   it("keeps the login on a pure white minimal canvas", () => {
     expect(AUTH_CANVAS.bg).toBe("#FFFFFF");
-    expect(AUTH_CANVAS.field).toBe("#F7F7F8");
+    expect(AUTH_CANVAS.field).toBe("#F5F5F5");
     expect(AUTH_CANVAS.fg).toBe("#111111");
     expect(AUTH_CANVAS.muted).toBe("#6B7280");
     expect(AUTH_CANVAS.border).toBe("#E5E7EB");
