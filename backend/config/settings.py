@@ -30,15 +30,37 @@ elif os.environ.get("MYSALOON_QA_ISOLATED") == "1" or os.environ.get(
 ) == "1":
     os.environ["REDIS_URL"] = ""
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", get_random_secret_key())
+_secret_from_env = os.environ.get("DJANGO_SECRET_KEY", "").strip()
+DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() in ("1", "true", "yes")
+if _secret_from_env:
+    SECRET_KEY = _secret_from_env
+elif DEBUG:
+    SECRET_KEY = get_random_secret_key()
+else:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY is required when DJANGO_DEBUG is false."
+    )
+OTP_EXPOSE_CODE = os.environ.get("OTP_EXPOSE_CODE", "").lower() in ("1", "true", "yes")
+OTP_EXPOSE_ALLOWLIST_ONLY = os.environ.get("OTP_EXPOSE_ALLOWLIST_ONLY", "").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+if not DEBUG:
+    OTP_EXPOSE_CODE = False
+ADMIN_MFA_REQUIRED = os.environ.get("ADMIN_MFA_REQUIRED", "").lower() in ("1", "true", "yes")
+WS_AUTH_TIMEOUT_SECONDS = int(os.environ.get("WS_AUTH_TIMEOUT_SECONDS", "10"))
+CUSTOMER_MOBILE_SCHEME = (
+    os.environ.get("CUSTOMER_MOBILE_SCHEME", "mysaloon").strip().rstrip("://") or "mysaloon"
+)
 
 # HS256 uchun barqaror uzun kalit (qisqa DJANGO_SECRET_KEY ham RFC 7518 / PyJWT talabiga mos).
 JWT_HS256_SIGNING_KEY = hashlib.sha256(SECRET_KEY.encode("utf-8")).hexdigest()
 
 WALLET_HMAC_SECRET = os.environ.get("WALLET_HMAC_SECRET", SECRET_KEY)
 WALLET_DEBUG_TOPUP_MAX = int(os.environ.get("WALLET_DEBUG_TOPUP_MAX", "1000000"))
-
-DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() in ("1", "true", "yes")
 
 # Bron ishga tushgach True: profil GPS sahifasi (web + native) chiqadi.
 REQUIRE_PROFILE_LOCATION = os.environ.get("REQUIRE_PROFILE_LOCATION", "").lower() in (
@@ -125,6 +147,7 @@ INSTALLED_APPS = [
     "content_seo.apps.ContentSeoConfig",
     "product_guides.apps.ProductGuidesConfig",
     "ops_monitoring.apps.OpsMonitoringConfig",
+    "platform_releases.apps.PlatformReleasesConfig",
 ]
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -488,6 +511,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "config.middleware.CrossOriginResourcePolicyMiddleware",
+    "config.middleware.AuthCookieMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -578,10 +602,27 @@ else:
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 8},
+    },
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+# Argon2id when the package is installed. Existing PBKDF2 hashes keep working
+# and are upgraded on the next successful password check.
+try:
+    import argon2  # noqa: F401
+
+    PASSWORD_HASHERS = [
+        "django.contrib.auth.hashers.Argon2PasswordHasher",
+        "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+        "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+        "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
+    ]
+except ImportError:
+    pass
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Asia/Tashkent"
@@ -749,6 +790,9 @@ REST_FRAMEWORK = {
         "phone_verify": "15/minute",
         "phone_verify_per_number": "12/hour",
         "phone_check": "20/minute",
+        "account_deletion_request": "5/hour",
+        "account_deletion_verify": "10/minute",
+        "ai_generate": "20/minute",
         "barber_check": "15/minute",
         "salon_search": "60/minute",
         "salon_join": "20/minute",
@@ -775,7 +819,7 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(hours=24),
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
     "ROTATE_REFRESH_TOKENS": True,
     "SIGNING_KEY": JWT_HS256_SIGNING_KEY,
@@ -850,6 +894,7 @@ def _cors_allowed_origins():
 
 
 CORS_ALLOWED_ORIGINS = _cors_allowed_origins()
+CSRF_TRUSTED_ORIGINS = list(CORS_ALLOWED_ORIGINS)
 CORS_ALLOW_CREDENTIALS = True
 # Frontend JWT so'rovlarida X-Session-Id yuboradi — preflight uchun ruxsat kerak.
 CORS_ALLOW_HEADERS = (*default_headers, "x-session-id", "x-explore-gen-secret")
@@ -928,6 +973,13 @@ import sys as _sys
 
 _RUNNING_TESTS = "test" in _sys.argv or os.environ.get("MYSALOON_PYTEST", "").lower() in ("1", "true", "yes")
 _RUNNING_EVAL = "evaluate_scanner" in _sys.argv
+MYSALOON_TESTING = bool(_RUNNING_TESTS or _RUNNING_EVAL)
+if not DEBUG and not MYSALOON_TESTING:
+    _email_backend_name = str(EMAIL_BACKEND)
+    if "console" in _email_backend_name or (
+        "smtp" in _email_backend_name and not str(EMAIL_HOST or "").strip() and not RESEND_API_KEY
+    ):
+        EMAIL_BACKEND = "config.fail_closed_email.FailClosedEmailBackend"
 if _RUNNING_TESTS or _RUNNING_EVAL:
     _test_db_url = (os.environ.get("TEST_DATABASE_URL") or "").strip()
     _allow_remote_tests = os.environ.get("MYSALOON_ALLOW_REMOTE_TEST_DB", "").lower() in ("1", "true", "yes")

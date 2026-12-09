@@ -42,9 +42,14 @@ class OtpDebugExposureUnitTests(TestCase):
         self.assertTrue(otp_debug_code_exposable_for_phone("997042616"))
         self.assertFalse(otp_debug_code_exposable_for_phone("901112233"))
 
-    @override_settings(DEBUG=False, OTP_EXPOSE_CODE=True, MYSALOON_TESTING=False)
-    def test_production_never_exposes_even_for_allowlist(self):
+    @override_settings(DEBUG=False, OTP_EXPOSE_CODE=False, OTP_EXPOSE_ALLOWLIST_ONLY=False)
+    def test_production_without_allowlist_flag_never_exposes(self):
         self.assertFalse(otp_debug_code_exposable_for_phone("997042616"))
+
+    @override_settings(DEBUG=False, OTP_EXPOSE_ALLOWLIST_ONLY=True)
+    def test_production_allowlist_only_for_test_phone(self):
+        self.assertTrue(otp_debug_code_exposable_for_phone("997042616"))
+        self.assertFalse(otp_debug_code_exposable_for_phone("901112233"))
 
 
 @override_settings(
@@ -87,4 +92,49 @@ class PhoneSendOtpDebugAllowlistTests(TestCase):
             format="json",
         )
         self.assertEqual(res.status_code, 200, res.content)
+        self.assertNotIn("debug_code", res.json())
+
+
+@override_settings(
+    DEBUG=False,
+    OTP_EXPOSE_ALLOWLIST_ONLY=True,
+    CACHES={
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "otp-debug-allowlist-prod",
+        }
+    },
+    REST_FRAMEWORK={
+        **django_settings.REST_FRAMEWORK,
+        "DEFAULT_THROTTLE_RATES": _TEST_THROTTLE_RATES,
+    },
+)
+class PhoneSendOtpAllowlistOnlyProductionTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        cache.clear()
+
+    def tearDown(self):
+        cache.clear()
+
+    @patch("accounts.views_phone_auth.is_sms_provider_configured", return_value=False)
+    @patch("accounts.views_phone_auth.generate_otp_code", return_value="1357")
+    def test_allowlisted_phone_gets_debug_code_without_sms(self, _mock_code, _mock_sms):
+        res = self.client.post(
+            "/api/v1/auth/phone/send-code/",
+            {"phone": "997042616"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertEqual(res.json().get("debug_code"), "1357")
+
+    @patch("accounts.views_phone_auth.is_sms_provider_configured", return_value=False)
+    @patch("accounts.views_phone_auth.generate_otp_code", return_value="1357")
+    def test_other_phone_503_without_sms(self, _mock_code, _mock_sms):
+        res = self.client.post(
+            "/api/v1/auth/phone/send-code/",
+            {"phone": "901112233"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 503, res.content)
         self.assertNotIn("debug_code", res.json())

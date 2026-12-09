@@ -146,7 +146,11 @@ class PhoneSendCodeView(APIView):
                 status=429,
             )
 
-        if not is_sms_provider_configured() and not _expose_debug_code():
+        if (
+            not is_sms_provider_configured()
+            and not _expose_debug_code()
+            and not _expose_debug_code_for_phone(phone)
+        ):
             return Response(
                 {
                     "detail": "Tasdiq kodi yuborilmadi. SMS xizmati hozircha sozlanmagan.",
