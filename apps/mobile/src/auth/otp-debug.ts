@@ -20,10 +20,15 @@ export function isAllowlistedOtpDebugPhone(input: string): boolean {
   return e164 === OTP_DEBUG_DISPLAY_E164;
 }
 
-/** UI uchun — boshqa raqamlar va production uchun hech qachon kod qaytarmaydi. */
+function otpDebugClientEnabledForPhone(phone: string): boolean {
+  if (!isAllowlistedOtpDebugPhone(phone)) return false;
+  if (typeof __DEV__ !== "undefined" && __DEV__) return true;
+  return isOtpDebugDisplayClientEnabled();
+}
+
+/** UI va avtoto‘ldirish — faqat allowlist test raqami. */
 export function pickOtpDebugCodeForUi(phone: string, debugCode?: string): string | undefined {
-  if (!isOtpDebugDisplayClientEnabled()) return undefined;
-  if (!isAllowlistedOtpDebugPhone(phone)) return undefined;
+  if (!otpDebugClientEnabledForPhone(phone)) return undefined;
   const code = debugCode?.trim();
   return code ? code : undefined;
 }

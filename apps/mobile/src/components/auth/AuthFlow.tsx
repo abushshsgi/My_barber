@@ -174,6 +174,9 @@ export function AuthFlow({ onExit }: Props) {
           otpCooldown.startCooldown(sent.resendAfter, "resend");
         }
         setDevOtpHint(sent.debugOtp ?? null);
+        if (sent.debugOtp) {
+          setCode(sent.debugOtp);
+        }
         setStep("otp");
       } catch (err) {
         fail(err, t("auth.codeSendFailed"));

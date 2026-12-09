@@ -29,9 +29,20 @@ describe("otp debug allowlist", () => {
     expect(pickOtpDebugCodeForUi("901112233", "8642")).toBeUndefined();
   });
 
-  it("never shows debug OTP when EXPO flag is off", () => {
+  it("shows debug OTP for allowlist in __DEV__ without EXPO flag", () => {
+    delete process.env.EXPO_PUBLIC_OTP_DEBUG_DISPLAY;
+
+    expect(pickOtpDebugCodeForUi("997042616", "8642")).toBe("8642");
+  });
+
+  it("never shows debug OTP when EXPO flag is off and not __DEV__", () => {
+    const g = global as typeof global & { __DEV__?: boolean };
+    const prevDev = g.__DEV__;
+    g.__DEV__ = false;
     delete process.env.EXPO_PUBLIC_OTP_DEBUG_DISPLAY;
 
     expect(pickOtpDebugCodeForUi("997042616", "8642")).toBeUndefined();
+
+    g.__DEV__ = prevDev;
   });
 });
