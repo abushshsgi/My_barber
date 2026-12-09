@@ -89,9 +89,10 @@ class AuthIPThrottle(SimpleRateThrottle):
             )
             return False
 
-    def throttle_failure_message(self):
-        return (
-            "Juda ko'p urinish (daqiqada 12 ta). 1 daqiqa kutib qayta urinib ko'ring."
+    def throttle_failure(self):
+        raise_friendly_throttled(
+            self.wait(),
+            "Juda ko'p urinish (daqiqada 12 ta). 1 daqiqa kutib qayta urinib ko'ring",
         )
 
 
@@ -107,7 +108,12 @@ class BarberCheckThrottle(SimpleRateThrottle):
         return "Tekshiruv limiti tugadi. Biroz kutib qayta urinib ko'ring."
 
 
-class PhoneSendThrottle(SimpleRateThrottle):
+class _PhoneAuthThrottleMixin:
+    def throttle_failure(self):
+        raise_friendly_throttled(self.wait(), "Juda ko'p urinish qilindi")
+
+
+class PhoneSendThrottle(_PhoneAuthThrottleMixin, SimpleRateThrottle):
     """OTP yuborish — IP bo'yicha qattiq limit (SMS spam / DDoS)."""
 
     scope = "phone_send"
@@ -116,7 +122,7 @@ class PhoneSendThrottle(SimpleRateThrottle):
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
 
 
-class PhoneVerifyThrottle(SimpleRateThrottle):
+class PhoneVerifyThrottle(_PhoneAuthThrottleMixin, SimpleRateThrottle):
     """OTP tekshirish — brute-force oldini olish."""
 
     scope = "phone_verify"
@@ -125,7 +131,7 @@ class PhoneVerifyThrottle(SimpleRateThrottle):
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
 
 
-class PhoneScopedSendThrottle(SimpleRateThrottle):
+class PhoneScopedSendThrottle(_PhoneAuthThrottleMixin, SimpleRateThrottle):
     """OTP yuborish — telefon raqami bo'yicha limit (IP almashtirish hujumlari)."""
 
     scope = "phone_send_per_number"
@@ -137,7 +143,7 @@ class PhoneScopedSendThrottle(SimpleRateThrottle):
         return self.cache_format % {"scope": self.scope, "ident": phone}
 
 
-class PhoneScopedVerifyThrottle(SimpleRateThrottle):
+class PhoneScopedVerifyThrottle(_PhoneAuthThrottleMixin, SimpleRateThrottle):
     """OTP tekshirish — telefon raqami bo'yicha limit."""
 
     scope = "phone_verify_per_number"
@@ -147,6 +153,24 @@ class PhoneScopedVerifyThrottle(SimpleRateThrottle):
         if not phone:
             return None
         return self.cache_format % {"scope": self.scope, "ident": phone}
+
+
+class AccountDeletionRequestThrottle(SimpleRateThrottle):
+    """Public deletion requests — IP limit on top of the one-per-hour cache gate."""
+
+    scope = "account_deletion_request"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
+
+
+class AccountDeletionVerifyThrottle(SimpleRateThrottle):
+    """Public deletion OTP checks. Per-request attempt caps live in the model."""
+
+    scope = "account_deletion_verify"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
 
 
 class PhoneCheckThrottle(SimpleRateThrottle):
@@ -274,6 +298,12 @@ class BarberPromoThrottle(SimpleRateThrottle):
         else:
             ident = self.get_ident(request)
         return self.cache_format % {"scope": self.scope, "ident": ident}
+
+
+class AiGenerateUserThrottle(CacheFailOpenMixin, UserRateThrottle):
+    """Expensive AI generation. Quota checks stay in the subscription service."""
+
+    scope = "ai_generate"
 
 
 class WalletQrPayThrottle(SimpleRateThrottle):

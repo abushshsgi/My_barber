@@ -767,6 +767,7 @@ PLATFORM_WALLET_EMAIL = os.environ.get(
 ).strip()
 
 REST_FRAMEWORK = {
+    "EXCEPTION_HANDLER": "config.exception_handlers.api_exception_handler",
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "accounts.admin_auth.AdminJWTAuthentication",
         "agents.auth.AgentJWTAuthentication",

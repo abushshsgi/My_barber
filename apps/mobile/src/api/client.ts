@@ -3,6 +3,7 @@ import { getAccessToken, getRefreshToken, getSessionId, saveSession, clearSessio
 import i18n, { currentLang } from "../i18n/config";
 import { friendlyNetworkError, translateApiDetail } from "../lib/network-error";
 import { markOffline, markOnline } from "../lib/network-status";
+import { resolveRetryAfterSeconds } from "../auth/throttle-retry";
 
 export type Paginated<T> = {
   count?: number;
@@ -36,7 +37,7 @@ function buildUrl(path: string): string {
 
 let refreshPromise: Promise<string | null> | null = null;
 
-function accessTokenStale(token: string): boolean {
+export function accessTokenStale(token: string): boolean {
   const part = token.split(".")[1];
   if (!part) return false;
   try {
@@ -94,8 +95,17 @@ function isAuthPath(path: string): boolean {
   return (
     path.includes("/auth/google") ||
     path.includes("/auth/phone/") ||
+    path.includes("/auth/email/") ||
     path.includes("/auth/token/refresh")
   );
+}
+
+function copyRetryAfter(source: unknown, err: Error): Error {
+  const retry = (source as { retryAfter?: number }).retryAfter;
+  if (typeof retry === "number" && retry > 0) {
+    (err as Error & { retryAfter?: number }).retryAfter = retry;
+  }
+  return err;
 }
 
 function isMultipartBody(body: BodyInit | null | undefined): boolean {
@@ -167,20 +177,32 @@ export async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
     if (!res.ok) {
       const text = await res.text().catch(() => "");
       let detail = text.slice(0, 200) || res.statusText;
+      let retryAfter: number | undefined;
       try {
         const j = JSON.parse(text) as {
           detail?: string;
           message?: string;
           status?: string;
           code?: string;
+          retry_after?: number;
         };
         if (typeof j.detail === "string") detail = j.detail;
         else if (typeof j.message === "string") detail = j.message;
         if (typeof j.code === "string" && j.code) {
           detail = translateApiDetail(detail, j.code);
         }
+        retryAfter =
+          resolveRetryAfterSeconds({
+            body: j,
+            detail,
+            header: res.headers,
+          }) ?? undefined;
       } catch {
-        /* ignore */
+        retryAfter =
+          resolveRetryAfterSeconds({
+            detail,
+            header: res.headers,
+          }) ?? undefined;
       }
       const gateway = res.status === 502 || res.status === 503 || res.status === 504;
       const specific =
@@ -197,6 +219,7 @@ export async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
         detail.startsWith("API ") ? detail : `API ${res.status}: ${detail}`,
       );
       (err as Error & { isApiError?: boolean }).isApiError = true;
+      if (retryAfter) (err as Error & { retryAfter?: number }).retryAfter = retryAfter;
       throw err;
     }
 
@@ -212,7 +235,7 @@ export async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
       ((err as Error & { isApiError?: boolean }).isApiError ||
         /^API\s+\d+:/i.test(err.message))
     ) {
-      throw new Error(friendlyNetworkError(err, API_BASE || API_ORIGIN));
+      throw copyRetryAfter(err, new Error(friendlyNetworkError(err, API_BASE || API_ORIGIN)));
     }
     // Faqat haqiqiy network xatoliklarida offline deb belgilash
     if (

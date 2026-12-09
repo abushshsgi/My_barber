@@ -101,15 +101,21 @@ export function AuthFlow({ onExit }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState({ title: "", body: "" });
   const lock = useRef(false);
-  const otpCooldown = useOtpResendCooldown({ active: step === "otp" });
+  const otpCooldown = useOtpResendCooldown({
+    flowActive: true,
+    resendTimerActive: step === "otp",
+  });
   const lastAutoCode = useRef("");
 
-  const showError = error || (step === "landing" ? google.error : null);
   const rateLimitRunning = isOtpRateLimitRunning(otpCooldown.model);
   const rateLimitReady = isOtpRateLimitReady(otpCooldown.model);
   const resendRunning = isOtpResendRunning(otpCooldown.model);
   const resendSecondsLeft = resendRunning ? otpCooldown.secondsLeft : 0;
   const canResendOtp = canRequestOtpResend(otpCooldown.model, busy);
+  const phoneCodeBlocked = rateLimitRunning;
+
+  const showError =
+    (rateLimitRunning ? null : error) || (step === "landing" ? google.error : null);
 
   useEffect(() => {
     void getLastPhone().then((saved) => {
@@ -123,7 +129,11 @@ export function AuthFlow({ onExit }: Props) {
 
   const fail = (err: unknown, fallback: string) => {
     const retry = readRetryAfter(err);
-    if (retry) otpCooldown.startCooldown(retry, "rateLimit");
+    if (retry) {
+      otpCooldown.startCooldown(retry, "rateLimit");
+      setError(null);
+      return;
+    }
     setError(mapAuthError(err, fallback));
   };
 
@@ -389,6 +399,7 @@ export function AuthFlow({ onExit }: Props) {
         <AuthPrimaryButton
           label={t("common.continue")}
           busy={busy}
+          disabled={phoneCodeBlocked}
           onPress={() => void sendCode("login", "landing")}
         />
         <AuthErrorText message={showError} />
@@ -441,10 +452,6 @@ export function AuthFlow({ onExit }: Props) {
           showArrow={false}
           onPress={() => void verifyCode(code)}
         />
-        {rateLimitRunning ? (
-          <OtpRateLimitStatus mode="running" secondsLeft={otpCooldown.secondsLeft} />
-        ) : null}
-        {!rateLimitRunning && rateLimitReady ? <OtpRateLimitStatus mode="ready" secondsLeft={0} /> : null}
         {resendRunning && !rateLimitRunning ? (
           <Text maxFontSizeMultiplier={1.3} style={[styles.hint, { fontWeight: "400" }]}>
             {t("auth.resendIn", { seconds: resendSecondsLeft })}
@@ -518,6 +525,7 @@ export function AuthFlow({ onExit }: Props) {
         <AuthPrimaryButton
           label={t("common.continue")}
           busy={busy}
+          disabled={phoneCodeBlocked}
           showArrow={false}
           onPress={() => void sendCode("register", "signup")}
         />
@@ -717,6 +725,14 @@ export function AuthFlow({ onExit }: Props) {
 
   const editorial = step !== "landing";
 
+  const rateLimitBanner =
+    rateLimitRunning || rateLimitReady ? (
+      <OtpRateLimitStatus
+        mode={rateLimitRunning ? "running" : "ready"}
+        secondsLeft={otpCooldown.secondsLeft}
+      />
+    ) : null;
+
   return (
     <>
       <AuthScreenContainer
@@ -730,6 +746,7 @@ export function AuthFlow({ onExit }: Props) {
           entering={reduced ? undefined : FadeIn.duration(200)}
           style={[styles.stack, editorial && styles.stackEditorial]}
         >
+          {rateLimitBanner}
           {body}
         </Animated.View>
       </AuthScreenContainer>

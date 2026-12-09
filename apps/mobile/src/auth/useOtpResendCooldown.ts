@@ -9,11 +9,26 @@ import {
 } from "./otp-resend-cooldown";
 
 type UseOtpResendCooldownOptions = {
-  /** false bo‘lsa interval to‘xtaydi va holat idle ga qaytadi (ekrandan chiqish). */
-  active: boolean;
+  /** Auth flow ochiq (komponent mount) — rate-limit taymeri butun login oqimida. */
+  flowActive: boolean;
+  /** OTP ekranida oddiy resend `resend_after` taymeri. */
+  resendTimerActive: boolean;
 };
 
-export function useOtpResendCooldown({ active }: UseOtpResendCooldownOptions) {
+function clearResendOnly(model: OtpCooldownModel): OtpCooldownModel {
+  if (model.phase === "running" && model.kind === "resend") {
+    return OTP_COOLDOWN_IDLE;
+  }
+  if (model.phase === "rateLimitReady" || model.kind === "rateLimit") {
+    return model;
+  }
+  return model;
+}
+
+export function useOtpResendCooldown({
+  flowActive,
+  resendTimerActive,
+}: UseOtpResendCooldownOptions) {
   const [model, setModel] = useState<OtpCooldownModel>(OTP_COOLDOWN_IDLE);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -37,14 +52,25 @@ export function useOtpResendCooldown({ active }: UseOtpResendCooldownOptions) {
   }, [clearTimer]);
 
   useEffect(() => {
-    if (!active) {
+    if (!flowActive) {
       clearTimer();
       setModel(OTP_COOLDOWN_IDLE);
     }
-  }, [active, clearTimer]);
+  }, [flowActive, clearTimer]);
 
   useEffect(() => {
-    if (!active || model.phase !== "running") {
+    if (!resendTimerActive) {
+      setModel((prev) => clearResendOnly(prev));
+    }
+  }, [resendTimerActive]);
+
+  const timerShouldRun =
+    flowActive &&
+    model.phase === "running" &&
+    (model.kind === "rateLimit" || resendTimerActive);
+
+  useEffect(() => {
+    if (!timerShouldRun) {
       clearTimer();
       return;
     }
@@ -60,7 +86,7 @@ export function useOtpResendCooldown({ active }: UseOtpResendCooldownOptions) {
     intervalRef.current = setInterval(tick, 1000);
 
     return clearTimer;
-  }, [active, model.phase, model.endsAtMs, clearTimer]);
+  }, [timerShouldRun, model.endsAtMs, clearTimer]);
 
   useEffect(() => () => clearTimer(), [clearTimer]);
 

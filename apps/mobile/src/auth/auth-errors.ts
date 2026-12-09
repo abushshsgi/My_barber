@@ -1,4 +1,5 @@
 import i18n from "../i18n/config";
+import { parseThrottleWaitFromDetail } from "./throttle-retry";
 
 /** Serverdagi barqaror o‘zbek matnlar — tanlangan til kalitiga. */
 const AUTH_ERROR_KEYS: Record<string, string> = {
@@ -43,6 +44,21 @@ export function mapAuthError(err: unknown, fallback: string): string {
 
 export function readRetryAfter(err: unknown): number | null {
   const retry = (err as { retryAfter?: number } | null)?.retryAfter;
-  if (typeof retry !== "number" || !Number.isFinite(retry) || retry <= 0) return null;
-  return Math.ceil(retry);
+  if (typeof retry === "number" && Number.isFinite(retry) && retry > 0) {
+    return Math.ceil(retry);
+  }
+  if (err instanceof Error) {
+    return parseThrottleWaitFromDetail(err.message);
+  }
+  if (typeof err === "string") {
+    return parseThrottleWaitFromDetail(err);
+  }
+  return null;
+}
+
+export function isThrottleRateLimitError(err: unknown): boolean {
+  const raw =
+    err instanceof Error ? err.message : typeof err === "string" ? err : "";
+  if (readRetryAfter(err)) return true;
+  return /throttled|expected available in/i.test(raw);
 }

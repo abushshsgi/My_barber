@@ -23,7 +23,10 @@ function CooldownProbe({
   active: boolean;
   apiRef: { current: CooldownApi | null };
 }) {
-  const api = useOtpResendCooldown({ active });
+  const api = useOtpResendCooldown({
+    flowActive: active,
+    resendTimerActive: active,
+  });
   apiRef.current = api;
   return null;
 }
