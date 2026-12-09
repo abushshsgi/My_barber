@@ -31,10 +31,10 @@ export function OtpRateLimitStatus({ mode, secondsLeft }: Props) {
 
 const styles = StyleSheet.create({
   inline: {
-    width: "100%",
-    textAlign: "center",
-    fontSize: fontSize(14),
-    lineHeight: fontSize(20),
+    alignSelf: "stretch",
+    textAlign: "left",
+    fontSize: fontSize(13),
+    lineHeight: fontSize(18),
     fontWeight: "700",
     fontVariant: ["tabular-nums"],
     color: C.fg,

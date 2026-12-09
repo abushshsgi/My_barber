@@ -374,6 +374,23 @@ export function AuthFlow({ onExit }: Props) {
     />
   );
 
+  const landingPhoneNote =
+    rateLimitRunning || rateLimitReady ? (
+      <OtpRateLimitStatus
+        mode={rateLimitRunning ? "running" : "ready"}
+        secondsLeft={otpCooldown.secondsLeft}
+      />
+    ) : showError ? (
+      <Text
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        maxFontSizeMultiplier={1.35}
+        style={styles.phoneFieldError}
+      >
+        {showError}
+      </Text>
+    ) : null;
+
   let body: ReactNode = null;
   if (step === "landing") {
     body = (
@@ -395,14 +412,16 @@ export function AuthFlow({ onExit }: Props) {
         <View style={styles.landingHeadline}>
           <AuthTitle title={t("auth.discoverTitle")} subtitle={t("auth.discoverSub")} />
         </View>
-        {phoneRow}
+        <View style={styles.phoneFieldBlock}>
+          {phoneRow}
+          {landingPhoneNote}
+        </View>
         <AuthPrimaryButton
           label={t("common.continue")}
           busy={busy}
           disabled={phoneCodeBlocked}
           onPress={() => void sendCode("login", "landing")}
         />
-        <AuthErrorText message={showError} />
         <AuthDivider />
         <AuthSecondaryButton
           label={t("auth.googleContinue")}
@@ -725,14 +744,6 @@ export function AuthFlow({ onExit }: Props) {
 
   const editorial = step !== "landing";
 
-  const rateLimitBanner =
-    rateLimitRunning || rateLimitReady ? (
-      <OtpRateLimitStatus
-        mode={rateLimitRunning ? "running" : "ready"}
-        secondsLeft={otpCooldown.secondsLeft}
-      />
-    ) : null;
-
   return (
     <>
       <AuthScreenContainer
@@ -747,7 +758,6 @@ export function AuthFlow({ onExit }: Props) {
           style={[styles.stack, editorial && styles.stackEditorial]}
         >
           {body}
-          {rateLimitBanner}
         </Animated.View>
       </AuthScreenContainer>
     </>
@@ -766,6 +776,18 @@ const styles = StyleSheet.create({
   landingHeadline: {
     width: "100%",
     marginBottom: 4,
+  },
+  phoneFieldBlock: {
+    width: "100%",
+    gap: 6,
+  },
+  phoneFieldError: {
+    alignSelf: "stretch",
+    textAlign: "left",
+    fontSize: fontSize(13),
+    lineHeight: fontSize(18),
+    fontWeight: "400",
+    color: C.destructive,
   },
   hint: {
     textAlign: "center",
