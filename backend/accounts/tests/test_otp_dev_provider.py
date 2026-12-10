@@ -1,4 +1,5 @@
 import copy
+import json
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
@@ -8,6 +9,8 @@ from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from accounts.otp_dev_provider import (
+    OTP_DEV_USER_AGENT,
+    _request_json,
     is_otp_dev_configured,
     send_otp_dev_verification,
     uses_otp_dev,
@@ -90,6 +93,51 @@ class OtpDevProviderUnitTests(TestCase):
     )
     def test_uses_otp_dev_false_when_disabled(self):
         self.assertFalse(uses_otp_dev())
+
+    @staticmethod
+    def _headers_dict(req) -> dict[str, str]:
+        return {name.lower(): value for name, value in req.header_items()}
+
+    @patch.dict("os.environ", _OTP_DEV_ENV, clear=False)
+    @patch("accounts.otp_dev_provider.urllib.request.urlopen")
+    def test_request_json_post_sends_user_agent(self, mock_urlopen):
+        response = mock_urlopen.return_value.__enter__.return_value
+        response.read.return_value = b'{"ok": true}'
+        _request_json("POST", "/verifications", body={"data": {"channel": "sms"}})
+        req = mock_urlopen.call_args[0][0]
+        self.assertEqual(self._headers_dict(req).get("user-agent"), OTP_DEV_USER_AGENT)
+        self.assertEqual(self._headers_dict(req).get("x-otp-key"), "test-key")
+
+    @patch.dict("os.environ", _OTP_DEV_ENV, clear=False)
+    @patch("accounts.otp_dev_provider.urllib.request.urlopen")
+    def test_request_json_get_sends_user_agent(self, mock_urlopen):
+        response = mock_urlopen.return_value.__enter__.return_value
+        response.read.return_value = b'{"data": []}'
+        _request_json("GET", "/verifications", query={"phone": "998901234567", "code": "123456"})
+        req = mock_urlopen.call_args[0][0]
+        self.assertEqual(self._headers_dict(req).get("user-agent"), OTP_DEV_USER_AGENT)
+
+    @patch.dict("os.environ", _OTP_DEV_ENV, clear=False)
+    @patch("accounts.otp_dev_provider.urllib.request.urlopen")
+    def test_send_verification_http_request_sends_user_agent(self, mock_urlopen):
+        response = mock_urlopen.return_value.__enter__.return_value
+        response.read.return_value = json.dumps(SAMPLE_POST_VERIFICATION_RESPONSE).encode()
+        send_otp_dev_verification("+998901234567")
+        req = mock_urlopen.call_args[0][0]
+        self.assertEqual(self._headers_dict(req).get("user-agent"), OTP_DEV_USER_AGENT)
+        self.assertEqual(req.get_method(), "POST")
+
+    @patch.dict("os.environ", _OTP_DEV_ENV, clear=False)
+    @patch("accounts.otp_dev_provider.urllib.request.urlopen")
+    def test_verify_otp_http_request_sends_user_agent(self, mock_urlopen):
+        response = mock_urlopen.return_value.__enter__.return_value
+        response.read.return_value = json.dumps(SAMPLE_GET_VERIFICATION_SUCCESS).encode()
+        phone = "+998901234567"
+        store_otp_dev_session(phone, SAMPLE_POST_VERIFICATION_RESPONSE["message_id"])
+        verify_otp_dev(phone, "123456")
+        req = mock_urlopen.call_args[0][0]
+        self.assertEqual(self._headers_dict(req).get("user-agent"), OTP_DEV_USER_AGENT)
+        self.assertEqual(req.get_method(), "GET")
 
     @patch.dict("os.environ", _OTP_DEV_ENV, clear=False)
     @patch("accounts.otp_dev_provider._request_json")
@@ -176,6 +224,7 @@ class OtpDevProviderUnitTests(TestCase):
 
 @override_settings(
     DEBUG=True,
+    SECURE_SSL_REDIRECT=False,
     OTP_EXPOSE_CODE=True,
     CACHES={
         "default": {

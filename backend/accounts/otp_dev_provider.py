@@ -11,7 +11,6 @@ import urllib.parse
 import urllib.request
 
 from accounts.phone_auth import (
-    _clear_otp_verify_state,
     _register_failed_otp_attempt,
     get_otp_dev_message_id,
     otp_dev_session_active,
@@ -19,11 +18,13 @@ from accounts.phone_auth import (
     otp_verify_locked,
     phone_to_otp_dev_digits,
     store_otp_dev_session,
+    _clear_otp_verify_state,
 )
 
 logger = logging.getLogger(__name__)
 
 OTP_DEV_API_BASE = "https://api.otp.dev/v1"
+OTP_DEV_USER_AGENT = "MySaloon-OTP/1.0"
 
 
 def otp_dev_code_length() -> int:
@@ -79,6 +80,7 @@ def _request_json(
     headers = {
         "X-OTP-Key": _api_key(),
         "Accept": "application/json",
+        "User-Agent": OTP_DEV_USER_AGENT,
     }
     if body is not None:
         data = json.dumps(body).encode("utf-8")
@@ -93,10 +95,12 @@ def _request_json(
         try:
             parsed = json.loads(err_body)
             err0 = (parsed.get("errors") or [{}])[0]
+            code = err0.get("code") or exc.code
             message = err0.get("message") or "OTP.dev xato"
         except (json.JSONDecodeError, IndexError, TypeError):
+            code = exc.code
             message = err_body or str(exc)
-        logger.warning("OTP.dev HTTP %s path=%s", exc.code, path)
+        logger.warning("OTP.dev HTTP %s code=%s path=%s", exc.code, code, path)
         raise OtpDevDeliveryError(f"OTP.dev HTTP {exc.code}: {message}") from exc
     except urllib.error.URLError as exc:
         logger.warning("OTP.dev network error path=%s err=%s", path, type(exc).__name__)
@@ -111,6 +115,7 @@ def _request_json(
 
 
 def send_otp_dev_verification(phone_e164: str) -> str:
+    """OTP.dev orqali SMS yuborish; message_id qaytaradi."""
     phone_digits = phone_to_otp_dev_digits(phone_e164)
     if not phone_digits.startswith("998") or len(phone_digits) != 12:
         raise OtpDevDeliveryError("Telefon formati OTP.dev uchun noto'g'ri.")
@@ -167,6 +172,7 @@ def _verification_record_for_session(
 
 
 def verify_otp_dev(phone_e164: str, code: str) -> tuple[bool, str | None]:
+    """OTP.dev GET /verifications — bo'sh data[] = noto'g'ri kod."""
     if otp_verify_locked(phone_e164):
         return False, "Juda ko'p noto'g'ri urinish. Biroz kuting."
 
@@ -178,7 +184,7 @@ def verify_otp_dev(phone_e164: str, code: str) -> tuple[bool, str | None]:
         return False, "Kod muddati tugagan yoki yuborilmagan. Yangi kod so'rang."
 
     if otp_verify_attempts_exhausted(phone_e164):
-        return False, "Juda ko'p noto'g'ri urinish. Yangi kod so'rang."
+        return False, "Juda ko'p noto'g'ri urinish. Biroz kuting."
 
     phone_digits = phone_to_otp_dev_digits(phone_e164)
     submitted = (code or "").strip()
