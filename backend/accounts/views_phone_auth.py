@@ -31,11 +31,16 @@ from .phone_auth import (
     record_password_failure,
     resend_blocked,
     resend_seconds_remaining,
-    store_otp,
-    verify_otp,
+)
+from .otp_delivery import (
+    otp_delivery_channel,
+    phone_login_otp_code_length,
+    send_phone_login_otp,
+    uses_otp_dev,
+    verify_phone_otp,
 )
 from .serializers import UserSerializer
-from .sms_otp import is_sms_provider_configured, otp_delivery_channel, send_login_otp
+from .sms_otp import is_sms_provider_configured
 from .throttles import (
     AuthIPThrottle,
     PhoneCheckThrottle,
@@ -151,9 +156,27 @@ class PhoneSendCodeView(APIView):
                 status=429,
             )
 
-        code = generate_otp_code()
-        store_otp(phone, code)
-        send_login_otp(phone, code)
+        code: str | None = None
+        try:
+            if uses_otp_dev():
+                send_phone_login_otp(phone)
+            else:
+                code = generate_otp_code()
+                send_phone_login_otp(phone, code=code)
+        except Exception as exc:
+            import logging
+
+            logging.getLogger(__name__).error(
+                "OTP delivery failed phone=%s error=%s", phone, type(exc).__name__
+            )
+            return Response(
+                {
+                    "detail": "Tasdiq kodi yuborilmadi. SMS xizmati hozircha ishlamayapti.",
+                    "delivery": "unavailable",
+                },
+                status=503,
+            )
+
         mark_otp_sent(phone)
         increment_daily_send(phone)
 
@@ -169,9 +192,10 @@ class PhoneSendCodeView(APIView):
             "phone": phone,
             "registered": registered,
             "delivery": channel,
+            "code_length": phone_login_otp_code_length(),
             "resend_after": OTP_RESEND_COOLDOWN_SECONDS,
         }
-        if _expose_debug_code():
+        if code and _expose_debug_code():
             body["debug_code"] = code
         return Response(body)
 
@@ -324,10 +348,10 @@ class PhoneVerifyView(APIView):
         intent = _parse_phone_auth_intent(request.data.get("intent"))
         if not phone:
             return Response({"detail": "Telefon raqami noto'g'ri."}, status=400)
-        if len(code) != 4 or not code.isdigit():
-            return Response({"detail": "4 raqamli kodni kiriting."}, status=400)
+        if len(code) not in (4, 6) or not code.isdigit():
+            return Response({"detail": "4 yoki 6 raqamli kodni kiriting."}, status=400)
 
-        ok, err = verify_otp(phone, code)
+        ok, err = verify_phone_otp(phone, code)
         if not ok:
             return Response({"detail": err}, status=400)
 

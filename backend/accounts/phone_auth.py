@@ -21,6 +21,8 @@ PASSWORD_LOCK_SECONDS = 900
 
 _CODE_KEY = "phone_otp:code:"
 _ATTEMPTS_KEY = "phone_otp:attempts:"
+_OTP_DEV_ACTIVE_KEY = "phone_otp:otp_dev:active:"
+_OTP_DEV_MSG_KEY = "phone_otp:otp_dev:msg:"
 _SENT_KEY = "phone_otp:sent:"
 _DAILY_SEND_KEY = "phone_otp:daily:"
 _PW_FAIL_KEY = "phone_auth:pw_fail:"
@@ -53,9 +55,67 @@ def hash_otp_code(code: str) -> str:
     return hmac.new(_otp_pepper(), code.encode(), hashlib.sha256).hexdigest()
 
 
+def phone_to_otp_dev_digits(phone: str) -> str:
+    """OTP.dev uchun: faqat raqam, mamlakat kodi bilan (998…)."""
+    return re.sub(r"\D", "", phone or "")
+
+
 def store_otp(phone: str, code: str) -> None:
+    clear_otp_dev_session(phone)
     cache.set(f"{_CODE_KEY}{phone}", hash_otp_code(code), OTP_TTL_SECONDS)
     cache.set(f"{_ATTEMPTS_KEY}{phone}", 0, OTP_TTL_SECONDS)
+
+
+def store_otp_dev_session(phone: str, message_id: str) -> None:
+    cache.delete(f"{_CODE_KEY}{phone}")
+    cache.set(f"{_OTP_DEV_ACTIVE_KEY}{phone}", "1", OTP_TTL_SECONDS)
+    cache.set(f"{_OTP_DEV_MSG_KEY}{phone}", message_id, OTP_TTL_SECONDS)
+    cache.set(f"{_ATTEMPTS_KEY}{phone}", 0, OTP_TTL_SECONDS)
+
+
+def otp_dev_session_active(phone: str) -> bool:
+    return bool(cache.get(f"{_OTP_DEV_ACTIVE_KEY}{phone}"))
+
+
+def get_otp_dev_message_id(phone: str) -> str | None:
+    raw = cache.get(f"{_OTP_DEV_MSG_KEY}{phone}")
+    return str(raw) if raw else None
+
+
+def clear_otp_dev_session(phone: str) -> None:
+    cache.delete(f"{_OTP_DEV_ACTIVE_KEY}{phone}")
+    cache.delete(f"{_OTP_DEV_MSG_KEY}{phone}")
+
+
+def otp_verify_locked(phone: str) -> bool:
+    """Production bazada verify lock yo'q — OTP.dev provider API mosligi."""
+    return False
+
+
+def otp_verify_attempts_exhausted(phone: str) -> bool:
+    return int(cache.get(f"{_ATTEMPTS_KEY}{phone}", 0) or 0) >= OTP_MAX_ATTEMPTS
+
+
+def _clear_otp_verify_state(phone: str) -> None:
+    cache.delete(f"{_CODE_KEY}{phone}")
+    cache.delete(f"{_ATTEMPTS_KEY}{phone}")
+    clear_otp_dev_session(phone)
+
+
+def _register_failed_otp_attempt(phone: str) -> tuple[bool, str | None]:
+    attempts = int(cache.get(f"{_ATTEMPTS_KEY}{phone}", 0) or 0)
+    if attempts >= OTP_MAX_ATTEMPTS:
+        cache.delete(f"{_CODE_KEY}{phone}")
+        clear_otp_dev_session(phone)
+        return False, "Juda ko'p noto'g'ri urinish. Yangi kod so'rang."
+
+    next_attempts = attempts + 1
+    cache.set(f"{_ATTEMPTS_KEY}{phone}", next_attempts, OTP_TTL_SECONDS)
+    if next_attempts >= OTP_MAX_ATTEMPTS:
+        cache.delete(f"{_CODE_KEY}{phone}")
+        clear_otp_dev_session(phone)
+        return False, "Juda ko'p noto'g'ri urinish. Yangi kod so'rang."
+    return False, "Noto'g'ri kod."
 
 
 def verify_otp(phone: str, code: str) -> tuple[bool, str | None]:
