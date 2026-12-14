@@ -65,11 +65,13 @@ export async function fetchAuthMethods(): Promise<AuthMethodsResponse> {
 export async function loginWithGoogle(
   idToken: string,
   referralCode?: string,
+  nonce?: string,
 ): Promise<AuthSuccess> {
   return apiJson<AuthSuccess>("/api/v1/auth/google/", {
     method: "POST",
     body: JSON.stringify({
       id_token: idToken,
+      ...(nonce?.trim() ? { nonce: nonce.trim() } : {}),
       ...(referralCode?.trim() ? { referral_code: referralCode.trim().toUpperCase() } : {}),
       ...clientMeta(),
     }),

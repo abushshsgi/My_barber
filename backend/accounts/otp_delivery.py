@@ -109,7 +109,8 @@ def send_phone_login_otp(phone: str, *, code: str | None = None) -> None:
         if not phone_e164:
             raise TelegramGatewayError("TELEGRAM_INVALID_PHONE", "Telefon raqami Telegram uchun yaroqsiz.")
 
-        if not acquire_telegram_send_lock(phone_e164):
+        lock_owner = acquire_telegram_send_lock(phone_e164)
+        if not lock_owner:
             raise TelegramGatewayError(
                 "TELEGRAM_RATE_LIMITED",
                 "Yuborish jarayoni davom etmoqda. Biroz kuting.",
@@ -161,7 +162,7 @@ def send_phone_login_otp(phone: str, *, code: str | None = None) -> None:
                 ) from exc
             return
         finally:
-            release_telegram_send_lock(phone_e164)
+            release_telegram_send_lock(phone_e164, lock_owner)
 
     if uses_otp_dev():
         send_otp_dev_verification(phone)

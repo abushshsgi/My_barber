@@ -67,14 +67,18 @@ def _resend_remaining(email: str) -> int:
 
 
 def reserve_email_resend(email: str) -> tuple[bool, int]:
-    remaining = _resend_remaining(email)
-    if remaining > 0:
-        return False, remaining
-    expires_at = time.time() + OTP_RESEND_COOLDOWN_SECONDS
-    added = cache.add(f"{_SENT_KEY}{email}", expires_at, OTP_RESEND_COOLDOWN_SECONDS)
-    if not added:
-        return False, _resend_remaining(email) or OTP_RESEND_COOLDOWN_SECONDS
-    return True, 0
+    try:
+        remaining = _resend_remaining(email)
+        if remaining > 0:
+            return False, remaining
+        expires_at = time.time() + OTP_RESEND_COOLDOWN_SECONDS
+        added = cache.add(f"{_SENT_KEY}{email}", expires_at, OTP_RESEND_COOLDOWN_SECONDS)
+        if not added:
+            return False, _resend_remaining(email) or OTP_RESEND_COOLDOWN_SECONDS
+        return True, 0
+    except Exception:
+        # Fail closed — never send email OTP without rate-limit state.
+        return False, OTP_RESEND_COOLDOWN_SECONDS
 
 
 def release_email_resend(email: str) -> None:
@@ -91,23 +95,33 @@ def next_email_resend_at(email: str) -> int | None:
 def consume_email_daily_quota(email: str) -> tuple[bool, int]:
     key = f"{_DAILY_KEY}{email}"
     try:
-        count = cache.incr(key)
-    except ValueError:
-        if cache.add(key, 1, 86400):
-            count = 1
-        else:
-            try:
-                count = cache.incr(key)
-            except ValueError:
-                return False, 3600
-    if count > OTP_DAILY_SEND_LIMIT:
-        return False, 3600
-    return True, 0
+        try:
+            count = cache.incr(key)
+        except ValueError:
+            if cache.add(key, 1, 86400):
+                count = 1
+            else:
+                try:
+                    count = cache.incr(key)
+                except ValueError:
+                    return False, 3600
+        if count > OTP_DAILY_SEND_LIMIT:
+            return False, 3600
+        return True, 0
+    except Exception:
+        # Fail closed — Redis down must not allow unbounded sends.
+        return False, OTP_RESEND_COOLDOWN_SECONDS
 
 
 def store_email_login_otp(email: str, code: str) -> None:
-    cache.set(f"{_CODE_KEY}{email}", _hash_code(code), OTP_TTL_SECONDS)
-    cache.set(f"{_ATTEMPTS_KEY}{email}", 0, OTP_TTL_SECONDS)
+    try:
+        cache.set(f"{_CODE_KEY}{email}", _hash_code(code), OTP_TTL_SECONDS)
+        cache.set(f"{_ATTEMPTS_KEY}{email}", 0, OTP_TTL_SECONDS)
+    except Exception as exc:
+        raise EmailLoginOtpError(
+            "EMAIL_DELIVERY_FAILED",
+            "Email vaqtincha ishlamayapti. Qayta urinib ko'ring.",
+        ) from exc
 
 
 def _verify_locked(email: str) -> bool:
@@ -135,35 +149,39 @@ def clear_email_login_otp(email: str) -> None:
 
 
 def verify_email_login_otp(email: str, code: str) -> tuple[bool, str]:
-    if _verify_locked(email):
-        return False, "Juda ko'p noto'g'ri urinish. Biroz kuting."
+    try:
+        if _verify_locked(email):
+            return False, "Juda ko'p noto'g'ri urinish. Biroz kuting."
 
-    submitted = (code or "").strip()
-    if len(submitted) != 6 or not submitted.isdigit():
-        return False, "6 raqamli kodni kiriting."
+        submitted = (code or "").strip()
+        if len(submitted) != 6 or not submitted.isdigit():
+            return False, "6 raqamli kodni kiriting."
 
-    digest = cache.get(f"{_CODE_KEY}{email}")
-    if not digest:
-        return False, "Kod muddati tugagan. Yangi kod so'rang."
+        digest = cache.get(f"{_CODE_KEY}{email}")
+        if not digest:
+            return False, "Kod muddati tugagan. Yangi kod so'rang."
 
-    attempts = int(cache.get(f"{_ATTEMPTS_KEY}{email}") or 0)
-    if attempts >= OTP_MAX_ATTEMPTS:
-        clear_email_login_otp(email)
-        _lock_verify(email)
-        return False, "Juda ko'p noto'g'ri urinish. Yangi kod so'rang."
-
-    expected = _hash_code(submitted)
-    if not hmac.compare_digest(str(digest), expected):
-        next_attempts = attempts + 1
-        cache.set(f"{_ATTEMPTS_KEY}{email}", next_attempts, OTP_TTL_SECONDS)
-        if next_attempts >= OTP_MAX_ATTEMPTS:
+        attempts = int(cache.get(f"{_ATTEMPTS_KEY}{email}") or 0)
+        if attempts >= OTP_MAX_ATTEMPTS:
             clear_email_login_otp(email)
             _lock_verify(email)
             return False, "Juda ko'p noto'g'ri urinish. Yangi kod so'rang."
-        return False, "Kod noto'g'ri."
 
-    clear_email_login_otp(email)
-    return True, ""
+        expected = _hash_code(submitted)
+        if not hmac.compare_digest(str(digest), expected):
+            next_attempts = attempts + 1
+            cache.set(f"{_ATTEMPTS_KEY}{email}", next_attempts, OTP_TTL_SECONDS)
+            if next_attempts >= OTP_MAX_ATTEMPTS:
+                clear_email_login_otp(email)
+                _lock_verify(email)
+                return False, "Juda ko'p noto'g'ri urinish. Yangi kod so'rang."
+            return False, "Kod noto'g'ri."
+
+        clear_email_login_otp(email)
+        return True, ""
+    except Exception:
+        # Fail closed — never accept OTP when Redis cannot be trusted.
+        return False, "Tekshiruv vaqtincha ishlamayapti. Qayta urinib ko'ring."
 
 
 def _support_email() -> str:

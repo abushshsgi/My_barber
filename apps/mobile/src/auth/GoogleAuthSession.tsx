@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import { getGoogleWebClientId } from "../api/auth";
+import i18n from "../i18n/config";
+import { mapAuthError } from "./auth-errors";
 import { useAuth } from "./AuthContext";
 
 type GoogleAuthContextValue = {
@@ -29,10 +31,18 @@ export function shouldSkipSplashForOAuth(): boolean {
 async function completeBackendSignIn(
   auth: ReturnType<typeof useAuth>,
   idToken: string,
+  nonce?: string,
 ): Promise<void> {
   const { consumePendingReferralCode } = await import("../lib/referral-storage");
   const referral = await consumePendingReferralCode();
-  await auth.signInWithGoogle(idToken, referral);
+  await auth.signInWithGoogle(idToken, referral, nonce);
+}
+
+async function createGoogleNonce(): Promise<{ raw: string; digest: string }> {
+  const Crypto = await import("expo-crypto");
+  const raw = Crypto.randomUUID().replace(/-/g, "") + Crypto.randomUUID().replace(/-/g, "");
+  const digest = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, raw);
+  return { raw, digest };
 }
 
 /**
@@ -64,9 +74,7 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
         if (__DEV__) console.warn("[google-auth] native configure failed", err);
         if (!cancelled) {
           setNativeReady(false);
-          setError(
-            "Native Google Sign-In yuklanmadi. Yangi development/APK build kerak (Expo Go ishlamaydi).",
-          );
+          setError(i18n.t("auth.googleNotReady"));
         }
       }
     })();
@@ -82,13 +90,11 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
   const promptGoogle = useCallback(async () => {
     setError(null);
     if (!googleClientId) {
-      setError("Google Client ID sozlanmagan (Web OAuth client — EXPO_PUBLIC_GOOGLE_CLIENT_ID).");
+      setError(i18n.t("auth.googleMissingClient"));
       return;
     }
     if (!nativeReady) {
-      setError(
-        "Native Google Sign-In tayyor emas. Ilovani qayta o‘rnating yoki yangi APK build qiling.",
-      );
+      setError(i18n.t("auth.googleNotReady"));
       return;
     }
 
@@ -102,7 +108,15 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
       } = await import("@react-native-google-signin/google-signin");
 
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-      const response = await GoogleSignin.signIn();
+      // Original Sign-In: nonce is iOS/paid Universal-dependent. We still send raw
+      // nonce when the ID token includes a claim; Android often omits nonce.
+      const { raw: nonceRaw, digest: nonceDigest } = await createGoogleNonce();
+      let response;
+      try {
+        response = await GoogleSignin.signIn({ nonce: nonceDigest } as { nonce: string });
+      } catch {
+        response = await GoogleSignin.signIn();
+      }
 
       if (!isSuccessResponse(response)) {
         setBusy(false);
@@ -116,10 +130,10 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
       }
       if (!idToken) {
         setBusy(false);
-        setError("Google token olinmadi. Qayta urinib ko'ring.");
+        setError(i18n.t("auth.googleNoToken"));
         return;
       }
-      await completeBackendSignIn(auth, idToken);
+      await completeBackendSignIn(auth, idToken, nonceRaw);
     } catch (err: unknown) {
       try {
         const { isErrorWithCode, statusCodes } = await import(
@@ -133,18 +147,18 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
           isErrorWithCode(err) &&
           err.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE
         ) {
-          setError("Google Play Services mavjud emas yoki yangilanishi kerak.");
+          setError(i18n.t("auth.googlePlayServices"));
         } else {
-          const msg = err instanceof Error ? err.message : "Google kirish xato";
+          const msg = err instanceof Error ? err.message : i18n.t("auth.googleError");
           setError(
             /DEVELOPER_ERROR|10:|ApiException:\s*10|Code:\s*10/i.test(msg)
-              ? "Google sozlamasi xato: APK imzo SHA-1 Firebase/Cloud Console dagi Android OAuth client bilan mos emas. EAS release SHA-1 ni qo'shing, google-services.json ni yangilang va APK ni qayta build qiling."
-              : msg,
+              ? i18n.t("auth.googleDeveloperError")
+              : mapAuthError(msg, i18n.t("auth.googleError")),
           );
         }
       } catch {
-        const msg = err instanceof Error ? err.message : "Google kirish xato";
-        setError(msg);
+        const msg = err instanceof Error ? err.message : i18n.t("auth.googleError");
+        setError(mapAuthError(msg, i18n.t("auth.googleError")));
       }
     } finally {
       setBusy(false);

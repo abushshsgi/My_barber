@@ -113,17 +113,28 @@ class TelegramChallengeBindError(Exception):
     """request_id already bound to a different phone."""
 
 
-def acquire_telegram_send_lock(phone: str) -> bool:
-    """Single in-flight Telegram send per phone (prevents double billing)."""
+def acquire_telegram_send_lock(phone: str) -> str | None:
+    """Single in-flight Telegram send per phone. Returns lock owner token or None."""
+    owner = secrets.token_hex(16)
     try:
-        return bool(cache.add(f"{_TG_SEND_LOCK_KEY}{phone}", "1", TG_SEND_LOCK_SECONDS))
+        if cache.add(f"{_TG_SEND_LOCK_KEY}{phone}", owner, TG_SEND_LOCK_SECONDS):
+            return owner
+        return None
     except Exception:
         # Fail closed — do not start a paid Gateway request if Redis is down.
-        return False
+        return None
 
 
-def release_telegram_send_lock(phone: str) -> None:
-    cache.delete(f"{_TG_SEND_LOCK_KEY}{phone}")
+def release_telegram_send_lock(phone: str, owner: str | None = None) -> None:
+    """Release only if caller still owns the lock (TTL recovery otherwise)."""
+    key = f"{_TG_SEND_LOCK_KEY}{phone}"
+    if not owner:
+        return
+    try:
+        if cache.get(key) == owner:
+            cache.delete(key)
+    except Exception:
+        pass
 
 
 def _bind_telegram_request_id(phone: str, request_id: str) -> None:

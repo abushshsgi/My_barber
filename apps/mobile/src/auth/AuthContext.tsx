@@ -51,7 +51,7 @@ type AuthContextValue = {
   loading: boolean;
   isAuthenticated: boolean;
   needsOnboarding: boolean;
-  signInWithGoogle: (idToken: string, referralCode?: string) => Promise<void>;
+  signInWithGoogle: (idToken: string, referralCode?: string, nonce?: string) => Promise<void>;
   signInWithPhoneCode: (
     phone: string,
     code: string,
@@ -263,8 +263,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithGoogle = useCallback(
-    async (idToken: string, referralCode?: string) => {
-      const data = await apiGoogle(idToken, referralCode);
+    async (idToken: string, referralCode?: string, nonce?: string) => {
+      const data = await apiGoogle(idToken, referralCode, nonce);
       await applyAuthSuccess(data);
       const { trackAuthSuccess } = await import("../lib/analytics");
       trackAuthSuccess({ isNewUser: Boolean(data.is_new_user), method: "google" });

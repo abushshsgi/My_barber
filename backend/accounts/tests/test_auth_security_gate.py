@@ -17,6 +17,7 @@ from accounts.phone_auth import (
     claim_telegram_verification_once,
     get_pending_telegram_request_id,
     phone_owns_telegram_request,
+    release_telegram_send_lock,
     store_telegram_gateway_session,
 )
 from accounts.providers.email_login_otp import EmailLoginOtpError, issue_email_login_otp
@@ -76,8 +77,11 @@ class AuthSecurityGateTests(TestCase):
     )
     def test_concurrent_send_lock_blocks_second_inflight(self):
         phone = "+998901234567"
-        self.assertTrue(acquire_telegram_send_lock(phone))
-        self.assertFalse(acquire_telegram_send_lock(phone))
+        owner = acquire_telegram_send_lock(phone)
+        self.assertIsInstance(owner, str)
+        self.assertIsNone(acquire_telegram_send_lock(phone))
+        release_telegram_send_lock(phone, owner)
+        self.assertIsInstance(acquire_telegram_send_lock(phone), str)
 
     @patch.dict(
         "os.environ",

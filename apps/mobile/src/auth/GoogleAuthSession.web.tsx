@@ -12,6 +12,8 @@ import {
   type ReactNode,
 } from "react";
 import { getGoogleWebClientId } from "../api/auth";
+import i18n from "../i18n/config";
+import { mapAuthError } from "./auth-errors";
 import { useAuth } from "./AuthContext";
 
 WebBrowser.maybeCompleteAuthSession();
@@ -78,10 +80,42 @@ function clearWebOAuthParamsFromUrl(): void {
 async function completeBackendSignIn(
   auth: ReturnType<typeof useAuth>,
   idToken: string,
+  nonce?: string,
 ): Promise<void> {
   const { consumePendingReferralCode } = await import("../lib/referral-storage");
   const referral = await consumePendingReferralCode();
-  await auth.signInWithGoogle(idToken, referral);
+  await auth.signInWithGoogle(idToken, referral, nonce);
+}
+
+const WEB_NONCE_KEY = "mysaloon.google.nonce";
+
+function readStoredWebNonce(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    return sessionStorage.getItem(WEB_NONCE_KEY) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function clearStoredWebNonce(): void {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem(WEB_NONCE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+async function createAndStoreWebNonce(): Promise<string> {
+  const Crypto = await import("expo-crypto");
+  const raw = Crypto.randomUUID().replace(/-/g, "") + Crypto.randomUUID().replace(/-/g, "");
+  try {
+    sessionStorage.setItem(WEB_NONCE_KEY, raw);
+  } catch {
+    /* ignore */
+  }
+  return raw;
 }
 
 /** Web: to'liq sahifa Google OAuth redirect. */
@@ -128,10 +162,11 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
     setError(null);
     void (async () => {
       try {
-        await completeBackendSignIn(auth, idToken);
+        await completeBackendSignIn(auth, idToken, readStoredWebNonce());
+        clearStoredWebNonce();
       } catch (err) {
         handledRef.current = null;
-        setError(err instanceof Error ? err.message : "Google kirish xato");
+        setError(mapAuthError(err, i18n.t("auth.googleError")));
       } finally {
         setBusy(false);
       }
@@ -144,7 +179,7 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
     if (response.type !== "success") {
       setBusy(false);
       if (response.type === "error") {
-        setError(response.error?.message || "Google kirish bekor qilindi yoki xato.");
+        setError(mapAuthError(response.error?.message || "", i18n.t("auth.googleCancelled")));
       }
       return;
     }
@@ -161,7 +196,7 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
 
     if (!idToken) {
       setBusy(false);
-      setError("Google token olinmadi. Qayta urinib ko'ring.");
+      setError(i18n.t("auth.googleNoToken"));
       return;
     }
 
@@ -170,10 +205,11 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
     setError(null);
     void (async () => {
       try {
-        await completeBackendSignIn(auth, idToken);
+        await completeBackendSignIn(auth, idToken, readStoredWebNonce());
+        clearStoredWebNonce();
       } catch (err) {
         handledRef.current = null;
-        setError(err instanceof Error ? err.message : "Google kirish xato");
+        setError(mapAuthError(err, i18n.t("auth.googleError")));
       } finally {
         setBusy(false);
       }
@@ -183,23 +219,28 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
   const promptGoogle = useCallback(async () => {
     setError(null);
     if (!googleClientId) {
-      setError("Google Client ID sozlanmagan.");
+      setError(i18n.t("auth.googleNotConfigured"));
       return;
     }
     if (!request?.url) {
-      setError("Google so'rov tayyor emas. Bir soniya kutib qayta bosing.");
+      setError(i18n.t("auth.googlePromptNotReady"));
       return;
     }
 
     setBusy(true);
     try {
-      window.location.assign(request.url);
+      const raw = await createAndStoreWebNonce();
+      const Crypto = await import("expo-crypto");
+      const digest = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, raw);
+      const oauthUrl = new URL(request.url);
+      oauthUrl.searchParams.set("nonce", digest);
+      window.location.assign(oauthUrl.toString());
     } catch (err) {
       try {
         const result = await promptAsync();
         setBusy(false);
         if (result.type === "error") {
-          setError(result.error?.message || "Google kirish xato");
+          setError(i18n.t("auth.googleError"));
         }
       } catch (popupErr) {
         setBusy(false);
@@ -211,8 +252,8 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
               : "Google ochilmadi";
         setError(
           /Popup window was blocked|ERR_WEB_BROWSER_BLOCKED/i.test(msg)
-            ? "Brauzer Google oynasini blokladi. Sahifani yangilab qayta urinib ko'ring."
-            : msg,
+            ? i18n.t("auth.googlePopupBlocked")
+            : mapAuthError(msg, i18n.t("auth.googleError")),
         );
       }
     }

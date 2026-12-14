@@ -6,14 +6,27 @@ Linking rules (no silent takeover):
   existing MySaloon email is already verified (or synthetic phone email).
 - Never overwrite a different google_sub on an existing account.
 - Never assign privileged roles (always USER).
+
+Replay mitigation:
+- Every request re-verifies signature / issuer / audience / expiry.
+- Exact JWT presentation is consumed once until natural exp (short TTL).
+- If the ID token includes a `nonce` claim, client nonce must match and
+  that nonce is also consumed once.
+- Residual risk: a stolen unused JWT can still be presented once before exp
+  if the attacker has the full token (and matching nonce when present).
+  `sub` alone does not prevent replay.
 """
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import os
+import time
 from dataclasses import dataclass
 
 from django.contrib.auth.hashers import make_password
+from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -37,6 +50,7 @@ class GoogleProfile:
     full_name: str
     first_name: str
     last_name: str
+    nonce: str | None = None
 
 
 def google_client_ids() -> list[str]:
@@ -64,7 +78,50 @@ def is_google_auth_configured() -> bool:
     return bool(google_client_ids())
 
 
-def verify_google_id_token(id_token: str) -> GoogleProfile:
+def _sha256_hex(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def _nonce_matches(token_nonce: str, client_nonce: str) -> bool:
+    client = (client_nonce or "").strip()
+    if not client:
+        return False
+    if hmac.compare_digest(token_nonce, client):
+        return True
+    # Google / RN Universal often put SHA-256(hex) of the raw nonce into the claim.
+    return hmac.compare_digest(token_nonce, _sha256_hex(client))
+
+
+def _consume_once(cache_key: str, ttl_seconds: int) -> None:
+    """Fail-closed one-time use. Not an unbounded blacklist — TTL ≤ token lifetime."""
+    ttl = max(30, min(int(ttl_seconds), 3600))
+    try:
+        added = cache.add(cache_key, "1", ttl)
+    except Exception as exc:
+        raise GoogleAuthError(
+            "Kirish vaqtincha ishlamayapti. Qayta urinib ko'ring.",
+            503,
+            code="GOOGLE_REPLAY_STORE_UNAVAILABLE",
+        ) from exc
+    if not added:
+        raise GoogleAuthError(
+            "Google token allaqachon ishlatilgan.",
+            401,
+            code="GOOGLE_TOKEN_REPLAY",
+        )
+
+
+def consume_google_presentation(id_token: str, exp: object | None) -> None:
+    """Prevent re-presentation of the exact verified JWT until it expires."""
+    try:
+        exp_ts = int(exp) if exp is not None else int(time.time()) + 300
+    except (TypeError, ValueError):
+        exp_ts = int(time.time()) + 300
+    ttl = max(30, exp_ts - int(time.time()))
+    _consume_once(f"google_id_token:used:{_sha256_hex(id_token)}", ttl)
+
+
+def verify_google_id_token(id_token: str, *, client_nonce: str | None = None) -> GoogleProfile:
     client_ids = google_client_ids()
     if not client_ids:
         raise GoogleAuthError("Google kirish sozlanmagan.", 503, code="AUTH_METHOD_DISABLED")
@@ -119,6 +176,23 @@ def verify_google_id_token(id_token: str) -> GoogleProfile:
             code="GOOGLE_EMAIL_UNVERIFIED",
         )
 
+    token_nonce = str(payload.get("nonce") or "").strip() or None
+    if token_nonce:
+        if not _nonce_matches(token_nonce, client_nonce or ""):
+            raise GoogleAuthError(
+                "Google nonce mos kelmadi.",
+                401,
+                code="GOOGLE_NONCE_MISMATCH",
+            )
+        try:
+            exp_ts = int(payload.get("exp") or (time.time() + 300))
+        except (TypeError, ValueError):
+            exp_ts = int(time.time()) + 300
+        _consume_once(f"google_nonce:used:{_sha256_hex(token_nonce)}", max(30, exp_ts - int(time.time())))
+
+    # Always consume the exact JWT bytes — closes replay even when nonce absent (Android original).
+    consume_google_presentation(token, payload.get("exp"))
+
     full_name = str(payload.get("name") or "").strip()
     first_name = str(payload.get("given_name") or "").strip()
     last_name = str(payload.get("family_name") or "").strip()
@@ -134,6 +208,7 @@ def verify_google_id_token(id_token: str) -> GoogleProfile:
         full_name=full_name,
         first_name=first_name,
         last_name=last_name,
+        nonce=token_nonce,
     )
 
 

@@ -31,8 +31,11 @@ class GoogleLoginView(APIView):
             )
 
         id_token = request.data.get("id_token") or request.data.get("credential")
+        client_nonce = request.data.get("nonce")
+        if client_nonce is not None and not isinstance(client_nonce, str):
+            client_nonce = str(client_nonce)
         try:
-            profile = verify_google_id_token(id_token)
+            profile = verify_google_id_token(id_token, client_nonce=client_nonce)
             user, is_new = get_or_create_user_from_google(profile)
         except GoogleAuthError as exc:
             body = {"detail": exc.message, "error_code": getattr(exc, "code", "GOOGLE_AUTH_ERROR")}
