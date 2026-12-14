@@ -147,7 +147,6 @@ INSTALLED_APPS = [
     "content_seo.apps.ContentSeoConfig",
     "product_guides.apps.ProductGuidesConfig",
     "ops_monitoring.apps.OpsMonitoringConfig",
-    "platform_releases.apps.PlatformReleasesConfig",
 ]
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -511,7 +510,6 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "config.middleware.CrossOriginResourcePolicyMiddleware",
-    "config.middleware.AuthCookieMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"

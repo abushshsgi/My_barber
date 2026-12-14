@@ -37,9 +37,9 @@ def check_auth_production_config(app_configs, **kwargs):
         import argon2  # noqa: F401
     except ImportError:
         issues.append(
-            Error(
-                "argon2-cffi is not installed. Password hashing would fall back.",
-                id="mysaloon.E004",
+            Warning(
+                "argon2-cffi is not installed. Password hashing falls back to PBKDF2.",
+                id="mysaloon.W004",
             )
         )
     if not settings.DEBUG:
