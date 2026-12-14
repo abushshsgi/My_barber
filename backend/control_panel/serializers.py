@@ -81,6 +81,17 @@ class AdminUserSerializer(serializers.ModelSerializer):
     default_address = serializers.SerializerMethodField()
     family_members_count = serializers.SerializerMethodField()
     age = serializers.SerializerMethodField()
+    avatar_url = serializers.SerializerMethodField()
+    last_login = serializers.DateTimeField(read_only=True, allow_null=True)
+    signup_method = serializers.SerializerMethodField()
+    account_status = serializers.SerializerMethodField()
+    has_google = serializers.SerializerMethodField()
+    has_phone = serializers.SerializerMethodField()
+    has_telegram = serializers.SerializerMethodField()
+    has_password = serializers.SerializerMethodField()
+    password_configured = serializers.SerializerMethodField()
+    linked_providers = serializers.SerializerMethodField()
+    auth = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -107,6 +118,17 @@ class AdminUserSerializer(serializers.ModelSerializer):
             "is_active",
             "is_staff",
             "date_joined",
+            "last_login",
+            "avatar_url",
+            "signup_method",
+            "account_status",
+            "has_google",
+            "has_phone",
+            "has_telegram",
+            "has_password",
+            "password_configured",
+            "linked_providers",
+            "auth",
             "bookings_count",
             "default_address",
             "family_members_count",
@@ -114,6 +136,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
         read_only_fields = (
             "id",
             "date_joined",
+            "last_login",
             "username",
             "region",
             "region_label",
@@ -127,6 +150,16 @@ class AdminUserSerializer(serializers.ModelSerializer):
             "family_members_count",
             "age",
             "onboarding_completed",
+            "avatar_url",
+            "signup_method",
+            "account_status",
+            "has_google",
+            "has_phone",
+            "has_telegram",
+            "has_password",
+            "password_configured",
+            "linked_providers",
+            "auth",
         )
 
     def _location_tuple(self, obj: User) -> tuple[str, str, str]:
@@ -203,6 +236,47 @@ class AdminUserSerializer(serializers.ModelSerializer):
             return None
         return age
 
+    def _auth_summary(self, obj: User) -> dict:
+        cache: dict = self.context.setdefault("_user_auth_cache", {})
+        key = obj.pk
+        if key not in cache:
+            from control_panel.user_auth_visibility import build_user_auth_summary
+
+            cache[key] = build_user_auth_summary(obj)
+        return cache[key]
+
+    def get_avatar_url(self, obj: User) -> str | None:
+        from control_panel.user_auth_visibility import avatar_url
+
+        return avatar_url(obj, self.context.get("request"))
+
+    def get_signup_method(self, obj: User) -> str:
+        return self._auth_summary(obj)["signup_method"]
+
+    def get_account_status(self, obj: User) -> str:
+        return self._auth_summary(obj)["account_status"]
+
+    def get_has_google(self, obj: User) -> bool:
+        return bool(self._auth_summary(obj)["has_google"])
+
+    def get_has_phone(self, obj: User) -> bool:
+        return bool(self._auth_summary(obj)["has_phone"])
+
+    def get_has_telegram(self, obj: User) -> bool:
+        return bool(self._auth_summary(obj)["has_telegram"])
+
+    def get_has_password(self, obj: User) -> bool:
+        return bool(self._auth_summary(obj)["has_password"])
+
+    def get_password_configured(self, obj: User) -> bool:
+        return bool(self._auth_summary(obj)["password_configured"])
+
+    def get_linked_providers(self, obj: User) -> list:
+        return list(self._auth_summary(obj)["linked_providers"])
+
+    def get_auth(self, obj: User) -> dict:
+        return self._auth_summary(obj)
+
 
 class AdminUserUpdateSerializer(serializers.ModelSerializer):
     """Hudud mijoz profilidan olinadi — admin o'zgartira olmaydi."""
@@ -221,7 +295,6 @@ class AdminUserUpdateSerializer(serializers.ModelSerializer):
 class AdminUserDetailSerializer(AdminUserSerializer):
     """Mijoz kartochkasi — bronlar, Morf AI, hamyon (faqat o'qish)."""
 
-    signup_method = serializers.SerializerMethodField()
     bookings_summary = serializers.SerializerMethodField()
     recent_bookings = serializers.SerializerMethodField()
     morph_ai = serializers.SerializerMethodField()
@@ -232,10 +305,10 @@ class AdminUserDetailSerializer(AdminUserSerializer):
     sessions = serializers.SerializerMethodField()
     last_client_kind = serializers.SerializerMethodField()
     has_push_token = serializers.SerializerMethodField()
+    recent_audit = serializers.SerializerMethodField()
 
     class Meta(AdminUserSerializer.Meta):
         fields = AdminUserSerializer.Meta.fields + (
-            "signup_method",
             "bookings_summary",
             "recent_bookings",
             "morph_ai",
@@ -246,9 +319,9 @@ class AdminUserDetailSerializer(AdminUserSerializer):
             "sessions",
             "last_client_kind",
             "has_push_token",
+            "recent_audit",
         )
         read_only_fields = AdminUserSerializer.Meta.read_only_fields + (
-            "signup_method",
             "bookings_summary",
             "recent_bookings",
             "morph_ai",
@@ -259,16 +332,36 @@ class AdminUserDetailSerializer(AdminUserSerializer):
             "sessions",
             "last_client_kind",
             "has_push_token",
+            "recent_audit",
         )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.context["prefer_full_region_resolve"] = True
 
-    def get_signup_method(self, obj: User) -> str:
-        from control_panel.user_signups import detect_signup_method
+    def get_recent_audit(self, obj: User) -> list:
+        from control_panel.models import AuditLog
 
-        return detect_signup_method(obj)
+        rows = (
+            AuditLog.objects.filter(target_type="user", target_id=str(obj.pk))
+            .select_related("admin")
+            .order_by("-created_at")[:20]
+        )
+        out = []
+        for row in rows:
+            admin = row.admin
+            out.append(
+                {
+                    "id": row.id,
+                    "action": row.action,
+                    "admin_id": admin.id if admin else None,
+                    "admin_email": getattr(admin, "email", None) if admin else None,
+                    "before": row.before_json or {},
+                    "after": row.after_json or {},
+                    "created_at": row.created_at.isoformat() if row.created_at else None,
+                }
+            )
+        return out
 
     def get_bookings_summary(self, obj: User):
         qs = Booking.objects.filter(customer=obj)

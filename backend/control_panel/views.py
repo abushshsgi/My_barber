@@ -233,13 +233,14 @@ class AdminUserListView(generics.ListAPIView):
     pagination_class = AdminPageNumberPagination
 
     def get_queryset(self):
+        from control_panel.user_signups import _google_filter, _phone_filter
+
         qs = (
             User.objects.annotate(
                 bookings_count=Count("customer_bookings"),
                 family_members_count=Count("family_members"),
             )
             .all()
-            .order_by("-date_joined")
         )
         roles_param = self.request.query_params.get("roles")
         if roles_param:
@@ -253,14 +254,69 @@ class AdminUserListView(generics.ListAPIView):
         region = self.request.query_params.get("region")
         if region:
             qs = qs.filter(region=region)
+
+        status = (self.request.query_params.get("status") or "").strip().lower()
+        if status in ("active", "blocked"):
+            qs = qs.filter(is_active=(status == "active"))
+        elif (self.request.query_params.get("is_active") or "").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+            "0",
+            "false",
+            "no",
+        ):
+            raw = self.request.query_params.get("is_active", "").strip().lower()
+            qs = qs.filter(is_active=raw in ("1", "true", "yes"))
+
+        provider = (self.request.query_params.get("provider") or self.request.query_params.get("signup_method") or "").strip().lower()
+        if provider == "google":
+            qs = qs.filter(_google_filter())
+        elif provider in ("telegram", "phone"):
+            qs = qs.filter(_phone_filter())
+        elif provider == "email":
+            qs = qs.filter(
+                ~_google_filter(),
+                Q(phone__isnull=True) | Q(phone=""),
+            ).exclude(email__iendswith="@phone.mysaloon.local")
+        elif provider == "password":
+            qs = qs.exclude(password__startswith="!")
+
+        date_from = (self.request.query_params.get("date_from") or self.request.query_params.get("from") or "").strip()
+        date_to = (self.request.query_params.get("date_to") or self.request.query_params.get("to") or "").strip()
+        if date_from:
+            qs = qs.filter(date_joined__date__gte=date_from)
+        if date_to:
+            qs = qs.filter(date_joined__date__lte=date_to)
+
         q = self.request.query_params.get("q", "").strip()
         if q:
+            id_q = Q()
+            if q.isdigit():
+                id_q = Q(id=int(q))
             qs = qs.filter(
-                Q(email__icontains=q)
+                id_q
+                | Q(email__icontains=q)
                 | Q(full_name__icontains=q)
+                | Q(first_name__icontains=q)
+                | Q(last_name__icontains=q)
                 | Q(phone__icontains=q)
             )
-        return qs
+
+        ordering = (self.request.query_params.get("ordering") or "-date_joined").strip()
+        allowed = {
+            "date_joined",
+            "-date_joined",
+            "last_login",
+            "-last_login",
+            "full_name",
+            "-full_name",
+            "id",
+            "-id",
+        }
+        if ordering not in allowed:
+            ordering = "-date_joined"
+        return qs.order_by(ordering)
 
     def list(self, request, *args, **kwargs):
         from accounts.location_sync import sync_user_region_from_gps
@@ -306,14 +362,99 @@ class AdminUserDetailView(generics.RetrieveUpdateAPIView):
             "full_name": obj.full_name,
             "phone": obj.phone,
             "is_active": obj.is_active,
+            "account_status": "active" if obj.is_active else "blocked",
         }
+        was_active = obj.is_active
         updated = serializer.save()
         after = {
             "full_name": updated.full_name,
             "phone": updated.phone,
             "is_active": updated.is_active,
+            "account_status": "active" if updated.is_active else "blocked",
         }
-        _audit(self.request, "update", "user", updated.id, updated.email, before=before, after=after)
+        action = "update"
+        if was_active and not updated.is_active:
+            action = "user_block"
+            from accounts.session_service import revoke_other_sessions
+
+            revoke_other_sessions(updated, None)
+            after["sessions_revoked"] = True
+        elif (not was_active) and updated.is_active:
+            action = "user_unblock"
+        _audit(self.request, action, "user", updated.id, updated.email, before=before, after=after)
+
+
+class AdminUserRevokeSessionsView(APIView):
+    """POST — revoke all customer refresh sessions (admin-only)."""
+
+    permission_classes = [IsAdmin]
+
+    def post(self, request, pk: int):
+        from accounts.session_service import revoke_other_sessions
+
+        user = get_object_or_404(User, pk=pk, role=User.Role.USER)
+        revoked = revoke_other_sessions(user, None)
+        _audit(
+            request,
+            "user_revoke_sessions",
+            "user",
+            user.id,
+            user.email,
+            before={},
+            after={"revoked_count": revoked},
+        )
+        return Response({"ok": True, "revoked_count": revoked})
+
+
+class AdminUserPasswordResetView(APIView):
+    """POST — email password-reset link when a real verified email exists. Never returns tokens."""
+
+    permission_classes = [IsAdmin]
+
+    def post(self, request, pk: int):
+        from django.conf import settings
+        from django.core import signing
+        from urllib.parse import quote
+
+        from accounts.email_utils import is_internal_email, normalize_customer_email
+        from accounts.mail_safety import send_sensitive_mail
+        from accounts.security_log import security_event
+        from accounts.views_email_password import RESET_SALT, _app_base
+
+        user = get_object_or_404(User, pk=pk, role=User.Role.USER)
+        email = normalize_customer_email(user.email)
+        if not email or is_internal_email(user.email) or not user.email_verified_at:
+            return Response(
+                {
+                    "detail": "Parol tiklash uchun tasdiqlangan haqiqiy email kerak.",
+                    "sent": False,
+                },
+                status=http_status.HTTP_400_BAD_REQUEST,
+            )
+        token = signing.TimestampSigner(salt=RESET_SALT).sign(str(user.pk))
+        scheme = getattr(settings, "CUSTOMER_MOBILE_SCHEME", "mysaloon")
+        app_link = f"{scheme}://reset-password?token={quote(token, safe='')}"
+        link = f"{_app_base()}/auth?reset={quote(token, safe='')}"
+        send_sensitive_mail(
+            "MySaloon parolni tiklash",
+            (
+                "Admin so‘rovi: parolni yangilash uchun havolani oching. U 30 daqiqa amal qiladi.\n"
+                f"Ilova: {app_link}\n"
+                f"Brauzer: {link}"
+            ),
+            email,
+        )
+        security_event("admin_password_reset_requested", user_id=user.pk, admin_id=getattr(request.user, "admin_id", None))
+        _audit(
+            request,
+            "user_password_reset",
+            "user",
+            user.id,
+            email,
+            before={"password_configured": user.has_usable_password()},
+            after={"sent": True},
+        )
+        return Response({"ok": True, "sent": True})
 
 
 class AdminUserSignupAnalyticsView(APIView):

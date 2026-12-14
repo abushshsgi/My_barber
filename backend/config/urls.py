@@ -57,6 +57,8 @@ from control_panel.views import (
     AdminStatsView,
     AdminUserDetailView,
     AdminUserListView,
+    AdminUserPasswordResetView,
+    AdminUserRevokeSessionsView,
     AdminUserSignupAnalyticsView,
     UserSupportTicketListCreateView,
 )
@@ -649,6 +651,8 @@ api_routes = [
     path("admin/subscriptions/<uuid:pk>/activate/", AdminSubscriptionActivateView.as_view()),
     path("admin/users/signup-analytics/", AdminUserSignupAnalyticsView.as_view()),
     path("admin/users/", AdminUserListView.as_view()),
+    path("admin/users/<int:pk>/revoke-sessions/", AdminUserRevokeSessionsView.as_view()),
+    path("admin/users/<int:pk>/password-reset/", AdminUserPasswordResetView.as_view()),
     path("admin/users/<int:pk>/", AdminUserDetailView.as_view()),
     path("admin/salons/", AdminSalonListView.as_view()),
     path("admin/salons/<int:pk>/analytics/", AdminSalonAnalyticsView.as_view()),

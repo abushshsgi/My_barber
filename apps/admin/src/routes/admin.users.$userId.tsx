@@ -4,7 +4,13 @@ import { format } from "date-fns";
 import { ArrowLeft } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
-import { adjustAdminWallet, fetchAdminUserDetail, patchAdminUser } from "@/lib/admin-api";
+import {
+  adjustAdminWallet,
+  fetchAdminUserDetail,
+  patchAdminUser,
+  requestAdminUserPasswordReset,
+  revokeAdminUserSessions,
+} from "@/lib/admin-api";
 import { formatAdminUzs } from "@/lib/admin-analytics";
 import { uzRegionLabel } from "@/lib/uz-regions";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -24,6 +30,27 @@ const SIGNUP_LABEL: Record<string, string> = {
   email: "Email",
   unknown: "Noma'lum",
 };
+
+const PROVIDER_LABEL: Record<string, string> = {
+  google: "Google",
+  telegram: "Telegram",
+  phone: "Telefon",
+  email: "Email",
+  email_otp: "Email OTP",
+  password: "Parol",
+};
+
+function YesNo({ value }: { value: boolean }) {
+  return value ? (
+    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-800">
+      Ha
+    </span>
+  ) : (
+    <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">
+      Yo‘q
+    </span>
+  );
+}
 
 function UserDetailPage() {
   const { userId } = Route.useParams();
@@ -62,6 +89,24 @@ function UserDetailPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const revokeSessions = useMutation({
+    mutationFn: () => revokeAdminUserSessions(userId),
+    onSuccess: (res) => {
+      toast.success(`Sessiyalar bekor qilindi: ${res.revoked_count}`);
+      qc.invalidateQueries({ queryKey: ["admin", "user", userId] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const passwordReset = useMutation({
+    mutationFn: () => requestAdminUserPasswordReset(userId),
+    onSuccess: (res) => {
+      toast.success(res.sent ? "Parol tiklash xati yuborildi" : "Yuborilmadi");
+      qc.invalidateQueries({ queryKey: ["admin", "user", userId] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const u = userQ.data;
 
   return (
@@ -81,21 +126,34 @@ function UserDetailPage() {
         <>
           <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <h1 className="font-heading text-2xl font-semibold">{u.name}</h1>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {u.displayEmail || "Email qo'shilmagan"}
-                  {u.emailVerified ? (
-                    <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-800">
-                      Tasdiqlangan
-                    </span>
-                  ) : u.displayEmail ? (
-                    <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-900">
-                      Tasdiqlanmagan
-                    </span>
-                  ) : null}
-                </p>
-                <p className="mt-1 font-mono text-xs text-muted-foreground">ID {u.id}</p>
+              <div className="flex items-start gap-4">
+                {u.avatarUrl ? (
+                  <img
+                    src={u.avatarUrl}
+                    alt=""
+                    className="size-16 rounded-2xl object-cover border border-border"
+                  />
+                ) : (
+                  <div className="size-16 rounded-2xl bg-muted flex items-center justify-center text-lg font-semibold text-muted-foreground">
+                    {u.name.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <h1 className="font-heading text-2xl font-semibold">{u.name}</h1>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {u.displayEmail || "Email qo'shilmagan"}
+                    {u.emailVerified ? (
+                      <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-800">
+                        Tasdiqlangan
+                      </span>
+                    ) : u.displayEmail ? (
+                      <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-900">
+                        Tasdiqlanmagan
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="mt-1 font-mono text-xs text-muted-foreground">ID {u.id}</p>
+                </div>
               </div>
               <StatusBadge status={u.is_active ? "active" : "inactive"} />
             </div>
@@ -138,7 +196,10 @@ function UserDetailPage() {
                 )}
               </Info>
               <Info term="Ro'yxat usuli">{SIGNUP_LABEL[u.signupMethod] ?? u.signupMethod}</Info>
-              <Info term="Oxirgi kirish">
+              <Info term="Oxirgi kirish (timestamp)">
+                {u.lastLogin ? format(new Date(u.lastLogin), "dd MMM yyyy HH:mm") : "—"}
+              </Info>
+              <Info term="Oxirgi klient">
                 {u.lastClientKind === "capacitor"
                   ? "Android ilova"
                   : u.lastClientKind === "web"
@@ -157,7 +218,7 @@ function UserDetailPage() {
               </Info>
             </dl>
 
-            <div className="mt-6 flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background px-4 py-3">
               <span className="text-sm font-medium">Faol hisob</span>
               <Switch
                 checked={u.is_active}
@@ -165,6 +226,58 @@ function UserDetailPage() {
               />
             </div>
           </div>
+
+          <Section
+            title="Autentifikatsiya"
+            subtitle="Parol/hash/token ko‘rsatilmaydi — faqat bog‘langan usullar"
+          >
+            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Info term="Google bog‘langan">
+                <YesNo value={u.hasGoogle} />
+              </Info>
+              <Info term="Telegram / telefon OTP">
+                <YesNo value={u.hasTelegram} />
+              </Info>
+              <Info term="Email tasdiqlangan">
+                <YesNo value={u.emailVerified} />
+              </Info>
+              <Info term="Parol sozlangan">
+                <YesNo value={u.passwordConfigured} />
+              </Info>
+              <Info term="Bog‘langan usullar">
+                <div className="flex flex-wrap gap-1">
+                  {u.linkedProviders.map((p) => (
+                    <span
+                      key={p}
+                      className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase text-muted-foreground"
+                    >
+                      {PROVIDER_LABEL[p] || p}
+                    </span>
+                  ))}
+                </div>
+              </Info>
+            </dl>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={revokeSessions.isPending}
+                onClick={() => revokeSessions.mutate()}
+              >
+                Barcha sessiyalarni bekor qilish
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={passwordReset.isPending || !u.displayEmail || !u.emailVerified}
+                onClick={() => passwordReset.mutate()}
+              >
+                Parol tiklash xati yuborish
+              </Button>
+            </div>
+          </Section>
 
           <Section title="Kirish sessiyalari" subtitle="Web yoki Android ilova — oxirgi 20 ta">
             {u.sessions.length === 0 ? (
@@ -202,6 +315,28 @@ function UserDetailPage() {
                         {s.lastSeenAt ? format(new Date(s.lastSeenAt), "dd MMM yyyy HH:mm") : "—"}
                       </p>
                     </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+
+          <Section title="Admin faoliyati" subtitle="Bloklash, sessiya va parol tiklash auditlari">
+            {u.recentAudit.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Hali audit yozuvi yo‘q.</p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {u.recentAudit.map((row) => (
+                  <li key={row.id} className="flex flex-wrap items-start justify-between gap-2 py-3 first:pt-0 last:pb-0">
+                    <div>
+                      <p className="font-medium text-foreground">{row.action}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {row.adminEmail || (row.adminId != null ? `Admin #${row.adminId}` : "Admin")}
+                      </p>
+                    </div>
+                    <p className="text-xs tabular-nums text-muted-foreground">
+                      {row.createdAt ? format(new Date(row.createdAt), "dd MMM yyyy HH:mm") : "—"}
+                    </p>
                   </li>
                 ))}
               </ul>

@@ -25,6 +25,24 @@ function totalPages(count: number, pageSize: number): number {
 // --- Types used by UI ---
 export type RegionCode = string;
 
+export type UserSignupMethod = "google" | "phone" | "email" | "unknown";
+export type UserAccountStatus = "active" | "blocked";
+
+export type AdminUserAuthSummary = {
+  signupMethod: UserSignupMethod;
+  accountStatus: UserAccountStatus;
+  hasGoogle: boolean;
+  hasPhone: boolean;
+  hasTelegram: boolean;
+  hasRealEmail: boolean;
+  emailVerified: boolean;
+  hasPassword: boolean;
+  passwordConfigured: boolean;
+  linkedProviders: string[];
+  lastLogin: string | null;
+  dateJoined: string | null;
+};
+
 export type AdminUser = {
   id: string;
   name: string;
@@ -47,15 +65,33 @@ export type AdminUser = {
   familyMembersCount: number;
   is_active: boolean;
   created_at: string;
+  lastLogin: string | null;
+  avatarUrl: string | null;
+  signupMethod: UserSignupMethod;
+  accountStatus: UserAccountStatus;
+  hasGoogle: boolean;
+  hasPhone: boolean;
+  hasTelegram: boolean;
+  hasPassword: boolean;
+  passwordConfigured: boolean;
+  linkedProviders: string[];
+  auth: AdminUserAuthSummary;
   bookings_count: number;
 };
-
-export type UserSignupMethod = "google" | "phone" | "email" | "unknown";
 
 export type AdminUserDetail = AdminUser & {
   signupMethod: UserSignupMethod;
   lastClientKind: "web" | "capacitor" | "unknown" | string;
   hasPushToken: boolean;
+  recentAudit: Array<{
+    id: number;
+    action: string;
+    adminId: number | null;
+    adminEmail: string | null;
+    before: Record<string, unknown>;
+    after: Record<string, unknown>;
+    createdAt: string | null;
+  }>;
   sessions: Array<{
     id: number;
     deviceName: string;
@@ -533,8 +569,40 @@ type BackendUserRow = {
   family_members_count?: number;
   is_active: boolean;
   date_joined: string;
-  bookings_count?: number;
+  last_login?: string | null;
+  avatar_url?: string | null;
   signup_method?: string;
+  account_status?: string;
+  has_google?: boolean;
+  has_phone?: boolean;
+  has_telegram?: boolean;
+  has_password?: boolean;
+  password_configured?: boolean;
+  linked_providers?: string[];
+  auth?: {
+    signup_method?: string;
+    account_status?: string;
+    has_google?: boolean;
+    has_phone?: boolean;
+    has_telegram?: boolean;
+    has_real_email?: boolean;
+    email_verified?: boolean;
+    has_password?: boolean;
+    password_configured?: boolean;
+    linked_providers?: string[];
+    last_login?: string | null;
+    date_joined?: string | null;
+  };
+  recent_audit?: Array<{
+    id?: number;
+    action?: string;
+    admin_id?: number | null;
+    admin_email?: string | null;
+    before?: Record<string, unknown>;
+    after?: Record<string, unknown>;
+    created_at?: string | null;
+  }>;
+  bookings_count?: number;
   bookings_summary?: {
     total?: number;
     by_status?: Record<string, number>;
@@ -828,7 +896,33 @@ function mapSignupMethod(raw: string | undefined): UserSignupMethod {
   return "unknown";
 }
 
+function mapAccountStatus(raw: string | undefined, isActive: boolean): UserAccountStatus {
+  if ((raw || "").trim() === "blocked" || !isActive) return "blocked";
+  return "active";
+}
+
+function mapAuthSummary(u: BackendUserRow): AdminUserAuthSummary {
+  const auth = u.auth ?? {};
+  const signupMethod = mapSignupMethod(auth.signup_method || u.signup_method);
+  const isActive = !!u.is_active;
+  return {
+    signupMethod,
+    accountStatus: mapAccountStatus(auth.account_status || u.account_status, isActive),
+    hasGoogle: Boolean(auth.has_google ?? u.has_google),
+    hasPhone: Boolean(auth.has_phone ?? u.has_phone),
+    hasTelegram: Boolean(auth.has_telegram ?? u.has_telegram),
+    hasRealEmail: Boolean(auth.has_real_email ?? Boolean(u.display_email)),
+    emailVerified: Boolean(auth.email_verified ?? u.email_verified),
+    hasPassword: Boolean(auth.has_password ?? u.has_password),
+    passwordConfigured: Boolean(auth.password_configured ?? u.password_configured ?? u.has_password),
+    linkedProviders: (auth.linked_providers ?? u.linked_providers ?? []).map(String),
+    lastLogin: auth.last_login ?? u.last_login ?? null,
+    dateJoined: auth.date_joined ?? u.date_joined ?? null,
+  };
+}
+
 function mapUser(u: BackendUserRow): AdminUser {
+  const auth = mapAuthSummary(u);
   return {
     id: String(u.id),
     name: u.full_name || u.display_email || u.email,
@@ -851,6 +945,17 @@ function mapUser(u: BackendUserRow): AdminUser {
     familyMembersCount: toInt(u.family_members_count, 0),
     is_active: !!u.is_active,
     created_at: u.date_joined,
+    lastLogin: u.last_login ?? auth.lastLogin,
+    avatarUrl: u.avatar_url ?? null,
+    signupMethod: auth.signupMethod,
+    accountStatus: auth.accountStatus,
+    hasGoogle: auth.hasGoogle,
+    hasPhone: auth.hasPhone,
+    hasTelegram: auth.hasTelegram,
+    hasPassword: auth.hasPassword,
+    passwordConfigured: auth.passwordConfigured,
+    linkedProviders: auth.linkedProviders,
+    auth,
     bookings_count: toInt(u.bookings_count, 0),
   };
 }
@@ -861,9 +966,18 @@ function mapUserDetail(u: BackendUserRow): AdminUserDetail {
   const summary = u.bookings_summary ?? {};
   return {
     ...base,
-    signupMethod: mapSignupMethod(u.signup_method),
+    signupMethod: mapSignupMethod(u.signup_method) || base.signupMethod,
     lastClientKind: (u.last_client_kind || "unknown").trim() || "unknown",
     hasPushToken: Boolean(u.has_push_token),
+    recentAudit: (u.recent_audit ?? []).map((row) => ({
+      id: toInt(row.id, 0),
+      action: row.action || "",
+      adminId: row.admin_id ?? null,
+      adminEmail: row.admin_email ?? null,
+      before: row.before ?? {},
+      after: row.after ?? {},
+      createdAt: row.created_at ?? null,
+    })),
     sessions: (u.sessions ?? []).map((s) => ({
       id: toInt(s.id, 0),
       deviceName: s.device_name || "Noma'lum qurilma",
@@ -1708,6 +1822,11 @@ export async function fetchAdminUsers(params?: {
   q?: string;
   region?: RegionCode | "";
   page?: number;
+  provider?: string;
+  status?: string;
+  date_from?: string;
+  date_to?: string;
+  ordering?: string;
 }): Promise<Paginated<AdminUser>> {
   const page = params?.page ?? 1;
   const res = await apiFetch(
@@ -1715,6 +1834,11 @@ export async function fetchAdminUsers(params?: {
       const sp = new URLSearchParams();
       if (params?.q) sp.set("q", params.q);
       if (params?.region) sp.set("region", params.region);
+      if (params?.provider) sp.set("provider", params.provider);
+      if (params?.status) sp.set("status", params.status);
+      if (params?.date_from) sp.set("date_from", params.date_from);
+      if (params?.date_to) sp.set("date_to", params.date_to);
+      if (params?.ordering) sp.set("ordering", params.ordering);
       sp.set("page", String(page));
       return `/api/v1/admin/users/?${sp.toString()}`;
     })(),
@@ -1751,6 +1875,16 @@ export async function patchAdminUser(
     body: JSON.stringify(body),
   });
   return mapUser(row);
+}
+
+export async function revokeAdminUserSessions(id: string): Promise<{ ok: boolean; revoked_count: number }> {
+  return apiJson(`/api/v1/admin/users/${id}/revoke-sessions/`, { method: "POST", body: "{}" });
+}
+
+export async function requestAdminUserPasswordReset(
+  id: string,
+): Promise<{ ok?: boolean; sent: boolean; detail?: string }> {
+  return apiJson(`/api/v1/admin/users/${id}/password-reset/`, { method: "POST", body: "{}" });
 }
 
 export async function fetchAdminBarberSegmentStats(): Promise<AdminBarberSegmentStats> {
@@ -6638,9 +6772,11 @@ export async function uploadAdminContentMedia(file: File, folder: string) {
   const body = new FormData();
   body.append("file", file);
   body.append("folder", folder);
+  const adminToken = localStorage.getItem("mybarber_admin_access");
   const res = await fetch(`${import.meta.env.VITE_API_URL ?? ""}/api/v1/admin/content/media/`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${localStorage.getItem("mybarber_admin_access") ?? ""}` },
+    credentials: "include",
+    headers: adminToken ? { Authorization: `Bearer ${adminToken}` } : {},
     body,
   });
   if (!res.ok) throw new Error(await res.text());
@@ -6652,9 +6788,11 @@ export async function patchAdminContentMedia(id: string, patch: Partial<AdminCon
 }
 
 export async function deleteAdminContentMedia(id: string) {
+  const adminToken = localStorage.getItem("mybarber_admin_access");
   const res = await fetch(`${import.meta.env.VITE_API_URL ?? ""}/api/v1/admin/content/media/${id}/`, {
     method: "DELETE",
-    headers: { Authorization: `Bearer ${localStorage.getItem("mybarber_admin_access") ?? ""}` },
+    credentials: "include",
+    headers: adminToken ? { Authorization: `Bearer ${adminToken}` } : {},
   });
   if (!res.ok) throw new Error(await res.text());
 }
@@ -7378,5 +7516,99 @@ export async function patchAdminSocialDraft(
     method: "PATCH",
     body: JSON.stringify(body),
   });
+}
+
+export type AdminReleaseCenter = {
+  registry: Record<string, unknown>;
+  current_components: Record<string, unknown>;
+  mobile_update: Record<string, unknown>[];
+  changelogs: Record<string, unknown>[];
+  feature_flags: Record<string, unknown>[];
+  release_history: Record<string, unknown>[];
+  platform_releases: Record<string, unknown>[];
+  public_preview: Record<string, unknown>;
+};
+
+export async function fetchAdminReleaseCenter() {
+  return apiJson<AdminReleaseCenter>("/api/v1/admin/releases/");
+}
+
+export async function postAdminReleaseAction(body: { action: string; release_id?: number }) {
+  return apiJson<{ ok?: boolean; stats?: Record<string, number> } & Record<string, unknown>>(
+    "/api/v1/admin/releases/",
+    { method: "POST", body: JSON.stringify(body) },
+  );
+}
+
+export async function patchAdminMobileUpdate(
+  platform: "android" | "ios",
+  body: Record<string, unknown>,
+) {
+  return apiJson(`/api/v1/admin/releases/mobile/${platform}/`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function postAdminPlatformRelease(body: Record<string, unknown>) {
+  return apiJson<{ ok: boolean; id: number; status: string }>(`/api/v1/admin/releases/platform/`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function postAdminReleasePublish(releaseId: number) {
+  return postAdminReleaseAction({ action: "publish_release", release_id: releaseId });
+}
+
+export async function postAdminChangelog(body: Record<string, unknown>) {
+  return apiJson<{ ok: boolean; id: number }>(`/api/v1/admin/releases/changelog/`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export type AdminNotificationOverview = {
+  notifications_total: number;
+  dispatches_pending: number;
+  dispatches_accepted: number;
+  dispatches_failed: number;
+  dispatches_skipped: number;
+  push_tokens_active: number;
+  categories: string[];
+  queue_depth: number;
+  workers: { workers: Record<string, string>; queue_depth: number };
+};
+
+export async function fetchNotificationOverview(): Promise<AdminNotificationOverview> {
+  return apiJson("/api/v1/admin/notifications/overview/");
+}
+
+export type AdminNotificationDispatchRow = {
+  id: number;
+  category: string;
+  recipient: string;
+  channel: string;
+  status: string;
+  attempts: number;
+  error: string | null;
+};
+
+export async function fetchNotificationDispatches(page = 1): Promise<Paginated<AdminNotificationDispatchRow>> {
+  return apiJson(`/api/v1/admin/notifications/dispatches/?page=${page}`);
+}
+
+export async function fetchNotificationTemplates(): Promise<{
+  results: Array<{
+    category: string;
+    version: number;
+    preview_uz: string;
+  }>;
+}> {
+  return apiJson("/api/v1/admin/notifications/templates/");
+}
+
+export async function fetchNotificationMonitoring(): Promise<Record<string, unknown>> {
+  return apiJson("/api/v1/admin/notifications/monitoring/");
 }
 
