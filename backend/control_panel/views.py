@@ -412,14 +412,30 @@ class AdminUserPasswordResetView(APIView):
     permission_classes = [IsAdmin]
 
     def post(self, request, pk: int):
+        import os
+        from urllib.parse import quote
+
         from django.conf import settings
         from django.core import signing
-        from urllib.parse import quote
 
         from accounts.email_utils import is_internal_email, normalize_customer_email
         from accounts.mail_safety import send_sensitive_mail
         from accounts.security_log import security_event
-        from accounts.views_email_password import RESET_SALT, _app_base
+
+        # Keep salt/base URL local so this admin action does not depend on
+        # optional customer email-password views that may be absent in a release.
+        reset_salt = "customer-password-reset"
+
+        def _customer_app_base() -> str:
+            raw = os.environ.get("FRONTEND_USER_ORIGIN", "")
+            for part in raw.split(","):
+                part = part.strip().strip('"').strip("'").rstrip("/")
+                lower = part.lower()
+                if part and "localhost" not in lower and "127.0.0.1" not in lower:
+                    return part
+            if settings.DEBUG:
+                return "http://localhost:3000"
+            return "https://mysaloon.uz"
 
         user = get_object_or_404(User, pk=pk, role=User.Role.USER)
         email = normalize_customer_email(user.email)
@@ -431,10 +447,10 @@ class AdminUserPasswordResetView(APIView):
                 },
                 status=http_status.HTTP_400_BAD_REQUEST,
             )
-        token = signing.TimestampSigner(salt=RESET_SALT).sign(str(user.pk))
+        token = signing.TimestampSigner(salt=reset_salt).sign(str(user.pk))
         scheme = getattr(settings, "CUSTOMER_MOBILE_SCHEME", "mysaloon")
         app_link = f"{scheme}://reset-password?token={quote(token, safe='')}"
-        link = f"{_app_base()}/auth?reset={quote(token, safe='')}"
+        link = f"{_customer_app_base()}/auth?reset={quote(token, safe='')}"
         send_sensitive_mail(
             "MySaloon parolni tiklash",
             (
