@@ -130,9 +130,14 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
     if (!auth.isAuthenticated) setBusy(false);
   }, [auth.isAuthenticated]);
 
+  /**
+   * Exact browser redirect for Google Web OAuth (client_type 3).
+   * Must match Cloud Console → Web client → Authorized redirect URIs
+   * (and Authorized JavaScript origins for GIS). Never use the API host.
+   */
   const redirectUri = useMemo(() => {
     if (typeof window !== "undefined" && window.location?.origin) {
-      return window.location.origin;
+      return window.location.origin.replace(/\/+$/, "");
     }
     return AuthSession.makeRedirectUri({
       scheme: "mysaloon",
@@ -146,9 +151,21 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
           clientId: googleClientId,
           webClientId: googleClientId,
           redirectUri,
+          selectAccount: true,
         }
       : { clientId: "unused.apps.googleusercontent.com", redirectUri },
   );
+
+  useEffect(() => {
+    if (!__DEV__ || !request?.url) return;
+    try {
+      const uri = new URL(request.url).searchParams.get("redirect_uri");
+      console.info("[google-auth/web] clientId suffix", googleClientId.slice(-24));
+      console.info("[google-auth/web] redirect_uri", uri || redirectUri);
+    } catch {
+      console.info("[google-auth/web] redirect_uri", redirectUri);
+    }
+  }, [googleClientId, redirectUri, request?.url]);
 
   useEffect(() => {
     const idToken = readWebOAuthIdToken();

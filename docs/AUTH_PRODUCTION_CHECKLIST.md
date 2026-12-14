@@ -60,6 +60,30 @@ Credentials alone do **not** activate a provider.
 3. `GOOGLE_OAUTH_CLIENT_ID=web,android,ios` (comma-separated)
 4. Optional `GOOGLE_OAUTH_WEB_CLIENT_ID` for mobile idToken
 
+### `redirect_uri_mismatch` (Error 400) — live diagnosis
+
+This Google HTML error is **browser OAuth / GIS only**. Native Android
+`@react-native-google-signin/google-signin` does **not** send `redirect_uri`.
+
+| Surface | Library | OAuth client (live / config) | Runtime redirect / origin |
+|--------|---------|------------------------------|---------------------------|
+| `https://mysaloon.uz` | `@react-oauth/google` (GIS) | **Web** `990469146793-ep627vhgbidpuojfrv0crlsh3a5o52tn` (from `GET /api/v1/site/config/`) | Origin `https://mysaloon.uz` (not API host) |
+| Expo web (`GoogleAuthSession.web.tsx`) | `expo-auth-session` id_token | **Web** `1080867624985-2c0i66qgdsaap0vqm0mickmk574h8cor` | Exact `window.location.origin` (e.g. `http://localhost:8081`) |
+| Android / iOS APK | Native Google Sign-In | Web client as `webClientId` (audience); Android client = package + SHA-1 | **No redirect_uri** |
+
+**Do not** put `https://api.mysaloon.uz` in Authorized redirect URIs or JS origins.
+
+#### Google Cloud Console changes required (owner; no agent prod credential edits)
+
+1. Open the **Web** client that matches the failing surface (table above).
+2. **Authorized JavaScript origins** — add exact origins only:
+   - Production web: `https://mysaloon.uz`
+   - Local user Vite (if used): `http://localhost:5173`
+   - Expo web (if used): `http://localhost:8081` (or the exact Metro origin shown in DevTools)
+3. **Authorized redirect URIs** — for Expo AuthSession / redirect UX, add the **same** origin strings (no path, no trailing slash, no wildcards). GIS popup primarily needs JS origins; if Google still shows mismatch, add the origin as a redirect URI too.
+4. Backend allowlist: `GOOGLE_OAUTH_CLIENT_ID` must include **both** Web client IDs if web (`990469…`) and mobile (`108086…`) differ. Optional `GOOGLE_OAUTH_WEB_CLIENT_ID` = preferred web id for site config.
+5. Android native failures that look like config errors are usually **`DEVELOPER_ERROR` / code 10** (SHA-1), not `redirect_uri_mismatch`. Register every signing SHA-1 for package `uz.mysaloon.mobile` (debug, EAS, Play App Signing).
+
 ## Deploy order (approval required)
 
 1. Backup DB + Redis snapshot guidance

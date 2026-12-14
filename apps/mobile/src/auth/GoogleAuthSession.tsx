@@ -38,16 +38,9 @@ async function completeBackendSignIn(
   await auth.signInWithGoogle(idToken, referral, nonce);
 }
 
-async function createGoogleNonce(): Promise<{ raw: string; digest: string }> {
-  const Crypto = await import("expo-crypto");
-  const raw = Crypto.randomUUID().replace(/-/g, "") + Crypto.randomUUID().replace(/-/g, "");
-  const digest = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, raw);
-  return { raw, digest };
-}
-
 /**
  * Faqat native Google Sign-In (Play Services / iOS account sheet).
- * Brauzer, WebView, AuthSession — yo'q.
+ * Brauzer / AuthSession / redirect_uri — yo'q (redirect_uri_mismatch bu yo'lda chiqmasligi kerak).
  */
 export function GoogleAuthSessionProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
@@ -108,15 +101,9 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
       } = await import("@react-native-google-signin/google-signin");
 
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-      // Original Sign-In: nonce is iOS/paid Universal-dependent. We still send raw
-      // nonce when the ID token includes a claim; Android often omits nonce.
-      const { raw: nonceRaw, digest: nonceDigest } = await createGoogleNonce();
-      let response;
-      try {
-        response = await GoogleSignin.signIn({ nonce: nonceDigest } as { nonce: string });
-      } catch {
-        response = await GoogleSignin.signIn();
-      }
+      // Original Sign-In (v16): no browser redirect_uri. Android ID tokens usually
+      // omit nonce; backend accepts missing nonce and still one-time-consumes the JWT.
+      const response = await GoogleSignin.signIn();
 
       if (!isSuccessResponse(response)) {
         setBusy(false);
@@ -133,7 +120,7 @@ export function GoogleAuthSessionProvider({ children }: { children: ReactNode })
         setError(i18n.t("auth.googleNoToken"));
         return;
       }
-      await completeBackendSignIn(auth, idToken, nonceRaw);
+      await completeBackendSignIn(auth, idToken);
     } catch (err: unknown) {
       try {
         const { isErrorWithCode, statusCodes } = await import(

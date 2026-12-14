@@ -43,12 +43,19 @@ Majburiy fingerprintlar (Firebase `mysaloon-4227d`):
 SHA qo‘shilgach `google-services.json` ni qayta yuklab `apps/mobile/` ga qo‘ying va **yangi APK** build qiling.
 SHA qo‘shilmasa native Google Sign-In `DEVELOPER_ERROR` / `ApiException: 10` beradi.
 
-**Web client** (idToken): `EXPO_PUBLIC_GOOGLE_CLIENT_ID` va backend `GOOGLE_OAUTH_CLIENT_ID` — hozir:
+**Web client** (idToken / `webClientId`): `EXPO_PUBLIC_GOOGLE_CLIENT_ID` — default:
 `1080867624985-2c0i66qgdsaap0vqm0mickmk574h8cor.apps.googleusercontent.com`
 
-Web/dev redirect (faqat web login):
-- origins: `http://localhost:8081`
-- redirect: `http://localhost:8081`, `mysaloon://`
+Backend `GOOGLE_OAUTH_CLIENT_ID` must allow that audience. Live `mysaloon.uz` currently
+exposes a **different** Web client via site config (`990469146793-ep627vhg…`) — include
+**both** in the backend allowlist, or align clients deliberately.
+
+Native Android/iOS: **no** `redirect_uri`. `Error 400: redirect_uri_mismatch` means the
+**browser/Expo-web** path (or `mysaloon.uz` GIS), not Play Services Sign-In.
+
+Expo web redirect (AuthSession only):
+- origin + redirect URI = exact `window.location.origin` (e.g. `http://localhost:8081`)
+- never `https://api.mysaloon.uz`
 ## API
 
 Default: `https://api.mysaloon.uz`  
