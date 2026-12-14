@@ -17,12 +17,10 @@ import { useGoogleAuth } from "../../auth/GoogleAuthSession";
 import { getLastPhone } from "../../auth/storage";
 import { PrivacyPolicyView } from "../legal/PrivacyPolicyView";
 import { TermsOfUseView } from "../legal/TermsOfUseView";
-import { Ionicons } from "@expo/vector-icons";
 import { setPendingReferralCode } from "../../lib/referral-storage";
 import { AUTH_CANVAS as C } from "../../theme/auth-canvas";
-import { fontSize, verticalScale } from "../../utils/responsive";
+import { fontSize } from "../../utils/responsive";
 import {
-  AuthDivider,
   AuthEditorialStage,
   AuthErrorText,
   AuthFooter,
@@ -35,15 +33,11 @@ import {
   AuthPhoneInput,
   AuthPrimaryButton,
   AuthScreenContainer,
-  AuthSecondaryButton,
   AuthTermsCheckbox,
-  AuthTitle,
-  GoogleMark,
   useAuthEditorialShellMinHeight,
   useAuthEditorialTopInset,
-  useAuthLandingShellMinHeight,
-  useAuthLandingTopInset,
 } from "./AuthControls";
+import { AuthLandingView, type AuthProviderItem } from "./AuthLanding";
 import { AuthOtpInput } from "./OtpCodeField";
 import { OtpDevCodeHint } from "./OtpDevCodeHint";
 import { OtpResendHint } from "./OtpResendHint";
@@ -96,8 +90,6 @@ export function AuthFlow({ onExit }: Props) {
   const [displayName, setDisplayName] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [legal, setLegal] = useState<"terms" | "privacy" | null>(null);
-  const landingTopInset = useAuthLandingTopInset();
-  const landingShellMinHeight = useAuthLandingShellMinHeight();
   const signupTopInset = useAuthEditorialTopInset();
   const signupShellMinHeight = useAuthEditorialShellMinHeight();
   const [busy, setBusy] = useState(false);
@@ -496,70 +488,79 @@ export function AuthFlow({ onExit }: Props) {
       </Text>
     ) : null;
 
+  const landingBusy = busy || google.busy;
+  const landingProviders: AuthProviderItem[] = [];
+  if (authMethods?.telegram) {
+    landingProviders.push({
+      id: "telegram",
+      label: t("auth.telegramContinue"),
+      disabled: landingBusy,
+      onPress: () => {
+        if (landingBusy) return;
+        setError(null);
+        setStep("telegram-phone");
+      },
+    });
+  }
+  if (authMethods?.email_otp) {
+    landingProviders.push({
+      id: "email",
+      label: t("auth.emailOtpContinue"),
+      disabled: landingBusy,
+      onPress: () => {
+        if (landingBusy) return;
+        setError(null);
+        setStep("email-otp");
+      },
+    });
+  }
+  if (authMethods?.google) {
+    landingProviders.push({
+      id: "google",
+      label: t("auth.googleContinue"),
+      loading: google.busy,
+      disabled: landingBusy,
+      onPress: () => {
+        if (landingBusy) return;
+        onGoogle();
+      },
+    });
+  }
+
   let body: ReactNode = null;
   if (step === "landing") {
     body = (
-      <AuthFormShell
-        minHeight={landingShellMinHeight}
-        topInset={landingTopInset}
-        footer={
-          <>
-            <AuthInviteField
-              open={inviteOpen}
-              onToggle={() => setInviteOpen((open) => !open)}
-              value={referralCode}
-              onChangeText={setReferralCode}
-            />
-            <AuthFooter onTerms={() => setLegal("terms")} onPrivacy={() => setLegal("privacy")} />
-          </>
+      <AuthLandingView
+        title={t("auth.welcomeTitle")}
+        subtitle={t("auth.welcomeSub")}
+        providers={landingProviders}
+        methodsUnavailable={
+          authMethods &&
+          !authMethods.telegram &&
+          !authMethods.email_otp &&
+          !authMethods.google
+            ? t("auth.methodsUnavailable")
+            : null
         }
-      >
-        <View style={styles.landingHeadline}>
-          <AuthTitle title={t("auth.welcomeTitle")} subtitle={t("auth.welcomeSub")} />
-        </View>
-        {authMethods &&
-        !authMethods.telegram &&
-        !authMethods.email_otp &&
-        !authMethods.google ? (
-          <AuthErrorText message={t("auth.methodsUnavailable")} />
-        ) : null}
-        {authMethods?.telegram ? (
-          <AuthSecondaryButton
-            label={t("auth.telegramContinue")}
-            onPress={() => {
-              setError(null);
-              setStep("telegram-phone");
-            }}
-            icon={<Ionicons name="paper-plane-outline" size={22} color={C.fg} />}
-          />
-        ) : null}
-        {authMethods?.email_otp ? (
-          <AuthSecondaryButton
-            label={t("auth.emailOtpContinue")}
-            onPress={() => {
-              setError(null);
-              setStep("email-otp");
-            }}
-            icon={<Ionicons name="mail-outline" size={22} color={C.fg} />}
-          />
-        ) : null}
-        {authMethods?.google ? (
-          <AuthSecondaryButton
-            label={t("auth.googleContinue")}
-            onPress={onGoogle}
-            disabled={google.busy || busy}
-            icon={<GoogleMark />}
-          />
-        ) : null}
-        <AuthDivider />
-        <AuthInlineLink
-          label={t("auth.passwordLoginLink")}
-          onPress={() => {
-            setError(null);
-            setStep("password");
-          }}
-        />
-      </AuthFormShell>
+        passwordLabel={t("auth.passwordLoginLink")}
+        onPassword={() => {
+          if (landingBusy) return;
+          setError(null);
+          setStep("password");
+        }}
+        registerLabel={t("auth.createAccount")}
+        onRegister={() => {
+          if (landingBusy) return;
+          setError(null);
+          setStep("signup");
+        }}
+        inviteOpen={inviteOpen}
+        onInviteToggle={() => setInviteOpen((open) => !open)}
+        referralCode={referralCode}
+        onReferralChange={setReferralCode}
+        onTerms={() => setLegal("terms")}
+        onPrivacy={() => setLegal("privacy")}
+      />
     );
   } else if (step === "telegram-phone") {
     body = (
@@ -955,7 +956,7 @@ export function AuthFlow({ onExit }: Props) {
         <Animated.View
           key={step}
           entering={reduced ? undefined : FadeIn.duration(200)}
-          style={[styles.stack, editorial && styles.stackEditorial]}
+          style={[styles.stack, (editorial || step === "landing") && styles.stackEditorial]}
         >
           {body}
         </Animated.View>
@@ -972,10 +973,6 @@ const styles = StyleSheet.create({
   stackEditorial: {
     flexGrow: 1,
     width: "100%",
-  },
-  landingHeadline: {
-    width: "100%",
-    marginBottom: 4,
   },
   phoneFieldBlock: {
     width: "100%",

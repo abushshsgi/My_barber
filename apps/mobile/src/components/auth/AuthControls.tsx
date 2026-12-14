@@ -79,14 +79,14 @@ export function useAuthLandingTopInset(): number {
   }, [height, insets.bottom, insets.top, isSmall, isTiny]);
 }
 
-/** Landing scroll ichida pastki blokni home indicator ustiga biriktirish. */
+/** Landing: header yo‘q — usable balandlik (safe area + home indicator). */
 export function useAuthLandingShellMinHeight(): number {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
   return useMemo(() => {
     const bottomPad = Math.max(insets.bottom, SAFE_BOTTOM_MIN);
-    return height - insets.top - bottomPad - AUTH_HEADER_H;
+    return Math.max(0, height - insets.top - bottomPad - verticalScale(8));
   }, [height, insets.bottom, insets.top]);
 }
 
@@ -105,8 +105,15 @@ export function useAuthEditorialTopInset(): number {
   }, [height, insets.bottom, insets.top, isSmall, isTiny]);
 }
 
+/** Editorial: AuthHeader balandligi hisobga olinadi. */
 export function useAuthEditorialShellMinHeight(): number {
-  return useAuthLandingShellMinHeight();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+
+  return useMemo(() => {
+    const bottomPad = Math.max(insets.bottom, SAFE_BOTTOM_MIN);
+    return Math.max(0, height - insets.top - bottomPad - AUTH_HEADER_H);
+  }, [height, insets.bottom, insets.top]);
 }
 
 export function AuthScreenContainer({
@@ -116,7 +123,7 @@ export function AuthScreenContainer({
   onBack,
   children,
 }: {
-  /** Kirish bosqichi: forma vertikal markazdan pastda, huquqiy matn pastda. */
+  /** Kirish bosqichi: brand content ichida; header logo yashiriladi. */
   landing?: boolean;
   /** OTP / parol / ro‘yxatdan o‘tish editorial layout. */
   editorial?: boolean;
@@ -129,7 +136,8 @@ export function AuthScreenContainer({
   const { isSmall } = useResponsive();
   const bottomPad = Math.max(insets.bottom, SAFE_BOTTOM_MIN);
   const editorialShellMin = useAuthEditorialShellMinHeight();
-  const shellMin = editorial ? editorialShellMin : undefined;
+  const landingShellMin = useAuthLandingShellMinHeight();
+  const shellMin = landing ? landingShellMin : editorial ? editorialShellMin : undefined;
 
   return (
     <KeyboardAvoidingView
@@ -139,21 +147,22 @@ export function AuthScreenContainer({
       <StatusBar style="dark" />
       <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
         <View style={[styles.frame, { paddingBottom: bottomPad }]}>
-          <AuthHeader onBack={landing ? undefined : onBack} />
+          {landing ? null : <AuthHeader onBack={onBack} />}
           <ScrollView
             style={styles.scroll}
             contentContainerStyle={[
               styles.scrollContent,
               (landing || editorial) && styles.scrollContentLanding,
-              editorial && shellMin != null ? { minHeight: shellMin } : null,
+              shellMin != null ? { minHeight: shellMin } : null,
               {
-                paddingTop: landing || editorial ? 0 : isSmall ? 20 : 32,
+                paddingTop: landing ? verticalScale(8) : editorial ? 0 : isSmall ? 20 : 32,
                 paddingBottom: landing || flushLegalBottom ? 0 : isSmall ? 8 : 12,
               },
             ]}
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
             showsVerticalScrollIndicator={false}
+            bounces={!landing}
           >
             {children}
           </ScrollView>
@@ -224,24 +233,34 @@ export function AuthEditorialStage({
   );
 }
 
-/** Forma yuqorida, ixtiyoriy footer pastda (huquqiy matn) — signup / email ro‘yxat. */
+/** Forma + ixtiyoriy footer. `centerContent` — landing: asosiy guruh vertikal markazda. */
 export function AuthFormShell({
   minHeight,
   topInset,
   footer,
   children,
+  centerContent,
 }: {
   minHeight: number;
   topInset: number;
   footer?: ReactNode;
   children: ReactNode;
+  /** Landing: body flex-grow + center; footer pastga. */
+  centerContent?: boolean;
 }) {
   return (
-    <View style={[styles.formShell, { minHeight }]}>
-      <View style={[styles.formShellBody, { paddingTop: topInset }]}>{children}</View>
+    <View style={[styles.formShell, centerContent && styles.formShellCentered, { minHeight }]}>
+      <View
+        style={[
+          styles.formShellBody,
+          centerContent ? styles.formShellBodyCentered : { paddingTop: topInset },
+        ]}
+      >
+        {children}
+      </View>
       {footer ? (
         <>
-          <View style={styles.formShellSpacer} />
+          {centerContent ? null : <View style={styles.formShellSpacer} />}
           <View style={styles.formShellFooter}>{footer}</View>
         </>
       ) : null}
@@ -749,9 +768,23 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: "space-between",
   },
+  formShellCentered: {
+    flexGrow: 1,
+    flexShrink: 1,
+    alignSelf: "stretch",
+    justifyContent: "space-between",
+  },
   formShellBody: {
     width: "100%",
     gap: 18,
+  },
+  formShellBodyCentered: {
+    flexGrow: 1,
+    flexShrink: 1,
+    width: "100%",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 0,
   },
   formShellSpacer: {
     width: "100%",
