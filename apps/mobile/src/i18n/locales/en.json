@@ -669,6 +669,7 @@
     "codeSendFailed": "Could not send the code",
     "welcomeTitle": "Welcome to MySaloon",
     "welcomeSub": "Choose how you want to sign in.",
+    "methodsUnavailable": "Sign-in methods are unavailable right now. Check your connection or try again later.",
     "telegramContinue": "Continue with Telegram",
     "emailOtpContinue": "Continue with Email",
     "telegramPhoneTitle": "Your phone number",

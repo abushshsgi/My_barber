@@ -52,15 +52,22 @@ def auth_methods_status() -> dict[str, bool]:
     """Safe capability metadata for clients (no secrets)."""
     from accounts.mail_safety import email_delivery_configured
     from accounts.otp_delivery import is_phone_otp_delivery_configured, uses_telegram_gateway
+    from accounts.sms_otp import is_sms_provider_configured, otp_delivery_channel
 
     telegram = auth_telegram_enabled() and uses_telegram_gateway()
     email = auth_email_otp_enabled() and email_delivery_configured()
     google = auth_google_enabled()
+    # SMS means Eskiz/OTP.dev SMS only — never Telegram Gateway.
+    sms = (
+        auth_sms_enabled()
+        and is_sms_provider_configured()
+        and otp_delivery_channel() == "sms"
+    )
     return {
         "telegram": telegram,
         "email_otp": email,
         "google": google,
-        "sms": False if not auth_sms_enabled() else is_phone_otp_delivery_configured(),
+        "sms": sms,
         "phone_otp": is_phone_otp_delivery_configured(),
     }
 

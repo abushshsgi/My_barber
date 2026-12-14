@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from accounts.auth_flags import auth_sms_enabled, auth_telegram_enabled
 from accounts.otp_dev_provider import (
     OtpDevDeliveryError,
@@ -14,17 +16,24 @@ from accounts.otp_dev_provider import (
 )
 from accounts.phone_auth import (
     TG_STATUS_FAILED,
+    TG_STATUS_PENDING,
     TG_STATUS_SENT,
     TG_STATUS_VERIFIED,
+    TelegramChallengeBindError,
+    acquire_telegram_send_lock,
+    claim_telegram_verification_once,
     clear_otp_verify_state,
+    get_pending_telegram_request_id,
     get_telegram_gateway_request_id,
     mark_telegram_gateway_status,
     otp_dev_session_active,
     otp_verify_locked,
     phone_owns_telegram_request,
     register_failed_otp_attempt,
+    release_telegram_send_lock,
     store_otp,
     store_telegram_gateway_session,
+    telegram_gateway_challenge_verifiable,
     telegram_gateway_session_active,
     verify_otp,
 )
@@ -43,6 +52,8 @@ from accounts.sms_otp import (
     otp_delivery_channel as sms_delivery_channel,
     send_login_otp,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def uses_otp_dev() -> bool:
@@ -82,7 +93,6 @@ def otp_delivery_channel() -> DeliveryChannel:
         return "sms"
     if auth_sms_enabled() and is_sms_provider_configured():
         channel = sms_delivery_channel()
-        # Never treat telegram as SMS fallback channel when SMS flag is on
         if channel == "telegram":
             return "app"
         return channel
@@ -90,7 +100,7 @@ def otp_delivery_channel() -> DeliveryChannel:
 
 
 def send_phone_login_otp(phone: str, *, code: str | None = None) -> None:
-    """Telegram Gateway: ability check + send with same request_id (no double charge).
+    """Telegram: resume pending request_id or ability→send (no double charge).
 
     Never falls back Telegram → SMS.
     """
@@ -98,17 +108,60 @@ def send_phone_login_otp(phone: str, *, code: str | None = None) -> None:
         phone_e164 = normalize_e164_phone(phone)
         if not phone_e164:
             raise TelegramGatewayError("TELEGRAM_INVALID_PHONE", "Telefon raqami Telegram uchun yaroqsiz.")
-        # Ability check yields request_id; send with that id is free within scope.
-        request_id = check_send_ability(phone_e164)
-        # Persist pending ownership before send so a paid request is not orphaned.
-        store_telegram_gateway_session(phone_e164, request_id, status="pending")
+
+        if not acquire_telegram_send_lock(phone_e164):
+            raise TelegramGatewayError(
+                "TELEGRAM_RATE_LIMITED",
+                "Yuborish jarayoni davom etmoqda. Biroz kuting.",
+            )
+
         try:
-            result = send_verification_message(phone_e164, request_id=request_id)
-        except TelegramGatewayError:
-            mark_telegram_gateway_status(phone_e164, TG_STATUS_FAILED)
-            raise
-        store_telegram_gateway_session(phone_e164, result.request_id, status=TG_STATUS_SENT)
-        return
+            pending_id = get_pending_telegram_request_id(phone_e164)
+            if pending_id:
+                # Timeout/retry: reuse paid ability request_id — do NOT call checkSendAbility again.
+                logger.info(
+                    "telegram_gateway resume_pending request_id=%s phone_suffix=%s",
+                    pending_id[:8],
+                    phone_e164[-4:],
+                )
+                request_id = pending_id
+            else:
+                request_id = check_send_ability(phone_e164)
+                try:
+                    store_telegram_gateway_session(
+                        phone_e164, request_id, status=TG_STATUS_PENDING
+                    )
+                except TelegramChallengeBindError as exc:
+                    raise TelegramGatewayError(
+                        "TELEGRAM_DELIVERY_FAILED",
+                        "Telegram so'rovi band. Qayta urinib ko'ring.",
+                    ) from exc
+
+            try:
+                result = send_verification_message(phone_e164, request_id=request_id)
+            except TelegramGatewayError as exc:
+                # Keep PENDING so a later retry can reuse the same request_id (no second fee).
+                # Only clear when Gateway says the request_id itself is invalid.
+                if exc.code == "TELEGRAM_REQUEST_EXPIRED":
+                    mark_telegram_gateway_status(phone_e164, TG_STATUS_FAILED)
+                    clear_otp_verify_state(phone_e164)
+                else:
+                    mark_telegram_gateway_status(phone_e164, TG_STATUS_PENDING)
+                raise
+
+            try:
+                store_telegram_gateway_session(
+                    phone_e164, result.request_id, status=TG_STATUS_SENT
+                )
+            except TelegramChallengeBindError as exc:
+                mark_telegram_gateway_status(phone_e164, TG_STATUS_FAILED)
+                raise TelegramGatewayError(
+                    "TELEGRAM_DELIVERY_FAILED",
+                    "Telegram so'rovi band. Qayta urinib ko'ring.",
+                ) from exc
+            return
+        finally:
+            release_telegram_send_lock(phone_e164)
 
     if uses_otp_dev():
         send_otp_dev_verification(phone)
@@ -131,8 +184,13 @@ def _verify_telegram_otp(phone: str, code: str) -> tuple[bool, str | None]:
         return False, "Juda ko'p noto'g'ri urinish. Biroz kuting."
 
     phone_e164 = normalize_e164_phone(phone) or phone
+    if not telegram_gateway_challenge_verifiable(phone_e164):
+        if get_pending_telegram_request_id(phone_e164):
+            return False, "Kod hali yuborilmoqda. Bir necha soniyadan keyin qayta urinib ko'ring."
+        return False, "Kod muddati tugagan yoki yuborilmagan. Yangi kod so'rang."
+
     request_id = get_telegram_gateway_request_id(phone_e164)
-    if not request_id or not telegram_gateway_session_active(phone_e164):
+    if not request_id:
         return False, "Kod muddati tugagan yoki yuborilmagan. Yangi kod so'rang."
 
     if not phone_owns_telegram_request(phone_e164, request_id):
@@ -160,6 +218,10 @@ def _verify_telegram_otp(phone: str, code: str) -> tuple[bool, str | None]:
 
     status = result.status
     if status == "code_valid":
+        # Concurrent success / replay: only one caller may claim the request_id.
+        if not claim_telegram_verification_once(request_id):
+            clear_otp_verify_state(phone_e164)
+            return False, "Tasdiq allaqachon bajarilgan."
         mark_telegram_gateway_status(phone_e164, TG_STATUS_VERIFIED)
         clear_otp_verify_state(phone_e164)
         return True, None
@@ -178,11 +240,13 @@ def _verify_telegram_otp(phone: str, code: str) -> tuple[bool, str | None]:
 
 def verify_phone_otp(phone: str, code: str) -> tuple[bool, str | None]:
     phone_e164 = normalize_e164_phone(phone) or phone
-    if telegram_gateway_session_active(phone_e164) or telegram_gateway_session_active(phone):
-        return _verify_telegram_otp(phone_e164 if telegram_gateway_session_active(phone_e164) else phone, code)
+    if telegram_gateway_session_active(phone_e164) or telegram_gateway_challenge_verifiable(phone_e164):
+        return _verify_telegram_otp(phone_e164, code)
+    if telegram_gateway_session_active(phone):
+        return _verify_telegram_otp(phone, code)
     if otp_dev_session_active(phone) or otp_dev_session_active(phone_e164):
         return verify_otp_dev(phone if otp_dev_session_active(phone) else phone_e164, code)
-    return verify_otp(phone if phone.startswith("+") else phone_e164, code)
+    return verify_otp(phone if str(phone).startswith("+") else phone_e164, code)
 
 
 __all__ = [

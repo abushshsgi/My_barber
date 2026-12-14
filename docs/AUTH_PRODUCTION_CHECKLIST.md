@@ -1,6 +1,13 @@
 # MySaloon Auth 2.0 — production checklist
 
-**Status:** code ready for staged rollout. Do **not** restart production until credentials + flags are set and owner approves.
+**Status:** security-gate hardened (post-`cb312b6f`). Do **not** restart production until credentials + flags are set and owner approves.
+
+### Security gate notes
+- Telegram: in-flight send lock; resume pending `request_id` without second `checkSendAbility`; verify only when status=`sent`; one-time success claim.
+- Redis fail-closed on resend reserve / send lock.
+- Email: no HTML→text double-send.
+- `/auth/methods/` never reports SMS when `AUTH_SMS_ENABLED=false`.
+- **NO-GO** for production until real credential smoke tests pass (unit tests alone insufficient).
 
 ## Architecture decision (Redis vs PostgreSQL)
 

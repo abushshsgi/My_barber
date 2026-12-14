@@ -669,6 +669,7 @@
     "codeSendFailed": "Не удалось отправить код",
     "welcomeTitle": "Добро пожаловать в MySaloon",
     "welcomeSub": "Выберите способ входа.",
+    "methodsUnavailable": "Способы входа сейчас недоступны. Проверьте соединение или попробуйте позже.",
     "telegramContinue": "Продолжить через Telegram",
     "emailOtpContinue": "Продолжить через Email",
     "telegramPhoneTitle": "Ваш номер телефона",

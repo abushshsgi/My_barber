@@ -197,7 +197,7 @@ def send_email_login_otp_message(email: str, code: str) -> None:
         "If you did not request this code, ignore this email.\n"
         f"Support: {_support_email()}"
     )
-    # Prefer HTML via EmailMultiAlternatives when available; fall back to text.
+    # Single send path — never HTML-then-text (would duplicate the OTP email).
     if html_body:
         try:
             from django.core.mail import EmailMultiAlternatives
@@ -214,6 +214,7 @@ def send_email_login_otp_message(email: str, code: str) -> None:
             return
         except Exception as exc:
             logger.error("email_login_otp html_failed error=%s", type(exc).__name__)
+            raise EmailLoginOtpError("EMAIL_DELIVERY_FAILED", "Email yuborilmadi.") from exc
 
     if not send_sensitive_mail(subject, text_body, email):
         raise EmailLoginOtpError("EMAIL_DELIVERY_FAILED", "Email yuborilmadi.")

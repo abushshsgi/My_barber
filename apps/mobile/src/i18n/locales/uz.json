@@ -671,6 +671,7 @@
     "codeSendFailed": "Kod yuborilmadi",
     "welcomeTitle": "MySaloon’ga xush kelibsiz",
     "welcomeSub": "Qanday kirishni tanlang.",
+    "methodsUnavailable": "Kirish usullari hozircha mavjud emas. Internetni tekshiring yoki keyinroq urinib ko‘ring.",
     "telegramContinue": "Telegram orqali davom etish",
     "emailOtpContinue": "Email orqali davom etish",
     "telegramPhoneTitle": "Telefon raqamingiz",

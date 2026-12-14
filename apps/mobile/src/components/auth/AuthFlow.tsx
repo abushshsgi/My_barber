@@ -130,27 +130,31 @@ export function AuthFlow({ onExit }: Props) {
   }, []);
 
   useEffect(() => {
+    if (step !== "landing") return;
     let cancelled = false;
     void fetchAuthMethods()
       .then((res) => {
         if (!cancelled) setAuthMethods(res.methods);
       })
       .catch(() => {
-        // Offline / old backend — show all primary methods; server still enforces flags.
-        if (!cancelled) {
+        // Offline: keep prior snapshot if any; otherwise show nothing until retry.
+        // Server still enforces flags — avoid advertising disabled providers.
+        if (!cancelled && !authMethods) {
           setAuthMethods({
-            telegram: true,
-            email_otp: true,
-            google: true,
+            telegram: false,
+            email_otp: false,
+            google: false,
             sms: false,
-            phone_otp: true,
+            phone_otp: false,
           });
         }
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+    // Re-fetch whenever user returns to landing (stale capability fix).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   useEffect(() => {
     setError(null);
@@ -513,7 +517,13 @@ export function AuthFlow({ onExit }: Props) {
         <View style={styles.landingHeadline}>
           <AuthTitle title={t("auth.welcomeTitle")} subtitle={t("auth.welcomeSub")} />
         </View>
-        {authMethods?.telegram !== false ? (
+        {authMethods &&
+        !authMethods.telegram &&
+        !authMethods.email_otp &&
+        !authMethods.google ? (
+          <AuthErrorText message={t("auth.methodsUnavailable")} />
+        ) : null}
+        {authMethods?.telegram ? (
           <AuthSecondaryButton
             label={t("auth.telegramContinue")}
             onPress={() => {
@@ -523,7 +533,7 @@ export function AuthFlow({ onExit }: Props) {
             icon={<Ionicons name="paper-plane-outline" size={22} color={C.fg} />}
           />
         ) : null}
-        {authMethods?.email_otp !== false ? (
+        {authMethods?.email_otp ? (
           <AuthSecondaryButton
             label={t("auth.emailOtpContinue")}
             onPress={() => {
@@ -533,7 +543,7 @@ export function AuthFlow({ onExit }: Props) {
             icon={<Ionicons name="mail-outline" size={22} color={C.fg} />}
           />
         ) : null}
-        {authMethods?.google !== false ? (
+        {authMethods?.google ? (
           <AuthSecondaryButton
             label={t("auth.googleContinue")}
             onPress={onGoogle}
