@@ -3,6 +3,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.auth_flags import auth_google_enabled
 from accounts.google_auth import (
     GoogleAuthError,
     get_or_create_user_from_google,
@@ -20,8 +21,14 @@ class GoogleLoginView(APIView):
     throttle_classes = [AuthIPThrottle]
 
     def post(self, request):
-        if not is_google_auth_configured():
-            return Response({"detail": "Google kirish sozlanmagan."}, status=503)
+        if not auth_google_enabled() or not is_google_auth_configured():
+            return Response(
+                {
+                    "detail": "Google kirish sozlanmagan.",
+                    "error_code": "AUTH_METHOD_DISABLED",
+                },
+                status=503,
+            )
 
         id_token = request.data.get("id_token") or request.data.get("credential")
         try:

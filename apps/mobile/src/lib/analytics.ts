@@ -1,5 +1,25 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform } from "react-native";
 import { apiFetch } from "../api/client";
+
+export async function logAppOpen(): Promise<void> {
+  if (Platform.OS !== "android") return;
+  const m = await import("./analytics.native");
+  await m.logAppOpen();
+}
+
+export function trackAuthSuccess(opts: {
+  isNewUser: boolean;
+  method: "google" | "phone" | "password" | "email_otp";
+}): void {
+  if (Platform.OS !== "android") return;
+  void import("./analytics.native").then((m) => m.trackAuthSuccess(opts));
+}
+
+export function trackScreenView(screenName: string): void {
+  if (Platform.OS !== "android") return;
+  void import("./analytics.native").then((m) => m.trackScreenView(screenName));
+}
 
 const VISITOR_KEY = "mysaloon_visitor_id";
 const SESSION_KEY = "mysaloon_mobile_session_id";

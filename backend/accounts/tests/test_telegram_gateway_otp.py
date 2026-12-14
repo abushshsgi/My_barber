@@ -21,6 +21,7 @@ _TEST_THROTTLE_RATES = {
 
 
 @override_settings(
+    SECURE_SSL_REDIRECT=False,
     CACHES={
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",

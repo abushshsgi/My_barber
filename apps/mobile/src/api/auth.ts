@@ -21,6 +21,8 @@ export type PhoneSendCodeResponse = {
   detail: string;
   phone: string;
   delivery?: string;
+  /** Backend OTP uzunligi (4 mahalliy, 6 OTP.dev). Kelmasa mijoz 4 deb oladi. */
+  code_length?: number;
   resend_after?: number;
   next_resend_at?: number;
   /** Faqat server ruxsat berganda. UI va loglarda ko‘rsatilmaydi. */
@@ -130,6 +132,38 @@ export async function loginWithEmail(email: string, password: string): Promise<A
   return apiJson("/api/v1/auth/email/login/", {
     method: "POST",
     body: JSON.stringify({ email, password, ...clientMeta() }),
+  });
+}
+
+export type EmailOtpSendResponse = {
+  detail: string;
+  email: string;
+  delivery?: string;
+  code_length?: number;
+  resend_after?: number;
+  next_resend_at?: number | null;
+};
+
+export async function sendEmailOtp(email: string): Promise<EmailOtpSendResponse> {
+  return apiJson("/api/v1/auth/email/otp/send/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function verifyEmailOtp(
+  email: string,
+  code: string,
+  referralCode?: string,
+): Promise<AuthSuccess> {
+  return apiJson("/api/v1/auth/email/otp/verify/", {
+    method: "POST",
+    body: JSON.stringify({
+      email,
+      code,
+      ...(referralCode?.trim() ? { referral_code: referralCode.trim().toUpperCase() } : {}),
+      ...clientMeta(),
+    }),
   });
 }
 

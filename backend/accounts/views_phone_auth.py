@@ -34,11 +34,18 @@ from .phone_auth import (
     release_resend_cooldown,
     reserve_resend_cooldown,
     resend_seconds_remaining,
-    store_otp,
-    verify_otp,
+)
+from .otp_delivery import (
+    TelegramGatewayError,
+    is_phone_otp_delivery_configured,
+    otp_delivery_channel,
+    phone_login_otp_code_length,
+    send_phone_login_otp,
+    uses_otp_dev,
+    uses_telegram_gateway,
+    verify_phone_otp,
 )
 from .serializers import UserSerializer
-from .sms_otp import is_sms_provider_configured, otp_delivery_channel, send_login_otp
 from .throttles import (
     AuthIPThrottle,
     PhoneCheckThrottle,
@@ -166,7 +173,7 @@ class PhoneSendCodeView(APIView):
             )
 
         if (
-            not is_sms_provider_configured()
+            not is_phone_otp_delivery_configured()
             and not _expose_debug_code()
             and not _expose_debug_code_for_phone(phone)
         ):
@@ -178,10 +185,29 @@ class PhoneSendCodeView(APIView):
                 status=503,
             )
 
-        code = generate_otp_code()
-        store_otp(phone, code)
+        code: str | None = None
         try:
-            send_login_otp(phone, code)
+            if uses_telegram_gateway() or uses_otp_dev():
+                send_phone_login_otp(phone)
+            else:
+                code = generate_otp_code()
+                send_phone_login_otp(phone, code=code)
+        except TelegramGatewayError as exc:
+            import logging
+
+            logging.getLogger(__name__).error(
+                "OTP telegram failed phone=%s code=%s", phone, exc.code
+            )
+            release_resend_cooldown(phone)
+            status = 429 if exc.code == "TELEGRAM_RATE_LIMITED" else 503
+            body = {
+                "detail": exc.message,
+                "error_code": exc.code,
+                "delivery": "unavailable",
+            }
+            if status == 429:
+                body["retry_after"] = OTP_RESEND_COOLDOWN_SECONDS
+            return Response(body, status=status)
         except Exception as exc:
             import logging
 
@@ -191,7 +217,8 @@ class PhoneSendCodeView(APIView):
             release_resend_cooldown(phone)
             return Response(
                 {
-                    "detail": "Tasdiq kodi yuborilmadi. SMS xizmati hozircha ishlamayapti.",
+                    "detail": "Tasdiq kodi yuborilmadi. Xizmat hozircha ishlamayapti.",
+                    "error_code": "AUTH_DELIVERY_FAILED",
                     "delivery": "unavailable",
                 },
                 status=503,
@@ -211,10 +238,11 @@ class PhoneSendCodeView(APIView):
             "detail": detail,
             "phone": phone,
             "delivery": channel,
+            "code_length": phone_login_otp_code_length(),
             "resend_after": resend_left,
             "next_resend_at": next_resend_at_unix(phone),
         }
-        if _expose_debug_code_for_phone(phone):
+        if code and _expose_debug_code_for_phone(phone):
             body["debug_code"] = code
         return Response(body)
 
@@ -410,7 +438,7 @@ class PhoneVerifyView(APIView):
                 status=429,
             )
 
-        ok, err = verify_otp(phone, code)
+        ok, err = verify_phone_otp(phone, code)
         if not ok:
             if otp_verify_locked(phone):
                 retry_after = otp_verify_lock_seconds_remaining(phone) or OTP_VERIFY_LOCK_SECONDS
@@ -472,7 +500,7 @@ class AccountReverifyView(APIView):
             return Response({"detail": "Tasdiqlandi."})
         phone = (user.phone or "").strip()
         if code and phone:
-            ok, err = verify_otp(phone, code)
+            ok, err = verify_phone_otp(phone, code)
             if ok:
                 mark_reauth(user.pk)
                 return Response({"detail": "Tasdiqlandi."})
@@ -499,7 +527,7 @@ class PhoneChangeView(APIView):
             return Response({"detail": "Bu raqamni ishlatib bo'lmaydi."}, status=400)
         if Barber.objects.filter(phone=phone).exists():
             return Response({"detail": "Bu raqamni ishlatib bo'lmaydi."}, status=400)
-        ok, err = verify_otp(phone, code)
+        ok, err = verify_phone_otp(phone, code)
         if not ok:
             return Response({"detail": err}, status=400)
         user = request.user

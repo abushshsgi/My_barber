@@ -22,6 +22,10 @@ PASSWORD_LOCK_SECONDS = 900
 
 _CODE_KEY = "phone_otp:code:"
 _ATTEMPTS_KEY = "phone_otp:attempts:"
+_OTP_DEV_ACTIVE_KEY = "phone_otp:otp_dev:active:"
+_OTP_DEV_MSG_KEY = "phone_otp:otp_dev:msg:"
+_TG_ACTIVE_KEY = "phone_otp:telegram:active:"
+_TG_REQ_KEY = "phone_otp:telegram:request_id:"
 _SENT_KEY = "phone_otp:sent:"
 _DAILY_SEND_KEY = "phone_otp:daily:"
 _VERIFY_LOCK_KEY = "phone_otp:verify_lock:"
@@ -55,9 +59,101 @@ def hash_otp_code(code: str) -> str:
     return hmac.new(_otp_pepper(), code.encode(), hashlib.sha256).hexdigest()
 
 
+def phone_to_otp_dev_digits(phone: str) -> str:
+    """OTP.dev uchun: faqat raqam, mamlakat kodi bilan (998…)."""
+    return re.sub(r"\D", "", phone or "")
+
+
 def store_otp(phone: str, code: str) -> None:
+    clear_otp_dev_session(phone)
+    clear_telegram_gateway_session(phone)
     cache.set(f"{_CODE_KEY}{phone}", hash_otp_code(code), OTP_TTL_SECONDS)
     cache.set(f"{_ATTEMPTS_KEY}{phone}", 0, OTP_TTL_SECONDS)
+
+
+def store_otp_dev_session(phone: str, message_id: str) -> None:
+    """OTP.dev yuborilgan — mahalliy kod saqlanmaydi."""
+    cache.delete(f"{_CODE_KEY}{phone}")
+    clear_telegram_gateway_session(phone)
+    cache.set(f"{_OTP_DEV_ACTIVE_KEY}{phone}", "1", OTP_TTL_SECONDS)
+    cache.set(f"{_OTP_DEV_MSG_KEY}{phone}", message_id, OTP_TTL_SECONDS)
+    cache.set(f"{_ATTEMPTS_KEY}{phone}", 0, OTP_TTL_SECONDS)
+
+
+def otp_dev_session_active(phone: str) -> bool:
+    return bool(cache.get(f"{_OTP_DEV_ACTIVE_KEY}{phone}"))
+
+
+def get_otp_dev_message_id(phone: str) -> str | None:
+    raw = cache.get(f"{_OTP_DEV_MSG_KEY}{phone}")
+    return str(raw) if raw else None
+
+
+def clear_otp_dev_session(phone: str) -> None:
+    cache.delete(f"{_OTP_DEV_ACTIVE_KEY}{phone}")
+    cache.delete(f"{_OTP_DEV_MSG_KEY}{phone}")
+
+
+def store_telegram_gateway_session(phone: str, request_id: str) -> None:
+    """Telegram Gateway — kod Telegramda; faqat request_id saqlanadi."""
+    cache.delete(f"{_CODE_KEY}{phone}")
+    clear_otp_dev_session(phone)
+    cache.set(f"{_TG_ACTIVE_KEY}{phone}", "1", OTP_TTL_SECONDS)
+    cache.set(f"{_TG_REQ_KEY}{phone}", request_id, OTP_TTL_SECONDS)
+    cache.set(f"{_ATTEMPTS_KEY}{phone}", 0, OTP_TTL_SECONDS)
+
+
+def telegram_gateway_session_active(phone: str) -> bool:
+    return bool(cache.get(f"{_TG_ACTIVE_KEY}{phone}"))
+
+
+def get_telegram_gateway_request_id(phone: str) -> str | None:
+    raw = cache.get(f"{_TG_REQ_KEY}{phone}")
+    return str(raw) if raw else None
+
+
+def clear_telegram_gateway_session(phone: str) -> None:
+    cache.delete(f"{_TG_ACTIVE_KEY}{phone}")
+    cache.delete(f"{_TG_REQ_KEY}{phone}")
+
+
+def clear_otp_verify_state(phone: str) -> None:
+    cache.delete(f"{_CODE_KEY}{phone}")
+    cache.delete(f"{_ATTEMPTS_KEY}{phone}")
+    cache.delete(f"{_VERIFY_LOCK_KEY}{phone}")
+    clear_otp_dev_session(phone)
+    clear_telegram_gateway_session(phone)
+
+
+# Backward-compatible private alias
+_clear_otp_verify_state = clear_otp_verify_state
+
+
+def otp_verify_attempts_exhausted(phone: str) -> bool:
+    return int(cache.get(f"{_ATTEMPTS_KEY}{phone}", 0) or 0) >= OTP_MAX_ATTEMPTS
+
+
+def register_failed_otp_attempt(phone: str) -> tuple[bool, str | None]:
+    attempts = int(cache.get(f"{_ATTEMPTS_KEY}{phone}", 0) or 0)
+    if attempts >= OTP_MAX_ATTEMPTS:
+        cache.delete(f"{_CODE_KEY}{phone}")
+        clear_otp_dev_session(phone)
+        clear_telegram_gateway_session(phone)
+        _lock_otp_verify(phone)
+        return False, "Juda ko'p noto'g'ri urinish. Biroz kuting."
+
+    next_attempts = attempts + 1
+    cache.set(f"{_ATTEMPTS_KEY}{phone}", next_attempts, OTP_TTL_SECONDS)
+    if next_attempts >= OTP_MAX_ATTEMPTS:
+        cache.delete(f"{_CODE_KEY}{phone}")
+        clear_otp_dev_session(phone)
+        clear_telegram_gateway_session(phone)
+        _lock_otp_verify(phone)
+        return False, "Juda ko'p noto'g'ri urinish. Biroz kuting."
+    return False, "Noto'g'ri kod."
+
+
+_register_failed_otp_attempt = register_failed_otp_attempt
 
 
 def otp_verify_lock_seconds_remaining(phone: str) -> int:
@@ -96,17 +192,9 @@ def verify_otp(phone: str, code: str) -> tuple[bool, str | None]:
 
     submitted = (code or "").strip()
     if not hmac.compare_digest(stored, hash_otp_code(submitted)):
-        next_attempts = attempts + 1
-        cache.set(f"{_ATTEMPTS_KEY}{phone}", next_attempts, OTP_TTL_SECONDS)
-        if next_attempts >= OTP_MAX_ATTEMPTS:
-            cache.delete(f"{_CODE_KEY}{phone}")
-            _lock_otp_verify(phone)
-            return False, "Juda ko'p noto'g'ri urinish. Biroz kuting."
-        return False, "Noto'g'ri kod."
+        return _register_failed_otp_attempt(phone)
 
-    cache.delete(f"{_CODE_KEY}{phone}")
-    cache.delete(f"{_ATTEMPTS_KEY}{phone}")
-    cache.delete(f"{_VERIFY_LOCK_KEY}{phone}")
+    _clear_otp_verify_state(phone)
     return True, None
 
 

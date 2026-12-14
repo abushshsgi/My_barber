@@ -1,9 +1,7 @@
-"""OTP yuborish (SMS / Telegram Gateway).
+"""OTP yuborish (SMS / legacy Telegram).
 
-Production:
-  SMS_PROVIDER=eskiz + ESKIZ_*
-  yoki SMS_PROVIDER=telegram + TELEGRAM_GATEWAY_TOKEN
-  (gateway.telegram.org)
+Production phone OTP should prefer accounts.otp_delivery + Telegram Gateway
+(checkVerificationStatus). Eskiz/OTP.dev SMS are gated by AUTH_SMS_ENABLED.
 """
 
 from __future__ import annotations
@@ -15,6 +13,8 @@ import urllib.error
 import urllib.request
 from typing import Literal
 
+from accounts.auth_flags import auth_sms_enabled
+
 logger = logging.getLogger(__name__)
 
 DeliveryChannel = Literal["sms", "telegram", "app"]
@@ -25,9 +25,11 @@ def _provider() -> str:
 
 
 def is_sms_provider_configured() -> bool:
-    """OTP tashqi kanalga (SMS yoki Telegram) yuboriladi mi."""
+    """Tashqi kanal (SMS yoki Telegram token) sozlanganmi."""
     provider = _provider()
     if provider == "eskiz":
+        if not auth_sms_enabled():
+            return False
         return bool(
             os.environ.get("ESKIZ_EMAIL", "").strip()
             and os.environ.get("ESKIZ_PASSWORD", "").strip()
@@ -35,7 +37,7 @@ def is_sms_provider_configured() -> bool:
     if provider in ("telegram", "telegram_gateway"):
         return bool(os.environ.get("TELEGRAM_GATEWAY_TOKEN", "").strip())
     if provider in ("twilio", "playmobile"):
-        return True
+        return auth_sms_enabled()
     return False
 
 
@@ -49,6 +51,9 @@ def otp_delivery_channel() -> DeliveryChannel:
 
 
 def _send_eskiz_sms(phone: str, message: str) -> None:
+    if not auth_sms_enabled():
+        raise RuntimeError("SMS delivery is disabled (AUTH_SMS_ENABLED=false).")
+
     email = os.environ.get("ESKIZ_EMAIL", "").strip()
     password = os.environ.get("ESKIZ_PASSWORD", "").strip()
     if not email or not password:
@@ -82,8 +87,8 @@ def _send_eskiz_sms(phone: str, message: str) -> None:
             raise RuntimeError(f"Eskiz SMS xato: HTTP {resp.status}")
 
 
-def _send_telegram_gateway(phone: str, code: str) -> None:
-    """Telegram Gateway — kod Telegramdagi «Verification Codes» chatiga."""
+def _send_telegram_gateway_legacy(phone: str, code: str) -> None:
+    """Legacy: local code passed to Gateway. Prefer otp_delivery Telegram path."""
     token = os.environ.get("TELEGRAM_GATEWAY_TOKEN", "").strip()
     if not token:
         raise RuntimeError("TELEGRAM_GATEWAY_TOKEN kerak.")
@@ -123,10 +128,18 @@ def _send_telegram_gateway(phone: str, code: str) -> None:
 
 
 def send_login_otp(phone: str, code: str) -> None:
+    """Legacy SMS / local-code Telegram send. No SMS when AUTH_SMS_ENABLED is false.
+
+    Does not fall back between providers.
+    """
     provider = _provider()
     message = f"mysaloon.uz kirish kodi: {code}. Hech kimga bermang."
 
-    if provider == "eskiz" and is_sms_provider_configured():
+    if provider == "eskiz":
+        if not auth_sms_enabled():
+            raise RuntimeError("SMS delivery is disabled (AUTH_SMS_ENABLED=false).")
+        if not is_sms_provider_configured():
+            raise RuntimeError("Eskiz SMS is not configured.")
         try:
             _send_eskiz_sms(phone, message)
             logger.info("Mijoz OTP SMS (eskiz) %s", phone)
@@ -136,18 +149,20 @@ def send_login_otp(phone: str, code: str) -> None:
             raise
 
     if provider in ("telegram", "telegram_gateway") and is_sms_provider_configured():
+        # Prefer accounts.otp_delivery for Telegram-managed codes.
+        # This legacy path remains for explicit local-code sends only.
         try:
-            _send_telegram_gateway(phone, code)
-            logger.info("Mijoz OTP Telegram Gateway %s", phone)
+            _send_telegram_gateway_legacy(phone, code)
+            logger.info("Mijoz OTP Telegram Gateway (legacy code) %s", phone)
             return
         except (urllib.error.URLError, RuntimeError, json.JSONDecodeError) as exc:
             logger.exception("Telegram Gateway OTP yuborilmadi: %s", exc)
             raise
 
     if provider in ("twilio", "playmobile"):
-        logger.warning(
-            "SMS_PROVIDER=%s hali implement qilinmagan; kod faqat logda.",
-            provider,
-        )
+        raise RuntimeError("SMS provider is not implemented.")
 
-    logger.info("Mijoz OTP (SMS ulanmagan, ilovada ko'rsatiladi) %s -> %s", phone, code)
+    if is_sms_provider_configured():
+        raise RuntimeError("SMS provider failed to send.")
+
+    logger.info("Mijoz OTP channel unavailable phone=%s", phone)

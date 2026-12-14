@@ -8,7 +8,7 @@ import {
   registerWithEmail,
 } from "../../api/auth";
 import { mapAuthError, readRetryAfter } from "../../auth/auth-errors";
-import { isCompleteOtp, OTP_LENGTH } from "../../auth/otp";
+import { DEFAULT_OTP_LENGTH, isCompleteOtp, normalizeOtpLength } from "../../auth/otp";
 import { isCompleteUzPhone, normalizeUzPhone } from "../../auth/phone-format";
 import { useAuth } from "../../auth/AuthContext";
 import { useGoogleAuth } from "../../auth/GoogleAuthSession";
@@ -54,17 +54,20 @@ import { useOtpResendCooldown } from "../../auth/useOtpResendCooldown";
 
 type Step =
   | "landing"
+  | "telegram-phone"
   | "otp"
   | "name"
   | "signup"
   | "password"
   | "email"
+  | "email-otp"
+  | "email-otp-verify"
   | "email-register"
   | "email-verify"
   | "email-forgot"
   | "notice";
 
-type OtpFrom = "landing" | "signup" | "password";
+type OtpFrom = "landing" | "telegram-phone" | "signup" | "password";
 type PhoneIntent = "login" | "register";
 
 type Props = {
@@ -81,6 +84,7 @@ export function AuthFlow({ onExit }: Props) {
   const [intent, setIntent] = useState<PhoneIntent>("login");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
+  const [otpLength, setOtpLength] = useState(DEFAULT_OTP_LENGTH);
   const [referralCode, setReferralCode] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [password, setPassword] = useState("");
@@ -113,7 +117,8 @@ export function AuthFlow({ onExit }: Props) {
   const phoneCodeBlocked = otpCooldownRunning;
 
   const showError =
-    (rateLimitRunning ? null : error) || (step === "landing" ? google.error : null);
+    (rateLimitRunning ? null : error) ||
+    (step === "landing" || step === "telegram-phone" ? google.error : null);
 
   useEffect(() => {
     void getLastPhone().then((saved) => {
@@ -166,6 +171,7 @@ export function AuthFlow({ onExit }: Props) {
         const sent = await auth.requestPhoneCode(normalizeUzPhone(phone), nextIntent);
         setIntent(nextIntent);
         setOtpFrom(from);
+        setOtpLength(normalizeOtpLength(sent.codeLength));
         setCode("");
         lastAutoCode.current = "";
         if (sent.nextResendAt) {
@@ -185,7 +191,7 @@ export function AuthFlow({ onExit }: Props) {
   };
 
   const verifyCode = async (raw: string) => {
-    if (!isCompleteOtp(raw)) {
+    if (!isCompleteOtp(raw, otpLength)) {
       setError(t("auth.smsRequired"));
       return;
     }
@@ -209,18 +215,26 @@ export function AuthFlow({ onExit }: Props) {
   };
 
   useEffect(() => {
-    if (step !== "otp" || !isCompleteOtp(code) || busy) return;
+    if (step !== "otp" || !isCompleteOtp(code, otpLength) || busy) return;
     if (lastAutoCode.current === code) return;
     lastAutoCode.current = code;
     void verifyCode(code);
     // verifyCode identity changes every render; the last-code guard stops repeats.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [code, step]);
+  }, [code, step, otpLength]);
 
   const onBack = useCallback(() => {
     setError(null);
     if (step === "otp") {
-      setStep(otpFrom === "signup" ? "signup" : otpFrom === "password" ? "password" : "landing");
+      setStep(
+        otpFrom === "signup"
+          ? "signup"
+          : otpFrom === "password"
+            ? "password"
+            : otpFrom === "telegram-phone"
+              ? "telegram-phone"
+              : "landing",
+      );
       return;
     }
     if (step === "name") {
@@ -229,6 +243,10 @@ export function AuthFlow({ onExit }: Props) {
     }
     if (step === "landing") {
       onExit();
+      return;
+    }
+    if (step === "email-otp-verify") {
+      setStep("email-otp");
       return;
     }
     if (step === "email-register" || step === "email-forgot" || step === "email-verify") {
@@ -348,6 +366,63 @@ export function AuthFlow({ onExit }: Props) {
     });
   };
 
+  const sendEmailLoginOtp = () => {
+    const address = email.trim();
+    if (!address.includes("@")) {
+      setError(t("auth.emailInvalid"));
+      return;
+    }
+    void run(async () => {
+      try {
+        setError(null);
+        const res = await auth.requestEmailOtp(address);
+        setOtpLength(normalizeOtpLength(res.codeLength));
+        setCode("");
+        lastAutoCode.current = "";
+        otpCooldown.startCooldown(
+          typeof res.resendAfter === "number" ? res.resendAfter : 60,
+          "resend",
+        );
+        setStep("email-otp-verify");
+      } catch (err) {
+        const retryAfter = readRetryAfter(err);
+        if (typeof retryAfter === "number" && retryAfter > 0) {
+          otpCooldown.startCooldown(retryAfter, "rateLimit");
+        }
+        fail(err, t("auth.codeFailed"));
+      }
+    });
+  };
+
+  const verifyEmailLoginOtp = (rawCode?: string) => {
+    const raw = (rawCode ?? code).replace(/\D/g, "");
+    if (!isCompleteOtp(raw, otpLength)) {
+      setError(t("auth.wrongCode"));
+      return;
+    }
+    void run(async () => {
+      try {
+        const result = await auth.signInWithEmailOtp(
+          email.trim(),
+          raw,
+          referralCode.trim() || undefined,
+        );
+        if (!result.isNew) return;
+        setStep("name");
+      } catch (err) {
+        fail(err, t("auth.wrongCode"));
+      }
+    });
+  };
+
+  useEffect(() => {
+    if (step !== "email-otp-verify" || !isCompleteOtp(code, otpLength) || busy) return;
+    if (lastAutoCode.current === code) return;
+    lastAutoCode.current = code;
+    verifyEmailLoginOtp(code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, step, otpLength]);
+
   const onSaveName = () => {
     const name = displayName.trim();
     if (name.length < 2) {
@@ -410,33 +485,31 @@ export function AuthFlow({ onExit }: Props) {
         }
       >
         <View style={styles.landingHeadline}>
-          <AuthTitle title={t("auth.discoverTitle")} subtitle={t("auth.discoverSub")} />
+          <AuthTitle title={t("auth.welcomeTitle")} subtitle={t("auth.welcomeSub")} />
         </View>
-        <View style={styles.phoneFieldBlock}>
-          {phoneRow}
-          {landingPhoneNote}
-        </View>
-        <AuthPrimaryButton
-          label={t("common.continue")}
-          busy={busy}
-          disabled={phoneCodeBlocked}
-          onPress={() => void sendCode("login", "landing")}
+        <AuthSecondaryButton
+          label={t("auth.telegramContinue")}
+          onPress={() => {
+            setError(null);
+            setStep("telegram-phone");
+          }}
+          icon={<Ionicons name="paper-plane-outline" size={22} color={C.fg} />}
         />
-        <AuthDivider />
+        <AuthSecondaryButton
+          label={t("auth.emailOtpContinue")}
+          onPress={() => {
+            setError(null);
+            setStep("email-otp");
+          }}
+          icon={<Ionicons name="mail-outline" size={22} color={C.fg} />}
+        />
         <AuthSecondaryButton
           label={t("auth.googleContinue")}
           onPress={onGoogle}
           disabled={google.busy || busy}
           icon={<GoogleMark />}
         />
-        <AuthSecondaryButton
-          label={t("auth.emailLogin")}
-          onPress={() => {
-            setError(null);
-            setStep("email");
-          }}
-          icon={<Ionicons name="mail-outline" size={22} color={C.fg} />}
-        />
+        <AuthDivider />
         <AuthInlineLink
           label={t("auth.passwordLoginLink")}
           onPress={() => {
@@ -446,19 +519,103 @@ export function AuthFlow({ onExit }: Props) {
         />
       </AuthFormShell>
     );
+  } else if (step === "telegram-phone") {
+    body = (
+      <AuthEditorialStage>
+        <AuthHeading title={t("auth.telegramPhoneTitle")} subtitle={t("auth.telegramPhoneSub")} />
+        <View style={styles.phoneFieldBlock}>
+          {phoneRow}
+          {landingPhoneNote}
+        </View>
+        <AuthPrimaryButton
+          label={t("common.continue")}
+          busy={busy}
+          disabled={phoneCodeBlocked}
+          onPress={() => void sendCode("login", "telegram-phone")}
+        />
+      </AuthEditorialStage>
+    );
+  } else if (step === "email-otp") {
+    body = (
+      <AuthEditorialStage>
+        <AuthHeading title={t("auth.emailOtpTitle")} subtitle={t("auth.emailOtpSub")} />
+        <AuthLabeledTextField
+          label={t("auth.email")}
+          placeholder={t("auth.email")}
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoComplete="email"
+          textContentType="emailAddress"
+          inputMode="email"
+          autoCapitalize="none"
+        />
+        <AuthPrimaryButton
+          label={t("common.continue")}
+          busy={busy}
+          onPress={sendEmailLoginOtp}
+        />
+        <AuthInlineLink
+          label={t("auth.emailPasswordInstead")}
+          onPress={() => {
+            setError(null);
+            setStep("email");
+          }}
+        />
+      </AuthEditorialStage>
+    );
+  } else if (step === "email-otp-verify") {
+    body = (
+      <AuthEditorialStage centered>
+        <AuthHeading
+          title={t("auth.otpTitle")}
+          subtitle={t("auth.emailOtpVerifySub", { email: email.trim() })}
+          align="center"
+        />
+        <AuthOtpInput
+          value={code}
+          length={otpLength}
+          onChange={(next) => {
+            setCode(next);
+            if (next.length < otpLength) lastAutoCode.current = "";
+          }}
+          label={t("auth.otpTitle")}
+          disabled={busy}
+          hasError={Boolean(showError)}
+        />
+        <AuthErrorText message={showError} />
+        <AuthPrimaryButton
+          label={t("auth.verify")}
+          busy={busy}
+          showArrow={false}
+          onPress={() => verifyEmailLoginOtp()}
+        />
+        <OtpResendHint secondsLeft={otpCooldown.secondsLeft} />
+        {canResendOtp ? (
+          <AuthInlineLink
+            label={t("auth.resend")}
+            disabled={busy}
+            onPress={sendEmailLoginOtp}
+          />
+        ) : null}
+      </AuthEditorialStage>
+    );
   } else if (step === "otp") {
     body = (
       <AuthEditorialStage centered>
         <AuthHeading
           title={t("auth.otpTitle")}
-          subtitle={t("auth.otpSub", { phone: `+998 ${formatUzPhoneDisplay(phone)}` })}
+          subtitle={t("auth.telegramOtpSub", {
+            phone: `+998 ${formatUzPhoneDisplay(phone)}`,
+          })}
           align="center"
         />
         <AuthOtpInput
           value={code}
+          length={otpLength}
           onChange={(next) => {
             setCode(next);
-            if (next.length < OTP_LENGTH) lastAutoCode.current = "";
+            if (next.length < otpLength) lastAutoCode.current = "";
           }}
           label={t("auth.otpTitle")}
           disabled={busy}

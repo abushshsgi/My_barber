@@ -47,7 +47,7 @@ export async function logAppOpen(): Promise<void> {
 /** GA4 recommended: yangi → sign_up, mavjud → login. */
 export function trackAuthSuccess(opts: {
   isNewUser: boolean;
-  method: "google" | "phone" | "password";
+  method: "google" | "phone" | "password" | "email_otp";
 }): void {
   void logEvent(opts.isNewUser ? "sign_up" : "login", { method: opts.method });
 }

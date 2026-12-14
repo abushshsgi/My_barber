@@ -12,7 +12,9 @@ import {
   loginWithEmail as apiEmail,
   loginWithGoogle as apiGoogle,
   loginWithPassword as apiPassword,
+  sendEmailOtp,
   sendPhoneCode,
+  verifyEmailOtp,
   verifyPhoneCode,
   type AuthSuccess,
 } from "../api/auth";
@@ -29,6 +31,7 @@ import {
   setLastPhone,
   type StoredUser,
 } from "./storage";
+import { normalizeOtpLength } from "./otp";
 import { pickOtpDebugCodeForUi } from "./otp-debug";
 
 function warmCareWeather(
@@ -56,6 +59,11 @@ type AuthContextValue = {
     intent?: "login" | "register",
   ) => Promise<{ isNew: boolean }>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
+  signInWithEmailOtp: (
+    email: string,
+    code: string,
+    referralCode?: string,
+  ) => Promise<{ isNew: boolean }>;
   finishNewUserName: (name: string) => Promise<void>;
   signInWithPassword: (phone: string, password: string) => Promise<void>;
   requestPhoneCode: (
@@ -64,9 +72,16 @@ type AuthContextValue = {
   ) => Promise<{
     detail: string;
     resendAfter: number;
+    nextResendAt?: number;
     delivery?: string;
+    codeLength: number;
     /** Faqat dev + allowlist raqam; log/analyticsga yuborilmaydi. */
     debugOtp?: string;
+  }>;
+  requestEmailOtp: (email: string) => Promise<{
+    detail: string;
+    resendAfter: number;
+    codeLength: number;
   }>;
   signOut: () => Promise<void>;
   refreshMe: () => Promise<void>;
@@ -301,6 +316,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyAuthSuccess],
   );
 
+  const requestEmailOtp = useCallback(async (email: string) => {
+    const res = await sendEmailOtp(email.trim().toLowerCase());
+    return {
+      detail: res.detail,
+      codeLength: normalizeOtpLength(res.code_length ?? 6),
+      resendAfter: typeof res.resend_after === "number" ? res.resend_after : 60,
+    };
+  }, []);
+
+  const signInWithEmailOtp = useCallback(
+    async (email: string, code: string, referralCode?: string) => {
+      const data = await verifyEmailOtp(email.trim().toLowerCase(), code, referralCode);
+      const { trackAuthSuccess } = await import("../lib/analytics");
+      trackAuthSuccess({ isNewUser: Boolean(data.is_new_user), method: "email_otp" });
+      if (data.is_new_user) {
+        await stashAuth(data);
+        return { isNew: true };
+      }
+      await applyAuthSuccess(data);
+      return { isNew: false };
+    },
+    [applyAuthSuccess, stashAuth],
+  );
+
   const signInWithPassword = useCallback(
     async (phone: string, password: string) => {
       const data = await apiPassword(phone, password);
@@ -321,6 +360,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return {
       detail: res.detail,
       delivery: res.delivery,
+      codeLength: normalizeOtpLength(res.code_length),
       resendAfter: typeof res.resend_after === "number" ? res.resend_after : 60,
       nextResendAt: typeof res.next_resend_at === "number" ? res.next_resend_at : undefined,
       debugOtp,
@@ -349,8 +389,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithPhoneCode,
       signInWithPassword,
       signInWithEmail,
+      signInWithEmailOtp,
       finishNewUserName,
       requestPhoneCode,
+      requestEmailOtp,
       signOut,
       refreshMe,
     }),
@@ -361,8 +403,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithPhoneCode,
       signInWithPassword,
       signInWithEmail,
+      signInWithEmailOtp,
       finishNewUserName,
       requestPhoneCode,
+      requestEmailOtp,
       signOut,
       refreshMe,
     ],

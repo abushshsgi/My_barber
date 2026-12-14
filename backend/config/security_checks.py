@@ -52,11 +52,34 @@ def check_auth_production_config(app_configs, **kwargs):
                     id="mysaloon.W001",
                 )
             )
-        if not os.environ.get("SMS_PROVIDER", "").strip():
+        from accounts.auth_flags import (
+            auth_email_otp_enabled,
+            auth_sms_enabled,
+            auth_telegram_enabled,
+        )
+        from accounts.otp_delivery import is_phone_otp_delivery_configured
+
+        if not is_phone_otp_delivery_configured() and not auth_telegram_enabled():
             issues.append(
                 Warning(
-                    "SMS_PROVIDER is unset. Phone login OTP returns 503.",
+                    "Phone OTP delivery is not configured (Telegram Gateway / SMS). "
+                    "Phone login returns 503 unless OTP_EXPOSE_CODE is enabled for debug.",
                     id="mysaloon.W002",
+                )
+            )
+        if auth_sms_enabled():
+            issues.append(
+                Warning(
+                    "AUTH_SMS_ENABLED=true — Eskiz/OTP.dev SMS can send. "
+                    "Set AUTH_SMS_ENABLED=false to keep SMS disabled.",
+                    id="mysaloon.W008",
+                )
+            )
+        if not auth_email_otp_enabled():
+            issues.append(
+                Warning(
+                    "AUTH_EMAIL_OTP_ENABLED is unset/false. Email OTP login returns 503.",
+                    id="mysaloon.W009",
                 )
             )
         if not getattr(settings, "SESSION_COOKIE_SECURE", False):
