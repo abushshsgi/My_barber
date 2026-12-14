@@ -39,26 +39,44 @@ class TelegramGatewayOtpTests(TestCase):
 
     @patch.dict(
         "os.environ",
-        {"SMS_PROVIDER": "telegram", "TELEGRAM_GATEWAY_TOKEN": "test-token"},
+        {
+            "AUTH_TELEGRAM_ENABLED": "true",
+            "SMS_PROVIDER": "telegram",
+            "TELEGRAM_GATEWAY_TOKEN": "test-token",
+        },
         clear=False,
     )
     def test_send_code_uses_telegram_delivery(self):
-        self.assertTrue(is_sms_provider_configured())
-        self.assertEqual(otp_delivery_channel(), "telegram")
+        from accounts.otp_delivery import otp_delivery_channel as delivery_channel
+        from accounts.auth_flags import auth_telegram_enabled
 
-        class _Resp:
-            status = 200
+        self.assertTrue(auth_telegram_enabled())
+        self.assertEqual(delivery_channel(), "telegram")
 
-            def read(self):
-                return json.dumps({"ok": True, "result": {"request_id": "r1"}}).encode()
+        def _urlopen(req, timeout=None):
+            url = getattr(req, "full_url", None) or req.get_full_url()
+            payload = {
+                "ok": True,
+                "result": {"request_id": "r1", "phone_number": "+998901990011"},
+            }
 
-            def __enter__(self):
-                return self
+            class _Resp:
+                status = 200
 
-            def __exit__(self, *args):
-                return False
+                def read(self):
+                    return json.dumps(payload).encode()
 
-        with patch("urllib.request.urlopen", return_value=_Resp()):
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    return False
+
+            if "checkSendAbility" in url or "sendVerificationMessage" in url:
+                return _Resp()
+            raise AssertionError(url)
+
+        with patch("urllib.request.urlopen", side_effect=_urlopen):
             res = self.client.post(
                 "/api/v1/auth/phone/send-code/",
                 {"phone": "901990011"},

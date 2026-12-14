@@ -3,9 +3,11 @@ import { BackHandler, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import {
+  fetchAuthMethods,
   forgotEmailPassword,
   formatUzPhoneDisplay,
   registerWithEmail,
+  type AuthMethodsResponse,
 } from "../../api/auth";
 import { mapAuthError, readRetryAfter } from "../../auth/auth-errors";
 import { DEFAULT_OTP_LENGTH, isCompleteOtp, normalizeOtpLength } from "../../auth/otp";
@@ -102,6 +104,7 @@ export function AuthFlow({ onExit }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState({ title: "", body: "" });
   const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
+  const [authMethods, setAuthMethods] = useState<AuthMethodsResponse["methods"] | null>(null);
   const lock = useRef(false);
   const phoneE164 = isCompleteUzPhone(phone) ? normalizeUzPhone(phone) : null;
   const otpCooldown = useOtpResendCooldown({
@@ -124,6 +127,29 @@ export function AuthFlow({ onExit }: Props) {
     void getLastPhone().then((saved) => {
       if (saved) setPhone(formatUzPhoneDisplay(saved));
     });
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchAuthMethods()
+      .then((res) => {
+        if (!cancelled) setAuthMethods(res.methods);
+      })
+      .catch(() => {
+        // Offline / old backend — show all primary methods; server still enforces flags.
+        if (!cancelled) {
+          setAuthMethods({
+            telegram: true,
+            email_otp: true,
+            google: true,
+            sms: false,
+            phone_otp: true,
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -487,28 +513,34 @@ export function AuthFlow({ onExit }: Props) {
         <View style={styles.landingHeadline}>
           <AuthTitle title={t("auth.welcomeTitle")} subtitle={t("auth.welcomeSub")} />
         </View>
-        <AuthSecondaryButton
-          label={t("auth.telegramContinue")}
-          onPress={() => {
-            setError(null);
-            setStep("telegram-phone");
-          }}
-          icon={<Ionicons name="paper-plane-outline" size={22} color={C.fg} />}
-        />
-        <AuthSecondaryButton
-          label={t("auth.emailOtpContinue")}
-          onPress={() => {
-            setError(null);
-            setStep("email-otp");
-          }}
-          icon={<Ionicons name="mail-outline" size={22} color={C.fg} />}
-        />
-        <AuthSecondaryButton
-          label={t("auth.googleContinue")}
-          onPress={onGoogle}
-          disabled={google.busy || busy}
-          icon={<GoogleMark />}
-        />
+        {authMethods?.telegram !== false ? (
+          <AuthSecondaryButton
+            label={t("auth.telegramContinue")}
+            onPress={() => {
+              setError(null);
+              setStep("telegram-phone");
+            }}
+            icon={<Ionicons name="paper-plane-outline" size={22} color={C.fg} />}
+          />
+        ) : null}
+        {authMethods?.email_otp !== false ? (
+          <AuthSecondaryButton
+            label={t("auth.emailOtpContinue")}
+            onPress={() => {
+              setError(null);
+              setStep("email-otp");
+            }}
+            icon={<Ionicons name="mail-outline" size={22} color={C.fg} />}
+          />
+        ) : null}
+        {authMethods?.google !== false ? (
+          <AuthSecondaryButton
+            label={t("auth.googleContinue")}
+            onPress={onGoogle}
+            disabled={google.busy || busy}
+            icon={<GoogleMark />}
+          />
+        ) : null}
         <AuthDivider />
         <AuthInlineLink
           label={t("auth.passwordLoginLink")}

@@ -26,11 +26,22 @@ _OTP_DEV_ACTIVE_KEY = "phone_otp:otp_dev:active:"
 _OTP_DEV_MSG_KEY = "phone_otp:otp_dev:msg:"
 _TG_ACTIVE_KEY = "phone_otp:telegram:active:"
 _TG_REQ_KEY = "phone_otp:telegram:request_id:"
+_TG_CHALLENGE_KEY = "phone_otp:telegram:challenge:"
+_TG_BY_REQUEST_KEY = "phone_otp:telegram:by_request:"
 _SENT_KEY = "phone_otp:sent:"
 _DAILY_SEND_KEY = "phone_otp:daily:"
 _VERIFY_LOCK_KEY = "phone_otp:verify_lock:"
 _PW_FAIL_KEY = "phone_auth:pw_fail:"
 _PW_LOCK_KEY = "phone_auth:pw_lock:"
+
+# Telegram challenge statuses (Redis lifecycle)
+TG_STATUS_CREATED = "created"
+TG_STATUS_PENDING = "pending"
+TG_STATUS_SENT = "sent"
+TG_STATUS_VERIFIED = "verified"
+TG_STATUS_EXPIRED = "expired"
+TG_STATUS_FAILED = "failed"
+TG_STATUS_CANCELLED = "cancelled"
 
 
 def normalize_uz_phone(raw: str | None) -> str | None:
@@ -94,17 +105,48 @@ def clear_otp_dev_session(phone: str) -> None:
     cache.delete(f"{_OTP_DEV_MSG_KEY}{phone}")
 
 
-def store_telegram_gateway_session(phone: str, request_id: str) -> None:
-    """Telegram Gateway — kod Telegramda; faqat request_id saqlanadi."""
+def store_telegram_gateway_session(
+    phone: str,
+    request_id: str,
+    *,
+    status: str = TG_STATUS_SENT,
+) -> None:
+    """Telegram Gateway challenge — request_id bound to phone (ownership)."""
+    import json
+
     cache.delete(f"{_CODE_KEY}{phone}")
     clear_otp_dev_session(phone)
+    # Drop previous reverse index if present
+    old_rid = get_telegram_gateway_request_id(phone)
+    if old_rid and old_rid != request_id:
+        cache.delete(f"{_TG_BY_REQUEST_KEY}{old_rid}")
+
+    now = int(time.time())
+    challenge = {
+        "request_id": request_id,
+        "phone": phone,
+        "status": status,
+        "created_at": now,
+        "expires_at": now + OTP_TTL_SECONDS,
+        "provider": "telegram",
+    }
     cache.set(f"{_TG_ACTIVE_KEY}{phone}", "1", OTP_TTL_SECONDS)
     cache.set(f"{_TG_REQ_KEY}{phone}", request_id, OTP_TTL_SECONDS)
+    cache.set(f"{_TG_CHALLENGE_KEY}{phone}", json.dumps(challenge), OTP_TTL_SECONDS)
+    cache.set(f"{_TG_BY_REQUEST_KEY}{request_id}", phone, OTP_TTL_SECONDS)
     cache.set(f"{_ATTEMPTS_KEY}{phone}", 0, OTP_TTL_SECONDS)
 
 
 def telegram_gateway_session_active(phone: str) -> bool:
-    return bool(cache.get(f"{_TG_ACTIVE_KEY}{phone}"))
+    challenge = get_telegram_gateway_challenge(phone)
+    if not challenge:
+        return bool(cache.get(f"{_TG_ACTIVE_KEY}{phone}"))
+    if challenge.get("status") not in {TG_STATUS_SENT, TG_STATUS_PENDING, TG_STATUS_CREATED}:
+        return False
+    expires_at = int(challenge.get("expires_at") or 0)
+    if expires_at and expires_at < int(time.time()):
+        return False
+    return True
 
 
 def get_telegram_gateway_request_id(phone: str) -> str | None:
@@ -112,9 +154,46 @@ def get_telegram_gateway_request_id(phone: str) -> str | None:
     return str(raw) if raw else None
 
 
+def get_telegram_gateway_challenge(phone: str) -> dict | None:
+    import json
+
+    raw = cache.get(f"{_TG_CHALLENGE_KEY}{phone}")
+    if not raw:
+        return None
+    try:
+        data = json.loads(raw) if isinstance(raw, str) else raw
+    except (TypeError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def phone_owns_telegram_request(phone: str, request_id: str) -> bool:
+    """Reject verification if request_id belongs to another phone."""
+    bound = cache.get(f"{_TG_BY_REQUEST_KEY}{request_id}")
+    if bound is None:
+        # Legacy sessions without reverse index — fall back to phone key match
+        return get_telegram_gateway_request_id(phone) == request_id
+    return str(bound) == phone
+
+
+def mark_telegram_gateway_status(phone: str, status: str) -> None:
+    import json
+
+    challenge = get_telegram_gateway_challenge(phone)
+    if not challenge:
+        return
+    challenge["status"] = status
+    ttl_left = max(1, int(challenge.get("expires_at") or 0) - int(time.time()))
+    cache.set(f"{_TG_CHALLENGE_KEY}{phone}", json.dumps(challenge), ttl_left)
+
+
 def clear_telegram_gateway_session(phone: str) -> None:
+    rid = get_telegram_gateway_request_id(phone)
     cache.delete(f"{_TG_ACTIVE_KEY}{phone}")
     cache.delete(f"{_TG_REQ_KEY}{phone}")
+    cache.delete(f"{_TG_CHALLENGE_KEY}{phone}")
+    if rid:
+        cache.delete(f"{_TG_BY_REQUEST_KEY}{rid}")
 
 
 def clear_otp_verify_state(phone: str) -> None:

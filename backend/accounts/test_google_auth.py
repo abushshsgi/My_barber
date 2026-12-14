@@ -2,19 +2,37 @@ import os
 from unittest.mock import patch
 
 from django.contrib.auth.hashers import make_password
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from accounts.google_auth import GoogleProfile
 from accounts.models import User
 
 
-@patch.dict(os.environ, {"GOOGLE_OAUTH_CLIENT_ID": "web-client.apps.googleusercontent.com"})
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    CACHES={
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "google-auth-tests",
+        }
+    },
+)
+@patch.dict(
+    os.environ,
+    {
+        "GOOGLE_OAUTH_CLIENT_ID": "web-client.apps.googleusercontent.com",
+        "AUTH_GOOGLE_ENABLED": "true",
+    },
+)
 class GoogleLoginTests(TestCase):
     def setUp(self):
         self.client = APIClient()
 
-    @patch.dict(os.environ, {"GOOGLE_OAUTH_CLIENT_ID": ""})
+    @patch.dict(
+        os.environ,
+        {"GOOGLE_OAUTH_CLIENT_ID": "", "AUTH_GOOGLE_ENABLED": "true"},
+    )
     def test_not_configured_returns_503(self):
         res = self.client.post(
             "/api/v1/auth/google/",

@@ -240,8 +240,10 @@ def issue_email_login_otp(email: str) -> dict[str, int | None]:
 
     code = generate_email_login_otp()
     try:
-        store_email_login_otp(email, code)
+        # Deliver first — only persist hash if the provider accepted the message.
+        # Avoids challenges that look delivered when SMTP/Resend failed.
         send_email_login_otp_message(email, code)
+        store_email_login_otp(email, code)
     except EmailLoginOtpError:
         release_email_resend(email)
         clear_email_login_otp(email)

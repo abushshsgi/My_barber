@@ -127,10 +127,15 @@ class AuthProvidersOverhaulTests(TestCase):
         def _urlopen(req, timeout=None):
             calls["n"] += 1
             url = getattr(req, "full_url", None) or req.get_full_url()
+            if "checkSendAbility" in url:
+                return _JsonResp(
+                    {"ok": True, "result": {"request_id": "req-1", "phone_number": "+998901990011"}}
+                )
             if "sendVerificationMessage" in url:
                 body = json.loads(req.data.decode())
                 self.assertNotIn("code", body)
                 self.assertEqual(body.get("code_length"), 6)
+                self.assertEqual(body.get("request_id"), "req-1")
                 return _JsonResp(send_payload)
             if "checkVerificationStatus" in url:
                 body = json.loads(req.data.decode())
@@ -157,7 +162,7 @@ class AuthProvidersOverhaulTests(TestCase):
             )
         self.assertEqual(verify_res.status_code, 200, verify_res.content)
         self.assertIn("access", verify_res.json())
-        self.assertEqual(calls["n"], 2)
+        self.assertEqual(calls["n"], 3)
 
     @patch.dict(
         "os.environ",
@@ -183,6 +188,8 @@ class AuthProvidersOverhaulTests(TestCase):
 
         def _urlopen(req, timeout=None):
             url = getattr(req, "full_url", None) or req.get_full_url()
+            if "checkSendAbility" in url:
+                return _JsonResp(send_payload)
             if "sendVerificationMessage" in url:
                 return _JsonResp(send_payload)
             return _JsonResp(verify_payload)

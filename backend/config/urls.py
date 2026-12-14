@@ -161,6 +161,7 @@ from accounts.views import (
 )
 from accounts.views_google_auth import GoogleLoginView
 from accounts.views_email_otp_auth import EmailOtpSendView, EmailOtpVerifyView
+from accounts.views_auth_methods import AuthMethodsView
 from accounts.views_phone_auth import (
     AccountReverifyView,
     PhoneChangePasswordView,
@@ -740,6 +741,7 @@ api_routes = [
     path("currencies/", CurrencyRatesView.as_view()),
     path("launch-interest/", LaunchInterestCreateView.as_view()),
     path("auth/google/", GoogleLoginView.as_view()),
+    path("auth/methods/", AuthMethodsView.as_view()),
     path("auth/phone/send-code/", PhoneSendCodeView.as_view()),
     path("auth/phone/send-status/", PhoneOtpSendStatusView.as_view()),
     path("auth/phone/verify/", PhoneVerifyView.as_view()),

@@ -35,7 +35,8 @@ class GoogleLoginView(APIView):
             profile = verify_google_id_token(id_token)
             user, is_new = get_or_create_user_from_google(profile)
         except GoogleAuthError as exc:
-            return Response({"detail": exc.message}, status=exc.status)
+            body = {"detail": exc.message, "error_code": getattr(exc, "code", "GOOGLE_AUTH_ERROR")}
+            return Response(body, status=exc.status)
 
         if not user.is_active:
             return Response({"detail": "Akkaunt faol emas."}, status=403)

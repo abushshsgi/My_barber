@@ -2,7 +2,11 @@
 
 Docs: https://core.telegram.org/gateway/api
 
-Uses sendVerificationMessage + checkVerificationStatus.
+Preferred flow (cost control):
+1. checkSendAbility → request_id
+2. sendVerificationMessage(request_id=...) → free within that request
+3. checkVerificationStatus(request_id, code)
+
 Telegram generates the code when `code` is omitted and `code_length` is set.
 """
 
@@ -11,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -44,6 +49,7 @@ class TelegramSendResult:
 class TelegramVerifyResult:
     request_id: str
     status: str  # code_valid | code_invalid | code_max_attempts_exceeded | expired | unknown
+    phone_number: str | None = None
 
 
 def _token() -> str:
@@ -78,6 +84,24 @@ def telegram_gateway_ttl() -> int:
     except ValueError:
         return DEFAULT_TTL
     return ttl if 30 <= ttl <= 3600 else DEFAULT_TTL
+
+
+def normalize_e164_phone(raw: str | None) -> str | None:
+    """Strict E.164 (+ and digits). Uzbekistan-focused but accepts valid E.164."""
+    value = (raw or "").strip()
+    if not value:
+        return None
+    if value.startswith("+"):
+        digits = re.sub(r"\D", "", value)
+        if 8 <= len(digits) <= 15:
+            return f"+{digits}"
+        return None
+    digits = re.sub(r"\D", "", value)
+    if digits.startswith("998") and len(digits) == 12:
+        return f"+{digits}"
+    if len(digits) == 9:
+        return f"+998{digits}"
+    return None
 
 
 def _map_gateway_error(error: str) -> TelegramGatewayError:
@@ -171,31 +195,64 @@ def _request(method_name: str, payload: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def send_verification_message(phone_e164: str) -> TelegramSendResult:
-    """Ask Telegram to generate and deliver a verification code."""
+def check_send_ability(phone_e164: str) -> str:
+    """Return request_id if Gateway can deliver to this number (may incur fee)."""
+    phone = normalize_e164_phone(phone_e164)
+    if not phone:
+        raise TelegramGatewayError("TELEGRAM_INVALID_PHONE", "Telefon raqami Telegram uchun yaroqsiz.")
+    result = _request("checkSendAbility", {"phone_number": phone})
+    request_id = str(result.get("request_id") or "").strip()
+    if not request_id:
+        raise TelegramGatewayError("TELEGRAM_DELIVERY_FAILED", "Telegram so'rov identifikatori yo'q.")
+    return request_id
+
+
+def send_verification_message(
+    phone_e164: str,
+    *,
+    request_id: str | None = None,
+) -> TelegramSendResult:
+    """Ask Telegram to generate and deliver a verification code.
+
+    Pass request_id from check_send_ability to avoid a second charge.
+    """
+    phone = normalize_e164_phone(phone_e164)
+    if not phone:
+        raise TelegramGatewayError("TELEGRAM_INVALID_PHONE", "Telefon raqami Telegram uchun yaroqsiz.")
+
     code_length = telegram_gateway_code_length()
     payload: dict[str, Any] = {
-        "phone_number": phone_e164,
+        "phone_number": phone,
         "code_length": code_length,
         "ttl": telegram_gateway_ttl(),
     }
+    if request_id:
+        payload["request_id"] = request_id.strip()
     sender = os.environ.get("TELEGRAM_GATEWAY_SENDER_USERNAME", "").strip().lstrip("@")
     if sender:
         payload["sender_username"] = sender
 
     result = _request("sendVerificationMessage", payload)
-    request_id = str(result.get("request_id") or "").strip()
-    if not request_id:
+    rid = str(result.get("request_id") or request_id or "").strip()
+    if not rid:
         raise TelegramGatewayError("TELEGRAM_DELIVERY_FAILED", "Telegram so'rov identifikatori yo'q.")
 
-    phone_number = str(result.get("phone_number") or phone_e164).strip()
+    phone_number = normalize_e164_phone(str(result.get("phone_number") or phone)) or phone
+    if phone_number != phone:
+        logger.warning(
+            "telegram_gateway phone_mismatch expected_suffix=%s got_suffix=%s",
+            phone[-4:],
+            phone_number[-4:],
+        )
+        raise TelegramGatewayError("TELEGRAM_DELIVERY_FAILED", "Telegram raqam mos kelmadi.")
+
     logger.info(
         "telegram_gateway send ok request_id=%s phone_suffix=%s",
-        request_id[:8],
-        phone_e164[-4:] if len(phone_e164) >= 4 else "****",
+        rid[:8],
+        phone[-4:],
     )
     return TelegramSendResult(
-        request_id=request_id,
+        request_id=rid,
         phone_number=phone_number,
         code_length=code_length,
     )
@@ -207,25 +264,32 @@ def check_verification_status(request_id: str, code: str) -> TelegramVerifyResul
     if not rid:
         raise TelegramGatewayError("TELEGRAM_REQUEST_EXPIRED", "Tasdiq so'rovi topilmadi.")
 
+    submitted = (code or "").strip()
+    if not submitted.isdigit() or not (4 <= len(submitted) <= 8):
+        raise TelegramGatewayError("INVALID_VERIFICATION_CODE", "Kod noto'g'ri.")
+
     result = _request(
         "checkVerificationStatus",
-        {"request_id": rid, "code": (code or "").strip()},
+        {"request_id": rid, "code": submitted},
     )
     verification = result.get("verification_status") or {}
     status = str(verification.get("status") or "unknown").strip().lower()
+    phone_number = normalize_e164_phone(str(result.get("phone_number") or ""))
     logger.info(
         "telegram_gateway verify request_id=%s status=%s",
         rid[:8],
         status,
     )
-    return TelegramVerifyResult(request_id=rid, status=status)
+    return TelegramVerifyResult(request_id=rid, status=status, phone_number=phone_number)
 
 
 __all__ = [
     "TelegramGatewayError",
     "TelegramSendResult",
     "TelegramVerifyResult",
+    "check_send_ability",
     "check_verification_status",
+    "normalize_e164_phone",
     "send_verification_message",
     "telegram_gateway_code_length",
     "telegram_gateway_configured",

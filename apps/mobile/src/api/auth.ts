@@ -44,6 +44,24 @@ function clientMeta() {
   };
 }
 
+export type AuthMethodsResponse = {
+  methods: {
+    telegram: boolean;
+    email_otp: boolean;
+    google: boolean;
+    sms: boolean;
+    phone_otp: boolean;
+  };
+  sms_disabled: boolean;
+  default: "telegram" | "email_otp" | "google" | null;
+};
+
+export async function fetchAuthMethods(): Promise<AuthMethodsResponse> {
+  return apiJson<AuthMethodsResponse>("/api/v1/auth/methods/", {
+    method: "GET",
+  });
+}
+
 export async function loginWithGoogle(
   idToken: string,
   referralCode?: string,

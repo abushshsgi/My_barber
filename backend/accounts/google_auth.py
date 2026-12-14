@@ -1,4 +1,12 @@
-"""Google Sign-In — ID token tekshiruv va mijoz akkaunti."""
+"""Google Sign-In — ID token tekshiruv va mijoz akkaunti.
+
+Linking rules (no silent takeover):
+- Match by google_sub first (stable identity).
+- Auto-link by email only when Google email_verified AND
+  existing MySaloon email is already verified (or synthetic phone email).
+- Never overwrite a different google_sub on an existing account.
+- Never assign privileged roles (always USER).
+"""
 
 from __future__ import annotations
 
@@ -14,10 +22,11 @@ from accounts.models import User
 
 
 class GoogleAuthError(Exception):
-    def __init__(self, message: str, status: int = 400):
+    def __init__(self, message: str, status: int = 400, *, code: str = "GOOGLE_AUTH_ERROR"):
         super().__init__(message)
         self.message = message
         self.status = status
+        self.code = code
 
 
 @dataclass(frozen=True)
@@ -58,11 +67,11 @@ def is_google_auth_configured() -> bool:
 def verify_google_id_token(id_token: str) -> GoogleProfile:
     client_ids = google_client_ids()
     if not client_ids:
-        raise GoogleAuthError("Google kirish sozlanmagan.", 503)
+        raise GoogleAuthError("Google kirish sozlanmagan.", 503, code="AUTH_METHOD_DISABLED")
 
     token = (id_token or "").strip()
     if not token:
-        raise GoogleAuthError("Google token kerak.", 400)
+        raise GoogleAuthError("Google token kerak.", 400, code="GOOGLE_TOKEN_INVALID")
 
     try:
         from google.auth.transport import requests as google_requests
@@ -82,21 +91,33 @@ def verify_google_id_token(id_token: str) -> GoogleProfile:
                 last_error = exc
                 payload = None
         if payload is None:
-            raise GoogleAuthError("Google token noto'g'ri yoki muddati tugagan.", 401) from last_error
+            raise GoogleAuthError(
+                "Google token noto'g'ri yoki muddati tugagan.",
+                401,
+                code="GOOGLE_TOKEN_INVALID",
+            ) from last_error
     except GoogleAuthError:
         raise
     except Exception as exc:
-        raise GoogleAuthError("Google token tekshirilmadi.", 502) from exc
+        raise GoogleAuthError("Google token tekshirilmadi.", 502, code="GOOGLE_TOKEN_INVALID") from exc
+
+    iss = str(payload.get("iss") or "").strip()
+    if iss not in {"accounts.google.com", "https://accounts.google.com"}:
+        raise GoogleAuthError("Google token issuer yaroqsiz.", 401, code="GOOGLE_TOKEN_INVALID")
 
     sub = str(payload.get("sub") or "").strip()
     email = normalize_customer_email(payload.get("email"))
     email_verified = bool(payload.get("email_verified"))
     if not sub:
-        raise GoogleAuthError("Google akkaunt ma'lumoti to'liq emas.", 400)
+        raise GoogleAuthError("Google akkaunt ma'lumoti to'liq emas.", 400, code="GOOGLE_TOKEN_INVALID")
     if not email:
-        raise GoogleAuthError("Google email topilmadi.", 400)
+        raise GoogleAuthError("Google email topilmadi.", 400, code="GOOGLE_TOKEN_INVALID")
     if not email_verified:
-        raise GoogleAuthError("Google emailingiz tasdiqlanmagan.", 400)
+        raise GoogleAuthError(
+            "Google emailingiz tasdiqlanmagan.",
+            400,
+            code="GOOGLE_EMAIL_UNVERIFIED",
+        )
 
     full_name = str(payload.get("name") or "").strip()
     first_name = str(payload.get("given_name") or "").strip()
@@ -116,12 +137,37 @@ def verify_google_id_token(id_token: str) -> GoogleProfile:
     )
 
 
+def _can_auto_link_by_email(user: User) -> bool:
+    """Only link when MySaloon already verified the email, or it is synthetic phone email."""
+    if is_internal_email(user.email):
+        return True
+    return user.email_verified_at is not None
+
+
 def _apply_google_profile(user: User, profile: GoogleProfile) -> None:
     updates: list[str] = []
+    if user.google_sub and user.google_sub != profile.sub:
+        raise GoogleAuthError(
+            "Bu email boshqa Google akkauntiga bog'langan.",
+            409,
+            code="GOOGLE_ACCOUNT_ALREADY_LINKED",
+        )
     if not user.google_sub:
         user.google_sub = profile.sub
         updates.append("google_sub")
     if is_internal_email(user.email):
+        # Synthetic phone email → replace with verified Google email
+        conflict = (
+            User.objects.filter(email__iexact=profile.email, role=User.Role.USER, is_active=True)
+            .exclude(pk=user.pk)
+            .exists()
+        )
+        if conflict:
+            raise GoogleAuthError(
+                "Bu Google email boshqa akkauntga bog'langan.",
+                409,
+                code="GOOGLE_ACCOUNT_ALREADY_LINKED",
+            )
         user.email = profile.email
         user.username = profile.email
         updates.extend(["email", "username"])
@@ -147,8 +193,28 @@ def get_or_create_user_from_google(profile: GoogleProfile) -> tuple[User, bool]:
         _apply_google_profile(user, profile)
         return user, False
 
+    # google_sub already claimed by inactive / other role — treat as conflict
+    if User.objects.filter(google_sub=profile.sub).exists():
+        raise GoogleAuthError(
+            "Bu Google akkaunt boshqa foydalanuvchiga bog'langan.",
+            409,
+            code="GOOGLE_ACCOUNT_ALREADY_LINKED",
+        )
+
     user = User.objects.filter(email__iexact=profile.email, role=User.Role.USER, is_active=True).first()
     if user:
+        if user.google_sub and user.google_sub != profile.sub:
+            raise GoogleAuthError(
+                "Bu email boshqa Google akkauntiga bog'langan.",
+                409,
+                code="GOOGLE_ACCOUNT_ALREADY_LINKED",
+            )
+        if not _can_auto_link_by_email(user):
+            raise GoogleAuthError(
+                "Bu email MySaloon da tasdiqlanmagan. Avval email OTP yoki telefon bilan kiring.",
+                409,
+                code="GOOGLE_LINK_REQUIRES_VERIFIED_EMAIL",
+            )
         _apply_google_profile(user, profile)
         return user, False
 
@@ -171,8 +237,8 @@ def get_or_create_user_from_google(profile: GoogleProfile) -> tuple[User, bool]:
         if user:
             _apply_google_profile(user, profile)
             return user, False
-        user = User.objects.filter(email__iexact=profile.email, role=User.Role.USER, is_active=True).first()
-        if user:
-            _apply_google_profile(user, profile)
-            return user, False
-        raise
+        raise GoogleAuthError(
+            "Google akkaunt yaratilmadi. Qayta urinib ko'ring.",
+            409,
+            code="GOOGLE_ACCOUNT_ALREADY_LINKED",
+        )

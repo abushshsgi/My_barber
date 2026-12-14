@@ -148,16 +148,13 @@ def send_login_otp(phone: str, code: str) -> None:
             logger.exception("Eskiz SMS yuborilmadi: %s", exc)
             raise
 
-    if provider in ("telegram", "telegram_gateway") and is_sms_provider_configured():
-        # Prefer accounts.otp_delivery for Telegram-managed codes.
-        # This legacy path remains for explicit local-code sends only.
-        try:
-            _send_telegram_gateway_legacy(phone, code)
-            logger.info("Mijoz OTP Telegram Gateway (legacy code) %s", phone)
-            return
-        except (urllib.error.URLError, RuntimeError, json.JSONDecodeError) as exc:
-            logger.exception("Telegram Gateway OTP yuborilmadi: %s", exc)
-            raise
+    if provider in ("telegram", "telegram_gateway"):
+        # Legacy local-code Telegram path is disabled.
+        # Use accounts.otp_delivery (checkVerificationStatus) instead.
+        raise RuntimeError(
+            "Legacy Telegram local-code send is disabled. "
+            "Enable AUTH_TELEGRAM_ENABLED and use otp_delivery."
+        )
 
     if provider in ("twilio", "playmobile"):
         raise RuntimeError("SMS provider is not implemented.")
