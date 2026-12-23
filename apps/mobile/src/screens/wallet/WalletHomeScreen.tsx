@@ -1,5 +1,7 @@
+import type { IoniconName } from "../../lib/ionicon-types";
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
@@ -18,6 +20,7 @@ import {
 import { useFocusEffect } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../auth/AuthContext";
+import { Skeleton } from "../../components/ui/Skeleton";
 import { WalletTransactionReceiptSheet } from "../../components/wallet/WalletTransactionReceiptSheet";
 import { TAB_DOCK_CLEARANCE } from "../../hooks/useHideTabBar";
 import { useWalletMe, useWalletTransactions } from "../../hooks/useWallet";
@@ -53,7 +56,7 @@ function useHomeChrome() {
 const QUICK_META: {
   key: "WalletGift" | "WalletTopUp" | "WalletQrPay" | "WalletMore";
   labelKey: "walletPages.transfer" | "walletPages.payment" | "walletPages.topUp" | "walletPages.moreTitle";
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconName;
 }[] = [
   { key: "WalletGift", labelKey: "walletPages.transfer", icon: "arrow-up-outline" },
   { key: "WalletQrPay", labelKey: "walletPages.payment", icon: "arrow-down-outline" },
@@ -207,26 +210,39 @@ export function WalletHomeScreen({ navigation }: Props) {
             onPress={() => navigation.navigate("WalletMore")}
             accessibilityLabel={t("walletPages.moreTitle")}
           >
-            <Ionicons name="notifications-outline" size={ICON.md} color={pal.fg} />
+            <AppIcon name="bell" size={ICON.md} color={pal.fg} strokeVariant="ui" />
           </Pressable>
         </View>
 
         <View style={styles.balanceBlock}>
-          {me.loading && !me.wallet ? (
-            <ActivityIndicator color={pal.fg} />
-          ) : (
-            <Pressable onPress={() => setHidden((v) => !v)} style={styles.balancePress}>
-              <Text style={styles.balance} numberOfLines={1} adjustsFontSizeToFit>
-                {balanceText}
-              </Text>
-              <Ionicons
-                name={hidden ? "eye-off-outline" : "eye-outline"}
-                size={ICON.sm}
-                color={pal.muted}
-                style={styles.balanceEye}
+          <Pressable
+            onPress={() => {
+              if (me.loading && !me.wallet) return;
+              setHidden((v) => !v);
+            }}
+            style={styles.balancePress}
+            accessibilityState={{ disabled: me.loading && !me.wallet }}
+          >
+            {me.loading && !me.wallet ? (
+              <Skeleton
+                width={scale(176)}
+                height={verticalScale(IS_SMALL_DEVICE ? 30 : 36)}
+                radius={moderateScale(8)}
               />
-            </Pressable>
-          )}
+            ) : (
+              <>
+                <Text style={styles.balance} numberOfLines={1} adjustsFontSizeToFit>
+                  {balanceText}
+                </Text>
+                <Ionicons
+                  name={hidden ? "eye-off-outline" : "eye-outline"}
+                  size={ICON.sm}
+                  color={pal.muted}
+                  style={styles.balanceEye}
+                />
+              </>
+            )}
+          </Pressable>
           <Text style={styles.balanceLabel}>{t("walletPages.balanceLabel")}</Text>
         </View>
 
@@ -273,7 +289,7 @@ export function WalletHomeScreen({ navigation }: Props) {
                 <Text style={styles.contactInitials}>{initials(h.fullName)}</Text>
                 {h.lastSentAt ? (
                   <View style={styles.sentDot}>
-                    <Ionicons name="checkmark" size={8} color="#FFF" />
+                    <AppIcon name="check" size="inline" color="#FFF" strokeVariant="ui" />
                   </View>
                 ) : null}
               </View>
@@ -290,7 +306,7 @@ export function WalletHomeScreen({ navigation }: Props) {
             }}
           >
             <View style={styles.addContact}>
-              <Ionicons name="add" size={ICON.lg} color={pal.muted} />
+              <AppIcon name="plus" size={ICON.lg} color={pal.muted} strokeVariant="ui" />
             </View>
             <Text style={styles.contactName}>{t("walletPages.newContact")}</Text>
           </Pressable>
@@ -314,7 +330,7 @@ export function WalletHomeScreen({ navigation }: Props) {
             ]}
           >
             <View style={styles.promoIcon}>
-              <Ionicons name="gift-outline" size={ICON.md} color={pal.fg} />
+              <AppIcon name="gift" size={ICON.md} color={pal.fg} strokeVariant="ui" />
             </View>
             <View style={styles.promoTextCol}>
               <Text style={styles.promoTitle} numberOfLines={1}>
@@ -324,7 +340,7 @@ export function WalletHomeScreen({ navigation }: Props) {
                 {t("walletPages.giftPromoBody")}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={ICON.sm} color={pal.muted} />
+            <AppIcon name="chevron" size="chevron" color={pal.muted} strokeVariant="chevron" />
           </Pressable>
 
           <Pressable
@@ -337,7 +353,7 @@ export function WalletHomeScreen({ navigation }: Props) {
             ]}
           >
             <View style={styles.promoIcon}>
-              <Ionicons name="card-outline" size={ICON.md} color={pal.fg} />
+              <AppIcon name="creditCard" size={ICON.md} color={pal.fg} strokeVariant="ui" />
             </View>
             <View style={styles.promoTextCol}>
               <Text style={styles.promoTitle} numberOfLines={1}>
@@ -347,7 +363,7 @@ export function WalletHomeScreen({ navigation }: Props) {
                 {t("walletPages.cardPromoBody")}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={ICON.sm} color={pal.muted} />
+            <AppIcon name="chevron" size="chevron" color={pal.muted} strokeVariant="chevron" />
           </Pressable>
       </ScrollView>
 

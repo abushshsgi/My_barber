@@ -1,14 +1,7 @@
-import Constants from "expo-constants";
 import { Platform } from "react-native";
-import { apiJson } from "../api/client";
 import { emitWalletTopUp } from "./wallet-topup-live";
 
 type PushData = Record<string, unknown>;
-
-function projectId(): string {
-  const extra = Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined;
-  return extra?.eas?.projectId || Constants.easConfig?.projectId || "";
-}
 
 function readData(raw: unknown): PushData {
   if (!raw || typeof raw !== "object") return {};
@@ -66,22 +59,8 @@ export async function startUserPush(seen: Set<string>): Promise<() => void> {
     ]).catch(() => undefined);
   }
 
-  const current = await Notifications.getPermissionsAsync();
-  const granted = current.granted || (await Notifications.requestPermissionsAsync()).granted;
-  const id = projectId();
-  if (granted && id) {
-    try {
-      const token = (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
-      if (token.startsWith("ExponentPushToken")) {
-        await apiJson("/api/v1/notifications/push-token/", {
-          method: "POST",
-          body: JSON.stringify({ token, platform: Platform.OS }),
-        });
-      }
-    } catch {
-      /* simulyator yoki ruxsat yo'q */
-    }
-  }
+  const { registerUserPushTokenIfGranted } = await import("./user-push");
+  await registerUserPushTokenIfGranted();
 
   const last = await Notifications.getLastNotificationResponseAsync();
   if (last) publishTopUp(seen, readData(last.notification.request.content.data));

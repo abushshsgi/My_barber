@@ -74,7 +74,7 @@ export function blocksFromLegacy(content: string, items: ChatHairstyleCard[]): C
   const [intro, outro] = splitAround(text);
   const blocks: ChatContentBlock[] = [];
   if (intro) blocks.push({ type: "text", content: intro });
-  blocks.push({ type: layout, items: cards });
+  if (layout !== "text") blocks.push({ type: layout, items: cards });
   if (outro) blocks.push({ type: "text", content: outro });
   return blocks;
 }
@@ -92,7 +92,9 @@ export function normalizeBlocks(blocks?: ChatContentBlock[] | null): ChatContent
     if (!IMAGE_LAYOUTS.has(block.type) || !Array.isArray(block.items)) continue;
     const items = block.items.filter((item) => item?.id && item.image_url);
     if (!items.length) continue;
-    cleaned.push({ type: layoutForCount(items.length, block.type), items });
+    const layout = layoutForCount(items.length, block.type);
+    if (layout === "text") continue;
+    cleaned.push({ type: layout, items });
   }
   return cleaned;
 }

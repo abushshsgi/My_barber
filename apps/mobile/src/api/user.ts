@@ -66,12 +66,15 @@ export type ApiBooking = {
 
 export type ApiNotification = {
   id: number;
+  type?: string;
   title: string;
   body?: string;
   message?: string;
+  payload?: Record<string, unknown>;
   created_at: string;
   is_read?: boolean;
   read?: boolean;
+  read_at?: string | null;
 };
 
 export async function fetchMe(): Promise<ApiUser> {

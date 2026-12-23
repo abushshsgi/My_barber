@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -48,7 +49,7 @@ export function NotificationPromoScreen({ onFinish }: Props) {
     >
       <StatusBar style="dark" />
       <Animated.View entering={FadeInDown} style={styles.bell}>
-        <Ionicons name="notifications" size={36} color="#111" />
+        <AppIcon name="notifications" size="emptyState" color="#111" strokeVariant="ui" />
       </Animated.View>
       <Text style={styles.title}>{t("onboarding.notifTitle")}</Text>
       <Text style={styles.sub}>{t("onboarding.notifSub")}</Text>
@@ -83,7 +84,6 @@ const styles = StyleSheet.create({
   title: {
     textAlign: "center",
     fontSize: fontSize(28),
-    fontWeight: "800",
     color: "#111",
     letterSpacing: -0.6,
   },

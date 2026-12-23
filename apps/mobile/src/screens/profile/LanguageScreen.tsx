@@ -1,73 +1,46 @@
-import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { StyleSheet, View } from "react-native";
-import { useShellTheme } from "../../lib/useShellTheme";
+import { NativeStackScrollBody } from "../../components/ui/NativeStackScrollBody";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import { NativeHeader } from "../../components/ui/NativeHeader";
-import { SettingsGroup, SettingsRow } from "../../components/ui/SettingsKit";
+import { LanguageSettingsPanel } from "../../components/profile/LanguageSettingsPanel";
+import { SettingsNavigationHeader } from "../../components/ui/SettingsNavigationHeader";
 import { setAppLanguage, type AppLang } from "../../i18n/config";
+import { useMorphAppearance } from "../../lib/MorphAppearanceContext";
 import type { ProfileStackParamList } from "../../navigation/ProfileStack";
-import {
-  moderateScale,
-  scale,
-  verticalScale,
-} from "../../utils/responsive";
-import * as Updates from "expo-updates";
+import { SETTINGS_SCREEN_BG } from "../../theme/settings-premium";
+import { SPACING } from "../../theme/mobile-tokens";
+import { scale, verticalScale } from "../../utils/responsive";
 
 type Props = NativeStackScreenProps<ProfileStackParamList, "Language">;
 
-const LANGS: { id: AppLang; labelKey: "profile.languageUz" | "profile.languageRu" | "profile.languageEn"; flag: string }[] = [
-  { id: "uz", labelKey: "profile.languageUz", flag: "🇺🇿" },
-  { id: "ru", labelKey: "profile.languageRu", flag: "🇷🇺" },
-  { id: "en", labelKey: "profile.languageEn", flag: "🇬🇧" },
-];
-
 export function LanguageScreen({ navigation }: Props) {
   const { t, i18n } = useTranslation();
-  const pal = useShellTheme();
+  const morph = useMorphAppearance();
+  const insets = useSafeAreaInsets();
+  const settingsBg = SETTINGS_SCREEN_BG[morph.colors.theme];
   const lang = (i18n.resolvedLanguage || i18n.language || "uz").slice(0, 2) as AppLang;
 
   const chooseLanguage = (next: AppLang) => {
     if (next === lang) return;
-    void setAppLanguage(next).then(async () => {
-      navigation.goBack();
-      if (__DEV__) {
-        console.log("Language changed to:", next);
-      }
-      try {
-        await Updates.reloadAsync();
-      } catch (e) {
-        console.warn("Failed to reload app:", e);
-      }
-    });
+    void setAppLanguage(next);
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: pal.bg }]}>
-      <NativeHeader
+    <View style={[styles.root, { backgroundColor: settingsBg }]}>
+      <SettingsNavigationHeader
         title={t("profile.language")}
         onBack={() => navigation.goBack()}
+        backAccessibilityLabel={t("common.back")}
       />
-      <View style={styles.content}>
-        <SettingsGroup>
-          {LANGS.map((item, index) => (
-            <SettingsRow
-              key={item.id}
-              title={t(item.labelKey)}
-              icon={item.flag}
-              onPress={() => chooseLanguage(item.id)}
-              last={index === LANGS.length - 1}
-              trailing={
-                lang === item.id ? (
-                  <Ionicons name="checkmark" size={18} color={pal.fg} />
-                ) : (
-                  <View style={styles.langSpacer} />
-                )
-              }
-            />
-          ))}
-        </SettingsGroup>
-      </View>
+      <NativeStackScrollBody
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: verticalScale(32) + insets.bottom },
+        ]}
+      >
+        <LanguageSettingsPanel selected={lang} onSelect={chooseLanguage} />
+      </NativeStackScrollBody>
     </View>
   );
 }
@@ -75,8 +48,8 @@ export function LanguageScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    paddingHorizontal: scale(16),
-    paddingTop: verticalScale(12),
+    paddingHorizontal: scale(SPACING.screen),
+    paddingTop: verticalScale(32),
+    paddingBottom: verticalScale(32),
   },
-  langSpacer: { width: scale(18) },
 });

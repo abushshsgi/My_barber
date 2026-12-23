@@ -1,11 +1,13 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../lib/ionicon-types";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { Image } from "expo-image";
 import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { HairRecommendation } from "../../types/weatherShield";
 import { shellChrome, useShellTheme, type ShellChrome } from "../../lib/useShellTheme";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontBold } from "../../theme/app-font";
 import { fontSize, moderateScale, scale } from "../../utils/responsive";
 
 type Props = {
@@ -49,7 +51,7 @@ function DoneCheck({
       ]}
     >
       {done ? (
-        <Ionicons name="checkmark" size={iconSize} color={recChrome.onAccent} />
+        <AppIcon name="check" size={iconSize} color={recChrome.onAccent} strokeVariant="ui" />
       ) : null}
     </Pressable>
   );
@@ -103,7 +105,7 @@ export function RecommendationCard({
             <Image source={item.image} style={styles.imgFill} contentFit="cover" />
           ) : (
             <Ionicons
-              name={(item.icon as keyof typeof Ionicons.glyphMap) || "flask-outline"}
+              name={(item.icon as IoniconName) || "flask-outline"}
               size={22}
               color={recChrome.fg}
             />
@@ -135,7 +137,7 @@ export function RecommendationCard({
             <Image source={item.image} style={styles.imgFill} contentFit="cover" />
           ) : (
             <Ionicons
-              name={(item.icon as keyof typeof Ionicons.glyphMap) || "sparkles-outline"}
+              name={(item.icon as IoniconName) || "sparkles-outline"}
               size={28}
               color={recChrome.fg}
             />
@@ -202,26 +204,23 @@ function createRecStyles(colors: ShellChrome) {
   featuredBody: { flex: 1, minWidth: 0, gap: 2 },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   stepMuted: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "800",
     color: colors.muted,
   },
   typeMuted: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     color: colors.muted,
     textTransform: "uppercase",
   },
   featuredTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(14),
-    fontWeight: "800",
     color: colors.fg,
   },
   featuredDesc: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(11),
     lineHeight: fontSize(15),
     color: colors.muted,
@@ -264,22 +263,20 @@ function createRecStyles(colors: ShellChrome) {
     right: scale(6),
   },
   tileType: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(9),
-    fontWeight: "800",
     color: colors.muted,
     textTransform: "uppercase",
     paddingHorizontal: moderateScale(8),
   },
   tileTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(12),
-    fontWeight: "800",
     color: colors.fg,
     paddingHorizontal: moderateScale(8),
   },
   tileDesc: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(10),
     lineHeight: fontSize(14),
     color: colors.muted,
@@ -296,20 +293,18 @@ function createRecStyles(colors: ShellChrome) {
   },
   stepBody: { flex: 1, minWidth: 0, gap: 1 },
   stepType: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(9),
-    fontWeight: "800",
     color: colors.muted,
     textTransform: "uppercase",
   },
   stepTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(13),
-    fontWeight: "800",
     color: colors.fg,
   },
   stepDesc: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(11),
     lineHeight: fontSize(15),
     color: colors.muted,

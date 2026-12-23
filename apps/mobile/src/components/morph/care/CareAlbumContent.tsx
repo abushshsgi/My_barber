@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import { appFontMedium, appFontBold } from "../../../theme/app-font";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { useFocusEffect } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -424,7 +426,7 @@ export function CareAlbumContent({ fallbackProducts, goalHint }: Props) {
                   })}
             </Text>
             <View style={styles.resultCtaRow}>
-              <Ionicons name="sparkles" size={14} color="#FFFFFF" />
+              <AppIcon name="sparkles" size="inline" color="#FFFFFF" strokeVariant="ui" />
               <Text style={styles.resultCta}>
                 {t("care.album.viewAndShare", { defaultValue: "Natijani Ko'rish va Ulashish" })}
               </Text>
@@ -501,7 +503,7 @@ export function CareAlbumContent({ fallbackProducts, goalHint }: Props) {
             ))
           ) : (
             <View style={styles.emptyCard}>
-              <Ionicons name="images-outline" size={22} color="#11111155" />
+              <AppIcon name="images" size="settings" color="#11111155" strokeVariant="ui" />
               <Text style={styles.emptyTitle}>
                 {t("care.album.emptyTitle", { defaultValue: "Parvarish albomingiz hali bo'sh." })}
               </Text>
@@ -521,7 +523,7 @@ export function CareAlbumContent({ fallbackProducts, goalHint }: Props) {
         {uploading ? (
           <ActivityIndicator color="#FFFFFF" />
         ) : (
-          <Ionicons name="camera" size={18} color="#FFFFFF" />
+          <AppIcon name="camera" size="button" color="#FFFFFF" strokeVariant="ui" />
         )}
         <Text style={styles.fabText}>
           {t("care.album.addPhoto", { defaultValue: "Yangi rasm qo'shish" })}
@@ -570,7 +572,7 @@ export function CareAlbumContent({ fallbackProducts, goalHint }: Props) {
               {t("care.album.story.modalTitle", { defaultValue: "Before & After Story" })}
             </Text>
             <Pressable onPress={() => setStoryOpen(false)} style={styles.storyClose}>
-              <Ionicons name="close" size={18} color="#FFFFFF" />
+              <AppIcon name="close" size="button" color="#FFFFFF" strokeVariant="ui" />
             </Pressable>
           </View>
 
@@ -593,7 +595,7 @@ export function CareAlbumContent({ fallbackProducts, goalHint }: Props) {
             <View ref={storyRef} collapsable={false} style={styles.storyCard}>
               <LinearGradient colors={["#161628", "#111118", "#0C0C12"]} style={StyleSheet.absoluteFill} />
               <View style={styles.storyBrandRow}>
-                <Ionicons name="sparkles" size={12} color="#FFFFFF" />
+                <AppIcon name="sparkles" size="inline" color="#FFFFFF" strokeVariant="ui" />
                 <Text style={styles.storyBrand}>MySaloon x Morf AI</Text>
               </View>
               <Text style={styles.storyHeadline}>
@@ -678,7 +680,7 @@ export function CareAlbumContent({ fallbackProducts, goalHint }: Props) {
               onPress={() => void onSaveStory()}
               disabled={exporting || storyLoading}
             >
-              <Ionicons name="download-outline" size={18} color="#FFFFFF" />
+              <AppIcon name="download" size="button" color="#FFFFFF" strokeVariant="ui" />
               <Text style={styles.saveBtnText}>
                 {t("care.album.story.save", { defaultValue: "Galereyaga saqlash" })}
               </Text>
@@ -718,14 +720,14 @@ const styles = StyleSheet.create({
   loadingWrap: { gap: moderateScale(10), marginTop: verticalScale(8) },
   loadingGrid: { flexDirection: "row", gap: moderateScale(8) },
   badge: {
-    ...morphFont, fontWeight: "500",
+    ...appFontMedium,
     fontSize: fontSize(12),
     color: "rgba(17,17,17,0.35)",
     letterSpacing: 0.4,
   },
   title: {
     marginTop: verticalScale(6),
-    ...morphFont, fontWeight: "700",
+    ...appFontBold,
     fontSize: fontSize(24),
     color: "#111111",
     letterSpacing: -0.4,
@@ -738,10 +740,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(12),
     paddingVertical: verticalScale(12),
   },
-  metricLabel: { ...morphFont, fontWeight: "500", fontSize: fontSize(12), color: "rgba(17,17,17,0.45)" },
+  metricLabel: { ...appFontMedium, fontSize: fontSize(12), color: "rgba(17,17,17,0.45)" },
   metricValue: {
     marginTop: verticalScale(4),
-    ...morphFont, fontWeight: "700",
+    ...appFontBold,
     fontSize: fontSize(18),
     color: "#111111",
   },
@@ -753,7 +755,7 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(14),
   },
   resultEyebrow: {
-    ...morphFont, fontWeight: "500",
+    ...appFontMedium,
     fontSize: fontSize(11),
     color: "rgba(255,255,255,0.75)",
     textTransform: "uppercase",
@@ -761,12 +763,12 @@ const styles = StyleSheet.create({
   },
   resultTitle: {
     marginTop: verticalScale(4),
-    ...morphFont, fontWeight: "700",
+    ...appFontBold,
     fontSize: fontSize(17),
     color: "#FFFFFF",
   },
   resultCtaRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: verticalScale(8) },
-  resultCta: { ...morphFont, fontWeight: "700", fontSize: fontSize(13), color: "rgba(255,255,255,0.9)" },
+  resultCta: { ...appFontBold, fontSize: fontSize(13), color: "rgba(255,255,255,0.9)" },
   helperCard: {
     marginTop: verticalScale(14),
     borderRadius: moderateScale(18),
@@ -776,10 +778,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(12),
     paddingVertical: verticalScale(12),
   },
-  helperText: { ...morphFont, fontWeight: "500", fontSize: fontSize(13), color: "rgba(17,17,17,0.65)" },
+  helperText: { ...appFontMedium, fontSize: fontSize(13), color: "rgba(17,17,17,0.65)" },
   productsSection: { marginTop: verticalScale(18) },
   sectionLabel: {
-    ...morphFont, fontWeight: "500",
+    ...appFontMedium,
     fontSize: fontSize(12),
     color: "rgba(17,17,17,0.35)",
     marginBottom: verticalScale(8),
@@ -793,7 +795,7 @@ const styles = StyleSheet.create({
     maxWidth: scale(180),
   },
   chipOn: { backgroundColor: "#111111" },
-  chipText: { ...morphFont, fontWeight: "500", fontSize: fontSize(12), color: "rgba(17,17,17,0.65)" },
+  chipText: { ...appFontMedium, fontSize: fontSize(12), color: "rgba(17,17,17,0.65)" },
   chipTextOn: { color: "#FFFFFF" },
   gridSection: { marginTop: verticalScale(18) },
   groupBlock: { marginBottom: verticalScale(14) },
@@ -805,7 +807,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: scale(8),
     bottom: verticalScale(8),
-    ...morphFont, fontWeight: "500",
+    ...appFontMedium,
     fontSize: fontSize(11),
     color: "rgba(255,255,255,0.9)",
   },
@@ -818,8 +820,8 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(4),
     maxWidth: "100%",
   },
-  productBadgeText: { ...morphFont, fontWeight: "500", fontSize: fontSize(10), color: "rgba(17,17,17,0.7)" },
-  noProducts: { ...morphFont, fontWeight: "500", fontSize: fontSize(10), color: "rgba(17,17,17,0.4)" },
+  productBadgeText: { ...appFontMedium, fontSize: fontSize(10), color: "rgba(17,17,17,0.7)" },
+  noProducts: { ...appFontMedium, fontSize: fontSize(10), color: "rgba(17,17,17,0.4)" },
   emptyCard: {
     alignItems: "center",
     borderRadius: moderateScale(22),
@@ -832,14 +834,14 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     marginTop: verticalScale(8),
-    ...morphFont, fontWeight: "700",
+    ...appFontBold,
     fontSize: fontSize(14),
     color: "rgba(17,17,17,0.7)",
     textAlign: "center",
   },
   emptySub: {
     marginTop: verticalScale(4),
-    ...morphFont, fontWeight: "500",
+    ...appFontMedium,
     fontSize: fontSize(13),
     color: "rgba(17,17,17,0.45)",
     textAlign: "center",
@@ -860,7 +862,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 6,
   },
-  fabText: { ...morphFont, fontWeight: "700", fontSize: fontSize(13), color: "#FFFFFF" },
+  fabText: { ...appFontBold, fontSize: fontSize(13), color: "#FFFFFF" },
   sheetRoot: { flex: 1, justifyContent: "flex-end" },
   sheetBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.45)" },
   sheet: {
@@ -878,10 +880,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#E5E5E5",
     marginBottom: verticalScale(12),
   },
-  sheetTitle: { ...morphFont, fontWeight: "700", fontSize: fontSize(18), color: "#111111" },
+  sheetTitle: { ...appFontBold, fontSize: fontSize(18), color: "#111111" },
   sheetSub: {
     marginTop: verticalScale(4),
-    ...morphFont, fontWeight: "500",
+    ...appFontMedium,
     fontSize: fontSize(13),
     color: "rgba(17,17,17,0.55)",
   },
@@ -892,7 +894,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(6),
   },
-  selectedChipText: { ...morphFont, fontWeight: "500", fontSize: fontSize(11), color: "#111111" },
+  selectedChipText: { ...appFontMedium, fontSize: fontSize(11), color: "#111111" },
   primaryBtn: {
     marginTop: verticalScale(16),
     height: verticalScale(48),
@@ -901,7 +903,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  primaryBtnText: { ...morphFont, fontWeight: "700", fontSize: fontSize(14), color: "#FFFFFF" },
+  primaryBtnText: { ...appFontBold, fontSize: fontSize(14), color: "#FFFFFF" },
   storyRoot: { flex: 1, backgroundColor: "#0B0B0F" },
   storyHeader: {
     flexDirection: "row",
@@ -910,7 +912,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(14),
     paddingBottom: verticalScale(8),
   },
-  storyHeaderTitle: { ...morphFont, fontWeight: "700", fontSize: fontSize(15), color: "#FFFFFF" },
+  storyHeaderTitle: { ...appFontBold, fontSize: fontSize(15), color: "#FFFFFF" },
   storyClose: {
     width: scale(34),
     height: scale(34),
@@ -921,7 +923,7 @@ const styles = StyleSheet.create({
   },
   interactiveLabel: {
     paddingHorizontal: scale(14),
-    ...morphFont, fontWeight: "500",
+    ...appFontMedium,
     fontSize: fontSize(12),
     color: "rgba(255,255,255,0.55)",
     marginBottom: verticalScale(8),
@@ -937,10 +939,10 @@ const styles = StyleSheet.create({
     aspectRatio: 9 / 16,
   },
   storyBrandRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  storyBrand: { ...morphFont, fontWeight: "700", fontSize: fontSize(11), color: "#FFFFFF" },
+  storyBrand: { ...appFontBold, fontSize: fontSize(11), color: "#FFFFFF" },
   storyHeadline: {
     marginTop: verticalScale(8),
-    ...morphFont, fontWeight: "700",
+    ...appFontBold,
     fontSize: fontSize(12),
     color: "rgba(255,255,255,0.85)",
   },
@@ -949,12 +951,12 @@ const styles = StyleSheet.create({
   frameGradient: { position: "absolute", left: 0, right: 0, bottom: 0, height: "50%" },
   frameCopy: { position: "absolute", left: scale(8), right: scale(8), bottom: verticalScale(8) },
   frameLabel: {
-    ...morphFont, fontWeight: "700",
+    ...appFontBold,
     fontSize: fontSize(10),
     color: "rgba(255,255,255,0.85)",
     letterSpacing: 1,
   },
-  frameDate: { marginTop: 2, ...morphFont, fontWeight: "500", fontSize: fontSize(10), color: "rgba(255,255,255,0.75)" },
+  frameDate: { marginTop: 2, ...appFontMedium, fontSize: fontSize(10), color: "rgba(255,255,255,0.75)" },
   storyProductsBox: {
     marginTop: verticalScale(10),
     borderRadius: moderateScale(14),
@@ -965,7 +967,7 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(8),
   },
   storyProductsLabel: {
-    ...morphFont, fontWeight: "500",
+    ...appFontMedium,
     fontSize: fontSize(10),
     color: "rgba(255,255,255,0.6)",
     textTransform: "uppercase",
@@ -979,7 +981,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(8),
     paddingVertical: verticalScale(4),
   },
-  storyProductText: { ...morphFont, fontWeight: "500", fontSize: fontSize(10), color: "#FFFFFF" },
+  storyProductText: { ...appFontMedium, fontSize: fontSize(10), color: "#FFFFFF" },
   verdictBox: {
     marginTop: verticalScale(8),
     borderRadius: moderateScale(14),
@@ -991,10 +993,10 @@ const styles = StyleSheet.create({
     minHeight: verticalScale(54),
     justifyContent: "center",
   },
-  growthTag: { ...morphFont, fontWeight: "700", fontSize: fontSize(11), color: "#C4B5FD" },
+  growthTag: { ...appFontBold, fontSize: fontSize(11), color: "#C4B5FD" },
   verdictText: {
     marginTop: verticalScale(4),
-    ...morphFont, fontWeight: "500",
+    ...appFontMedium,
     fontSize: fontSize(12),
     color: "rgba(255,255,255,0.9)",
   },
@@ -1006,11 +1008,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(6),
   },
-  retryText: { ...morphFont, fontWeight: "700", fontSize: fontSize(12), color: "#FFFFFF" },
+  retryText: { ...appFontBold, fontSize: fontSize(12), color: "#FFFFFF" },
   storyFooter: {
     marginTop: verticalScale(8),
     textAlign: "center",
-    ...morphFont, fontWeight: "700",
+    ...appFontBold,
     fontSize: fontSize(11),
     color: "rgba(255,255,255,0.55)",
     letterSpacing: 1.2,
@@ -1026,7 +1028,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: moderateScale(8),
   },
-  shareBtnText: { ...morphFont, fontWeight: "700", fontSize: fontSize(14), color: "#FFFFFF" },
+  shareBtnText: { ...appFontBold, fontSize: fontSize(14), color: "#FFFFFF" },
   saveBtn: {
     marginHorizontal: scale(14),
     marginTop: verticalScale(8),
@@ -1038,5 +1040,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: moderateScale(8),
   },
-  saveBtnText: { ...morphFont, fontWeight: "700", fontSize: fontSize(14), color: "#FFFFFF" },
+  saveBtnText: { ...appFontBold, fontSize: fontSize(14), color: "#FFFFFF" },
 });

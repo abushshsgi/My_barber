@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { resizeDataUrlForApi } from "../lib/image-resize";
 import { sanitizeDisplayError } from "../lib/network-error";
 import { currentSelfieSource } from "../lib/selfie";
 import { apiFetch, apiJson } from "./client";
@@ -155,6 +156,7 @@ export type AiStyleTryOnJobResponse = {
 export type PollAiStyleTryOnJobOptions = {
   timeoutMs?: number;
   onUpdate?: (job: AiStyleTryOnJobResponse) => void;
+  onJobStarted?: (jobId: string) => void;
   signal?: AbortSignal;
 };
 
@@ -276,7 +278,9 @@ async function pollTryOnJob(
   const deadline = Date.now() + (options?.timeoutMs ?? TRYON_POLL_TIMEOUT_MS);
   while (Date.now() < deadline) {
     if (options?.signal?.aborted) {
-      throw new Error("Try-on bekor qilindi");
+      const err = new Error("Try-on bekor qilindi");
+      err.name = "AbortError";
+      throw err;
     }
     await sleep(TRYON_POLL_MS);
     const job = await fetchAiStyleTryOnJob(jobId);
@@ -308,37 +312,12 @@ async function pollTryOnJob(
 
 /** Try-on keeps detail. Shrink only when the long edge is above the shared 1536 cap. */
 async function prepareTryOnPayload(image: string): Promise<string> {
-  return resizeDataUrl(image, 1536, 0.92);
+  return resizeDataUrlForApi(image, 1536, 0.92);
 }
 
 /** Face-check uchun rasmni kichiklashtirish — Railway/Gemini 502 kamayadi. */
 async function shrinkImageForFaceCheck(image: string): Promise<string> {
-  return resizeDataUrl(image, 720, 0.72);
-}
-
-async function resizeDataUrl(image: string, maxEdge: number, quality: number): Promise<string> {
-  if (typeof document === "undefined" || !image.startsWith("data:")) return image;
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("decode"));
-      el.src = image;
-    });
-    const scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
-    if (scale >= 0.98) return image;
-    const w = Math.max(1, Math.round(img.width * scale));
-    const h = Math.max(1, Math.round(img.height * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return image;
-    ctx.drawImage(img, 0, 0, w, h);
-    return canvas.toDataURL("image/jpeg", quality);
-  } catch {
-    return image;
-  }
+  return resizeDataUrlForApi(image, 720, 0.72);
 }
 
 export async function checkAiStyleFace(image: string): Promise<AiFaceCheckResponse> {
@@ -473,6 +452,7 @@ async function generateAiStyleTryOnOnce(
     "job_id" in body &&
     typeof body.job_id === "string"
   ) {
+    pollOptions?.onJobStarted?.(body.job_id);
     return pollTryOnJob(body.job_id, pollOptions);
   }
 
@@ -701,6 +681,10 @@ export type MorphChatLimits = {
   token_limit?: number;
   token_used?: number | null;
   token_remaining?: number | null;
+  token_unlimited?: boolean;
+  period_start?: string | null;
+  period_end?: string | null;
+  reset_at?: string | null;
   daily_limit: number;
   daily_used: number | null;
   daily_remaining: number | null;

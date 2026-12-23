@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { Image } from "expo-image";
 import { useState } from "react";
 import {
@@ -13,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import type { ChatHairstyleCard } from "../../../api/ai";
 import { resolveMediaUrl } from "../../../api/media";
 import { useMorphAppearance } from "../../../lib/MorphAppearanceContext";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontSemibold } from "../../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
 type Props = {
@@ -65,7 +66,7 @@ function StyleCard({
           {!loaded && !failed ? <View style={[styles.skeleton, { backgroundColor: pal.track }]} /> : null}
           {failed ? (
             <View style={styles.fallback}>
-              <Ionicons name="image-outline" size={scale(22)} color={pal.muted} />
+              <AppIcon name="image" size={scale(22)} color={pal.muted} strokeVariant="ui" />
             </View>
           ) : null}
         </View>
@@ -132,7 +133,7 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   skeleton: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     opacity: 0.85,
   },
   fallback: {
@@ -141,13 +142,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   name: {
-    ...morphFont,
+    ...appFontSemibold,
     marginTop: verticalScale(8),
     fontSize: fontSize(13),
-    fontWeight: "600",
-  },
+    },
   desc: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: verticalScale(4),
     fontSize: fontSize(12),
     lineHeight: fontSize(16),
@@ -161,8 +161,7 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(4),
   },
   tryText: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(11),
-    fontWeight: "600",
-  },
+    },
 });

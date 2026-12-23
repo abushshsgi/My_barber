@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { PressableFeedback } from "../../components/ui/PressableFeedback";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -27,7 +29,8 @@ import { pickFeatureLabel, pickPlanName } from "../../lib/plan-labels";
 import type { PaywallReason } from "../../lib/morph-return";
 import { pickPaywallHero } from "../../lib/paywall-copy";
 import { TELEGRAM_SUPPORT_URL } from "../../lib/support-contact";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontMedium, appFontSemibold, appFontBold } from "../../theme/app-font";
+import { typographyStyle } from "../../theme/typography";
 import {
   fontSize,
   moderateScale,
@@ -77,7 +80,7 @@ export function MorphPaywallView({
   const [error, setError] = useState<string | null>(null);
   const [paySheetOpen, setPaySheetOpen] = useState(false);
   const heroKind = reason === "limit" ? "chat" : "subscribe";
-  const heroKindRef = useRef(heroKind);
+  const heroKindRef = useRef<"chat" | "subscribe">(heroKind);
   const langRef = useRef(lang);
   heroKindRef.current = heroKind;
   langRef.current = lang;
@@ -173,14 +176,14 @@ export function MorphPaywallView({
       <StatusBar style={dark ? "light" : "dark"} />
 
       <View style={styles.topBar}>
-        <Pressable
+        <PressableFeedback
           onPress={onClose}
           style={[styles.backBtn, { backgroundColor: pal.card }]}
           accessibilityRole="button"
           accessibilityLabel={t("common.back")}
         >
-          <Ionicons name="chevron-back" size={20} color={pal.fg} />
-        </Pressable>
+          <AppIcon name="back" size="button" color={pal.fg} strokeVariant="ui" />
+        </PressableFeedback>
       </View>
 
       <View style={styles.body}>
@@ -201,7 +204,7 @@ export function MorphPaywallView({
               {cards.map((plan) => {
                 const on = plan.code === selectedPlan?.code;
                 return (
-                  <Pressable
+                  <PressableFeedback
                     key={plan.code}
                     onPress={() => setSelected(plan.code)}
                     style={[
@@ -222,7 +225,7 @@ export function MorphPaywallView({
                     >
                       {pickPlanName(plan, lang)}
                     </Text>
-                  </Pressable>
+                  </PressableFeedback>
                 );
               })}
             </View>
@@ -239,7 +242,7 @@ export function MorphPaywallView({
               >
                 {selectedPlan.highlight ? (
                   <View style={[styles.bestBadge, { backgroundColor: pal.fg }]}>
-                    <Ionicons name="star" size={11} color={pal.bg} />
+                    <AppIcon name="star" size="inline" color={pal.bg} strokeVariant="ui" />
                     <Text style={[styles.bestBadgeText, { color: pal.bg }]}>
                       {t("morph.paywall.bestValue")}
                     </Text>
@@ -262,7 +265,7 @@ export function MorphPaywallView({
                 >
                   {included.map((f) => (
                     <View key={f.key} style={styles.featRow}>
-                      <Ionicons name="checkmark-circle" size={16} color={pal.fg} />
+                      <AppIcon name="check" size="button" color={pal.fg} strokeVariant="ui" />
                       <Text style={[styles.featText, { color: pal.fg }]} numberOfLines={1}>
                         {pickFeatureLabel(f, lang)}
                       </Text>
@@ -289,7 +292,7 @@ export function MorphPaywallView({
             style={[styles.trustChip, { backgroundColor: pal.cardStrong }]}
             accessibilityLabel={t("morph.paywall.autoRenew")}
           >
-            <Ionicons name="shield-checkmark-outline" size={14} color={pal.muted} />
+            <AppIcon name="shield" size="inline" color={pal.muted} strokeVariant="ui" />
             <Text style={[styles.trustText, { color: pal.muted }]} numberOfLines={1}>
               {t("morph.paywall.autoRenewShort")}
             </Text>
@@ -298,22 +301,18 @@ export function MorphPaywallView({
             style={[styles.trustChip, { backgroundColor: pal.cardStrong }]}
             accessibilityLabel={t("morph.paywall.cancelAnytime")}
           >
-            <Ionicons name="refresh-outline" size={14} color={pal.muted} />
+            <AppIcon name="refresh" size="inline" color={pal.muted} strokeVariant="ui" />
             <Text style={[styles.trustText, { color: pal.muted }]} numberOfLines={1}>
               {t("morph.paywall.cancelAnytimeShort")}
             </Text>
           </View>
         </View>
 
-        <Pressable
+        <PressableFeedback
           onPress={openPaySheet}
           disabled={ctaDisabled}
-          style={({ pressed }) => [
-            styles.cta,
-            { backgroundColor: pal.fg },
-            ctaDisabled && styles.ctaOff,
-            pressed && !ctaDisabled && styles.pressed,
-          ]}
+          pressedOpacity={ctaDisabled ? 1 : 0.92}
+          style={[styles.cta, { backgroundColor: pal.fg }, ctaDisabled && styles.ctaOff]}
         >
           {busyCode ? (
             <ActivityIndicator color={pal.bg} />
@@ -322,10 +321,10 @@ export function MorphPaywallView({
               <Text style={[styles.ctaText, { color: pal.bg }]}>
                 {isAuthenticated ? t("morph.paywall.ctaCards") : t("morph.paywall.ctaLogin")}
               </Text>
-              <Ionicons name="arrow-forward" size={18} color={pal.bg} />
+              <AppIcon name="forward" size="button" color={pal.bg} strokeVariant="ui" />
             </>
           )}
-        </Pressable>
+        </PressableFeedback>
         <Pressable
           onPress={() => void Linking.openURL(TELEGRAM_SUPPORT_URL)}
           style={styles.skipBtn}
@@ -399,32 +398,26 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   kicker: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(12),
-    fontWeight: "800",
     letterSpacing: 1.1,
     textTransform: "uppercase",
   },
   title: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(20),
     lineHeight: fontSize(24),
-    fontWeight: "800",
     letterSpacing: -0.4,
   },
   titleMarket: {
-    ...morphFont,
-    fontSize: fontSize(22),
-    lineHeight: fontSize(26),
-    fontWeight: "800",
-    letterSpacing: -0.5,
+    ...typographyStyle("heading", fontSize),
+    letterSpacing: -0.4,
   },
   heroSub: {
-    ...morphFont,
+    ...appFontMedium,
     fontSize: fontSize(15),
     lineHeight: fontSize(20),
-    fontWeight: "500",
-  },
+    },
   tabs: {
     flexDirection: "row",
     borderRadius: 999,
@@ -438,13 +431,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tabText: {
-    ...morphFont,
-    fontSize: fontSize(16),
-    fontWeight: "600",
+    ...typographyStyle("rowLabel", fontSize),
   },
   tabTextOn: {
-    fontWeight: "800",
-  },
+    },
   card: {
     borderRadius: moderateScale(22),
     paddingHorizontal: scale(18),
@@ -467,17 +457,15 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   bestBadgeText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "800",
-  },
+    },
   planName: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(24),
-    fontWeight: "800",
-  },
+    },
   tagline: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: 4,
     fontSize: fontSize(15),
   },
@@ -487,26 +475,23 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   price: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(38),
     lineHeight: fontSize(42),
-    fontWeight: "800",
     letterSpacing: -1.2,
   },
   priceUnit: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(16),
-    fontWeight: "600",
-  },
+    },
   divider: {
     height: StyleSheet.hairlineWidth,
     marginTop: verticalScale(10),
     marginBottom: verticalScale(8),
   },
   includes: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(13),
-    fontWeight: "800",
     letterSpacing: 0.8,
     textTransform: "uppercase",
     marginBottom: 6,
@@ -519,14 +504,11 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   featText: {
-    ...morphFont,
+    ...typographyStyle("body", fontSize),
     flex: 1,
-    fontSize: fontSize(16),
-    lineHeight: fontSize(22),
-    fontWeight: "500",
   },
   error: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: 12,
     textAlign: "center",
     color: "#EF4444",
@@ -551,11 +533,10 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   trustText: {
-    ...morphFont,
+    ...appFontSemibold,
     flex: 1,
     fontSize: fontSize(13),
-    fontWeight: "600",
-  },
+    },
   cta: {
     minHeight: verticalScale(52),
     borderRadius: 999,
@@ -567,13 +548,11 @@ const styles = StyleSheet.create({
   ctaOff: { opacity: 0.4 },
   pressed: { opacity: 0.88 },
   ctaText: {
-    ...morphFont,
-    fontSize: fontSize(17),
-    fontWeight: "800",
+    ...typographyStyle("button", fontSize),
   },
   skipBtn: { alignItems: "center", paddingVertical: 2 },
   skipText: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     textDecorationLine: "underline",
   },

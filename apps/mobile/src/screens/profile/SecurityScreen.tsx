@@ -1,9 +1,21 @@
+import type { IoniconName } from "../../lib/ionicon-types";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { revokeOtherSessions } from "../../api/sessions";
+import {
+  changeAccountPhone,
+  reverifyAccount,
+  sendPhoneCode,
+} from "../../api/auth";
+import { sendEmailVerificationCode, verifyEmailCode } from "../../api/user";
 import { NativeHeader } from "../../components/ui/NativeHeader";
+import { DEFAULT_OTP_LENGTH, normalizeOtpLength } from "../../auth/otp";
+import { useAuth } from "../../auth/AuthContext";
+import { OtpCodeField } from "../../components/auth/OtpCodeField";
 import { useProfileData } from "../../hooks/useProfileData";
 import { useShellTheme } from "../../lib/useShellTheme";
 import type { ProfileStackParamList } from "../../navigation/ProfileStack";
@@ -20,6 +32,14 @@ export function SecurityScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const data = useProfileData();
   const pal = useShellTheme();
+  const auth = useAuth();
+  const [reauthPassword, setReauthPassword] = useState("");
+  const [nextPhone, setNextPhone] = useState("");
+  const [phoneCode, setPhoneCode] = useState("");
+  const [phoneOtpLength, setPhoneOtpLength] = useState(DEFAULT_OTP_LENGTH);
+  const [emailDraft, setEmailDraft] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
   const hasPassword = Boolean(data.user?.has_password);
   const isGoogle = Boolean(data.user) && (data.user?.sign_in_method === "google" || !data.user?.phone);
 
@@ -27,6 +47,7 @@ export function SecurityScreen({ navigation }: Props) {
     <View style={[styles.root, { backgroundColor: pal.bg }]}>
       <StatusBar style={pal.status} />
       <NativeHeader title={t("profile.security")} onBack={() => navigation.goBack()} />
+      <ScrollView contentContainerStyle={styles.scroll}>
       <View style={[styles.card, { backgroundColor: pal.card, borderColor: pal.border }]}>
         {isGoogle ? (
           <SecRow
@@ -65,6 +86,131 @@ export function SecurityScreen({ navigation }: Props) {
           last
         />
       </View>
+      <View style={[styles.card, { backgroundColor: pal.card, borderColor: pal.border }]}>
+        <Text style={[styles.title, { color: pal.fg }]}>{t("profile.signInMethod")}</Text>
+        <Text style={[styles.sub, { color: pal.muted }]}>
+          {[
+            data.user?.phone ? t("profile.phoneVerified") : null,
+            data.user?.email_verified ? data.user.display_email || data.user.email : null,
+            data.user?.sign_in_method === "google" ? "Google" : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </Text>
+        <TextInput
+          value={reauthPassword}
+          onChangeText={setReauthPassword}
+          secureTextEntry
+          placeholder={t("profile.password")}
+          placeholderTextColor={pal.muted}
+          style={[styles.input, { color: pal.fg, borderColor: pal.border }]}
+        />
+        <Pressable
+          onPress={() => {
+            void reverifyAccount({ password: reauthPassword })
+              .then((res) => setNotice(res.detail))
+              .catch((err: Error) => setNotice(err.message));
+          }}
+        >
+          <Text style={[styles.action, { color: pal.accent }]}>{t("auth.verify")}</Text>
+        </Pressable>
+        <TextInput
+          value={nextPhone}
+          onChangeText={setNextPhone}
+          keyboardType="phone-pad"
+          placeholder="+998"
+          placeholderTextColor={pal.muted}
+          style={[styles.input, { color: pal.fg, borderColor: pal.border }]}
+        />
+        <Pressable
+          onPress={() => {
+            void sendPhoneCode(nextPhone, "login")
+              .then((res) => {
+                setPhoneOtpLength(normalizeOtpLength(res.code_length));
+                setPhoneCode("");
+                setNotice(res.detail);
+              })
+              .catch((err: Error) => setNotice(err.message));
+          }}
+        >
+          <Text style={[styles.action, { color: pal.accent }]}>{t("auth.sendCode")}</Text>
+        </Pressable>
+        <View style={styles.otpWrap}>
+          <OtpCodeField
+            value={phoneCode}
+            onChange={setPhoneCode}
+            length={phoneOtpLength}
+            label={t("auth.otpTitle")}
+            autoFocus={false}
+          />
+        </View>
+        <Pressable
+          onPress={() => {
+            void changeAccountPhone(nextPhone, phoneCode)
+              .then(async (res) => {
+                setNotice(res.detail);
+                await auth.refreshMe();
+                data.refresh();
+              })
+              .catch((err: Error) => setNotice(err.message));
+          }}
+        >
+          <Text style={[styles.action, { color: pal.accent }]}>{t("profile.change")}</Text>
+        </Pressable>
+        <TextInput
+          value={emailDraft}
+          onChangeText={setEmailDraft}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          placeholder="email"
+          placeholderTextColor={pal.muted}
+          style={[styles.input, { color: pal.fg, borderColor: pal.border }]}
+        />
+        <Pressable
+          onPress={() => {
+            void sendEmailVerificationCode(emailDraft)
+              .then((res) => setNotice(res.detail))
+              .catch((err: Error) => setNotice(err.message));
+          }}
+        >
+          <Text style={[styles.action, { color: pal.accent }]}>{t("auth.email")}</Text>
+        </Pressable>
+        <TextInput
+          value={emailCode}
+          onChangeText={setEmailCode}
+          keyboardType="number-pad"
+          maxLength={6}
+          placeholder="000000"
+          placeholderTextColor={pal.muted}
+          style={[styles.input, { color: pal.fg, borderColor: pal.border }]}
+        />
+        <Pressable
+          onPress={() => {
+            void verifyEmailCode(emailCode)
+              .then(async (res) => {
+                setNotice(res.detail);
+                await auth.refreshMe();
+                data.refresh();
+              })
+              .catch((err: Error) => setNotice(err.message));
+          }}
+        >
+          <Text style={[styles.action, { color: pal.accent }]}>{t("auth.verify")}</Text>
+        </Pressable>
+        {notice ? <Text style={[styles.sub, { color: pal.muted }]}>{notice}</Text> : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("profile.sessions")}
+          onPress={() => {
+            void revokeOtherSessions()
+              .then(() => setNotice(t("profile.sessionsSub")))
+              .catch((err: Error) => setNotice(err.message));
+          }}
+        >
+          <Text style={[styles.action, { color: pal.accent }]}>{t("profile.sessions")}</Text>
+        </Pressable>
+      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -79,7 +225,7 @@ function SecRow({
   last,
 }: {
   pal: ReturnType<typeof useShellTheme>;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconName;
   title: string;
   subtitle?: string;
   action?: string;
@@ -116,6 +262,7 @@ function SecRow({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  scroll: { paddingBottom: verticalScale(32) },
   card: {
     marginHorizontal: scale(16),
     marginTop: verticalScale(8),
@@ -144,4 +291,15 @@ const styles = StyleSheet.create({
   title: { fontSize: fontSize(16), fontWeight: "700" },
   sub: { marginTop: verticalScale(4), fontSize: fontSize(13), lineHeight: fontSize(18) },
   action: { fontSize: fontSize(13), fontWeight: "600", marginTop: verticalScale(2) },
+  input: {
+    marginTop: verticalScale(10),
+    height: verticalScale(54),
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: moderateScale(16),
+    paddingHorizontal: scale(14),
+  },
+  otpWrap: {
+    marginTop: verticalScale(12),
+    marginBottom: verticalScale(4),
+  },
 });

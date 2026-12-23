@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   Pressable,
@@ -14,7 +15,7 @@ import { NativeBackButton, NativeBackSpacer } from "../../components/ui/NativeBa
 import { useHideTabBar } from "../../hooks/useHideTabBar";
 import type { MorphCareStackParamList } from "../../navigation/MorphCareStack";
 import { SOFT_PAPER } from "../../theme/morph-appearance";
-import { morphFont } from "../../theme/morph-font";
+import { appFontBold, appFontRegular } from "../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -53,7 +54,7 @@ export function MorphCareGrowthTrackerScreen({ navigation }: Props) {
       <View style={[styles.body, { paddingBottom: safeBottom(insets.bottom, 24) }]}>
         <View style={styles.blockedCard}>
           <View style={styles.iconCircle}>
-            <Ionicons name="sparkles-outline" size={32} color={SOFT_PAPER.fg} />
+            <AppIcon name="sparkles" size="emptyState" color={SOFT_PAPER.fg} strokeVariant="ui" />
           </View>
           <View style={styles.pill}>
             <Text style={styles.pillText}>
@@ -98,8 +99,7 @@ const styles = StyleSheet.create({
   },
   headerCenter: { flex: 1, minWidth: 0, alignItems: "center" },
   title: {
-    ...morphFont,
-    fontWeight: "800",
+    ...appFontBold,
     fontSize: fontSize(17),
     color: SOFT_PAPER.fg,
     textAlign: "center",
@@ -144,22 +144,20 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(10),
   },
   pillText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "800",
     color: "rgba(17,17,17,0.65)",
     letterSpacing: 0.5,
   },
   blockedTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(17),
-    fontWeight: "800",
     color: SOFT_PAPER.fg,
     textAlign: "center",
     marginBottom: verticalScale(8),
   },
   blockedDesc: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     lineHeight: fontSize(19),
     color: "rgba(17,17,17,0.55)",
@@ -175,9 +173,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   backBtnText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(13),
-    fontWeight: "700",
     color: "#FFFFFF",
   },
 });

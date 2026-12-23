@@ -16,7 +16,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: "Mysaloon",
     slug: "mysaloon",
-    version: "1.0.0",
+    version: "3.5.0",
     orientation: "portrait",
     icon: "./assets/icon.png",
     userInterfaceStyle: "light",
@@ -39,9 +39,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         : undefined,
     },
     android: {
+      versionCode: 350,
       package: "uz.mysaloon.mobile",
       googleServicesFile: "./google-services.json",
       permissions: ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "RECORD_AUDIO"],
+      // expo-audio defaults enableBackgroundPlayback to true and injects this
+      // permission. Playback here is in-app only (beep + Morph TTS), so block
+      // it even if a library manifest tries to merge it back. Do not block
+      // FOREGROUND_SERVICE — WorkManager still declares that permission.
+      blockedPermissions: ["android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"],
       adaptiveIcon: {
         // Icon allaqachon to‘liq dark gradient fon bilan — solid bg = APK ikonkasi to‘g‘ri.
         backgroundColor: "#0A0A14",
@@ -81,6 +87,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         {
           microphonePermission:
             "Morf AI bilan ovozli suhbat uchun mikrofon kerak.",
+          // Default true adds FOREGROUND_SERVICE_MEDIA_PLAYBACK and
+          // AudioControlsService (mediaPlayback). The app never plays audio
+          // in the background or uses lock-screen / PiP controls.
+          enableBackgroundPlayback: false,
         },
       ],
       [

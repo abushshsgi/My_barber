@@ -1,5 +1,7 @@
+import { appFontBold } from "../theme/app-font";
+import { AppIcon } from "../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -257,7 +259,7 @@ export function BookingScreen({ route, navigation }: Props) {
                       <Text style={[styles.rowTitle, { fontSize: fs(14) }]}>{s.name}</Text>
                       <Text style={[styles.rowMeta, { fontSize: fs(12) }]}>{s.role}</Text>
                     </View>
-                    {on ? <Ionicons name="checkmark-circle" size={22} color={colors.fg} /> : null}
+                    {on ? <AppIcon name="verified" size="settings" color={colors.fg} strokeVariant="ui" /> : null}
                   </Pressable>
                 );
               })
@@ -423,13 +425,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   stepDotOn: { backgroundColor: colors.fg },
-  stepNum: { fontSize: fontSize(11), fontWeight: "800", color: colors.muted },
+  stepNum: { fontSize: fontSize(11), color: colors.muted },
   stepNumOn: { color: "#FFF" },
   stepLabel: { color: colors.muted, fontWeight: "600" },
   stepLabelOn: { color: colors.fg },
   body: { paddingHorizontal: scale(16), paddingTop: verticalScale(16) },
   block: { gap: moderateScale(10) },
-  blockTitle: { fontWeight: "800", color: colors.fg, marginBottom: verticalScale(4) },
+  blockTitle: { color: colors.fg, marginBottom: verticalScale(4) },
   empty: { color: colors.muted, marginTop: verticalScale(16), textAlign: "center" },
   rowCard: {
     flexDirection: "row",
@@ -449,7 +451,7 @@ const styles = StyleSheet.create({
   rowInfo: { flex: 1, minWidth: 0 },
   rowTitle: { fontWeight: "700", color: colors.fg },
   rowMeta: { marginTop: verticalScale(2), color: colors.muted },
-  price: { fontWeight: "800", color: colors.fg },
+  price: { color: colors.fg },
   dayRow: { gap: moderateScale(8), paddingVertical: verticalScale(4) },
   dayChip: {
     paddingHorizontal: scale(14),
@@ -496,7 +498,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: fontSize(13),
   },
-  summaryBold: { fontSize: fontSize(15), fontWeight: "800" },
+  summaryBold: {...appFontBold, fontSize: fontSize(15) },
   footer: {
     position: "absolute",
     left: 0,
@@ -516,5 +518,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   ctaDisabled: { opacity: 0.4 },
-  ctaText: { color: "#FFF", fontWeight: "800" },
+  ctaText: {...appFontBold, color: "#FFF" },
 });

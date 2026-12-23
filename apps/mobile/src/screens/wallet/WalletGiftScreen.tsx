@@ -1,5 +1,6 @@
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -151,7 +152,7 @@ export function WalletGiftScreen({ navigation }: Props) {
 
         <View style={styles.heroCard}>
           <View style={styles.heroIcon}>
-            <Ionicons name="shield-checkmark" size={22} color={pal.fg} />
+            <AppIcon name="shield" size="settings" color={pal.fg} strokeVariant="ui" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.heroTitle}>Maxfiy qidiruv</Text>
@@ -163,7 +164,7 @@ export function WalletGiftScreen({ navigation }: Props) {
         </View>
 
         <View style={styles.searchBox}>
-          <Ionicons name="search" size={18} color={pal.fg} />
+          <AppIcon name="search" size="button" color={pal.fg} strokeVariant="ui" />
           <TextInput
             style={styles.searchInput}
             placeholder="Ism, telefon yoki to‘liq hamyon"
@@ -176,7 +177,7 @@ export function WalletGiftScreen({ navigation }: Props) {
           />
           {query ? (
             <Pressable onPress={() => setQuery("")} hitSlop={8}>
-              <Ionicons name="close-circle" size={18} color={pal.muted} />
+              <AppIcon name="closeCircle" size="button" color={pal.muted} strokeVariant="ui" />
             </Pressable>
           ) : null}
         </View>
@@ -236,7 +237,7 @@ export function WalletGiftScreen({ navigation }: Props) {
         ) : searching && results.length === 0 ? (
           <View style={styles.emptyBox}>
             <View style={styles.emptyIcon}>
-              <Ionicons name="search-outline" size={28} color={pal.muted} />
+              <AppIcon name="search" size="feature" color={pal.muted} strokeVariant="ui" />
             </View>
             <Text style={styles.emptyTitle}>{t("salon.notFound")}</Text>
             <Text style={styles.empty}>
@@ -256,14 +257,14 @@ export function WalletGiftScreen({ navigation }: Props) {
                 <Text style={styles.meta}>{maskWalletDisplay(r.wallet_number)}</Text>
               </View>
               <View style={styles.sendPill}>
-                <Ionicons name="arrow-forward" size={16} color={pal.onAccent} />
+                <AppIcon name="forward" size="chevron" color={pal.onAccent} strokeVariant="ui" />
               </View>
             </Pressable>
           ))
         ) : history.length === 0 ? (
           <View style={styles.emptyBox}>
             <View style={styles.emptyIcon}>
-              <Ionicons name="people-outline" size={28} color={pal.muted} />
+              <AppIcon name="users" size="feature" color={pal.muted} strokeVariant="ui" />
             </View>
             <Text style={styles.emptyTitle}>Qidiruvni boshlang</Text>
             <Text style={styles.empty}>
@@ -304,7 +305,7 @@ function HistoryRow({
         </View>
         <Text style={styles.meta}>{maskWalletDisplay(item.walletMasked)}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color={pal.muted} />
+      <AppIcon name="chevron" size="chevron" color={pal.muted} strokeVariant="chevron" />
     </Pressable>
   );
 }
@@ -333,7 +334,6 @@ function createGiftPickStyles(pal: ShellTheme) {
     flex: 1,
     textAlign: "center",
     fontSize: fontSize(18),
-    fontWeight: "800",
     color: pal.fg,
     letterSpacing: -0.3,
   },
@@ -354,7 +354,7 @@ function createGiftPickStyles(pal: ShellTheme) {
     alignItems: "center",
     justifyContent: "center",
   },
-  heroTitle: { fontSize: fontSize(15), fontWeight: "800", color: pal.fg },
+  heroTitle: { fontSize: fontSize(15), color: pal.fg },
   heroSub: { marginTop: verticalScale(3), fontSize: fontSize(12), lineHeight: fontSize(17), color: pal.muted },
   searchBox: {
     flexDirection: "row",
@@ -402,7 +402,7 @@ function createGiftPickStyles(pal: ShellTheme) {
     justifyContent: "center",
     marginBottom: verticalScale(14),
   },
-  emptyTitle: { fontSize: fontSize(16), fontWeight: "800", color: pal.fg, marginBottom: verticalScale(6) },
+  emptyTitle: { fontSize: fontSize(16), color: pal.fg, marginBottom: verticalScale(6) },
   empty: {
     textAlign: "center",
     fontSize: fontSize(13),
@@ -431,7 +431,7 @@ function createGiftPickStyles(pal: ShellTheme) {
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarText: { fontSize: fontSize(14), fontWeight: "800", color: "#FFF" },
+  avatarText: { fontSize: fontSize(14), color: "#FFF" },
   nameRow: { flexDirection: "row", alignItems: "center", gap: moderateScale(8) },
   name: { flexShrink: 1, fontSize: fontSize(15), fontWeight: "700", color: pal.fg },
   badge: {

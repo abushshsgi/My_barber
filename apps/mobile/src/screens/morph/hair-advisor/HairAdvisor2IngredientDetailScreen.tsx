@@ -1,11 +1,12 @@
-import { Ionicons } from "@expo/vector-icons";
+import { NativeBackButton } from "../../../components/ui/NativeBackButton";
+import { DynamicAppIcon as Ionicons } from "../../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fetchHairIngredientDetail, fetchHairScan, type HairIngredientDetail } from "../../../api/hair-advisor";
 import type { MorphIngredientStackParamList } from "../../../navigation/MorphIngredientStack";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontBold } from "../../../theme/app-font";
 import { fontSize, scale, verticalScale } from "../../../utils/responsive";
 import { safeTop } from "../../../lib/safe-area";
 
@@ -39,9 +40,13 @@ export function HairAdvisor2IngredientDetailScreen({ navigation, route }: Props)
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: 40, paddingHorizontal: scale(20) }}>
-      <Pressable style={{ paddingTop: safeTop(insets.top, 8) }} onPress={() => navigation.goBack()}>
-        <Ionicons name="chevron-back" size={24} color="#111" />
-      </Pressable>
+      <View style={{ paddingTop: safeTop(insets.top, 8) }}>
+        <NativeBackButton
+          onPress={() => navigation.goBack()}
+          color="#111"
+          backgroundColor="#F7F7F8"
+        />
+      </View>
       <Text style={styles.h1}>{detail?.inci_name ?? inci}</Text>
       <Block title="Bu nima?">{detail?.what_uz}</Block>
       <Block title="Foydalari">{detail?.benefits_uz}</Block>
@@ -68,9 +73,9 @@ function Block({ title, children }: { title: string; children?: string }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#fff" },
   boot: { flex: 1, alignItems: "center", justifyContent: "center" },
-  h1: { ...morphFont, fontSize: fontSize(26), fontWeight: "700", marginTop: verticalScale(8), marginBottom: verticalScale(8) },
+  h1: { ...appFontBold, fontSize: fontSize(26), marginTop: verticalScale(8), marginBottom: verticalScale(8) },
   block: { marginTop: verticalScale(16) },
-  title: { ...morphFont, fontSize: fontSize(16), fontWeight: "700" },
-  body: { ...morphFont, marginTop: 6, fontSize: fontSize(15), lineHeight: fontSize(22), color: "#111111D9" },
-  evidence: { ...morphFont, marginTop: verticalScale(24), fontSize: fontSize(11), color: "#71717A" },
+  title: { ...appFontBold, fontSize: fontSize(16), },
+  body: { ...appFontRegular, marginTop: 6, fontSize: fontSize(15), lineHeight: fontSize(22), color: "#111111D9" },
+  evidence: { ...appFontRegular, marginTop: verticalScale(24), fontSize: fontSize(11), color: "#71717A" },
 });

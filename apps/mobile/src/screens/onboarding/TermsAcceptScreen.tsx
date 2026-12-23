@@ -93,7 +93,6 @@ const styles = StyleSheet.create({
   title: {
     marginTop: verticalScale(36),
     fontSize: fontSize(28),
-    fontWeight: "800",
     color: "#111",
     letterSpacing: -0.6,
   },
@@ -144,7 +143,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   boxOn: { backgroundColor: "#111" },
-  check: { color: "#FFF", fontWeight: "800", fontSize: 14 },
+  check: { color: "#FFF", fontSize: 14 },
   checkLabel: { flex: 1, fontSize: fontSize(15), fontWeight: "600", color: "#111" },
   cta: {
     backgroundColor: "#111",

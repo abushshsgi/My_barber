@@ -33,6 +33,9 @@ export type SubscriptionUsage = {
   morph_ai_used: number;
   morph_ai_limit: number;
   morph_ai_remaining: number;
+  morph_ai_reserved?: number;
+  morph_chat_tokens_overage?: number;
+  morph_chat_tokens_exhausted?: boolean;
   morph_studio_used: number;
   morph_studio_limit: number;
   morph_studio_remaining: number;
@@ -41,6 +44,13 @@ export type SubscriptionUsage = {
   morph_chat_tokens_limit?: number;
   morph_chat_tokens_remaining?: number;
   morph_chat_tokens_period?: "lifetime" | "month";
+  morph_chat_tokens_period_start?: string | null;
+  morph_chat_tokens_period_end?: string | null;
+  morph_chat_tokens_unlimited?: boolean;
+  morph_ai_unlimited?: boolean;
+  morph_studio_unlimited?: boolean;
+  period_start?: string;
+  period_end?: string;
   free_tryon_remaining?: number;
 };
 
@@ -115,8 +125,14 @@ export type SubscriptionMe = {
     label_en?: string;
   } | null;
   upgrade?: {
-    plan_code: "plus" | "pro";
-    label_uz: string;
+    plan_code: string;
+    name_uz?: string;
+    name_ru?: string;
+    name_en?: string;
+    price_uzs?: number;
+    period_days?: number;
+    sort_order?: number;
+    label_uz?: string;
     label_ru?: string;
     label_en?: string;
   } | null;

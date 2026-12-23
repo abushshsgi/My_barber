@@ -1,4 +1,10 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../lib/ionicon-types";
+import { AppIcon } from "../components/ui/AppIcon";
+import { IONICON_TO_APP } from "../lib/ionicon-map";
+import type { AppIconName } from "../lib/app-icons";
+import { ICON_SIZES } from "@mybarber/shared/design-system";
+import { appFontMedium, appFontSemibold } from "../theme/app-font";
+import { typographyStyle } from "../theme/typography";
 import {
   BottomTabBarProps,
   createBottomTabNavigator,
@@ -67,8 +73,8 @@ const Tab = createBottomTabNavigator<RootTabParamList>();
 type TabDef = {
   name: keyof RootTabParamList;
   labelKey: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  iconOn: keyof typeof Ionicons.glyphMap;
+  icon: IoniconName;
+  iconOn: IoniconName;
 };
 
 /** MySaloon shell — Asosiy, Profil + markaz Morf AI. Map va Explore hozircha bloklangan. */
@@ -98,7 +104,9 @@ const MORPH_RIGHT: TabDef[] = [
 
 const CENTER_SLOT = scale(48);
 const CENTER_BTN = scale(IS_SMALL_DEVICE ? 34 : 36);
-const TAB_ICON = scale(22);
+function tabIconName(glyph: string): AppIconName {
+  return (IONICON_TO_APP[glyph] as AppIconName | undefined) ?? "home";
+}
 const SWITCH_MIN_MS = 0;
 
 /**
@@ -174,6 +182,15 @@ function getTabBarVisibility(route: RouteProp<RootTabParamList, keyof RootTabPar
     "Notifications",
     "HelpCenter",
     "PrivacyPolicy",
+    "Terms",
+    "AboutApp",
+    "WhatsNew",
+    "ReleaseHistory",
+    "ReleaseDetail",
+    "AppInformation",
+    "Language",
+    "DeleteAccount",
+    "CancelSubscription",
     "Subscriptions",
     "Referrals",
     "MorphAiSettings",
@@ -457,13 +474,18 @@ function CustomTabBar({ state, navigation, descriptors }: BottomTabBarProps) {
         accessibilityState={{ selected: focused }}
         accessibilityLabel={label}
       >
-        <Ionicons
-          name={focused ? tab.iconOn : tab.icon}
-          size={TAB_ICON}
+        <AppIcon
+          name={tabIconName(focused ? tab.iconOn : tab.icon)}
+          size="navigation"
           color={tint}
+          strokeWidth={focused ? 2 : undefined}
         />
         <Text
-          style={[styles.tabLabel, focused && styles.tabLabelOn, { color: tint }]}
+          style={[
+            styles.tabLabel,
+            focused ? styles.tabLabelOn : null,
+            { color: tint },
+          ]}
           numberOfLines={1}
         >
           {label}
@@ -522,7 +544,7 @@ function CustomTabBar({ state, navigation, descriptors }: BottomTabBarProps) {
                 ]}
               >
                 {centerIsScan ? (
-                  <Ionicons name="scan-outline" size={scale(20)} color="#FFFFFF" />
+                  <AppIcon name="scan" size="button" color="#FFFFFF" strokeVariant="ui" />
                 ) : centerIsMorphEntry ? (
                   <Image
                     source={morfMarkWhite}
@@ -704,14 +726,14 @@ const styles = StyleSheet.create({
     gap: verticalScale(2),
   },
   tabLabel: {
-    fontSize: fontSize(10),
-    fontWeight: "600",
+    ...typographyStyle("tabLabel", fontSize),
+    ...appFontMedium,
     letterSpacing: -0.15,
     maxWidth: "100%",
     textAlign: "center",
   },
   tabLabelOn: {
-    fontWeight: "700",
+    ...appFontSemibold,
   },
   pill: {
     flexDirection: "row",

@@ -1,12 +1,14 @@
+import { AppIcon } from "../../components/ui/AppIcon";
+import { AppText } from "../../components/ui/AppText";
+import { NavChevron } from "../../components/ui/NavChevron";
+import { PressableFeedback } from "../../components/ui/PressableFeedback";
+import { SettingsGroup, SettingsRow } from "../../components/ui/SettingsKit";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import {
   Platform,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -14,30 +16,37 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { safeBottom, safeTop } from "../../lib/safe-area";
+import { safeTop } from "../../lib/safe-area";
 import { planLabel } from "../../api/dashboard";
 import { resolveMediaUrl } from "../../api/media";
-import { AvatarEditPencil } from "../../components/profile/AvatarEditPencil";
 import { UserAvatar } from "../../components/profile/UserAvatar";
+import { ProfileSubscriptionCard } from "../../components/profile/ProfileSubscriptionCard";
 import { useAvatarPhoto } from "../../hooks/useAvatarPhoto";
 import { useAuth } from "../../auth/AuthContext";
 import { useProfileDashboard } from "../../hooks/useProfileDashboard";
 import { TAB_DOCK_CLEARANCE } from "../../hooks/useHideTabBar";
-import { UsageRing } from "../../components/morph/UsageMeter";
 import { useMorphAppearance } from "../../lib/MorphAppearanceContext";
 import { useAppShell } from "../../lib/AppShellContext";
 import { openMorphStack } from "../../lib/profile-nav";
 import type { ProfileStackParamList } from "../../navigation/ProfileStack";
-import { morphFont } from "../../theme/morph-font";
-import type { MorphPalette } from "../../theme/morph-appearance";
 import {
-  fontSize,
+  SETTINGS_GROUP_BORDER,
+  SETTINGS_GROUP_DIVIDER,
+  SETTINGS_SCREEN_BG,
+} from "../../theme/settings-premium";
+import { typographyStyle } from "../../theme/typography";
+import type { MorphPalette } from "../../theme/morph-appearance";
+import { COMPONENT_DIMENSIONS, SPACING } from "../../theme/mobile-tokens";
+import {
   moderateScale,
   scale,
   verticalScale,
 } from "../../utils/responsive";
 
 type Props = NativeStackScreenProps<ProfileStackParamList, "ProfileHome">;
+
+const AVATAR_DP = 68;
+const AVATAR_EDIT_DP = 24;
 
 export function MorphProfileScreen({ navigation }: Props) {
   const { t } = useTranslation();
@@ -61,26 +70,27 @@ export function MorphProfileScreen({ navigation }: Props) {
   const photoCount = dashboard?.morph.photo_count ?? 0;
   const plan = planLabel(sub);
   const days = sub?.days_remaining;
-  const aiUsed = usage?.morph_ai_used ?? 0;
   const aiLimit = usage?.morph_ai_limit ?? 0;
   const aiRemain = usage?.morph_ai_remaining ?? 0;
-  const progress = aiLimit > 0 ? Math.min(1, aiUsed / aiLimit) : 0;
-  const usagePct = Math.round(progress * 100);
-  const meterColor =
-    usagePct >= 90
-      ? pal.destructive
-      : usagePct >= 70
-        ? pal.warn
-        : pal.theme === "dark"
-          ? "#FFFFFF"
-          : "#1E1E1E";
-  const styles = makeStyles(pal, fs);
+  const subscriptionReady = Boolean(dashboard);
+
+  const screenBg = SETTINGS_SCREEN_BG[pal.theme];
+  const groupBorder = SETTINGS_GROUP_BORDER[pal.theme];
+  const groupDivider = SETTINGS_GROUP_DIVIDER[pal.theme];
+  const styles = makeStyles(pal, fs, screenBg, groupBorder, groupDivider);
+
+  const profileSecondary = t("profile.editPersonal");
+  const avatarBorder = SETTINGS_GROUP_BORDER[pal.theme];
+  const editBadgeBg = pal.theme === "dark" ? pal.cardStrong : "#FFFFFF";
 
   const openSettings = () => navigation.navigate("Settings");
+  const openPersonalInfo = () => navigation.navigate("PersonalInfo");
+  const openSubscription = () =>
+    navigation.navigate(sub?.has_active ? "Subscriptions" : "MorphPaywall");
 
   return (
-    <View style={[styles.root, { paddingTop: safeTop(insets.top, 0) + verticalScale(36) }]}>
-      <StatusBar style="dark" />
+    <View style={[styles.root, { paddingTop: safeTop(insets.top, 0) + verticalScale(SPACING.section) }]}>
+      <StatusBar style={pal.theme === "dark" ? "light" : "dark"} />
       <ScrollView
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -90,7 +100,7 @@ export function MorphProfileScreen({ navigation }: Props) {
         overScrollMode="never"
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: TAB_DOCK_CLEARANCE + Math.max(insets.bottom, 16) + 60 },
+          { paddingBottom: TAB_DOCK_CLEARANCE + Math.max(insets.bottom, 16) + verticalScale(SPACING.comfortable) },
         ]}
         refreshControl={
           Platform.OS === "web" ? undefined : (
@@ -103,185 +113,160 @@ export function MorphProfileScreen({ navigation }: Props) {
         }
       >
         {error ? (
-          <Pressable
-            onPress={refresh}
-            style={({ pressed }) => [styles.errorBanner, pressed && styles.pressed]}
-            accessibilityRole="button"
-          >
-            <Ionicons name="alert-circle-outline" size={16} color={pal.destructive} />
+          <PressableFeedback onPress={refresh} style={styles.errorBanner}>
+            <AppIcon name="alert" size="chevron" color={pal.destructive} strokeVariant="ui" />
             <Text style={styles.errorText}>{error}</Text>
             <Text style={styles.errorRetry}>{t("common.retry")}</Text>
-          </Pressable>
+          </PressableFeedback>
         ) : null}
 
-        <View style={styles.identity}>
+        <PressableFeedback
+          onPress={openPersonalInfo}
+          style={styles.profileRow}
+          accessibilityRole="button"
+          accessibilityLabel={t("profile.personalInfo")}
+        >
           <View style={styles.avatarWrap}>
             <UserAvatar
               name={display}
               uri={avatarUrl}
-              size={scale(56)}
+              size={scale(AVATAR_DP)}
               busy={avatarPhoto.busy}
-              onPress={avatarPhoto.openMenu}
+              plainPlaceholder
+              plainInitialsFontSize={fs(20)}
             />
-            <Pressable
+            <PressableFeedback
               onPress={avatarPhoto.openMenu}
               disabled={avatarPhoto.busy}
               accessibilityRole="button"
-              accessibilityLabel={t("profile.avatarPick", { defaultValue: "Profil rasmi" })}
-              hitSlop={6}
-              style={[styles.editBadge, { borderColor: pal.card, backgroundColor: pal.cardStrong }]}
+              accessibilityLabel={t("profile.avatarPick")}
+              hitSlop={8}
+              style={[
+                styles.editBadge,
+                { borderColor: avatarBorder, backgroundColor: editBadgeBg },
+              ]}
             >
-              <AvatarEditPencil color={pal.fg} size={13} />
-            </Pressable>
+              <AppIcon name="pencil" size="inline" color={pal.fg} strokeVariant="ui" />
+            </PressableFeedback>
           </View>
-          <Pressable
-            onPress={openSettings}
-            style={({ pressed }) => [styles.identityMain, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel={t("profile.settings")}
-          >
-            <View style={styles.identityBody}>
-              <Text style={styles.name} numberOfLines={1}>
-                {display}
-              </Text>
-              <Text style={styles.metaPlan} numberOfLines={1}>
-                {t("profile.settings")}
-              </Text>
-            </View>
-            <View style={styles.identityChevron}>
-              <Ionicons name="chevron-forward" size={16} color={pal.muted} />
-            </View>
-          </Pressable>
-        </View>
+          <View style={styles.profileCopy}>
+            <Text
+              style={[typographyStyle("navigationTitle", fs), { color: pal.fg }]}
+              allowFontScaling
+              maxFontSizeMultiplier={2}
+            >
+              {display}
+            </Text>
+            <Text
+              style={[typographyStyle("secondary", fs), { color: pal.muted, marginTop: verticalScale(6) }]}
+              allowFontScaling
+              maxFontSizeMultiplier={2}
+            >
+              {profileSecondary}
+            </Text>
+          </View>
+          <NavChevron morph color={pal.muted} />
+        </PressableFeedback>
 
-        <Pressable
-          onPress={() =>
-            navigation.navigate(sub?.has_active ? "Subscriptions" : "MorphPaywall")
-          }
-          style={({ pressed }) => [styles.usageCard, pressed && styles.pressed]}
-          accessibilityRole="button"
-        >
-          <View style={styles.usageTop}>
-            <View style={styles.usageCopy}>
-              <Text style={styles.usageEyebrow}>{t("profile.subscription")}</Text>
-              <Text style={styles.usageTitle}>
-                {aiLimit > 0
-                  ? t("profile.generationsRemaining", { count: aiRemain })
-                  : plan}
-              </Text>
-              <Text style={styles.usageHint}>
-                {aiLimit > 0
-                  ? `${aiUsed} / ${aiLimit} AI · Studio ${usage?.morph_studio_used ?? 0}/${usage?.morph_studio_limit ?? 0}`
-                  : t("profile.tryOnStudioLimit")}
-              </Text>
-            </View>
-            <UsageRing pct={usagePct} color={meterColor} size={64} stroke={6}>
-              <Text
-                style={[
-                  styles.usagePct,
-                  {
-                    color: pal.theme === "dark" ? "#FFFFFF" : "#1E1E1E",
-                    fontSize: fs(13),
-                    fontWeight: "800",
-                  },
-                ]}
-              >
-                {usagePct}%
-              </Text>
-            </UsageRing>
-          </View>
-          <View style={styles.usageBottom}>
-            <Text style={styles.usageCta}>{sub?.has_active ? t("profile.manage") : t("profile.purchase")}</Text>
-            <Ionicons name="chevron-forward" size={14} color={pal.accent} />
-          </View>
-        </Pressable>
+        <ProfileSubscriptionCard
+          ready={subscriptionReady}
+          hasActive={Boolean(sub?.has_active)}
+          aiLimit={aiLimit}
+          aiRemain={aiRemain}
+          plan={plan}
+          days={days}
+          onPress={openSubscription}
+        />
 
         <View style={styles.quickRow}>
-          <QuickTile
+          <ProfileQuickAction
             pal={pal}
             styles={styles}
-            icon="wallet-outline"
-            accent={pal.fg}
-            soft={pal.theme === "dark" ? "rgba(255,255,255,0.1)" : "#F3F4F6"}
+            icon="wallet"
             label={t("profile.wallet")}
-            labelLow
             onPress={() => {
               setShell("morph");
               rememberTab("morph", "Profile");
               navigation.navigate("WalletGate");
             }}
           />
-          <QuickTile
+          <ProfileQuickAction
             pal={pal}
             styles={styles}
-            icon="images-outline"
-            accent="#2563EB"
-            soft={pal.theme === "dark" ? "rgba(37,99,235,0.22)" : "rgba(37,99,235,0.12)"}
+            icon="images"
             label={t("morph.looks")}
-            value={String(photoCount)}
+            meta={photoCount > 0 ? String(photoCount) : undefined}
             onPress={() => openMorphStack(navigation, "MorphHistory")}
           />
-          <QuickTile
+          <ProfileQuickAction
             pal={pal}
             styles={styles}
-            icon="sparkles-outline"
-            accent="#0F766E"
-            soft={pal.theme === "dark" ? "rgba(15,118,110,0.22)" : "rgba(15,118,110,0.12)"}
+            icon="sparkles"
             label={t("morph.home.newTryOn")}
             onPress={() => openMorphStack(navigation, "MorphCapture")}
           />
         </View>
 
-        <View style={styles.menu}>
-          <MenuRow
-            pal={pal}
-            styles={styles}
-            icon="settings-outline"
+        <SettingsGroup morph minimalPremium>
+          <SettingsRow
+            morph
+            minimalPremium
             title={t("profile.settings")}
-            subtitle={t("profile.settingsSubtitle")}
+            icon="settings"
             onPress={openSettings}
           />
-          <MenuRow
-            pal={pal}
-            styles={styles}
-            icon="notifications-outline"
+          <SettingsRow
+            morph
+            minimalPremium
             title={t("profile.notifications")}
+            icon="notifications"
             badge={unreadCount}
             onPress={() => navigation.navigate("Notifications")}
           />
-          <MenuRow
-            pal={pal}
-            styles={styles}
-            icon="lock-closed-outline"
+          <SettingsRow
+            morph
+            minimalPremium
             title={t("profile.security")}
-            subtitle={t("profile.security")}
+            icon="lock"
             onPress={() => navigation.navigate("Security")}
             last
           />
-        </View>
+        </SettingsGroup>
 
         <View style={styles.sectionHead}>
-          <Text style={styles.sectionTitle}>{t("profile.recentLooks")}</Text>
-          <Pressable onPress={() => openMorphStack(navigation, "MorphHistory")} hitSlop={8}>
-            <Text style={styles.link}>{t("profile.all")}</Text>
-          </Pressable>
+          <AppText variant="sectionTitle" colorRole="primary">
+            {t("profile.recentLooks")}
+          </AppText>
+          <PressableFeedback
+            onPress={() => openMorphStack(navigation, "MorphHistory")}
+            style={styles.viewAllRow}
+            accessibilityRole="button"
+            accessibilityLabel={t("profile.all")}
+          >
+            <AppText variant="bodyMedium" colorRole="primary">
+              {t("profile.all")}
+            </AppText>
+            <NavChevron morph color={pal.muted} />
+          </PressableFeedback>
         </View>
 
         {history.length === 0 ? (
-          <Pressable
-            style={({ pressed }) => [styles.emptyHistory, pressed && styles.pressed]}
+          <PressableFeedback
+            style={styles.emptyHistory}
             onPress={() => openMorphStack(navigation, "MorphCapture")}
             accessibilityRole="button"
           >
-            <View style={styles.emptyIcon}>
-              <Ionicons name="camera-outline" size={20} color={pal.fg} />
-            </View>
+            <AppIcon name="camera" size="navigation" color={pal.fg} strokeVariant="ui" />
             <View style={styles.emptyCopy}>
-              <Text style={styles.emptyTitle}>{t("profile.firstTryOn")}</Text>
-              <Text style={styles.emptySub}>{t("profile.resultsSavedHere")}</Text>
+              <AppText variant="rowLabel" colorRole="primary">
+                {t("profile.firstTryOn")}
+              </AppText>
+              <AppText variant="metadata" colorRole="secondary">
+                {t("profile.resultsSavedHere")}
+              </AppText>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={pal.muted} />
-          </Pressable>
+            <NavChevron morph color={pal.muted} />
+          </PressableFeedback>
         ) : (
           <ScrollView
             horizontal
@@ -294,12 +279,12 @@ export function MorphProfileScreen({ navigation }: Props) {
             {history.map((item) => {
               const uri = resolveMediaUrl(item.after_url || item.before_url, { width: scale(280) });
               return (
-                <Pressable
+                <PressableFeedback
                   key={item.id}
                   onPress={() =>
                     openMorphStack(navigation, "MorphHistory", { generationId: item.id })
                   }
-                  style={({ pressed }) => [styles.thumb, pressed && styles.pressed]}
+                  style={styles.thumb}
                   accessibilityRole="button"
                 >
                   {uri ? (
@@ -312,450 +297,224 @@ export function MorphProfileScreen({ navigation }: Props) {
                   ) : (
                     <View style={[styles.thumbImg, styles.thumbFallback]} />
                   )}
-                  <LinearGradient
-                    colors={["transparent", "rgba(0,0,0,0.72)"]}
-                    style={styles.thumbScrim}
-                  />
-                  <Text style={styles.thumbTitle} numberOfLines={1}>
+                  <View style={styles.thumbScrim} />
+                  <Text style={styles.thumbTitle} numberOfLines={2}>
                     {item.title || "Look"}
                   </Text>
-                </Pressable>
+                </PressableFeedback>
               );
             })}
           </ScrollView>
         )}
 
-        <Pressable
-          style={({ pressed }) => [styles.logout, pressed && styles.pressed]}
-          onPress={() => void signOut()}
-          accessibilityRole="button"
-        >
-          <Ionicons name="log-out-outline" size={18} color={pal.destructive} />
-          <Text style={styles.logoutText}>{t("profile.logout")}</Text>
-        </Pressable>
+        <SettingsGroup morph minimalPremium>
+          <SettingsRow
+            morph
+            minimalPremium
+            title={t("profile.logout")}
+            icon="logout"
+            destructive
+            onPress={() => void signOut()}
+            trailing={<></>}
+            last
+          />
+        </SettingsGroup>
       </ScrollView>
       {avatarPhoto.picker}
     </View>
   );
 }
 
-function QuickTile({
+function ProfileQuickAction({
   pal,
   styles,
   icon,
-  accent,
-  soft,
   label,
-  value,
-  labelLow,
+  meta,
   onPress,
 }: {
   pal: MorphPalette;
   styles: ReturnType<typeof makeStyles>;
-  icon: keyof typeof Ionicons.glyphMap;
-  accent: string;
-  soft: string;
+  icon: "wallet" | "images" | "sparkles";
   label: string;
-  value?: string;
-  labelLow?: boolean;
+  meta?: string;
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <PressableFeedback
       onPress={onPress}
-      style={({ pressed }) => [styles.quickTile, pressed && styles.pressed]}
+      style={styles.quickTile}
       accessibilityRole="button"
-      accessibilityLabel={value ? `${label} ${value}` : label}
+      accessibilityLabel={meta ? `${label} ${meta}` : label}
     >
       <View style={styles.quickTop}>
-        <View style={[styles.quickIcon, { backgroundColor: soft }]}>
-          <Ionicons name={icon} size={18} color={accent} />
-        </View>
-        {value ? (
-          <View style={[styles.quickChip, { backgroundColor: soft }]}>
-            <Text style={[styles.quickChipText, { color: accent }]} numberOfLines={1}>
-              {value}
-            </Text>
-          </View>
-        ) : (
-          <Ionicons name="chevron-forward" size={14} color={pal.muted} />
-        )}
+        <AppIcon name={icon} size="navigation" color={pal.fg} strokeVariant="ui" />
+        <NavChevron morph color={pal.muted} />
       </View>
-      <Text style={[styles.quickLabel, labelLow && styles.quickLabelLow]} numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
+      <View style={styles.quickBottom}>
+        <Text style={styles.quickLabel} allowFontScaling maxFontSizeMultiplier={2}>
+          {label}
+        </Text>
+        {meta ? (
+          <Text style={styles.quickMeta} allowFontScaling maxFontSizeMultiplier={2}>
+            {meta}
+          </Text>
+        ) : null}
+      </View>
+    </PressableFeedback>
   );
 }
 
-function MenuRow({
-  pal,
-  styles,
-  icon,
-  title,
-  subtitle,
-  value,
-  badge,
-  onPress,
-  last,
-}: {
-  pal: MorphPalette;
-  styles: ReturnType<typeof makeStyles>;
-  icon: keyof typeof Ionicons.glyphMap;
-  title: string;
-  subtitle?: string;
-  value?: string;
-  badge?: number;
-  onPress: () => void;
-  last?: boolean;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [styles.menuRow, !last && styles.menuBorder, pressed && styles.pressed]}
-      accessibilityRole="button"
-    >
-      <View style={styles.menuIcon}>
-        <Ionicons name={icon} size={18} color={pal.fg} />
-      </View>
-      <View style={styles.menuCopy}>
-        <Text style={styles.menuTitle}>{title}</Text>
-        {subtitle ? <Text style={styles.menuSub}>{subtitle}</Text> : null}
-      </View>
-      {value ? <Text style={styles.menuValue}>{value}</Text> : null}
-      {badge && badge > 0 ? (
-        <View style={styles.menuBadge}>
-          <Text style={styles.menuBadgeText}>{badge > 99 ? "99+" : badge}</Text>
-        </View>
-      ) : null}
-      <Ionicons name="chevron-forward" size={16} color={pal.muted} />
-    </Pressable>
-  );
-}
-
-function makeStyles(pal: MorphPalette, fs: (n: number) => number) {
+function makeStyles(
+  pal: MorphPalette,
+  fs: (n: number) => number,
+  screenBg: string,
+  groupBorder: string,
+  groupDivider: string,
+) {
+  const cardBg = pal.theme === "dark" ? screenBg : "#FFFFFF";
   return StyleSheet.create({
-    root: { flex: 1, backgroundColor: pal.bg },
+    root: { flex: 1, backgroundColor: screenBg },
     scroll: { flex: 1, minHeight: 0 },
-    content: { paddingHorizontal: scale(16), flexGrow: 0, gap: 0 },
-    historyScroll: { flexGrow: 0 },
-    pageTitle: {
-      ...morphFont,
-      fontSize: fs(28),
-      fontWeight: "800",
-      color: pal.fg,
-      letterSpacing: -0.8,
-      marginBottom: verticalScale(14),
-      marginTop: verticalScale(2),
+    content: {
+      paddingHorizontal: scale(SPACING.screen),
+      flexGrow: 0,
     },
     errorBanner: {
       flexDirection: "row",
       alignItems: "center",
-      gap: moderateScale(8),
-      backgroundColor: "rgba(255, 69, 58, 0.14)",
-      borderRadius: moderateScale(14),
-      paddingHorizontal: scale(12),
-      paddingVertical: verticalScale(10),
-      marginBottom: verticalScale(10),
+      gap: moderateScale(SPACING.compact),
+      backgroundColor: "rgba(220, 38, 38, 0.1)",
+      borderRadius: moderateScale(COMPONENT_DIMENSIONS.settingsGroupRadius),
+      paddingHorizontal: scale(SPACING.iconText),
+      paddingVertical: verticalScale(SPACING.compact),
+      marginBottom: verticalScale(SPACING.iconText),
     },
     errorText: {
       flex: 1,
-      ...morphFont,
-      fontSize: fs(13),
+      ...typographyStyle("metadata", fs),
       color: pal.destructive,
+      fontWeight: "500",
+    },
+    errorRetry: {
+      ...typographyStyle("metadata", fs),
+      color: pal.fg,
       fontWeight: "600",
     },
-    errorRetry: { ...morphFont, fontSize: fs(13), fontWeight: "700", color: pal.accent },
-    identity: {
+    profileRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: moderateScale(14),
-      backgroundColor: pal.card,
-      borderRadius: moderateScale(22),
-      paddingHorizontal: moderateScale(14),
-      paddingVertical: moderateScale(12),
-      marginBottom: verticalScale(10),
-      borderWidth: 1,
-      borderColor: pal.line,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: verticalScale(2) },
-      shadowOpacity: pal.theme === "dark" ? 0.2 : 0.04,
-      shadowRadius: 8,
-      elevation: 2,
+      gap: moderateScale(SPACING.iconText),
+      marginBottom: verticalScale(SPACING.section),
+      minHeight: verticalScale(COMPONENT_DIMENSIONS.compactListRowTouch),
     },
-    avatarWrap: { position: "relative" },
-    identityMain: {
+    profileCopy: {
       flex: 1,
       minWidth: 0,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: moderateScale(14),
+      justifyContent: "center",
+    },
+    avatarWrap: {
+      width: scale(AVATAR_DP),
+      height: scale(AVATAR_DP),
+      position: "relative",
+      flexShrink: 0,
     },
     editBadge: {
       position: "absolute",
-      right: -2,
-      bottom: -2,
+      right: 0,
+      bottom: 0,
       zIndex: 2,
-      width: scale(22),
-      height: scale(22),
-      borderRadius: scale(11),
-      borderWidth: 2,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    avatar: {
-      width: scale(52),
-      height: scale(52),
-      borderRadius: moderateScale(26),
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    avatarImg: { width: scale(52), height: scale(52), borderRadius: moderateScale(26) },
-    avatarText: { ...morphFont, fontSize: fs(17), fontWeight: "700", color: "#FFFFFF" },
-    identityBody: { flex: 1, minWidth: 0 },
-    name: {
-      ...morphFont,
-      fontSize: fs(18),
-      fontWeight: "800",
-      color: pal.fg,
-      letterSpacing: -0.4,
-    },
-    metaPlan: { marginTop: verticalScale(2), ...morphFont, fontSize: fs(13), fontWeight: "600", color: pal.muted },
-    identityChevron: {
-      width: scale(28),
-      height: scale(28),
-      borderRadius: scale(14),
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: pal.theme === "dark" ? "rgba(255,255,255,0.06)" : "rgba(17,17,17,0.04)",
-    },
-    usageCard: {
-      backgroundColor: pal.theme === "dark" ? pal.card : "#FFFFFF",
-      borderRadius: moderateScale(20),
-      padding: moderateScale(16),
-      marginBottom: verticalScale(12),
+      width: scale(AVATAR_EDIT_DP),
+      height: scale(AVATAR_EDIT_DP),
+      borderRadius: scale(AVATAR_EDIT_DP / 2),
       borderWidth: 1,
-      borderColor: pal.theme === "dark" ? "rgba(255,255,255,0.14)" : "rgba(17, 17, 17, 0.12)",
-      shadowColor: "#111111",
-      shadowOffset: { width: 0, height: verticalScale(4) },
-      shadowOpacity: pal.theme === "dark" ? 0.2 : 0.06,
-      shadowRadius: 10,
-      elevation: 3,
-    },
-    usageTop: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      justifyContent: "space-between",
-      gap: moderateScale(10),
-      marginBottom: verticalScale(8),
-    },
-    usageCopy: { flex: 1, minWidth: 0 },
-    usageEyebrow: {
-      ...morphFont,
-      fontSize: fs(10.5),
-      fontWeight: "700",
-      color: pal.theme === "dark" ? "#A3A3A3" : "#525252",
-      letterSpacing: 0.6,
-      textTransform: "uppercase",
-      marginBottom: verticalScale(3),
-    },
-    usageTitle: {
-      ...morphFont,
-      fontSize: fs(15),
-      fontWeight: "700",
-      color: pal.theme === "dark" ? "#FFFFFF" : "#1E1E1E",
-      letterSpacing: -0.3,
-    },
-    usagePctWrap: { alignItems: "flex-end" },
-    usagePct: { ...morphFont, fontSize: fs(20), fontWeight: "800", letterSpacing: -0.6 },
-    track: {
-      height: verticalScale(7),
-      borderRadius: moderateScale(3.5),
-      backgroundColor: pal.theme === "dark" ? "#2A2A2A" : "#E5E5E5",
-      overflow: "hidden",
-    },
-    trackFill: { height: "100%", borderRadius: moderateScale(3.5) },
-    usageBottom: {
-      marginTop: verticalScale(8),
-      flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
-      gap: moderateScale(10),
-    },
-    usageHint: {
-      flex: 1,
-      ...morphFont,
-      fontSize: fs(11.5),
-      lineHeight: fs(15),
-      color: pal.theme === "dark" ? "#A3A3A3" : "#525252",
-    },
-    usageCta: {
-      ...morphFont,
-      fontSize: fs(12.5),
-      fontWeight: "700",
-      color: pal.theme === "dark" ? "#FFFFFF" : "#1E1E1E",
+      justifyContent: "center",
     },
     quickRow: {
       flexDirection: "row",
-      gap: moderateScale(8),
-      marginBottom: verticalScale(12),
+      gap: moderateScale(SPACING.compact),
+      marginBottom: verticalScale(SPACING.iconText),
     },
     quickTile: {
       flex: 1,
-      backgroundColor: pal.card,
-      borderRadius: moderateScale(20),
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: pal.line,
-      paddingTop: verticalScale(12),
-      paddingBottom: verticalScale(12),
-      paddingHorizontal: scale(12),
-      minHeight: verticalScale(92),
+      backgroundColor: cardBg,
+      borderRadius: moderateScale(COMPONENT_DIMENSIONS.settingsGroupRadius),
+      borderWidth: 1,
+      borderColor: groupBorder,
+      paddingHorizontal: scale(SPACING.iconText),
+      paddingVertical: verticalScale(SPACING.iconText),
+      minHeight: verticalScale(88),
       justifyContent: "space-between",
-      gap: verticalScale(14),
-      shadowColor: "#111111",
-      shadowOpacity: pal.theme === "dark" ? 0 : 0.05,
-      shadowRadius: 10,
-      shadowOffset: { width: 0, height: verticalScale(4) },
-      elevation: pal.theme === "dark" ? 0 : 2,
+      shadowOpacity: 0,
+      elevation: 0,
     },
     quickTop: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      gap: moderateScale(6),
     },
-    quickIcon: {
-      width: scale(36),
-      height: scale(36),
-      borderRadius: moderateScale(12),
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    quickChip: {
-      borderRadius: 999,
-      paddingHorizontal: scale(8),
-      paddingVertical: verticalScale(3),
-      minWidth: scale(24),
-      alignItems: "center",
-    },
-    quickChipText: {
-      ...morphFont,
-      fontSize: fs(11),
-      fontWeight: "800",
-      letterSpacing: -0.2,
-    },
+    quickBottom: { gap: verticalScale(2) },
     quickLabel: {
-      ...morphFont,
-      fontSize: fs(13),
-      fontWeight: "700",
+      ...typographyStyle("secondary", fs),
       color: pal.fg,
-      letterSpacing: -0.2,
+      fontWeight: "500",
     },
-    quickLabelLow: {
-      marginTop: verticalScale(4),
+    quickMeta: {
+      ...typographyStyle("metadata", fs),
+      color: pal.muted,
     },
     sectionHead: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      marginBottom: verticalScale(6),
-      marginTop: verticalScale(4),
-      paddingHorizontal: scale(4),
+      marginTop: verticalScale(SPACING.compact),
+      marginBottom: verticalScale(SPACING.iconText),
     },
-    sectionTitle: { ...morphFont, fontSize: fs(12.5), fontWeight: "500", color: pal.muted },
-    link: { ...morphFont, fontSize: fs(12.5), fontWeight: "600", color: pal.accent },
+    viewAllRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: moderateScale(4),
+      minHeight: verticalScale(COMPONENT_DIMENSIONS.compactListRowTouch),
+    },
     emptyHistory: {
       flexDirection: "row",
       alignItems: "center",
-      gap: moderateScale(10),
-      backgroundColor: pal.card,
-      borderRadius: moderateScale(16),
-      padding: moderateScale(12),
-      marginBottom: verticalScale(12),
+      gap: moderateScale(SPACING.iconText),
+      backgroundColor: cardBg,
+      borderRadius: moderateScale(COMPONENT_DIMENSIONS.settingsGroupRadius),
+      borderWidth: 1,
+      borderColor: groupBorder,
+      padding: scale(SPACING.iconText),
+      marginBottom: verticalScale(SPACING.iconText),
     },
-    emptyIcon: {
-      width: scale(36),
-      height: scale(36),
-      borderRadius: moderateScale(10),
-      backgroundColor: pal.iconTile,
-      alignItems: "center",
-      justifyContent: "center",
+    emptyCopy: { flex: 1, gap: verticalScale(2) },
+    historyScroll: { flexGrow: 0, marginBottom: verticalScale(SPACING.iconText) },
+    historyRow: { gap: moderateScale(SPACING.compact), paddingBottom: verticalScale(SPACING.compact) },
+    thumb: {
+      width: scale(96),
+      height: verticalScale(120),
+      borderRadius: moderateScale(COMPONENT_DIMENSIONS.settingsGroupRadius),
+      overflow: "hidden",
     },
-    emptyCopy: { flex: 1 },
-    emptyTitle: { ...morphFont, fontSize: fs(14), fontWeight: "600", color: pal.fg },
-    emptySub: { marginTop: 1, ...morphFont, fontSize: fs(11.5), color: pal.muted },
-    historyRow: { gap: moderateScale(8), paddingBottom: verticalScale(10) },
-    thumb: { width: scale(96), height: verticalScale(120), borderRadius: moderateScale(14), overflow: "hidden" },
     thumbImg: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
     thumbFallback: { backgroundColor: pal.iconTile },
-    thumbScrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: verticalScale(44) },
+    thumbScrim: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: verticalScale(48),
+      backgroundColor: "rgba(0,0,0,0.35)",
+    },
     thumbTitle: {
       position: "absolute",
-      left: scale(6),
-      right: scale(6),
-      bottom: verticalScale(6),
-      ...morphFont,
-      fontSize: fs(10.5),
-      fontWeight: "600",
+      left: scale(SPACING.compact),
+      right: scale(SPACING.compact),
+      bottom: verticalScale(SPACING.compact),
+      ...typographyStyle("caption", fs),
       color: "#FFFFFF",
+      fontWeight: "500",
     },
-    menu: {
-      backgroundColor: pal.card,
-      borderRadius: moderateScale(20),
-      overflow: "hidden",
-      marginBottom: verticalScale(12),
-      borderWidth: 1,
-      borderColor: pal.line,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: verticalScale(2) },
-      shadowOpacity: pal.theme === "dark" ? 0.15 : 0.04,
-      shadowRadius: 8,
-      elevation: 2,
-    },
-    menuRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: moderateScale(12),
-      paddingHorizontal: scale(14),
-      paddingVertical: verticalScale(12),
-      minHeight: verticalScale(48),
-    },
-    menuBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: pal.line },
-    menuIcon: {
-      width: scale(32),
-      height: scale(32),
-      borderRadius: moderateScale(10),
-      backgroundColor: pal.iconTile,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    menuCopy: { flex: 1, minWidth: 0 },
-    menuTitle: { ...morphFont, fontSize: fs(14), fontWeight: "500", color: pal.fg },
-    menuSub: { marginTop: 1, ...morphFont, fontSize: fs(11.5), color: pal.muted },
-    menuValue: { ...morphFont, fontSize: fs(13), color: pal.muted, marginRight: scale(2) },
-    menuBadge: {
-      minWidth: scale(20),
-      height: verticalScale(18),
-      borderRadius: moderateScale(9),
-      paddingHorizontal: scale(5),
-      backgroundColor: pal.accent,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    menuBadgeText: { ...morphFont, fontSize: fontSize(10.5), fontWeight: "700", color: "#FFFFFF" },
-    logout: {
-      marginTop: verticalScale(2),
-      minHeight: verticalScale(46),
-      borderRadius: moderateScale(16),
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: moderateScale(8),
-      backgroundColor: pal.card,
-      borderWidth: 1,
-      borderColor: pal.line,
-    },
-    logoutText: { ...morphFont, fontSize: fs(13.5), fontWeight: "500", color: pal.destructive },
-    pressed: { opacity: 0.72 },
   });
 }

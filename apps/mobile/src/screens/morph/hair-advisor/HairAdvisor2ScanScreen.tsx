@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../../components/ui/DynamicAppIcon";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useIsFocused } from "@react-navigation/native";
@@ -28,8 +29,13 @@ import { pickProductLabelFromGallery } from "../../../lib/product-label";
 import { playBarcodeBeep, primeBarcodeBeep } from "../../../lib/barcode-beep";
 import { toDataUrl } from "../../../lib/selfie";
 import { resolveScanToAnalysis } from "../../../lib/hair-advisor-2/scan-flow";
+import {
+  isInsufficientImageQuality,
+  isScannerServiceError,
+  nextPhaseAfterScan,
+} from "../../../lib/hair-advisor-scanner-logic";
 import type { MorphIngredientStackParamList } from "../../../navigation/MorphIngredientStack";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../../utils/responsive";
 import { safeBottom, safeTop } from "../../../lib/safe-area";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -74,9 +80,9 @@ export function HairAdvisor2ScanScreen({ navigation }: Props) {
   }, []);
 
   useEffect(() => {
-    if (!focused || !camPerm?.granted) return;
-    if (camPerm.canAskAgain) void requestCamPerm();
-  }, [focused, camPerm, requestCamPerm]);
+    if (!focused || camPerm?.granted) return;
+    if (camPerm?.canAskAgain !== false) void requestCamPerm();
+  }, [focused, camPerm?.granted, camPerm?.canAskAgain, requestCamPerm]);
 
   useEffect(() => {
     if (mode !== "barcode" || busy) {
@@ -114,14 +120,37 @@ export function HairAdvisor2ScanScreen({ navigation }: Props) {
 
   const afterScan = useCallback(
     async (scan: HairScan) => {
-      if (scan.status === "failed") {
-        setError(scan.error_message || t("scanner.errors.scanFailed", { defaultValue: "Skan muvaffaqiyatsiz" }));
+      const phase = nextPhaseAfterScan(scan);
+      if (phase === "error") {
+        if (isScannerServiceError(scan)) {
+          setError(
+            t("scanner.errors.serviceBusy", {
+              defaultValue: "Xizmat vaqtincha band. Birozdan keyin qayta urinib ko‘ring.",
+            }),
+          );
+        } else if (isInsufficientImageQuality(scan)) {
+          setError(
+            t("scanner.errors.imageQuality", {
+              defaultValue: "Rasm sifati yetarli emas. Yorug‘roq va aniqroq suratga oling.",
+            }),
+          );
+        } else if (scan.error_code === "invalid_barcode") {
+          setError(t("scanner.errors.invalidBarcode", { defaultValue: "Shtrix-kod formati noto‘g‘ri" }));
+        } else {
+          setError(scan.error_message || t("scanner.errors.scanFailed", { defaultValue: "Skan muvaffaqiyatsiz" }));
+        }
         barcodeLock.current = false;
         setBusy(false);
         return;
       }
-      if (scan.status === "product_not_found") {
+      if (phase === "not_found") {
         navigation.navigate("HairAdvisorRecover", { scanId: scan.id });
+        barcodeLock.current = false;
+        setBusy(false);
+        return;
+      }
+      if (phase === "pick") {
+        navigation.navigate("HairAdvisorProductPick", { scanId: scan.id });
         barcodeLock.current = false;
         setBusy(false);
         return;
@@ -167,8 +196,10 @@ export function HairAdvisor2ScanScreen({ navigation }: Props) {
           idempotency_key: `ha2-${checksum.normalized}`,
         });
         await afterScan(scan);
-      } catch {
-        setError(t("scanner.errors.network", { defaultValue: "Internet aloqasini tekshiring" }));
+      } catch (e) {
+        setError(
+          e instanceof Error ? e.message : t("scanner.errors.network", { defaultValue: "Internet aloqasini tekshiring" }),
+        );
         barcodeLock.current = false;
         setBusy(false);
       }
@@ -199,8 +230,10 @@ export function HairAdvisor2ScanScreen({ navigation }: Props) {
         idempotency_key: `ha2-manual-${checksum.normalized}`,
       });
       await afterScan(scan);
-    } catch {
-      setError(t("scanner.errors.network", { defaultValue: "Internet aloqasini tekshiring" }));
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : t("scanner.errors.network", { defaultValue: "Internet aloqasini tekshiring" }),
+      );
       barcodeLock.current = false;
       setBusy(false);
     }
@@ -220,8 +253,12 @@ export function HairAdvisor2ScanScreen({ navigation }: Props) {
         image: dataUrl,
       });
       await afterScan(scan);
-    } catch {
-      setError(t("scanner.errors.imageFailed", { defaultValue: "Rasm o'qilmadi" }));
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : t("scanner.errors.imageFailed", { defaultValue: "Rasm o'qilmadi" }),
+      );
       setBusy(false);
     }
   }, [afterScan, mode, t]);
@@ -239,8 +276,12 @@ export function HairAdvisor2ScanScreen({ navigation }: Props) {
       setError(null);
       const scan = await createHairScan({ input_method: "camera_label", image: dataUrl });
       await afterScan(scan);
-    } catch {
-      setError(t("scanner.errors.imageFailed", { defaultValue: "Rasm o'qilmadi" }));
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : t("scanner.errors.imageFailed", { defaultValue: "Rasm o'qilmadi" }),
+      );
       setBusy(false);
     }
   }, [afterScan, busy, mode, t]);
@@ -249,7 +290,7 @@ export function HairAdvisor2ScanScreen({ navigation }: Props) {
     <View style={styles.root}>
       <View style={[styles.header, { paddingTop: safeTop(insets.top, 8) }]}>
         <Pressable onPress={() => navigation.goBack()} hitSlop={12} accessibilityLabel={t("common.back")}>
-          <Ionicons name="chevron-back" size={26} color="#fff" />
+          <AppIcon name="back" size="header" color="#fff" strokeVariant="ui" />
         </Pressable>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>{t("scanner.title", { defaultValue: "Smart Scanner" })}</Text>
@@ -265,7 +306,7 @@ export function HairAdvisor2ScanScreen({ navigation }: Props) {
               .catch(() => undefined);
           }}
         >
-          <Ionicons name="time-outline" size={22} color="#fff" />
+          <AppIcon name="history" size="settings" color="#fff" strokeVariant="ui" />
         </Pressable>
       </View>
 
@@ -351,7 +392,7 @@ export function HairAdvisor2ScanScreen({ navigation }: Props) {
       <View style={[styles.footer, { paddingBottom: safeBottom(insets.bottom, 16) }]}>
         <Pressable style={styles.sideCol} onPress={() => void onGallery()}>
           <View style={styles.sideBtn}>
-            <Ionicons name="images-outline" size={22} color="#fff" />
+            <AppIcon name="images" size="settings" color="#fff" strokeVariant="ui" />
           </View>
           <Text style={styles.sideLabel}>{t("scanner.gallery", { defaultValue: "Galereya" })}</Text>
         </Pressable>
@@ -363,7 +404,7 @@ export function HairAdvisor2ScanScreen({ navigation }: Props) {
         ) : (
           <Pressable style={styles.sideCol} onPress={() => setManualOpen(true)}>
             <View style={styles.sideBtn}>
-              <Ionicons name="keypad-outline" size={22} color="#fff" />
+              <AppIcon name="grid" size="settings" color="#fff" strokeVariant="ui" />
             </View>
             <Text style={styles.sideLabel}>{t("scanner.enterCode", { defaultValue: "Kod kiritish" })}</Text>
           </Pressable>
@@ -451,12 +492,12 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(4),
   },
   headerCenter: { flex: 1, alignItems: "center", paddingHorizontal: 8 },
-  headerTitle: { ...morphFont, color: "#fff", fontSize: fontSize(17), fontWeight: "600" },
-  headerSub: { ...morphFont, color: "rgba(255,255,255,0.7)", fontSize: fontSize(11), marginTop: 2, textAlign: "center" },
+  headerTitle: { ...appFontSemibold, color: "#fff", fontSize: fontSize(17), },
+  headerSub: { ...appFontRegular, color: "rgba(255,255,255,0.7)", fontSize: fontSize(11), marginTop: 2, textAlign: "center" },
   modeRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 8 },
   chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.12)" },
   chipOn: { backgroundColor: "#fff" },
-  chipText: { ...morphFont, color: "#fff", fontSize: fontSize(12), fontWeight: "600" },
+  chipText: { ...appFontSemibold, color: "#fff", fontSize: fontSize(12), },
   chipTextOn: { color: "#111" },
   cameraOuter: {
     flex: 1,
@@ -480,21 +521,21 @@ const styles = StyleSheet.create({
   frameImage: { top: scale(28), bottom: scale(28) },
   line: { height: 2, backgroundColor: "rgba(255,255,255,0.4)", marginHorizontal: 8 },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "rgba(0,0,0,0.55)",
     gap: 8,
   },
-  lookup: { ...morphFont, color: "#fff", fontWeight: "600" },
-  code: { ...morphFont, color: "rgba(255,255,255,0.7)", fontSize: fontSize(12) },
-  cancelTxt: { ...morphFont, color: "#fff", marginTop: 8, textDecorationLine: "underline" },
+  lookup: { ...appFontSemibold, color: "#fff", },
+  code: { ...appFontRegular, color: "rgba(255,255,255,0.7)", fontSize: fontSize(12) },
+  cancelTxt: { ...appFontRegular, color: "#fff", marginTop: 8, textDecorationLine: "underline" },
   permBlock: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
   permBtn: { backgroundColor: "#fff", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 16, alignItems: "center" },
-  permBtnText: { ...morphFont, fontWeight: "700", color: "#111" },
-  status: { ...morphFont, color: "#E5E5E5", textAlign: "center", marginHorizontal: 20, fontSize: fontSize(13) },
-  sub: { ...morphFont, color: "#A3A3A3", textAlign: "center", marginTop: 6, fontSize: fontSize(15) },
-  error: { ...morphFont, color: "#F87171", textAlign: "center", marginHorizontal: 20, fontSize: fontSize(13) },
+  permBtnText: { ...appFontBold, color: "#111" },
+  status: { ...appFontRegular, color: "#E5E5E5", textAlign: "center", marginHorizontal: 20, fontSize: fontSize(13) },
+  sub: { ...appFontRegular, color: "#A3A3A3", textAlign: "center", marginTop: 6, fontSize: fontSize(15) },
+  error: { ...appFontRegular, color: "#F87171", textAlign: "center", marginHorizontal: 20, fontSize: fontSize(13) },
   footer: { flexDirection: "row", justifyContent: "center", alignItems: "flex-end", gap: scale(28), paddingTop: verticalScale(8) },
   sideCol: { alignItems: "center", gap: 4 },
   sideBtn: {
@@ -506,7 +547,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   sideBtnOn: { backgroundColor: "#fff" },
-  sideLabel: { ...morphFont, color: "rgba(255,255,255,0.8)", fontSize: fontSize(10) },
+  sideLabel: { ...appFontRegular, color: "rgba(255,255,255,0.8)", fontSize: fontSize(10) },
   mainBtn: {
     width: scale(58),
     height: scale(58),
@@ -518,9 +559,9 @@ const styles = StyleSheet.create({
   mainInner: { width: scale(18), height: scale(18), borderRadius: 9, borderWidth: 2, borderColor: "#111" },
   modalBg: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },
   modalCard: { backgroundColor: "#fff", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 16, maxHeight: "70%" },
-  modalTitle: { ...morphFont, fontSize: fontSize(18), fontWeight: "800", marginBottom: 12 },
+  modalTitle: { ...appFontBold, fontSize: fontSize(18), marginBottom: 12 },
   input: {
-    ...morphFont,
+    ...appFontRegular,
     borderWidth: 1,
     borderColor: "#E4E4E7",
     borderRadius: 12,
@@ -530,7 +571,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   histRow: { paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#E8E8EB" },
-  histTitle: { ...morphFont, fontWeight: "600", color: "#111" },
-  histMeta: { ...morphFont, color: "#71717A", fontSize: fontSize(12) },
-  link: { ...morphFont, textAlign: "center", marginTop: 12, color: "#71717A", fontWeight: "600" },
+  histTitle: { ...appFontSemibold, color: "#111" },
+  histMeta: { ...appFontRegular, color: "#71717A", fontSize: fontSize(12) },
+  link: { ...appFontSemibold, textAlign: "center", marginTop: 12, color: "#71717A", },
 });

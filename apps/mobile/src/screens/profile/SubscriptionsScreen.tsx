@@ -1,4 +1,7 @@
-import { Ionicons } from "@expo/vector-icons";
+import { appFontBold, appFontSemibold } from "../../theme/app-font";
+import { typographyStyle } from "../../theme/typography";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -64,7 +67,7 @@ function taglineKey(code: string): string {
   return "morph.paywall.taglineStarter";
 }
 
-export function SubscriptionsScreen({ navigation }: Props) {
+export function SubscriptionsScreen({ navigation, route }: Props) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   useHideTabBar();
@@ -90,10 +93,7 @@ export function SubscriptionsScreen({ navigation }: Props) {
   const nextCode = me?.has_active ? nextUpgradeCode(activeCode) : null;
   const shopPlans = plans.filter((plan) => plan.code !== "free" && plan.purchasable !== false);
   const upgradeChoices = me?.has_active
-    ? shopPlans.filter(
-        (plan) =>
-          (plan.code === "plus" || plan.code === "pro") && isPlanUpgrade(plan.code, activeCode),
-      )
+    ? shopPlans.filter((plan) => isPlanUpgrade(plan.code, activeCode))
     : shopPlans;
   const selectedUpgrade =
     upgradeChoices.find((plan) => plan.code === pickedUpgrade) ??
@@ -111,6 +111,13 @@ export function SubscriptionsScreen({ navigation }: Props) {
   useEffect(() => {
     setPickedUpgrade(null);
   }, [activeCode]);
+
+  useEffect(() => {
+    const code = route.params?.highlightPlanCode;
+    if (code && shopPlans.some((p) => p.code === code)) {
+      setPickedUpgrade(code);
+    }
+  }, [route.params?.highlightPlanCode, shopPlans]);
 
   const onSubscribe = (code: string) => {
     setPendingCode(code);
@@ -299,7 +306,7 @@ export function SubscriptionsScreen({ navigation }: Props) {
                     {isCancelled ? t("profile.upgradeWait") : t("morph.paywall.ctaCards")}
                   </Text>
                   {isCancelled ? null : (
-                    <Ionicons name="arrow-forward" size={18} color="#FFF" />
+                    <AppIcon name="forward" size="button" color="#FFF" strokeVariant="ui" />
                   )}
                 </>
               )}
@@ -351,14 +358,13 @@ const styles = StyleSheet.create({
   nowTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   nowEyebrow: {
     fontSize: fontSize(12),
-    fontWeight: "800",
     letterSpacing: 0.6,
     textTransform: "uppercase",
     color: colors.muted,
   },
   nowStatus: { fontSize: fontSize(14), fontWeight: "700", color: colors.fg },
   nowCancel: { fontSize: fontSize(14), fontWeight: "700", color: colors.muted },
-  nowName: { fontSize: fontSize(22), fontWeight: "800", color: colors.fg },
+  nowName: { fontSize: fontSize(22), color: colors.fg },
   nowDays: { fontSize: fontSize(14), fontWeight: "600", color: colors.muted },
   nowMeters: { marginTop: verticalScale(6), gap: verticalScale(8) },
   remain: { gap: 4 },
@@ -386,8 +392,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tabOn: { backgroundColor: colors.fg },
-  tabText: { fontSize: fontSize(16), fontWeight: "600", color: colors.muted },
-  tabTextOn: { fontWeight: "800", color: "#FFF" },
+  tabText: { ...typographyStyle("rowLabel", fontSize), color: colors.muted },
+  tabTextOn: { color: "#FFF" },
   offer: {
     borderRadius: moderateScale(18),
     borderWidth: 1,
@@ -396,15 +402,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(14),
     paddingVertical: verticalScale(10),
   },
-  offerName: { fontSize: fontSize(24), fontWeight: "800", color: colors.fg },
+  offerName: { ...typographyStyle("heading", fontSize), color: colors.fg },
   offerTag: { marginTop: 2, fontSize: fontSize(14), color: colors.muted },
   priceRow: { flexDirection: "row", alignItems: "baseline", gap: 6, marginTop: verticalScale(4) },
-  offerPrice: { fontSize: fontSize(32), lineHeight: fontSize(36), fontWeight: "800", color: colors.fg, letterSpacing: -0.8 },
+  offerPrice: { ...appFontBold, fontSize: fontSize(32), lineHeight: fontSize(36), color: colors.fg, letterSpacing: -0.8 },
   offerUnit: { fontSize: fontSize(15), fontWeight: "600", color: colors.muted },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: verticalScale(8) },
   includes: {
     fontSize: fontSize(12),
-    fontWeight: "800",
     letterSpacing: 0.7,
     textTransform: "uppercase",
     color: colors.muted,
@@ -425,7 +430,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   payCtaOff: { opacity: 0.45 },
-  payCtaText: { fontSize: fontSize(16), fontWeight: "800", color: "#FFF" },
+  payCtaText: { fontSize: fontSize(16), color: "#FFF" },
   scroll: { flex: 1, minHeight: 0 },
   content: { padding: moderateScale(16), paddingBottom: verticalScale(72), gap: moderateScale(12) },
   subtitle: {
@@ -466,7 +471,6 @@ const styles = StyleSheet.create({
   statusTextOff: { color: "rgba(255,255,255,0.7)" },
   currentPlan: {
     fontSize: fontSize(22),
-    fontWeight: "800",
     color: "#FFF",
     letterSpacing: -0.3,
   },
@@ -488,7 +492,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     marginTop: verticalScale(8),
     fontSize: fontSize(17),
-    fontWeight: "800",
     color: colors.fg,
     letterSpacing: -0.3,
   },
@@ -519,7 +522,7 @@ const styles = StyleSheet.create({
   },
   badgeDark: { backgroundColor: colors.fg },
   badgeSoft: { backgroundColor: "rgba(10,10,10,0.08)" },
-  badgeText: { fontSize: fontSize(10), fontWeight: "800", color: "#FFF", letterSpacing: 0.4 },
+  badgeText: { fontSize: fontSize(10), color: "#FFF", letterSpacing: 0.4 },
   badgeTextSoft: { color: colors.fg },
   cardHead: { flexDirection: "row", alignItems: "center", gap: moderateScale(12), paddingRight: scale(64) },
   glyph: {
@@ -531,9 +534,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   cardHeadText: { flex: 1 },
-  planName: { fontSize: fontSize(18), fontWeight: "800", color: colors.fg },
+  planName: { fontSize: fontSize(18), color: colors.fg },
   planPeriod: { marginTop: verticalScale(2), fontSize: fontSize(12), color: colors.muted },
-  price: { fontSize: fontSize(24), fontWeight: "800", color: colors.fg, letterSpacing: -0.4 },
+  price: { fontSize: fontSize(24), color: colors.fg, letterSpacing: -0.4 },
   priceSuffix: { fontSize: fontSize(14), fontWeight: "600", color: colors.muted },
   features: { gap: moderateScale(8) },
   featureRow: { flexDirection: "row", alignItems: "flex-start", gap: moderateScale(10) },
@@ -559,7 +562,7 @@ const styles = StyleSheet.create({
   },
   ctaDisabled: { backgroundColor: colors.surface },
   ctaBusy: { opacity: 0.7 },
-  ctaText: { fontSize: fontSize(14), fontWeight: "800", color: "#FFF" },
+  ctaText: { ...typographyStyle("button", fontSize), color: "#FFF" },
   ctaTextDisabled: { color: colors.muted },
   errorBox: {
     backgroundColor: colors.surface,
@@ -616,8 +619,7 @@ const styles = StyleSheet.create({
   },
   manageStatus: { fontSize: fontSize(12), fontWeight: "700", color: colors.fg },
   managePlan: {
-    fontSize: fontSize(22),
-    fontWeight: "800",
+    ...typographyStyle("heading", fontSize),
     color: colors.fg,
     letterSpacing: -0.3,
   },
@@ -627,13 +629,13 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.muted,
   },
-  endsDate: { fontSize: fontSize(20), fontWeight: "800", color: colors.fg },
+  endsDate: { fontSize: fontSize(20), color: colors.fg },
   endsMeta: { fontSize: fontSize(13), color: colors.muted, lineHeight: fontSize(18) },
   meterList: { marginTop: verticalScale(12), gap: moderateScale(10) },
   meter: { gap: moderateScale(6) },
   meterTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  meterLabel: { fontSize: fontSize(13), fontWeight: "700", color: colors.fg },
-  meterCount: { fontSize: fontSize(13), fontWeight: "700", color: colors.fg },
+  meterLabel: { ...typographyStyle("metadata", fontSize), ...appFontSemibold, color: colors.fg },
+  meterCount: { ...typographyStyle("metadata", fontSize), ...appFontSemibold, color: colors.fg },
   meterTrack: {
     height: verticalScale(6),
     borderRadius: 999,
@@ -676,8 +678,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     textTransform: "uppercase",
   },
-  upgradeName: { fontSize: fontSize(22), fontWeight: "800", letterSpacing: -0.4 },
-  upgradePrice: { fontSize: fontSize(16), fontWeight: "800" },
+  upgradeName: { ...typographyStyle("heading", fontSize), letterSpacing: -0.4 },
+  upgradePrice: {...appFontBold, fontSize: fontSize(16) },
   upgradePer: { fontSize: fontSize(12), fontWeight: "600" },
   upgradeChips: { gap: moderateScale(4) },
   upgradeChipText: { fontSize: fontSize(13), fontWeight: "600", lineHeight: fontSize(18) },
@@ -693,7 +695,7 @@ const styles = StyleSheet.create({
   },
   upgradeBtnLight: { backgroundColor: "#FFFFFF" },
   upgradeBtnOff: { opacity: 0.45 },
-  upgradeBtnText: { fontSize: fontSize(15), fontWeight: "800", color: "#FFF" },
+  upgradeBtnText: { ...typographyStyle("button", fontSize), color: "#FFF" },
   upgradeBtnTextDark: { color: "#111111" },
   switchRow: { flexDirection: "row", gap: moderateScale(8) },
   switchChip: {
@@ -708,7 +710,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(12),
   },
   switchChipOn: { backgroundColor: colors.fg, borderColor: colors.fg },
-  switchText: { fontSize: fontSize(14), fontWeight: "800", color: colors.fg },
+  switchText: { fontSize: fontSize(14), color: colors.fg },
   switchTextOn: { color: "#FFFFFF" },
   pitch: {
     borderRadius: moderateScale(12),
@@ -719,5 +721,5 @@ const styles = StyleSheet.create({
   },
   pitchPro: { backgroundColor: "rgba(255,255,255,0.1)" },
   pitchText: { fontSize: fontSize(14), lineHeight: fontSize(20), fontWeight: "700" },
-  pitchCount: { fontSize: fontSize(11), fontWeight: "800", letterSpacing: 0.4 },
+  pitchCount: { fontSize: fontSize(11), letterSpacing: 0.4 },
 });

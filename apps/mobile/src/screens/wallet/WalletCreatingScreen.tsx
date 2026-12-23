@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect } from "react";
@@ -179,7 +180,7 @@ export function WalletCreatingScreen({
         {phase === "creating" ? (
           <ActivityIndicator color={pal.onAccent} />
         ) : phase === "ready" ? (
-          <Ionicons name="checkmark" size={22} color={pal.onAccent} />
+          <AppIcon name="check" size="settings" color={pal.onAccent} strokeVariant="ui" />
         ) : (
           <Text style={[styles.ctaText, { color: pal.onAccent }]}>{ctaLabel}</Text>
         )}
@@ -264,7 +265,6 @@ const styles = StyleSheet.create({
   balValue: {
     marginTop: verticalScale(4),
     fontSize: fontSize(26),
-    fontWeight: "800",
     color: INK,
     letterSpacing: -0.6,
   },
@@ -321,7 +321,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: fontSize(28),
-    fontWeight: "800",
     color: INK,
     letterSpacing: -0.6,
     lineHeight: fontSize(34),

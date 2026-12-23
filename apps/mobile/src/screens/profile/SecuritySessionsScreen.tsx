@@ -1,16 +1,17 @@
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useCallback, useEffect, useState } from "react";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import {
   ActivityIndicator,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { NativeHeader } from "../../components/ui/NativeHeader";
+import { NativeStackScrollBody } from "../../components/ui/NativeStackScrollBody";
 import {
   fetchUserSessions,
   revokeOtherSessions,
@@ -113,7 +114,7 @@ export function SecuritySessionsScreen({ navigation }: Props) {
     <View style={[styles.root, { backgroundColor: pal.bg }]}>
       <StatusBar style={pal.status} />
       <NativeHeader title="Faol sessiyalar" onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <NativeStackScrollBody contentContainerStyle={styles.content}>
         {error ? (
           <Text style={styles.err}>{error}</Text>
         ) : null}
@@ -158,7 +159,7 @@ export function SecuritySessionsScreen({ navigation }: Props) {
                 ) : null}
               </View>
               <View style={styles.whenRow}>
-                <Ionicons name="time-outline" size={14} color={pal.muted} />
+                <AppIcon name="history" size="inline" color={pal.muted} strokeVariant="ui" />
                 <Text style={[styles.meta, { color: pal.muted, fontFamily: pal.font.fontFamily }]}>
                   {formatWhen(session.last_seen_at)}
                 </Text>
@@ -194,7 +195,7 @@ export function SecuritySessionsScreen({ navigation }: Props) {
             )}
           </Pressable>
         ) : null}
-      </ScrollView>
+      </NativeStackScrollBody>
     </View>
   );
 }

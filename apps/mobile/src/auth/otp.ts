@@ -1,13 +1,22 @@
-/**
- * Backend `generate_otp_code` 4 raqam (`0000`–`9999`).
- * Ekran shu formatga mos. 6 raqamli maydon serverni rad etadi.
- */
-export const OTP_LENGTH = 4;
+/** Mahalliy provayderlar 4 xonali; OTP.dev odatda 6. */
+export const DEFAULT_OTP_LENGTH = 4;
 
-export function otpDigits(value: string): string {
-  return value.replace(/\D/g, "").slice(0, OTP_LENGTH);
+export type OtpLength = 4 | 6;
+
+export function normalizeOtpLength(raw?: number | null): OtpLength {
+  return raw === 6 ? 6 : DEFAULT_OTP_LENGTH;
 }
 
-export function isCompleteOtp(value: string): boolean {
-  return otpDigits(value).length === OTP_LENGTH;
+export function otpDigits(value: string, length: number = DEFAULT_OTP_LENGTH): string {
+  const cap = normalizeOtpLength(length);
+  return value.replace(/\D/g, "").slice(0, cap);
 }
+
+export function isCompleteOtp(value: string, length: number = DEFAULT_OTP_LENGTH): boolean {
+  const cap = normalizeOtpLength(length);
+  const digits = value.replace(/\D/g, "");
+  return digits.length === cap;
+}
+
+/** @deprecated `normalizeOtpLength` va parametrli `isCompleteOtp` ishlating. */
+export const OTP_LENGTH = DEFAULT_OTP_LENGTH;

@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { StatusBar } from "expo-status-bar";
@@ -11,7 +12,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -51,10 +51,10 @@ import { MorphChatSettingsScreen } from "./MorphChatSettingsScreen";
 import { useMorphAppearance } from "../../lib/MorphAppearanceContext";
 import { ChatAmbientBg } from "../../components/morph/chat/ChatAmbientBg";
 import { NativeBackButton } from "../../components/ui/NativeBackButton";
-import { morphFont } from "../../theme/morph-font";
+import { AppText } from "../../components/ui/AppText";
+import { PressableFeedback } from "../../components/ui/PressableFeedback";
 import {
   IS_SMALL_DEVICE,
-  fontSize,
   moderateScale,
   scale,
   spacing,
@@ -424,10 +424,20 @@ export function MorphChatScreen() {
     setSettingsOpen(false);
   }, [chat]);
 
-  const openSubscriptionFromSettings = useCallback(() => {
-    setSettingsOpen(false);
-    showPaywall("subscription");
-  }, [showPaywall]);
+  const openSubscriptionFromSettings = useCallback(
+    (planCode?: string) => {
+      setSettingsOpen(false);
+      if (planCode) {
+        navigation.navigate({
+          name: "Profile",
+          params: { screen: "Subscriptions", params: { highlightPlanCode: planCode } },
+        } as never);
+        return;
+      }
+      showPaywall("subscription");
+    },
+    [navigation, showPaywall],
+  );
 
   const usagePct = morphChatUsagePercent(chat.limits);
 
@@ -675,37 +685,40 @@ export function MorphChatScreen() {
       <ChatAmbientBg />
       <StatusBar style={pal.status} />
       <View style={[styles.header, { borderBottomColor: pal.line }]}>
-        <Pressable
+        <PressableFeedback
           onPress={() => setMenuOpen(true)}
-          style={({ pressed }) => [styles.headerBtn, pressed && styles.pressed]}
+          style={styles.headerBtn}
           accessibilityRole="button"
           accessibilityLabel={t("chat.menu.openA11y")}
           hitSlop={8}
         >
-          <Ionicons name="menu" size={ICON.lg} color={pal.fg} />
-        </Pressable>
+          <AppIcon name="menu" size="header" color={pal.fg} strokeVariant="ui" />
+        </PressableFeedback>
         <View style={styles.headerTitleCenter} pointerEvents="none">
-          <Text
-            style={[styles.title, { color: pal.fg }]}
+          <AppText
+            variant="cardTitle"
+            colorRole="primary"
             numberOfLines={1}
             ellipsizeMode="tail"
+            style={styles.title}
+            maxFontSizeMultiplier={2}
           >
             {threadTitle}
-          </Text>
+          </AppText>
         </View>
         <View style={styles.headerSpacer} />
-        <Pressable
+        <PressableFeedback
           onPress={() => {
             chat.startNewChat();
             setChatOpen(false);
           }}
-          style={({ pressed }) => [styles.headerBtn, pressed && styles.pressed]}
+          style={styles.headerBtn}
           accessibilityRole="button"
           accessibilityLabel={t("chat.menu.newChat")}
           hitSlop={8}
         >
-          <Ionicons name="create-outline" size={ICON.md} color={pal.fg} />
-        </Pressable>
+          <AppIcon name="pencil" size="settings" color={pal.fg} strokeVariant="ui" />
+        </PressableFeedback>
         <NativeBackButton
           onPress={leaveChat}
           forward
@@ -785,11 +798,6 @@ export function MorphChatScreen() {
   );
 }
 
-const ICON = {
-  md: scale(20),
-  lg: scale(22),
-} as const;
-
 const HEADER_BTN = scale(40);
 
 const styles = StyleSheet.create({
@@ -810,8 +818,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(12),
     paddingVertical: spacing.xs,
     gap: moderateScale(6),
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255, 255, 255, 0.08)",
+    borderBottomWidth: StyleSheet.hairlineWidth,
     position: "relative",
   },
   headerBtn: {
@@ -821,9 +828,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     zIndex: 2,
-  },
-  pressed: {
-    opacity: 0.72,
   },
   headerSpacer: {
     flex: 1,
@@ -835,10 +839,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: HEADER_BTN * 2.5 + scale(16),
   },
   title: {
-    ...morphFont,
-    fontSize: fontSize(15),
-    fontWeight: "700",
-    color: "#111111",
     letterSpacing: -0.3,
     textAlign: "center",
   },
@@ -849,7 +849,7 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingTop: spacing.md,
-    paddingBottom: spacing.sm,
+    paddingBottom: spacing.lg,
     flexGrow: 1,
     backgroundColor: "transparent",
   },

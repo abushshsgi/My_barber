@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -165,7 +166,7 @@ function GenerateSlider({
           {generating ? (
             <ActivityIndicator color="#111" size="small" />
           ) : (
-            <Ionicons name="sparkles" size={20} color="#111" />
+            <AppIcon name="sparkles" size="button" color="#111" strokeVariant="ui" />
           )}
         </Animated.View>
       </View>

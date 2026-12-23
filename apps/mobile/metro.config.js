@@ -1,3 +1,4 @@
+const fs = require("fs");
 const path = require("path");
 const { getDefaultConfig } = require("expo/metro-config");
 const http = require("http");
@@ -34,8 +35,37 @@ try {
   /* dotenv ixtiyoriy */
 }
 
+const lucidePkgRoot = path.resolve(projectRoot, "node_modules/lucide-react-native");
+
+function resolveLucideWebCjs(moduleName) {
+  if (moduleName === "lucide-react-native") {
+    return path.join(lucidePkgRoot, "dist/cjs/lucide-react-native.js");
+  }
+  if (moduleName.startsWith("lucide-react-native/icons/")) {
+    const icon = moduleName.slice("lucide-react-native/icons/".length).replace(/\.mjs$/, "");
+    return path.join(lucidePkgRoot, "dist/cjs/icons", `${icon}.js`);
+  }
+  return null;
+}
+
 const upstreamResolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (platform === "web") {
+    const lucideCjs = resolveLucideWebCjs(moduleName);
+    if (lucideCjs && fs.existsSync(lucideCjs)) {
+      return { type: "sourceFile", filePath: lucideCjs };
+    }
+    if (
+      moduleName.endsWith(".mjs") &&
+      String(context.originModulePath || "").includes(`${path.sep}lucide-react-native${path.sep}`)
+    ) {
+      const rel = moduleName.replace(/^\.\//, "").replace(/\.mjs$/, "");
+      const cjsFile = path.join(lucidePkgRoot, "dist/cjs", `${rel}.js`);
+      if (fs.existsSync(cjsFile)) {
+        return { type: "sourceFile", filePath: cjsFile };
+      }
+    }
+  }
   if (platform === "web" && moduleName === "react-native-maps") {
     return {
       type: "sourceFile",

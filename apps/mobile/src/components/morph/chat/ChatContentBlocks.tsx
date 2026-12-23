@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import {
@@ -14,7 +15,7 @@ import type { ChatContentBlock, ChatHairstyleCard, ChatImageLayout } from "../..
 import { resolveMediaUrl } from "../../../api/media";
 import { useMorphAppearance } from "../../../lib/MorphAppearanceContext";
 import { ChatMarkdown } from "./ChatMarkdown";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontSemibold } from "../../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
 type Props = {
@@ -73,7 +74,7 @@ function HairstyleFigure({
         {!loaded && !failed ? <View style={[styles.fill, { backgroundColor: pal.track }]} /> : null}
         {failed ? (
           <View style={styles.fallback}>
-            <Ionicons name="image-outline" size={scale(22)} color={pal.muted} />
+            <AppIcon name="image" size={scale(22)} color={pal.muted} strokeVariant="ui" />
           </View>
         ) : null}
       </View>
@@ -270,7 +271,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   fill: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   fallback: {
     flex: 1,
@@ -282,20 +283,18 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(4),
   },
   name: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(14),
-    fontWeight: "600",
-  },
+    },
   desc: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: verticalScale(3),
     fontSize: fontSize(12),
     lineHeight: fontSize(16),
   },
   tryHint: {
-    ...morphFont,
+    ...appFontSemibold,
     marginTop: verticalScale(4),
     fontSize: fontSize(11),
-    fontWeight: "600",
-  },
+    },
 });

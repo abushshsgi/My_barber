@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Ionicon as Feather } from "../ui/Ionicon";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -174,7 +174,6 @@ const styles = StyleSheet.create({
   },
   promoText: {
     fontSize: fontSize(11),
-    fontWeight: "800",
     color: colors.fg,
   },
   content: {
@@ -192,7 +191,6 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: fontSize(10),
-    fontWeight: "800",
     letterSpacing: 1,
     color: colors.fg,
     textTransform: "uppercase",
@@ -200,7 +198,6 @@ const styles = StyleSheet.create({
   title: {
     maxWidth: "88%",
     fontSize: fontSize(15),
-    fontWeight: "800",
     lineHeight: fontSize(20),
     color: "#FFFFFF",
   },
@@ -217,7 +214,6 @@ const styles = StyleSheet.create({
   },
   ctaText: {
     fontSize: fontSize(11),
-    fontWeight: "800",
     color: colors.fg,
   },
   dots: {

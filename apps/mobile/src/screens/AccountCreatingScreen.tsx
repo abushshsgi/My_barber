@@ -1,3 +1,4 @@
+import { appFontBold } from "../theme/app-font";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
@@ -118,9 +119,9 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(20),
   },
   logo: {
+    ...appFontBold,
     color: "#FFF",
     fontSize: fontSize(34),
-    fontWeight: "900",
     letterSpacing: -1,
   },
   title: {
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   bulletOn: { backgroundColor: "#22C55E", borderColor: "#22C55E" },
-  tick: { color: "#04140A", fontWeight: "800", fontSize: 13 },
+  tick: { color: "#04140A", fontSize: 13 },
   stepText: { color: "rgba(255,255,255,0.45)", fontSize: fontSize(14), fontWeight: "600" },
   stepTextOn: { color: "#FFF" },
 });

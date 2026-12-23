@@ -20,7 +20,7 @@ import {
 } from "../../lib/morf-ai-care";
 import { addMyProduct, careProductToMy, isMyProduct } from "../../lib/morph-my-products";
 import type { MorphCareStackParamList } from "../../navigation/MorphCareStack";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular } from "../../theme/app-font";
 import {
   fontSize,
 } from "../../utils/responsive";
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
   empty: {
     textAlign: "center",
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(14),
     color: "#64748B",
   },

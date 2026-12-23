@@ -1,6 +1,6 @@
 import { AUTH_CANVAS } from "../theme/auth-canvas";
 import { authErrorKey } from "../auth/auth-errors";
-import { isCompleteOtp, OTP_LENGTH, otpDigits } from "../auth/otp";
+import { DEFAULT_OTP_LENGTH, isCompleteOtp, otpDigits } from "../auth/otp";
 import {
   formatUzPhoneDisplay,
   isCompleteUzPhone,
@@ -31,11 +31,11 @@ describe("uz phone format", () => {
 });
 
 describe("otp entry", () => {
-  it("matches the 4-digit backend code", () => {
-    expect(OTP_LENGTH).toBe(4);
-    expect(otpDigits("12ab3456")).toBe("1234");
-    expect(isCompleteOtp("1234")).toBe(true);
-    expect(isCompleteOtp("123")).toBe(false);
+  it("matches the default 4-digit backend code", () => {
+    expect(DEFAULT_OTP_LENGTH).toBe(4);
+    expect(otpDigits("12ab3456", 4)).toBe("1234");
+    expect(isCompleteOtp("1234", 4)).toBe(true);
+    expect(isCompleteOtp("123", 4)).toBe(false);
   });
 });
 

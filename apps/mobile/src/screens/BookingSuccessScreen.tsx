@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -23,7 +24,7 @@ export function BookingSuccessScreen({ route, navigation }: Props) {
   return (
     <View style={[styles.root, { paddingTop: safeTop(insets.top, 40), paddingBottom: safeBottom(insets.bottom, 24) }]}>
       <View style={styles.iconWrap}>
-        <Ionicons name="checkmark-circle" size={64} color={colors.fg} />
+        <AppIcon name="verified" size="emptyState" color={colors.fg} strokeVariant="emptyState" />
       </View>
       <Text style={styles.title}>{t("booking.successTitle")}</Text>
       <Text style={styles.sub}>
@@ -68,7 +69,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: fontSize(26),
-    fontWeight: "800",
     color: colors.fg,
     letterSpacing: -0.4,
   },
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  primaryText: { color: "#FFF", fontWeight: "800", fontSize: fontSize(15) },
+  primaryText: { color: "#FFF", fontSize: fontSize(15) },
   secondary: {
     marginTop: verticalScale(12),
     alignSelf: "stretch",

@@ -4,7 +4,7 @@ import { updateHairCareProfile } from "../../../api/care";
 import { HairConditionQuiz, type HairQuizAnswers } from "../HairConditionQuiz";
 import { saveCareQuiz } from "../../../lib/morf-ai-care";
 import { useMorphAppearance } from "../../../lib/MorphAppearanceContext";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular } from "../../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
 type Props = {
@@ -54,5 +54,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(16),
     paddingVertical: verticalScale(12),
   },
-  userText: { ...morphFont, fontSize: fontSize(14), lineHeight: fontSize(20) },
+  userText: { ...appFontRegular, fontSize: fontSize(14), lineHeight: fontSize(20) },
 });

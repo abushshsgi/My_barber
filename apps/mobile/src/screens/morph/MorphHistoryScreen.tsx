@@ -1,9 +1,11 @@
+import { appFontBold } from "../../theme/app-font";
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useCallback, useEffect, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -16,8 +18,9 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import Animated, { FadeInUp, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { safeBottom, safeTop } from "../../lib/safe-area";
+import { safeTop } from "../../lib/safe-area";
 import {
   deleteMorphAiGenerationById,
   fetchMorphAiFavoriteGenerations,
@@ -26,11 +29,21 @@ import {
   setMorphAiGenerationFavorite,
   type MorphAiGeneration,
 } from "../../api/ai";
-import { BeforeAfterSlider } from "../../components/morph/BeforeAfterSlider";
 import { NativeBackButton, NativeBackSpacer } from "../../components/ui/NativeBackButton";
+import { MorphHistoryLookDetail } from "./MorphHistoryLookDetail";
+import { PressableFeedback } from "../../components/ui/PressableFeedback";
+import {
+  readMorphGenerationsCache,
+  writeMorphGenerationsCache,
+} from "../../lib/morph-generations-cache";
+import { normalizeMorphGenerations, morphGenerationThumbUri } from "../../lib/morph-generations-list";
+import { prefetchMorphGenerationThumbs } from "../../lib/morph-generations-prefetch";
+import { subscribeNetwork } from "../../lib/network-status";
 import { useHideTabBar } from "../../hooks/useHideTabBar";
 import { shareMorphLook } from "../../lib/morph-share";
 import type { MorphStackParamList } from "../../navigation/MorphStack";
+import { appFontSemibold } from "../../theme/app-font";
+import { typographyStyle } from "../../theme/typography";
 import { scaleFont } from "../../theme/layout";
 import {
   fontSize,
@@ -85,15 +98,27 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
   const [selected, setSelected] = useState<MorphAiGeneration | null>(null);
   const [busyAction, setBusyAction] = useState<"share" | "download" | "delete" | null>(null);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   const load = useCallback(async () => {
+    if (!favoritesOnly) {
+      const cached = await readMorphGenerationsCache();
+      if (cached?.items.length) {
+        setItems(normalizeMorphGenerations(cached.items));
+      }
+    }
     setLoading(true);
     setError(null);
     try {
       const rows = favoritesOnly
         ? await fetchMorphAiFavoriteGenerations()
         : await fetchMorphAiGenerations();
-      setItems(rows);
+      const normalized = normalizeMorphGenerations(rows);
+      setItems(normalized);
+      if (!favoritesOnly) {
+        await writeMorphGenerationsCache(normalized);
+        void prefetchMorphGenerationThumbs(normalized, { limit: 12, width: 420 });
+      }
       if (focusId != null) {
         const hit = rows.find((r) => r.id === focusId) ?? null;
         setSelected(hit);
@@ -108,6 +133,23 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const skipFocusRefresh = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (skipFocusRefresh.current) {
+        skipFocusRefresh.current = false;
+        return;
+      }
+      void load();
+    }, [load]),
+  );
+
+  useEffect(() => {
+    return subscribeNetwork((online) => {
+      if (online && error) void load();
+    });
+  }, [error, load]);
 
   const closeDetail = useCallback(() => {
     setSelected(null);
@@ -183,118 +225,18 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
   }, [selected]);
 
   const colW = (width - scale(20) * 2 - scale(12)) / 2;
-  const compareW = width - scale(32);
-  const compareH = Math.min(compareW * 1.15, width * 1.05);
 
   if (selected) {
-    const canCompare = !!(selected.before_url && selected.after_url);
-    const soloUri = selected.after_url || selected.before_url || undefined;
-    const lookTitle = selected.title || selected.style_id || "Look";
-
     return (
-      <View style={[styles.detailRoot, { paddingTop: safeTop(insets.top, 0) }]}>
-        <LinearGradient
-          colors={["#1A1210", "#070708", "#050505"]}
-          locations={[0, 0.45, 1]}
-          style={StyleSheet.absoluteFill}
-        />
-
-        <View style={styles.detailTop}>
-          <NativeBackButton onPress={closeDetail} />
-          <Text style={[styles.detailTitle, { fontSize: fs(16) }]} numberOfLines={1}>
-            {lookTitle}
-          </Text>
-          <NativeBackSpacer />
-        </View>
-
-        <View style={styles.compareStage}>
-          {canCompare ? (
-            <BeforeAfterSlider
-              beforeUri={selected.before_url!}
-              afterUri={selected.after_url!}
-              width={compareW}
-              height={compareH}
-              title={lookTitle}
-            />
-          ) : soloUri ? (
-            <View style={[styles.soloWrap, { width: compareW, height: compareH }]}>
-              <Image
-                source={{ uri: soloUri }}
-                style={styles.soloImg}
-                contentFit="cover"
-              />
-              <LinearGradient
-                colors={["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.88)"]}
-                locations={[0.45, 0.75, 1]}
-                style={styles.soloGrad}
-              />
-              <Text style={styles.soloTitle} numberOfLines={1}>
-                {lookTitle}
-              </Text>
-            </View>
-          ) : null}
-          {canCompare ? (
-            <Text style={styles.sliderHint}>Chiziqni siljiting — Oldin / Keyin</Text>
-          ) : null}
-        </View>
-
-        <View style={[styles.detailActions, { paddingBottom: safeBottom(insets.bottom, 0) }]}>
-          <Pressable
-            style={styles.primaryAction}
-            onPress={() => void onDownload()}
-            disabled={!!busyAction}
-          >
-            {busyAction === "download" ? (
-              <ActivityIndicator color="#0A0A0A" />
-            ) : (
-              <>
-                <Ionicons name="download-outline" size={18} color="#FFFFFF" />
-                <Text style={styles.primaryActionText}>Yuklab olish</Text>
-              </>
-            )}
-          </Pressable>
-          <View style={styles.actionRow}>
-            <Pressable style={styles.secondaryAction} onPress={() => void onToggleFavorite()}>
-              <Ionicons
-                name={selected.is_favorite ? "heart" : "heart-outline"}
-                size={16}
-                color="#111111"
-              />
-              <Text style={styles.secondaryActionText}>
-                {selected.is_favorite ? "Sevimli" : "Saqlash"}
-              </Text>
-            </Pressable>
-            <Pressable
-              style={styles.secondaryAction}
-              onPress={() => void onShare()}
-              disabled={!!busyAction}
-            >
-              {busyAction === "share" ? (
-                <ActivityIndicator color="#111111" />
-              ) : (
-                <>
-                  <Ionicons name="share-social-outline" size={16} color="#111111" />
-                  <Text style={styles.secondaryActionText}>Ulashish</Text>
-                </>
-              )}
-            </Pressable>
-          </View>
-          <Pressable
-            style={styles.deleteAction}
-            onPress={() => void onDelete()}
-            disabled={busyAction === "delete"}
-          >
-            {busyAction === "delete" ? (
-              <ActivityIndicator color="#B91C1C" />
-            ) : (
-              <>
-                <Ionicons name="trash-outline" size={16} color="#B91C1C" />
-                <Text style={styles.deleteActionText}>O‘chirish</Text>
-              </>
-            )}
-          </Pressable>
-        </View>
-      </View>
+      <MorphHistoryLookDetail
+        item={selected}
+        busyAction={busyAction}
+        onClose={closeDetail}
+        onDownload={() => void onDownload()}
+        onShare={() => void onShare()}
+        onToggleFavorite={() => void onToggleFavorite()}
+        onDelete={() => void onDelete()}
+      />
     );
   }
 
@@ -312,7 +254,7 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
           }}
         />
         <View style={styles.topCenter}>
-            <Text style={[styles.topTitle, { fontSize: fs(17) }]}>{t("morph.history")}</Text>
+            <Text style={styles.topTitle}>{t("morph.history")}</Text>
           <Text style={styles.topSub}>
             {loading ? "…" : `${items.length} ta look`}
           </Text>
@@ -333,11 +275,7 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
           style={[styles.filterChip, favoritesOnly && styles.filterChipActive]}
           onPress={() => setFavoritesOnly(true)}
         >
-          <Ionicons
-            name="heart-outline"
-            size={12}
-            color={favoritesOnly ? "#FFF" : "#111"}
-          />
+          <AppIcon name="heart" size="inline" color={favoritesOnly ? "#FFF" : "#111"} strokeVariant="ui" />
           <Text style={[styles.filterChipText, favoritesOnly && styles.filterChipTextActive]}>
             Sevimlilar
           </Text>
@@ -356,7 +294,7 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
       ) : items.length === 0 ? (
         <View style={styles.center}>
           <View style={styles.emptyIcon}>
-            <Ionicons name="images-outline" size={28} color="#A3A3A3" />
+            <AppIcon name="images" size="feature" color="#A3A3A3" strokeVariant="ui" />
           </View>
           <Text style={styles.emptyTitle}>{t("morph.noTryOn")}</Text>
           <Text style={styles.emptySub}>
@@ -378,16 +316,31 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
           contentContainerStyle={styles.list}
           refreshing={loading}
           onRefresh={() => void load()}
-          renderItem={({ item }) => (
-            <Pressable
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={7}
+          removeClippedSubviews
+          renderItem={({ item, index }) => (
+            <Animated.View
+              entering={
+                reducedMotion
+                  ? undefined
+                  : FadeInUp.duration(220).delay(Math.min(index, 12) * 40)
+              }
+            >
+            <PressableFeedback
               style={[styles.card, { width: colW }]}
               onPress={() => setSelected(item)}
             >
               <View style={styles.cardMedia}>
                 <Image
-                  source={{ uri: item.after_url || item.before_url || undefined }}
+                  source={{ uri: morphGenerationThumbUri(item, 420) }}
                   style={styles.cardImg}
                   contentFit="cover"
+                  cachePolicy="memory-disk"
+                  recyclingKey={`morph-hist-${item.id}`}
+                  transition={100}
+                  priority={index < 6 ? "high" : "normal"}
                 />
                 <LinearGradient
                   colors={["transparent", "rgba(0,0,0,0.82)"]}
@@ -396,7 +349,7 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
                 />
                 {item.before_url && item.after_url ? (
                   <View style={styles.cardChip}>
-                    <Ionicons name="swap-horizontal" size={11} color="#111111" />
+                    <AppIcon name="swap" size="inline" color="#111111" strokeVariant="ui" />
                     <Text style={styles.cardChipText}>Taqqos</Text>
                   </View>
                 ) : null}
@@ -407,7 +360,8 @@ export function MorphHistoryScreen({ navigation, route }: Props) {
                   {item.title || item.style_id}
                 </Text>
               </View>
-            </Pressable>
+            </PressableFeedback>
+            </Animated.View>
           )}
           showsVerticalScrollIndicator={false}
         />
@@ -426,8 +380,8 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(12),
   },
   topCenter: { alignItems: "center", gap: moderateScale(2) },
-  topTitle: { color: "#111111", fontWeight: "800", letterSpacing: -0.3 },
-  topSub: { color: "#737373", fontSize: fontSize(11), fontWeight: "600" },
+  topTitle: { ...typographyStyle("navigationTitle", fontSize), color: "#111111", letterSpacing: -0.3 },
+  topSub: { ...typographyStyle("footerVersion", fontSize), ...appFontSemibold, color: "#737373" },
   filterRow: {
     flexDirection: "row",
     gap: moderateScale(8),
@@ -446,7 +400,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF",
   },
   filterChipActive: { backgroundColor: "#111111", borderColor: "#111111" },
-  filterChipText: { fontSize: fontSize(12), fontWeight: "700", color: "#111111" },
+  filterChipText: { ...typographyStyle("caption", fontSize), ...appFontSemibold, color: "#111111" },
   filterChipTextActive: { color: "#FFFFFF" },
   iconRound: {
     width: scale(40),
@@ -492,7 +446,6 @@ const styles = StyleSheet.create({
     left: scale(10),
     right: scale(10),
     bottom: verticalScale(10),
-    fontWeight: "800",
     color: "#FFF",
     textShadowColor: "rgba(0,0,0,0.5)",
     textShadowOffset: { width: 0, height: verticalScale(1) },
@@ -514,7 +467,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: verticalScale(6),
   },
-  emptyTitle: { fontWeight: "800", fontSize: fontSize(18), color: "#111111" },
+  emptyTitle: { fontSize: fontSize(18), color: "#111111" },
   emptySub: {
     textAlign: "center",
     color: "#737373",
@@ -529,107 +482,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(16),
     paddingVertical: verticalScale(10),
   },
-  retryText: { color: "#FFFFFF", fontWeight: "800" },
-
-  detailRoot: {
-    flex: 1,
-    backgroundColor: "#FAFAFA",
-  },
-  detailTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: moderateScale(10),
-    paddingHorizontal: scale(14),
-    paddingBottom: verticalScale(10),
-  },
-  pillBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: moderateScale(4),
-    backgroundColor: "#FFFFFF",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(17,17,17,0.1)",
-    borderRadius: 999,
-    paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(8),
-  },
-  pillBtnText: { color: "#111111", fontWeight: "700", fontSize: fontSize(12) },
-  detailTitle: {
-    flex: 1,
-    color: "#111111",
-    fontWeight: "800",
-    letterSpacing: -0.2,
-  },
-  compareStage: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: scale(16),
-    gap: moderateScale(12),
-  },
-  soloWrap: {
-    borderRadius: moderateScale(20),
-    overflow: "hidden",
-    backgroundColor: "#111",
-    position: "relative",
-  },
-  soloImg: { width: "100%", height: "100%" },
-  soloGrad: {
-    ...StyleSheet.absoluteFill,
-  },
-  soloTitle: {
-    position: "absolute",
-    left: scale(14),
-    right: scale(14),
-    bottom: verticalScale(14),
-    color: "#FFF",
-    fontSize: fontSize(16),
-    fontWeight: "800",
-    letterSpacing: -0.2,
-  },
-  sliderHint: {
-    color: "#A3A3A3",
-    fontSize: fontSize(12),
-    fontWeight: "600",
-  },
-  detailActions: {
-    paddingHorizontal: scale(16),
-    gap: moderateScale(10),
-    paddingTop: verticalScale(8),
-  },
-  primaryAction: {
-    minHeight: verticalScale(50),
-    borderRadius: moderateScale(16),
-    backgroundColor: "#111111",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: moderateScale(8),
-  },
-  primaryActionText: { color: "#FFFFFF", fontWeight: "800", fontSize: fontSize(14) },
-  actionRow: { flexDirection: "row", gap: moderateScale(10) },
-  secondaryAction: {
-    flex: 1,
-    minHeight: verticalScale(46),
-    borderRadius: moderateScale(14),
-    backgroundColor: "#FFFFFF",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(17,17,17,0.12)",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: moderateScale(6),
-  },
-  secondaryActionText: { color: "#111111", fontWeight: "700", fontSize: fontSize(13) },
-  deleteAction: {
-    minHeight: verticalScale(46),
-    borderRadius: moderateScale(14),
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(185,28,28,0.35)",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: moderateScale(6),
-  },
-  deleteActionText: { color: "#B91C1C", fontWeight: "700", fontSize: fontSize(13) },
+  retryText: {...appFontBold, color: "#FFFFFF" },
 });

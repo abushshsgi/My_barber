@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { Image } from "expo-image";
 import { useMemo } from "react";
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -6,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { WeatherShieldState } from "../../types/weatherShield";
 import { SHIELD_IMAGES } from "../../services/weatherRecommendationEngine";
 import { shellChrome, useShellTheme, type ShellChrome } from "../../lib/useShellTheme";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../utils/responsive";
 import { RecommendationCard } from "./RecommendationCard";
 
@@ -54,7 +55,7 @@ export function WeatherShieldContainer({ state, doneIds, onToggleDone }: Props) 
         <View style={styles.headerRight}>
           {topAlert ? (
             <View style={styles.alertPill}>
-              <Ionicons name="sunny-outline" size={12} color={colors.fg} />
+              <AppIcon name="sun" size="inline" color={colors.fg} strokeVariant="ui" />
               <Text style={styles.alertText} numberOfLines={1}>
                 {topAlert.label}
               </Text>
@@ -72,7 +73,7 @@ export function WeatherShieldContainer({ state, doneIds, onToggleDone }: Props) 
 
       {!loading && hairOnly.length === 0 ? (
         <View style={styles.empty}>
-          <Ionicons name="checkmark-circle-outline" size={20} color={colors.muted} />
+          <AppIcon name="verified" size="button" color={colors.muted} strokeVariant="ui" />
           <Text style={styles.emptyTitle}>{t("weather.noProtectionNeeded")}</Text>
           <Text style={styles.emptySub}>
             {t("weather.noProtectionSub")}
@@ -161,23 +162,20 @@ function createShieldStyles(colors: ShellChrome) {
   headerImg: { width: "100%", height: "100%" },
   headerText: { flex: 1, minWidth: 0, gap: 1 },
   eyebrow: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     color: colors.muted,
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   title: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(15),
-    fontWeight: "800",
     color: colors.fg,
   },
   dayHint: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(10),
-    fontWeight: "600",
     color: colors.muted,
     marginTop: 1,
   },
@@ -193,19 +191,17 @@ function createShieldStyles(colors: ShellChrome) {
     maxWidth: "100%",
   },
   alertText: {
-    ...morphFont,
+    ...appFontBold,
     flexShrink: 1,
     fontSize: fontSize(10),
-    fontWeight: "700",
     color: colors.fg,
   },
   progress: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "800",
     color: colors.muted,
   },
-  error: { ...morphFont, fontSize: fontSize(12), color: "#B91C1C" },
+  error: { ...appFontRegular, fontSize: fontSize(12), color: "#B91C1C" },
   body: { gap: moderateScale(8) },
   grid: { flexDirection: "row", flexWrap: "wrap" },
   timeline: { gap: moderateScale(6) },
@@ -216,13 +212,12 @@ function createShieldStyles(colors: ShellChrome) {
     gap: 4,
   },
   emptyTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(13),
-    fontWeight: "800",
     color: colors.fg,
   },
   emptySub: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     lineHeight: fontSize(16),
     color: colors.muted,

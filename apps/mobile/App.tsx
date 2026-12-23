@@ -2,6 +2,7 @@ import "react-native-gesture-handler";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { useFonts } from "expo-font";
+import { appFontAssets } from "./src/theme/load-app-fonts";
 import * as ExpoSplashScreen from "expo-splash-screen";
 import { I18nextProvider } from "react-i18next";
 import { AuthProvider, useAuth } from "./src/auth/AuthContext";
@@ -32,10 +33,15 @@ import { writeAppShell } from "./src/lib/app-shell";
 import { markMorphTryOnIntroDone } from "./src/lib/morph-onboarding";
 import { needsOnboarding, isProfileLocationRequired, userHasProfileCoords } from "./src/lib/onboarding";
 import { RootNavigator } from "./src/navigation/RootNavigator";
+import { MaintenanceScreen } from "./src/components/update/MaintenanceScreen";
+import { MobileUpdateSheet } from "./src/components/update/MobileUpdateSheet";
+import { useMobileUpdatePrompt } from "./src/hooks/useMobileUpdatePrompt";
 import { OnboardingScreen } from "./src/screens/OnboardingScreen";
 import { SplashScreen } from "./src/screens/SplashScreen";
 import { FeatureOnboardingCarousel } from "./src/screens/onboarding/FeatureOnboardingCarousel";
 import { OnboardingLoginScreen } from "./src/screens/onboarding/OnboardingLoginScreen";
+import { DesignSystemPreviewScreen } from "./src/screens/dev/DesignSystemPreviewScreen";
+import { MorphAppearanceProvider } from "./src/lib/MorphAppearanceContext";
 import { GenderSelectScreen } from "./src/screens/onboarding/GenderSelectScreen";
 import { TermsAcceptScreen } from "./src/screens/onboarding/TermsAcceptScreen";
 import { NotificationPromoScreen } from "./src/screens/onboarding/NotificationPromoScreen";
@@ -55,6 +61,7 @@ import { AppErrorBoundary } from "./src/components/AppErrorBoundary";
 import { AppStatusBar } from "./src/components/ui/AppStatusBar";
 import { OfflineBanner } from "./src/components/network/OfflineBanner";
 import { updateMe } from "./src/api/user";
+import { AuthDeepLinkHost } from "./src/auth/AuthDeepLinkHost";
 
 void ExpoSplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -148,6 +155,7 @@ function AppGate() {
   const [notifSeen, setNotifSeen] = useState(skipIntro);
   const [accountReadySeen, setAccountReadySeenState] = useState(skipIntro);
   const [guestLocation, setGuestLocationState] = useState<GuestLocation | null>(null);
+  const [devGalleryOpen, setDevGalleryOpen] = useState(false);
 
   const onSplashFinish = useCallback(() => setSplashDone(true), []);
   const onLanguagePick = useCallback((picked: AppLang) => {
@@ -250,13 +258,23 @@ function AppGate() {
     );
   }
 
+  if (__DEV__ && devGalleryOpen) {
+    return (
+      <MorphAppearanceProvider>
+        <DesignSystemPreviewScreen navigation={{ goBack: () => setDevGalleryOpen(false) }} />
+      </MorphAppearanceProvider>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
-      <OnboardingLoginScreen
-        onBack={() => {
-          void clearFeaturesSeen().then(() => setFeaturesSeenState(false));
-        }}
-      />
+      <MorphAppearanceProvider>
+        <OnboardingLoginScreen
+          onBack={() => {
+            void clearFeaturesSeen().then(() => setFeaturesSeenState(false));
+          }}
+        />
+      </MorphAppearanceProvider>
     );
   }
 
@@ -314,13 +332,24 @@ function AppGate() {
     return <NotificationPromoScreen onFinish={() => setNotifSeen(true)} />;
   }
 
-  return <RootNavigator />;
+  return <MainWithPlatformUpdates />;
+}
+
+function MainWithPlatformUpdates() {
+  const { maintenance, sheetVisible, update, dismissSheet } = useMobileUpdatePrompt();
+  if (maintenance) {
+    return <MaintenanceScreen />;
+  }
+  return (
+    <>
+      <RootNavigator />
+      <MobileUpdateSheet visible={sheetVisible} update={update} onDismiss={() => void dismissSheet()} />
+    </>
+  );
 }
 
 export default function App() {
-  const [fontsLoaded, fontError] = useFonts({
-    Jost: require("./assets/fonts/Jost.ttf"),
-  });
+  const [fontsLoaded, fontError] = useFonts(appFontAssets);
   const [fontTimedOut, setFontTimedOut] = useState(false);
   const canRender = fontsLoaded || fontError != null || fontTimedOut;
 
@@ -357,7 +386,11 @@ export default function App() {
   }, []);
 
   if (!canRender) {
-    return null;
+    return (
+      <View style={styles.boot}>
+        <ActivityIndicator color={colors.fg} size="large" />
+      </View>
+    );
   }
 
   return (
@@ -370,6 +403,9 @@ export default function App() {
                 <ToastProvider>
                   <WalletTopUpLive />
                   <PaymeSubscriptionLive />
+                  <MorphAppearanceProvider>
+                    <AuthDeepLinkHost />
+                  </MorphAppearanceProvider>
                   <NavigationContainer
                     onStateChange={() => {
                       requestAnimationFrame(() => {

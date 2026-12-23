@@ -12,7 +12,7 @@ import { useHideTabBar } from "../../hooks/useHideTabBar";
 import { loadCareQuiz } from "../../lib/morf-ai-care";
 import { loadMyProducts, type MyCareProduct } from "../../lib/morph-my-products";
 import type { MorphCareStackParamList } from "../../navigation/MorphCareStack";
-import { morphFont } from "../../theme/morph-font";
+import { appFontMedium, appFontBold } from "../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../utils/responsive";
 
 type Props = NativeStackScreenProps<MorphCareStackParamList, "CareAlbum">;
@@ -99,16 +99,14 @@ const styles = StyleSheet.create({
   },
   headerCenter: { flex: 1, minWidth: 0 },
   title: {
-    ...morphFont,
-    fontWeight: "700",
+    ...appFontBold,
     fontSize: fontSize(17),
     color: "#111111",
     textAlign: "center",
   },
   sub: {
     marginTop: 2,
-    ...morphFont,
-    fontWeight: "500",
+    ...appFontMedium,
     fontSize: fontSize(12),
     color: "rgba(17,17,17,0.45)",
     textAlign: "center",

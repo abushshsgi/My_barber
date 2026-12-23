@@ -435,7 +435,6 @@ const styles = StyleSheet.create({
   },
   cardLabel: {
     fontSize: fontSize(11),
-    fontWeight: "800",
     letterSpacing: 0.6,
     textAlign: "center",
     textTransform: "uppercase",
@@ -444,7 +443,6 @@ const styles = StyleSheet.create({
   },
   ringPct: {
     fontSize: fontSize(13),
-    fontWeight: "800",
     letterSpacing: -0.4,
     textAlign: "center",
     includeFontPadding: false,

@@ -30,9 +30,9 @@ export function emitWalletTopUp(event: WalletTopUpEvent) {
   topUpListeners.forEach((listener) => listener(event));
 }
 
-function wsUrl(token: string): string {
+function wsUrl(): string {
   const origin = API_ORIGIN.replace(/^http/i, "ws");
-  return `${origin}/ws/notifications/?token=${encodeURIComponent(token)}`;
+  return `${origin}/ws/notifications/`;
 }
 
 function rememberApproved(rows: CardDeposit[], seen: Set<string>, announce: boolean) {
@@ -81,7 +81,10 @@ export function startWalletTopUpLive(seen: Set<string>): () => void {
   const connect = async () => {
     const token = await getAccessToken();
     if (!token || cancelled) return;
-    socket = new WebSocket(wsUrl(token));
+    socket = new WebSocket(wsUrl());
+    socket.onopen = () => {
+      socket?.send(JSON.stringify({ type: "auth", token }));
+    };
     socket.onmessage = (message) => {
       try {
         const data = JSON.parse(String(message.data)) as {

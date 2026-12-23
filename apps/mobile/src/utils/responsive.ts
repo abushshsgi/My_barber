@@ -84,16 +84,15 @@ export function moderateVerticalScale(size: number, factor = 0.5): number {
 }
 
 /**
- * Matn o'lchami — ekran kengligi va tizim font scale'iga moslashadi.
- * Foydalanuvchi tizimda ulkan shrift tanlasa ham layout buzilmasligi uchun
- * font scale 1.15 bilan cheklanadi.
+ * Layout matn o'lchami — ekran kengligi va ixcham qurilmalar uchun.
+ * Tizim Dynamic Type `Text`/`AppText` `allowFontScaling` orqali alohida qo'llanadi;
+ * bu yerda `getFontScale` ishlatilmasligi kerak (ikki marta kattalashmaslik uchun).
  */
 export function fontSize(size: number): number {
   const { w, h } = liveWindow();
   const widthFactor = clamp(w / BASE_WIDTH, 0.78, 1.1);
-  const systemFactor = clamp(PixelRatio.getFontScale(), 0.85, 1.15);
   const compact = h < 700 ? 0.92 : 1;
-  return Math.max(9, round(size * widthFactor * systemFactor * compact));
+  return Math.max(9, round(size * widthFactor * compact));
 }
 
 /**

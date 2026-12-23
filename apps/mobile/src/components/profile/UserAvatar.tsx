@@ -21,10 +21,22 @@ type Props = {
   size?: number;
   onPress?: () => void;
   busy?: boolean;
+  /** Settings / compact profile — #111 fill, white initials, no gradient art. */
+  plainPlaceholder?: boolean;
+  /** Plain placeholder only — layout dp (e.g. Morf settings profile header). */
+  plainInitialsFontSize?: number;
 };
 
 /** Binafsha fon, rangli to'lqinlar va bosh harflar. Rasm bo'lsa shu rasm. */
-export function UserAvatar({ name, uri, size = 88, onPress, busy }: Props) {
+export function UserAvatar({
+  name,
+  uri,
+  size = 88,
+  onPress,
+  busy,
+  plainPlaceholder,
+  plainInitialsFontSize,
+}: Props) {
   const letters = initials(name || "");
   const epoch = useAvatarCacheEpoch();
   const shown =
@@ -37,7 +49,11 @@ export function UserAvatar({ name, uri, size = 88, onPress, busy }: Props) {
       cachePolicy="memory-disk"
     />
   ) : (
-    <DefaultMark letters={letters} size={size} />
+    plainPlaceholder ? (
+      <MonochromeMark letters={letters} size={size} initialsFontSize={plainInitialsFontSize} />
+    ) : (
+      <DefaultMark letters={letters} size={size} />
+    )
   );
 
   const frame = (
@@ -67,6 +83,41 @@ export function UserAvatar({ name, uri, size = 88, onPress, busy }: Props) {
     <Pressable onPress={onPress} accessibilityRole="button" disabled={busy}>
       {frame}
     </Pressable>
+  );
+}
+
+function MonochromeMark({
+  letters,
+  size,
+  initialsFontSize,
+}: {
+  letters: string;
+  size: number;
+  initialsFontSize?: number;
+}) {
+  const fontSize =
+    initialsFontSize != null
+      ? (initialsFontSize / size) * 100
+      : letters.length > 1
+        ? size * 0.36
+        : size * 0.42;
+  const semibold = initialsFontSize != null;
+  return (
+    <Svg width={size} height={size} viewBox="0 0 100 100">
+      <Circle cx="50" cy="50" r="50" fill="#111111" />
+      <SvgText
+        x="50"
+        y="52"
+        textAnchor="middle"
+        alignmentBaseline="central"
+        fill="#FFFFFF"
+        fontSize={fontSize}
+        fontWeight={semibold ? "600" : "500"}
+        fontFamily={semibold ? "Inter_600SemiBold" : "Inter_500Medium"}
+      >
+        {letters}
+      </SvgText>
+    </Svg>
   );
 }
 

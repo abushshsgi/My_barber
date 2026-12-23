@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useShellTheme } from "../../lib/useShellTheme";
 import {
@@ -22,7 +23,7 @@ export function SectionHeader({ title, linkLabel = "Hammasi", onPressLink }: Pro
       {onPressLink ? (
         <Pressable onPress={onPressLink} style={styles.link} hitSlop={8}>
           <Text style={[styles.linkText, { color: pal.muted }]}>{linkLabel}</Text>
-          <Ionicons name="chevron-forward" size={14} color={pal.muted} />
+          <AppIcon name="chevron" size="chevron" color={pal.muted} strokeVariant="chevron" />
         </Pressable>
       ) : null}
     </View>

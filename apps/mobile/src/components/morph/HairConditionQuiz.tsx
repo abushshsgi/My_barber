@@ -1,10 +1,11 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { HairColorStatus, HairCondition, HairTexture } from "../../api/care";
 import { useMorphAppearance } from "../../lib/MorphAppearanceContext";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontBold } from "../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../utils/responsive";
 
 export type HairQuizAnswers = {
@@ -128,7 +129,7 @@ export function HairConditionQuiz({ lead, onDone }: Props) {
                   accessibilityState={{ selected: on }}
                 >
                   <Text style={[styles.optionText, { color: pal.fg }]}>{current.label(id)}</Text>
-                  {on ? <Ionicons name="checkmark" size={18} color={pal.fg} /> : null}
+                  {on ? <AppIcon name="check" size="button" color={pal.fg} strokeVariant="ui" /> : null}
                 </Pressable>
               );
             })}
@@ -157,18 +158,17 @@ export function HairConditionQuiz({ lead, onDone }: Props) {
 const styles = StyleSheet.create({
   wrap: { paddingBottom: verticalScale(12) },
   lead: {
-    ...morphFont,
+    ...appFontBold,
     paddingHorizontal: scale(18),
     marginBottom: verticalScale(18),
     fontSize: fontSize(20),
     lineHeight: fontSize(28),
-    fontWeight: "700",
     letterSpacing: -0.3,
   },
   quiz: { paddingHorizontal: scale(16), gap: moderateScale(10) },
-  progress: { ...morphFont, fontSize: fontSize(12), fontWeight: "700" },
-  title: { ...morphFont, fontSize: fontSize(26), lineHeight: fontSize(32), fontWeight: "700", letterSpacing: -0.4 },
-  sub: { ...morphFont, fontSize: fontSize(14), lineHeight: fontSize(20), marginBottom: verticalScale(6) },
+  progress: { ...appFontBold, fontSize: fontSize(12), },
+  title: { ...appFontBold, fontSize: fontSize(26), lineHeight: fontSize(32), letterSpacing: -0.4 },
+  sub: { ...appFontRegular, fontSize: fontSize(14), lineHeight: fontSize(20), marginBottom: verticalScale(6) },
   options: { gap: moderateScale(10) },
   option: {
     minHeight: verticalScale(64),
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   optionOn: { borderWidth: 2 },
-  optionText: { ...morphFont, fontSize: fontSize(17), fontWeight: "700" },
+  optionText: { ...appFontBold, fontSize: fontSize(17), },
   error: { color: "#B42318", fontSize: fontSize(12) },
   cta: {
     marginTop: verticalScale(14),
@@ -190,5 +190,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   ctaOff: { opacity: 0.35 },
-  ctaText: { ...morphFont, fontSize: fontSize(16), fontWeight: "800" },
+  ctaText: { ...appFontBold, fontSize: fontSize(16), },
 });

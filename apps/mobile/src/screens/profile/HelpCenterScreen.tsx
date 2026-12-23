@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -141,7 +142,7 @@ export function HelpCenterScreen({ navigation }: Props) {
             onPress={() => void Linking.openURL(TELEGRAM_SUPPORT_URL)}
             style={({ pressed }) => [styles.card, styles.telegramRow, pressed && styles.pressed]}
           >
-            <Ionicons name="paper-plane" size={18} color="#2AABEE" />
+            <AppIcon name="send" size="button" color="#2AABEE" strokeVariant="ui" />
             <View style={{ flex: 1 }}>
               <Text style={styles.q}>{t("help.telegram")}</Text>
               <Text style={styles.a}>{TELEGRAM_SUPPORT_HANDLE}</Text>
@@ -253,7 +254,7 @@ export function HelpCenterScreen({ navigation }: Props) {
                         #{ticket.id} · {statusLabel(ticket.status, t)} · {formatWhen(ticket.updated_at)}
                       </Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+                    <AppIcon name="chevron" size="chevron" color={colors.muted} strokeVariant="chevron" />
                   </View>
                 </Pressable>
               ))}
@@ -338,7 +339,7 @@ function TicketThread({ ticketId, onBack }: { ticketId: number; onBack: () => vo
                   disabled={busy || !text.trim()}
                   style={[styles.sendBtn, (!text.trim() || busy) && { opacity: 0.4 }]}
                 >
-                  <Ionicons name="send" size={16} color="#FFF" />
+                  <AppIcon name="send" size="chevron" color="#FFF" strokeVariant="ui" />
                 </Pressable>
               </View>
             ) : (

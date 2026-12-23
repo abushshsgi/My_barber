@@ -1,5 +1,7 @@
+import type { IoniconName } from "../../lib/ionicon-types";
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
@@ -25,7 +27,7 @@ import {
 } from "../../components/morph/MorphSampleMarquee";
 import { useAuth } from "../../auth/AuthContext";
 import { useMorphLimitGate } from "../../hooks/useMorphLimitGate";
-import { morphFont } from "../../theme/morph-font";
+import { appFontBold, appFontRegular, appFontMedium, appFontSemibold } from "../../theme/app-font";
 import { presentMorphPaywall } from "../../lib/morph-return";
 import { useMorphSession } from "../../lib/morph-session";
 import { useMorphAppearance } from "../../lib/MorphAppearanceContext";
@@ -39,7 +41,7 @@ type ToolKey = "studio";
 const TOOLS: {
   key: ToolKey;
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconName;
 }[] = [];
 
 /** Marquee ikki qatordan iborat — qolgan joy shu nisbatda bo'linadi. */
@@ -220,12 +222,7 @@ export function MorphHomeScreen({ navigation }: Props) {
         >
           <Text style={[styles.ctaText, { color: pal.bg }]}>{t("morph.home.newTryOn")}</Text>
           <View style={[styles.ctaArrow, { backgroundColor: pal.bg }]}>
-            <Ionicons
-              name="arrow-up"
-              size={ICON.sm}
-              color={pal.fg}
-              style={styles.arrowRot}
-            />
+            <AppIcon name="arrowUp" size={ICON.sm} color={pal.fg} strokeVariant="ui" style={styles.arrowRot} />
           </View>
         </Pressable>
       </View>
@@ -258,7 +255,7 @@ export function MorphHomeScreen({ navigation }: Props) {
             onPress={() => openCareOrIngredient("care")}
           >
             <View style={[styles.careIcon, { backgroundColor: pal.card }]}>
-              <Ionicons name="water-outline" size={ICON.md} color={pal.fg} />
+              <AppIcon name="droplet" size={ICON.md} color={pal.fg} strokeVariant="ui" />
             </View>
             <Text style={[styles.careTitle, { color: pal.fg }]}>{t("care.hubParvarish")}</Text>
             <Text
@@ -274,7 +271,7 @@ export function MorphHomeScreen({ navigation }: Props) {
             onPress={() => openCareOrIngredient("ingredient")}
           >
             <View style={[styles.careIcon, { backgroundColor: pal.card }]}>
-              <Ionicons name="flask-outline" size={ICON.md} color={pal.fg} />
+              <AppIcon name="flask" size={ICON.md} color={pal.fg} strokeVariant="ui" />
             </View>
             <Text style={[styles.careTitle, { color: pal.fg }]}>{t("care.hubTarkib")}</Text>
             <Text
@@ -291,7 +288,7 @@ export function MorphHomeScreen({ navigation }: Props) {
             style={[styles.careSearchField, { backgroundColor: pal.iconTile, borderColor: pal.line }]}
             onPress={openCareCatalog}
           >
-            <Ionicons name="search" size={ICON.sm} color={pal.muted} />
+            <AppIcon name="search" size={ICON.sm} color={pal.muted} strokeVariant="ui" />
             <Text style={[styles.careSearchPlaceholder, { color: pal.muted }]} numberOfLines={1}>
               {t("care.hubSearchPlaceholder")}
             </Text>
@@ -301,7 +298,7 @@ export function MorphHomeScreen({ navigation }: Props) {
             onPress={openCareCatalog}
             accessibilityLabel="Qidiruv"
           >
-            <Ionicons name="search" size={ICON.md} color={pal.bg} />
+            <AppIcon name="search" size={ICON.md} color={pal.bg} strokeVariant="ui" />
           </Pressable>
         </View>
       </View>
@@ -314,12 +311,7 @@ export function MorphHomeScreen({ navigation }: Props) {
             onPress={() => navigation.getParent()?.navigate("Explore" as never)}
           >
             <Text style={styles.sectionLink}>{t("nav.explore")}</Text>
-            <Ionicons
-              name="arrow-up"
-              size={ICON.xs}
-              color="rgba(255,255,255,0.4)"
-              style={styles.arrowRot}
-            />
+            <AppIcon name="arrowUp" size={ICON.xs} color="rgba(255,255,255,0.4)" strokeVariant="ui" style={styles.arrowRot} />
           </Pressable>
         </View>
         <View
@@ -391,9 +383,8 @@ const styles = StyleSheet.create({
   limitLow: { backgroundColor: "#CA8A04" },
   limitFree: { backgroundColor: "#16A34A", paddingHorizontal: scale(10) },
   limitText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     color: "#111111",
   },
   hero: {
@@ -415,10 +406,9 @@ const styles = StyleSheet.create({
     gap: moderateScale(12),
   },
   ctaText: {
-    ...morphFont,
+    ...appFontSemibold,
     flex: 1,
     fontSize: fontSize(13),
-    fontWeight: "600",
     color: "#111111",
   },
   ctaArrow: {
@@ -455,10 +445,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   toolLabel: {
-    ...morphFont,
+    ...appFontMedium,
     textAlign: "center",
     fontSize: fontSize(10),
-    fontWeight: "500",
     color: "rgba(255,255,255,0.5)",
     lineHeight: fontSize(13),
   },
@@ -479,15 +468,13 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   sectionTitle: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(12),
-    fontWeight: "600",
     color: "rgba(255,255,255,0.8)",
   },
   sectionLink: {
-    ...morphFont,
+    ...appFontMedium,
     fontSize: fontSize(11),
-    fontWeight: "500",
     color: "rgba(255,255,255,0.4)",
   },
   exploreLink: { flexDirection: "row", alignItems: "center", gap: moderateScale(2) },
@@ -525,12 +512,11 @@ const styles = StyleSheet.create({
     marginBottom: moderateScale(IS_SMALL_DEVICE ? 2 : 4),
   },
   careTitle: {
-    ...morphFont,
-    fontWeight: "700",
+    ...appFontBold,
     fontSize: fontSize(13),
   },
   careSub: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(10),
     lineHeight: fontSize(13),
   },
@@ -550,7 +536,7 @@ const styles = StyleSheet.create({
     gap: moderateScale(8),
   },
   careSearchPlaceholder: {
-    ...morphFont,
+    ...appFontRegular,
     flex: 1,
     fontSize: fontSize(12),
   },

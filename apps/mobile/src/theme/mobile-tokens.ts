@@ -1,0 +1,9 @@
+export {
+  SPACING,
+  COMPONENT_DIMENSIONS,
+  MOTION,
+  MOBILE_COLORS_LIGHT,
+  MOBILE_COLORS_DARK,
+  ICON_SIZES,
+  ICON_STROKES,
+} from "@mybarber/shared/design-system";

@@ -1,7 +1,7 @@
 import type { MorphAiGeneration } from "./ai";
 import { fetchMorphAiGenerations } from "./ai";
 import { apiJson } from "./client";
-import { fetchSubscriptionMe, type SubscriptionUsage } from "./subscriptions";
+import { fetchSubscriptionMe, type SubscriptionMe, type SubscriptionUsage } from "./subscriptions";
 import {
   fetchFavoriteSalonIds,
   fetchMe,
@@ -27,7 +27,7 @@ export type ProfileSubscription = {
     referral_credits?: number;
     referral_generation_enabled?: boolean;
   };
-  upgrade?: { plan_code: string; label_uz: string } | null;
+  upgrade?: SubscriptionMe["upgrade"];
 };
 
 export type ProfileDashboard = {

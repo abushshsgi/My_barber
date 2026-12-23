@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useShellTheme } from "../../lib/useShellTheme";
 import {
@@ -34,7 +35,7 @@ export function HomeHeader({
           accessibilityRole="button"
           accessibilityLabel="Hudud"
         >
-          <Ionicons name="location-sharp" size={14} color={pal.muted} />
+          <AppIcon name="mapPin" size="inline" color={pal.muted} strokeVariant="ui" />
           <Text style={[styles.locationText, { color: pal.fg }]} numberOfLines={1}>
             {locationLabel}
           </Text>
@@ -47,7 +48,7 @@ export function HomeHeader({
         accessibilityRole="button"
         accessibilityLabel="Xarita"
       >
-        <Ionicons name="map-outline" size={22} color={pal.fg} />
+        <AppIcon name="map" size="settings" color={pal.fg} strokeVariant="ui" />
       </Pressable>
     </View>
   );
@@ -70,7 +71,6 @@ const styles = StyleSheet.create({
   },
   logo: {
     fontSize: fontSize(17),
-    fontWeight: "800",
     color: "#111111",
     letterSpacing: -0.3,
   },

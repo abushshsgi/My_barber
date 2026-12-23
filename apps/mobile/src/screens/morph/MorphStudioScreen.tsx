@@ -1,5 +1,7 @@
+import type { IoniconName } from "../../lib/ionicon-types";
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -285,7 +287,7 @@ export function MorphStudioScreen({ navigation }: Props) {
           }}
         />
         <View style={styles.topTitleWrap}>
-          <Ionicons name="sparkles" size={14} color="#FFF" />
+          <AppIcon name="sparkles" size="inline" color="#FFF" strokeVariant="ui" />
           <Text style={styles.topTitle}>AI Studio</Text>
         </View>
         <View style={styles.limitPill}>
@@ -310,7 +312,7 @@ export function MorphStudioScreen({ navigation }: Props) {
               style={[styles.preview, styles.previewEmpty]}
               onPress={() => void ensureImage()}
             >
-              <Ionicons name="image-outline" size={32} color="rgba(255,255,255,0.4)" />
+              <AppIcon name="image" size="emptyState" color="rgba(255,255,255,0.4)" strokeVariant="ui" />
               <Text style={styles.pickText}>Rasm tanlash</Text>
             </Pressable>
           )}
@@ -419,7 +421,7 @@ export function MorphStudioScreen({ navigation }: Props) {
                       <View style={[styles.swatch, { backgroundColor: opt.swatch }]} />
                     ) : (
                       <View style={styles.swatchPlaceholder}>
-                        <Ionicons name="sparkles" size={12} color="#FFF" />
+                        <AppIcon name="sparkles" size="inline" color="#FFF" strokeVariant="ui" />
                       </View>
                     )}
                     <Text style={styles.optText}>
@@ -447,7 +449,7 @@ function ToolChip({
   onPressOut,
   disabled,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconName;
   label: string;
   onPress?: () => void;
   onPressIn?: () => void;
@@ -493,14 +495,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: moderateScale(6),
   },
-  topTitle: { color: "#FFF", fontWeight: "800", fontSize: fontSize(16) },
+  topTitle: { color: "#FFF", fontSize: fontSize(16) },
   limitPill: {
     backgroundColor: "#FFF",
     borderRadius: 999,
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(5),
   },
-  limitPillText: { fontWeight: "800", fontSize: fontSize(11), color: "#050505" },
+  limitPillText: { fontSize: fontSize(11), color: "#050505" },
   body: { paddingHorizontal: scale(16), paddingBottom: verticalScale(32), gap: moderateScale(14) },
   previewWrap: {
     borderRadius: moderateScale(24),

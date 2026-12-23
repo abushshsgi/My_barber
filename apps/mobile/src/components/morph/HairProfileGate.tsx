@@ -1,10 +1,11 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMorphAppearance } from "../../lib/MorphAppearanceContext";
 import { NativeBackButton } from "../ui/NativeBackButton";
 import { safeBottom, safeTop } from "../../lib/safe-area";
-import { morphFont } from "../../theme/morph-font";
+import { typographyStyle } from "../../theme/typography";
 import { fontSize, scale, verticalScale } from "../../utils/responsive";
 
 type Props = {
@@ -33,7 +34,7 @@ export function HairProfileGate({ title, body, cta, backA11y, onOpenCare, onBack
       <NativeBackButton onPress={onBack} accessibilityLabel={backA11y} />
       <View style={styles.card}>
         <View style={[styles.iconWrap, { backgroundColor: pal.fg + "10" }]}>
-          <Ionicons name="leaf-outline" size={28} color={pal.fg} />
+          <AppIcon name="leaf" size="feature" color={pal.fg} strokeVariant="ui" />
         </View>
         <Text style={[styles.title, { color: pal.fg }]}>{title}</Text>
         <Text style={[styles.body, { color: pal.muted }]}>{body}</Text>
@@ -72,20 +73,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   title: {
+    ...typographyStyle("heading", fontSize),
     marginTop: verticalScale(20),
-    fontFamily: morphFont.fontFamily,
-    fontWeight: "600",
-    fontSize: fontSize(22),
-    lineHeight: fontSize(28),
     letterSpacing: -0.4,
     textAlign: "center",
   },
   body: {
+    ...typographyStyle("bodyMedium", fontSize),
     marginTop: verticalScale(10),
     maxWidth: 320,
-    fontFamily: morphFont.fontFamily,
-    fontSize: fontSize(15),
-    lineHeight: fontSize(22),
     textAlign: "center",
   },
   cta: {
@@ -97,9 +93,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   ctaText: {
-    fontFamily: morphFont.fontFamily,
-    fontWeight: "600",
-    fontSize: fontSize(15),
+    ...typographyStyle("button", fontSize),
     letterSpacing: -0.2,
   },
 });

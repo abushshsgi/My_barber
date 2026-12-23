@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../lib/ionicon-types";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import * as Clipboard from "expo-clipboard";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -259,7 +261,7 @@ export function ShareFriendsModal({
           <View style={styles.head}>
             <Text style={styles.title}>Do‘stlarga ulashish</Text>
             <Pressable style={styles.close} onPress={requestClose} hitSlop={8}>
-              <Ionicons name="close" size={20} color="#0A0A0A" />
+              <AppIcon name="close" size="button" color="#0A0A0A" strokeVariant="ui" />
             </Pressable>
           </View>
           <Text style={styles.hint}>Ushbu lookni ulashing</Text>
@@ -304,7 +306,7 @@ export function ShareFriendsModal({
             {busy === "download" ? (
               <ActivityIndicator color="#0A0A0A" />
             ) : (
-              <Ionicons name="download-outline" size={20} color="#0A0A0A" />
+              <AppIcon name="download" size="button" color="#0A0A0A" strokeVariant="ui" />
             )}
             <Text style={styles.downloadText}>Rasmni yuklab olish</Text>
           </Pressable>
@@ -340,7 +342,7 @@ function NetBtn({
 }: {
   label: string;
   color: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconName;
   busy: boolean;
   onPress: () => void;
 }) {
@@ -387,7 +389,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  title: { fontSize: fontSize(18), fontWeight: "800", color: "#0A0A0A" },
+  title: { fontSize: fontSize(18), color: "#0A0A0A" },
   close: {
     width: scale(32),
     height: scale(32),
@@ -421,14 +423,14 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(14),
     backgroundColor: "#F3F3F3",
   },
-  downloadText: { fontSize: fontSize(14), fontWeight: "800", color: "#0A0A0A" },
+  downloadText: { fontSize: fontSize(14), color: "#0A0A0A" },
   divider: {
     height: 1,
     backgroundColor: "#EFEFEF",
     marginTop: verticalScale(22),
     marginBottom: verticalScale(16),
   },
-  copyLabel: { fontSize: fontSize(14), fontWeight: "800", color: "#0A0A0A", marginBottom: verticalScale(8) },
+  copyLabel: { fontSize: fontSize(14), color: "#0A0A0A", marginBottom: verticalScale(8) },
   copyRow: {
     flexDirection: "row",
     alignItems: "center",

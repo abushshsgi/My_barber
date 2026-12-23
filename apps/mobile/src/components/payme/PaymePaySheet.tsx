@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -13,7 +14,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { safeBottom } from "../../lib/safe-area";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontBold } from "../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -126,7 +127,7 @@ export function PaymePaySheet({ visible, busy, onClose, onPay }: Props) {
               accessibilityRole="button"
               hitSlop={8}
             >
-              <Ionicons name="close" size={18} color={pal.fg} />
+              <AppIcon name="close" size="button" color={pal.fg} strokeVariant="ui" />
             </Pressable>
           </View>
 
@@ -148,7 +149,7 @@ export function PaymePaySheet({ visible, busy, onClose, onPay }: Props) {
               <Text style={[styles.logoText, { color: "#FFFFFF" }]}>VISA</Text>
             </View>
             <View style={[styles.logo, styles.secure]}>
-              <Ionicons name="shield-checkmark" size={14} color="#2563EB" />
+              <AppIcon name="shield" size="inline" color="#2563EB" strokeVariant="ui" />
               <Text style={styles.secureText}>3D Secure</Text>
             </View>
           </View>
@@ -181,7 +182,7 @@ export function PaymePaySheet({ visible, busy, onClose, onPay }: Props) {
                 <Text style={[styles.ctaText, { color: pal.bg }]}>
                   {t("morph.paywall.paySheetCta")}
                 </Text>
-                <Ionicons name="arrow-forward" size={18} color={pal.bg} />
+                <AppIcon name="forward" size="button" color={pal.bg} strokeVariant="ui" />
               </>
             )}
           </Pressable>
@@ -197,7 +198,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   scrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(17,17,17,0.46)",
   },
   sheet: {
@@ -242,9 +243,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   logoText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "800",
     letterSpacing: 0.3,
   },
   secure: {
@@ -253,20 +253,18 @@ const styles = StyleSheet.create({
     backgroundColor: "#EEF2FF",
   },
   secureText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "800",
     color: "#2563EB",
   },
   title: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(22),
     lineHeight: fontSize(28),
-    fontWeight: "800",
     letterSpacing: -0.4,
   },
   lead: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: 8,
     fontSize: fontSize(14),
     lineHeight: fontSize(20),
@@ -293,12 +291,11 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   stepNumText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(12),
-    fontWeight: "800",
-  },
+    },
   stepText: {
-    ...morphFont,
+    ...appFontRegular,
     flex: 1,
     fontSize: fontSize(14),
     lineHeight: fontSize(20),
@@ -314,8 +311,7 @@ const styles = StyleSheet.create({
   ctaBusy: { opacity: 0.7 },
   pressed: { opacity: 0.9 },
   ctaText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(16),
-    fontWeight: "800",
-  },
+    },
 });

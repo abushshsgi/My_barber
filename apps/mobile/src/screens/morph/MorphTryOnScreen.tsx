@@ -1,5 +1,7 @@
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
+import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -25,11 +27,12 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { formatMorphUserError, type MorphAiGeneration } from "../../api/ai";
 import {
-  fetchMorphAiGenerations,
-  formatMorphUserError,
-  type MorphAiGeneration,
-} from "../../api/ai";
+  TryOnHistoryGrid,
+  TryOnHistoryGridSkeleton,
+} from "../../components/morph/TryOnHistoryGrid";
+import { useMorphTryOnHistory } from "../../hooks/useMorphTryOnHistory";
 import { useAuth } from "../../auth/AuthContext";
 import { NativeBackButton } from "../../components/ui/NativeBackButton";
 import { TAB_DOCK_CLEARANCE } from "../../hooks/useHideTabBar";
@@ -41,6 +44,7 @@ import { useMorphSession } from "../../lib/morph-session";
 import { useShellTheme, type ShellTheme } from "../../lib/useShellTheme";
 import { pickSelfieFromCamera, pickSelfieFromGallery } from "../../lib/selfie";
 import type { MorphStackParamList } from "../../navigation/MorphStack";
+import { appFontMedium, appFontRegular, appFontSemibold } from "../../theme/app-font";
 import {
   ASPECT,
   IS_SMALL_DEVICE,
@@ -243,10 +247,15 @@ export function MorphTryOnScreen({ navigation, route }: Props) {
   const [busy, setBusy] = useState<"camera" | "gallery" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [historyItems, setHistoryItems] = useState<MorphAiGeneration[]>([]);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState<string | null>(null);
-  const [historyFetched, setHistoryFetched] = useState(false);
+  const [historyAnimToken, setHistoryAnimToken] = useState(0);
+  const {
+    items: historyItems,
+    loading: historyLoading,
+    error: historyError,
+    hasLoaded: historyFetched,
+    load: loadHistory,
+    refreshIfStale,
+  } = useMorphTryOnHistory(isAuthenticated);
 
   const lift = useSharedValue(0);
   const dragStart = useSharedValue(0);
@@ -256,32 +265,15 @@ export function MorphTryOnScreen({ navigation, route }: Props) {
     void markMorphTryOnIntroDone();
   }, []);
 
-  const loadHistory = useCallback(async () => {
-    if (!isAuthenticated) {
-      setHistoryItems([]);
-      setHistoryError(t("morph.historyLogin"));
-      setHistoryFetched(true);
-      return;
-    }
-    setHistoryLoading(true);
-    setHistoryError(null);
-    try {
-      const rows = await fetchMorphAiGenerations();
-      setHistoryItems(rows);
-      setHistoryFetched(true);
-    } catch (err) {
-      setHistoryError(err instanceof Error ? err.message : t("morph.historyLoadFail"));
-    } finally {
-      setHistoryLoading(false);
-    }
-  }, [isAuthenticated]);
-
   const onHistoryOpened = useCallback(() => {
     setHistoryOpen(true);
+    setHistoryAnimToken((n) => n + 1);
     if (!historyFetched && !historyLoading) {
       void loadHistory();
+      return;
     }
-  }, [historyFetched, historyLoading, loadHistory]);
+    if (historyFetched) refreshIfStale();
+  }, [historyFetched, historyLoading, loadHistory, refreshIfStale]);
 
   const onHistoryClosed = useCallback(() => {
     setHistoryOpen(false);
@@ -396,19 +388,6 @@ export function MorphTryOnScreen({ navigation, route }: Props) {
     };
   });
 
-  const fullHistoryCtaAnim = useAnimatedStyle(() => {
-    const t = interpolate(
-      lift.value,
-      [historyH * 0.72, historyH * 0.92],
-      [0, 1],
-      Extrapolation.CLAMP,
-    );
-    return {
-      opacity: t,
-      transform: [{ translateY: interpolate(t, [0, 1], [10, 0]) }],
-    };
-  });
-
   /** «Barchasi» chiqqanda history icon yo‘qoladi (bir vaqtda ikkalasi ko‘rinmasin). */
   const historyIconAnim = useAnimatedStyle(() => {
     const t = interpolate(
@@ -520,6 +499,12 @@ export function MorphTryOnScreen({ navigation, route }: Props) {
     [navigation],
   );
 
+  useFocusEffect(
+    useCallback(() => {
+      if (historyFetched && isAuthenticated) refreshIfStale();
+    }, [historyFetched, isAuthenticated, refreshIfStale]),
+  );
+
   if (!ready) {
     return <View style={styles.root} />;
   }
@@ -619,7 +604,7 @@ export function MorphTryOnScreen({ navigation, route }: Props) {
                 accessibilityLabel={t("morph.history")}
                 hitSlop={8}
               >
-                <Ionicons name="time-outline" size={16} color={pal.fg} />
+                <AppIcon name="history" size="button" color={pal.fg} strokeVariant="ui" />
               </Pressable>
             </Animated.View>
           </View>
@@ -713,11 +698,13 @@ export function MorphTryOnScreen({ navigation, route }: Props) {
                       {t("morph.recentLooks")}
                     </Text>
                     <Text style={styles.historySub} numberOfLines={1}>
-                      {historyLoading
+                      {historyLoading && !historyFetched
                         ? t("common.loading")
-                        : historyItems.length > 0
-                          ? `${Math.min(previewItems.length, PREVIEW_LIMIT)} / ${historyItems.length}`
-                          : t("morph.noTryOn")}
+                        : historyError && previewItems.length > 0
+                          ? historyError
+                          : historyItems.length > 0
+                            ? `${Math.min(previewItems.length, PREVIEW_LIMIT)} / ${historyItems.length}`
+                            : t("morph.noTryOn")}
                     </Text>
                   </View>
                   <Pressable
@@ -726,14 +713,18 @@ export function MorphTryOnScreen({ navigation, route }: Props) {
                     accessibilityLabel={t("common.all")}
                   >
                     <Text style={styles.seeAllText}>{t("common.all")}</Text>
-                    <Ionicons name="chevron-forward" size={14} color={pal.fg} />
+                    <AppIcon name="chevron" size="chevron" color={pal.fg} strokeVariant="chevron" />
                   </Pressable>
                 </View>
               </GestureDetector>
 
               {historyLoading && !historyFetched ? (
-                <ActivityIndicator color={pal.fg} style={{ marginTop: 28 }} />
-              ) : historyError ? (
+                <TryOnHistoryGridSkeleton
+                  cardWidth={cardW}
+                  gap={gridGap}
+                  paddingHorizontal={gridPad - scale(16)}
+                />
+              ) : historyError && previewItems.length === 0 ? (
                 <View style={styles.historyEmpty}>
                   <Text style={styles.historyEmptyText}>{historyError}</Text>
                   <Pressable
@@ -754,57 +745,24 @@ export function MorphTryOnScreen({ navigation, route }: Props) {
                 <GestureDetector gesture={scrollNative}>
                   <ScrollView
                     style={styles.historyScroll}
-                    contentContainerStyle={[
-                      styles.historyGrid,
-                      { gap: gridGap, paddingHorizontal: gridPad - 16 },
-                    ]}
+                    contentContainerStyle={{
+                      paddingHorizontal: gridPad - scale(16),
+                    }}
                     showsVerticalScrollIndicator={false}
                     nestedScrollEnabled
                     bounces
                   >
-                    {previewItems.map((item) => (
-                      <Pressable
-                        key={item.id}
-                        style={[styles.historyCard, { width: cardW }]}
-                        onPress={() => openGeneration(item)}
-                      >
-                        <View style={styles.historyImgWrap}>
-                          <Image
-                            source={{
-                              uri: item.after_url || item.before_url || undefined,
-                            }}
-                            style={styles.historyImg}
-                            contentFit="cover"
-                          />
-                          <LinearGradient
-                            colors={["transparent", "rgba(0,0,0,0.75)"]}
-                            locations={[0.35, 1]}
-                            style={styles.historyGrad}
-                          />
-                          <Text style={styles.historyCardTitle} numberOfLines={1}>
-                            {item.title || item.style_id}
-                          </Text>
-                        </View>
-                      </Pressable>
-                    ))}
+                    <TryOnHistoryGrid
+                      items={previewItems}
+                      cardWidth={cardW}
+                      gap={gridGap}
+                      animateToken={historyAnimToken}
+                      thumbWidth={320}
+                      onPressItem={openGeneration}
+                    />
                   </ScrollView>
                 </GestureDetector>
               )}
-
-              {previewItems.length > 0 ? (
-                <Animated.View
-                  style={fullHistoryCtaAnim}
-                  pointerEvents={historyOpen ? "auto" : "none"}
-                >
-                  <Pressable
-                    style={styles.fullHistoryCta}
-                    onPress={() => navigation.navigate("MorphHistory")}
-                  >
-                    <Text style={styles.fullHistoryCtaText}>{t("morph.fullHistory")}</Text>
-                    <Ionicons name="arrow-forward" size={16} color={pal.onAccent} />
-                  </Pressable>
-                </Animated.View>
-              ) : null}
             </Animated.View>
         </View>
       </Animated.View>
@@ -848,9 +806,10 @@ function createTryOnStyles(
     textShadowRadius: 6,
   },
   headline: {
+    ...appFontSemibold,
     color: "#FFF",
-    fontSize: fontSize(26),
-    fontWeight: "800",
+    fontSize: fontSize(28),
+    lineHeight: fontSize(36),
     letterSpacing: -0.4,
     textAlign: "center",
     textShadowColor: "rgba(0,0,0,0.4)",
@@ -858,9 +817,10 @@ function createTryOnStyles(
     textShadowRadius: 8,
   },
   sub: {
+    ...appFontMedium,
     color: "rgba(255,255,255,0.9)",
-    fontSize: fontSize(13),
-    fontWeight: "500",
+    fontSize: fontSize(14),
+    lineHeight: fontSize(20),
     textAlign: "center",
     textShadowColor: "rgba(0,0,0,0.35)",
     textShadowOffset: { width: 0, height: verticalScale(1) },
@@ -1055,16 +1015,18 @@ function createTryOnStyles(
     paddingRight: scale(8),
   },
   historyTitle: {
+    ...appFontSemibold,
     color: pal.fg,
-    fontSize: fontSize(15),
-    fontWeight: "800",
+    fontSize: fontSize(17),
+    lineHeight: fontSize(24),
     letterSpacing: -0.2,
   },
   historySub: {
+    ...appFontRegular,
     marginTop: verticalScale(2),
     color: pal.muted,
-    fontSize: fontSize(11),
-    fontWeight: "600",
+    fontSize: fontSize(13),
+    lineHeight: fontSize(18),
   },
   seeAllBtn: {
     flexDirection: "row",
@@ -1112,7 +1074,6 @@ function createTryOnStyles(
     bottom: scale(8),
     color: "#FFF",
     fontSize: fontSize(11),
-    fontWeight: "800",
     textShadowColor: "rgba(0,0,0,0.45)",
     textShadowOffset: { width: 0, height: verticalScale(1) },
     textShadowRadius: 3,
@@ -1128,8 +1089,7 @@ function createTryOnStyles(
   historyEmptyTitle: {
     color: pal.fg,
     fontSize: fontSize(16),
-    fontWeight: "800",
-  },
+    },
   historyEmptyText: {
     color: pal.muted,
     fontSize: fontSize(12),
@@ -1143,21 +1103,6 @@ function createTryOnStyles(
     paddingHorizontal: scale(14),
     paddingVertical: spacing.xs,
   },
-  historyRetryText: { color: pal.onAccent, fontWeight: "800", fontSize: fontSize(12) },
-  fullHistoryCta: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: moderateScale(8),
-    backgroundColor: pal.fg,
-    borderRadius: radius.md,
-    minHeight: verticalScale(46),
-    paddingHorizontal: scale(14),
-  },
-  fullHistoryCtaText: {
-    color: pal.onAccent,
-    fontWeight: "800",
-    fontSize: fontSize(13),
-  },
+  historyRetryText: { color: pal.onAccent, fontSize: fontSize(12) },
   });
 }

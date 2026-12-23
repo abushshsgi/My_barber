@@ -1,4 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 
 const ACCESS_KEY = "mybarber_user_access";
 const REFRESH_KEY = "mybarber_user_refresh";
@@ -6,20 +8,91 @@ const SESSION_KEY = "mybarber_user_session_id";
 const USER_KEY = "mysaloon.auth.user";
 const LAST_PHONE_KEY = "mysaloon.auth.lastPhone";
 
+const SECURE_CHUNK = 1800;
+
+function secureStoreAvailable(): boolean {
+  return Platform.OS === "ios" || Platform.OS === "android";
+}
+
+async function readSecure(key: string): Promise<string | null> {
+  if (!secureStoreAvailable()) return null;
+  try {
+    const countRaw = await SecureStore.getItemAsync(`${key}.n`);
+    const count = countRaw ? Number(countRaw) : 0;
+    if (!count || Number.isNaN(count)) return null;
+    const parts: string[] = [];
+    for (let i = 0; i < count; i += 1) {
+      const part = await SecureStore.getItemAsync(`${key}.${i}`);
+      if (part == null) return null;
+      parts.push(part);
+    }
+    return parts.join("");
+  } catch {
+    return null;
+  }
+}
+
+async function writeSecure(key: string, value: string): Promise<boolean> {
+  if (!secureStoreAvailable()) return false;
+  try {
+    const count = Math.max(1, Math.ceil(value.length / SECURE_CHUNK));
+    const previousRaw = await SecureStore.getItemAsync(`${key}.n`);
+    const previous = previousRaw ? Number(previousRaw) : 0;
+    for (let i = 0; i < count; i += 1) {
+      await SecureStore.setItemAsync(
+        `${key}.${i}`,
+        value.slice(i * SECURE_CHUNK, (i + 1) * SECURE_CHUNK),
+      );
+    }
+    await SecureStore.setItemAsync(`${key}.n`, String(count));
+    for (let i = count; i < previous; i += 1) {
+      await SecureStore.deleteItemAsync(`${key}.${i}`).catch(() => undefined);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function deleteSecure(key: string): Promise<void> {
+  if (!secureStoreAvailable()) return;
+  try {
+    const previousRaw = await SecureStore.getItemAsync(`${key}.n`);
+    const previous = previousRaw ? Number(previousRaw) : 0;
+    await SecureStore.deleteItemAsync(`${key}.n`).catch(() => undefined);
+    for (let i = 0; i < previous; i += 1) {
+      await SecureStore.deleteItemAsync(`${key}.${i}`).catch(() => undefined);
+    }
+  } catch {
+    // SecureStore can be unavailable in Expo Go web or a broken keychain.
+  }
+}
+
 /**
- * Tokenlar AsyncStorage da (Expo Go / SecureStore 2048 limit muammosiz).
- * Reload / app qayta ochilganda sessiya saqlanadi.
+ * Access and refresh tokens live in the platform keychain when it is available.
+ * Existing AsyncStorage copies are read once, moved, then deleted.
  */
 async function setItem(key: string, value: string) {
+  const stored = await writeSecure(key, value);
+  if (stored) {
+    await AsyncStorage.removeItem(key);
+    return;
+  }
   await AsyncStorage.setItem(key, value);
 }
 
 async function getItem(key: string): Promise<string | null> {
-  return AsyncStorage.getItem(key);
+  const secure = await readSecure(key);
+  if (secure) return secure;
+  const legacy = await AsyncStorage.getItem(key);
+  if (legacy && (await writeSecure(key, legacy))) {
+    await AsyncStorage.removeItem(key);
+  }
+  return legacy;
 }
 
 async function deleteItem(key: string) {
-  await AsyncStorage.removeItem(key);
+  await Promise.all([deleteSecure(key), AsyncStorage.removeItem(key)]);
 }
 
 export type StoredUser = {

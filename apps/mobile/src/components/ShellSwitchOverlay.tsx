@@ -109,7 +109,6 @@ const styles = StyleSheet.create({
   title: {
     color: "#FFF",
     fontSize: fontSize(26),
-    fontWeight: "800",
     letterSpacing: -0.4,
   },
   sub: {

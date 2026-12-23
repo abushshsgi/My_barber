@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "./ui/DynamicAppIcon";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,7 +22,7 @@ export function MysaloonBlockedMessage() {
   return (
     <View style={[styles.root, { paddingTop: safeTop(insets.top, 16) }]}>
       <View style={styles.iconWrap}>
-        <Ionicons name="storefront-outline" size={scale(56)} color={colors.fg} />
+        <AppIcon name="store" size={scale(56)} color={colors.fg} strokeVariant="ui" />
       </View>
       <Text style={styles.title}>{t("comingSoon.title")}</Text>
       <Text style={styles.sub}>{t("comingSoon.sub")}</Text>
@@ -50,7 +51,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: fontSize(20),
-    fontWeight: "800",
     letterSpacing: -0.4,
     color: colors.fg,
     textAlign: "center",

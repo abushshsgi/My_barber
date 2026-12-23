@@ -1,6 +1,7 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../../lib/ionicon-types";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontMedium } from "../../../theme/app-font";
 import { useMorphAppearance } from "../../../lib/MorphAppearanceContext";
 import {
   fontSize,
@@ -20,7 +21,7 @@ type Props = {
   disabled?: boolean;
 };
 
-const CHIP_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
+const CHIP_ICONS: Record<string, IoniconName> = {
   face_shape: "happy-outline",
   style_pick: "sparkles",
   beard_style: "person-outline",
@@ -91,9 +92,8 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   chipText: {
-    ...morphFont,
+    ...appFontMedium,
     fontSize: fontSize(12.5),
     lineHeight: fontSize(16),
-    fontWeight: "500",
-  },
+    },
 });

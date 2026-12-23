@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { Image } from "expo-image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -26,7 +27,7 @@ import {
 } from "../../../lib/care-catalog-cache";
 import { addMyProduct } from "../../../lib/morph-my-products";
 import { safeBottom } from "../../../lib/safe-area";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontBold } from "../../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -265,7 +266,7 @@ export function CareCatalogSheet({
           <View style={styles.handle} />
           <View style={styles.header}>
             <View style={styles.searchBar}>
-              <Ionicons name="search-outline" size={18} color="#111111" />
+              <AppIcon name="search" size="button" color="#111111" strokeVariant="ui" />
               <TextInput
                 ref={inputRef}
                 value={query}
@@ -283,7 +284,7 @@ export function CareCatalogSheet({
               accessibilityLabel={t("common.back")}
               hitSlop={8}
             >
-              <Ionicons name="close" size={18} color="#111111" />
+              <AppIcon name="close" size="button" color="#111111" strokeVariant="ui" />
             </Pressable>
           </View>
           <Text style={styles.title}>{t("care.catalog.title")}</Text>
@@ -323,7 +324,7 @@ export function CareCatalogSheet({
                         />
                       ) : (
                         <View style={[styles.img, styles.ph]}>
-                          <Ionicons name="flask-outline" size={22} color="#111111" />
+                          <AppIcon name="flask" size="settings" color="#111111" strokeVariant="ui" />
                         </View>
                       )}
                       <CareCatalogMark />
@@ -461,7 +462,7 @@ const styles = StyleSheet.create({
     gap: moderateScale(8),
   },
   searchInput: {
-    ...morphFont,
+    ...appFontRegular,
     flex: 1,
     fontSize: fontSize(14),
     color: "#111111",
@@ -476,10 +477,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   title: {
-    ...morphFont,
+    ...appFontBold,
     marginBottom: verticalScale(4),
     fontSize: fontSize(15),
-    fontWeight: "700",
     color: "#111111",
   },
   scroll: { flex: 1, minHeight: 0 },
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
   },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   empty: {
-    ...morphFont,
+    ...appFontRegular,
     paddingVertical: verticalScale(28),
     textAlign: "center",
     color: "rgba(15,23,42,0.45)",
@@ -539,23 +539,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(6),
   },
   likeCountText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: "#111111",
   },
   cardTitle: {
-    ...morphFont,
+    ...appFontBold,
     marginTop: verticalScale(6),
     paddingHorizontal: scale(8),
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: "#111111",
     lineHeight: fontSize(14),
     minHeight: verticalScale(28),
   },
   cardBrand: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: 1,
     paddingHorizontal: scale(8),
     fontSize: fontSize(10),
@@ -580,9 +578,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#F0F0F0",
   },
   addBtnText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: "#fff",
   },
   addBtnTextAdded: {

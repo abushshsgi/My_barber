@@ -1,5 +1,7 @@
+import { appFontBold } from "../../theme/app-font";
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
@@ -99,7 +101,7 @@ export function WalletGiftsScreen({ navigation }: Props) {
           <View style={styles.heroTop}>
             <Text style={styles.heroLabel}>{t("walletPages.collection")}</Text>
             <View style={styles.heroIcon}>
-              <Ionicons name="gift-outline" size={16} color="#FFF" />
+              <AppIcon name="gift" size="chevron" color="#FFF" strokeVariant="ui" />
             </View>
           </View>
           <Text style={styles.heroAmt}>{formatSomLabel(collection)}</Text>
@@ -145,7 +147,7 @@ export function WalletGiftsScreen({ navigation }: Props) {
 
         <Pressable style={styles.sendBtn} onPress={() => navigation.navigate("WalletGift")}>
           <View style={styles.plus}>
-            <Ionicons name="add" size={18} color={colors.onAccent} />
+            <AppIcon name="plus" size="button" color={colors.onAccent} strokeVariant="ui" />
           </View>
           <Text style={styles.sendText}>{t("walletPages.sendGift")}</Text>
         </Pressable>
@@ -188,7 +190,7 @@ function GiftCard({
       <LinearGradient colors={[palette.from, palette.to]} style={styles.giftInner}>
         <View style={styles.giftTop}>
           <View style={styles.giftIcon}>
-            <Ionicons name="gift" size={16} color={palette.accent} />
+            <AppIcon name="gift" size="chevron" color={palette.accent} strokeVariant="ui" />
           </View>
           <Text style={[styles.giftBrand, { color: palette.accent }]}>Mysaloon.</Text>
         </View>
@@ -258,9 +260,9 @@ function createGiftStyles(colors: ShellChrome) {
     alignItems: "center",
     justifyContent: "center",
   },
-  heroAmt: { marginTop: verticalScale(12), color: "#FFF", fontSize: fontSize(28), fontWeight: "800" },
+  heroAmt: {...appFontBold, marginTop: verticalScale(12), color: "#FFF", fontSize: fontSize(28) },
   heroSub: { marginTop: verticalScale(6), color: "rgba(255,255,255,0.55)", fontSize: fontSize(12) },
-  h2: { marginTop: verticalScale(22), fontSize: fontSize(16), fontWeight: "800", color: colors.fg },
+  h2: { marginTop: verticalScale(22), fontSize: fontSize(16), color: colors.fg },
   hint: { marginTop: verticalScale(4), fontSize: fontSize(13), color: colors.muted, lineHeight: fontSize(18) },
   useRow: { flexDirection: "row", gap: moderateScale(8), marginTop: verticalScale(12) },
   useCard: {
@@ -271,7 +273,7 @@ function createGiftStyles(colors: ShellChrome) {
     padding: moderateScale(12),
     gap: moderateScale(6),
   },
-  useTitle: { fontSize: fontSize(13), fontWeight: "800", color: colors.fg },
+  useTitle: { fontSize: fontSize(13), color: colors.fg },
   useHint: { fontSize: fontSize(10), color: colors.muted },
   filters: { flexDirection: "row", gap: moderateScale(8), marginTop: verticalScale(18) },
   filter: {
@@ -303,7 +305,7 @@ function createGiftStyles(colors: ShellChrome) {
     alignItems: "center",
     justifyContent: "center",
   },
-  sendText: { fontSize: fontSize(15), fontWeight: "800", color: colors.fg },
+  sendText: { fontSize: fontSize(15), color: colors.fg },
   empty: { textAlign: "center", marginTop: verticalScale(28), color: colors.muted },
   giftCard: { marginTop: verticalScale(14), borderRadius: moderateScale(28), overflow: "hidden" },
   giftInner: { padding: moderateScale(20) },
@@ -324,7 +326,7 @@ function createGiftStyles(colors: ShellChrome) {
     letterSpacing: 1.3,
     opacity: 0.6,
   },
-  giftAmt: { marginTop: verticalScale(6), fontSize: fontSize(30), fontWeight: "800" },
+  giftAmt: {...appFontBold, marginTop: verticalScale(6), fontSize: fontSize(30) },
   giftMeta: { flexDirection: "row", gap: moderateScale(12), marginTop: verticalScale(18) },
   metaLabel: { fontSize: fontSize(9), fontWeight: "700", letterSpacing: 1, opacity: 0.55 },
   metaVal: { marginTop: verticalScale(2), fontSize: fontSize(12), fontWeight: "600" },

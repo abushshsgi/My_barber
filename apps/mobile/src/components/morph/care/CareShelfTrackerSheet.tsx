@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { Image } from "expo-image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -29,7 +30,7 @@ import {
 import { resolveMediaUrl } from "../../../api/media";
 import { scheduleCareShelfReminders } from "../../../lib/care-shelf-reminders";
 import { loadMyProducts, type MyCareProduct } from "../../../lib/morph-my-products";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontBold, appFontSemibold } from "../../../theme/app-font";
 import { colors } from "../../../theme/colors";
 import { fontSize, moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
@@ -432,7 +433,7 @@ export function CareShelfTrackerSheet({ visible, onClose }: Props) {
               hitSlop={8}
               accessibilityLabel={view === "list" ? t("common.close", { defaultValue: "Yopish" }) : t("common.back", { defaultValue: "Orqaga" })}
             >
-              <Ionicons name="chevron-back" size={moderateScale(22)} color={C.fg} />
+              <AppIcon name="back" size="header" color={C.fg} strokeVariant="ui" />
             </Pressable>
             <View style={[styles.topCenter, styles.topCenterSolo]}>
               <Text style={styles.topTitle} numberOfLines={1}>
@@ -464,7 +465,7 @@ export function CareShelfTrackerSheet({ visible, onClose }: Props) {
               ) : items.length === 0 ? (
                 <View style={styles.empty}>
                   <View style={styles.emptyIcon}>
-                    <Ionicons name="file-tray-outline" size={moderateScale(28)} color={C.muted} />
+                    <AppIcon name="inbox" size={moderateScale(28)} color={C.muted} strokeVariant="ui" />
                   </View>
                   <Text style={styles.emptyTitle}>
                     {t("care.shelf.emptyTitle", { defaultValue: "Javon bo'sh" })}
@@ -475,7 +476,7 @@ export function CareShelfTrackerSheet({ visible, onClose }: Props) {
                     })}
                   </Text>
                   <Pressable style={styles.emptyPrimary} onPress={openPick}>
-                    <Ionicons name="heart" size={moderateScale(15)} color="#fff" />
+                    <AppIcon name="heart" size={moderateScale(15)} color="#fff" strokeVariant="ui" />
                     <Text style={styles.emptyPrimaryText}>
                       {t("care.shelf.addFromMine", { defaultValue: "Mahsulotlarimdan" })}
                     </Text>
@@ -523,13 +524,13 @@ export function CareShelfTrackerSheet({ visible, onClose }: Props) {
               ]}
             >
               <Pressable style={styles.dockBtn} onPress={openPick}>
-                <Ionicons name="heart-outline" size={moderateScale(15)} color={C.fg} />
+                <AppIcon name="heart" size={moderateScale(15)} color={C.fg} strokeVariant="ui" />
                 <Text style={styles.dockBtnText}>
                   {t("care.shelf.addFromMine", { defaultValue: "Mahsulotlarimdan" })}
                 </Text>
               </Pressable>
               <Pressable style={[styles.dockBtn, styles.dockBtnSolid]} onPress={openCreate}>
-                <Ionicons name="add" size={moderateScale(16)} color="#fff" />
+                <AppIcon name="plus" size={moderateScale(16)} color="#fff" strokeVariant="ui" />
                 <Text style={[styles.dockBtnText, styles.dockBtnTextSolid]}>
                   {t("care.shelf.addManual", { defaultValue: "Qo'lda qo'shish" })}
                 </Text>
@@ -581,7 +582,7 @@ export function CareShelfTrackerSheet({ visible, onClose }: Props) {
                           {img ? (
                             <Image source={{ uri: img }} style={styles.pickImg} contentFit="cover" />
                           ) : (
-                            <Ionicons name="cube-outline" size={moderateScale(18)} color={C.muted} />
+                            <AppIcon name="cube" size={moderateScale(18)} color={C.muted} strokeVariant="ui" />
                           )}
                         </View>
                         <Text style={styles.pickName} numberOfLines={2}>
@@ -630,7 +631,7 @@ export function CareShelfTrackerSheet({ visible, onClose }: Props) {
                                 contentFit="cover"
                               />
                             ) : (
-                              <Ionicons name="cube-outline" size={moderateScale(16)} color={C.muted} />
+                              <AppIcon name="cube" size={moderateScale(16)} color={C.muted} strokeVariant="ui" />
                             )}
                           </View>
                           <View style={styles.formHeroCopy}>
@@ -646,7 +647,7 @@ export function CareShelfTrackerSheet({ visible, onClose }: Props) {
                           </View>
                           {hairOnly ? (
                             <View style={styles.lockBadgeSm}>
-                              <Ionicons name="lock-closed" size={moderateScale(10)} color={C.fg} />
+                              <AppIcon name="lock" size={moderateScale(10)} color={C.fg} strokeVariant="ui" />
                               <Text style={styles.lockBadgeTextSm}>
                                 {t("care.shelf.catHair", { defaultValue: "Soch" })}
                               </Text>
@@ -727,7 +728,7 @@ export function CareShelfTrackerSheet({ visible, onClose }: Props) {
                             {t("care.shelf.categoryLabel", { defaultValue: "Joy" })}
                           </Text>
                           <View style={styles.lockBadgeSm}>
-                            <Ionicons name="lock-closed" size={moderateScale(10)} color={C.fg} />
+                            <AppIcon name="lock" size={moderateScale(10)} color={C.fg} strokeVariant="ui" />
                             <Text style={styles.lockBadgeTextSm}>
                               {t("care.shelf.catHair", { defaultValue: "Soch" })}
                             </Text>
@@ -928,7 +929,7 @@ function ShelfItemCard({
               <Image source={{ uri: img }} style={styles.productAvatar} contentFit="cover" />
             ) : (
               <View style={styles.productAvatarFallback}>
-                <Ionicons name="water-outline" size={moderateScale(22)} color={C.muted} />
+                <AppIcon name="droplet" size={moderateScale(22)} color={C.muted} strokeVariant="ui" />
               </View>
             )}
           </View>
@@ -983,12 +984,12 @@ function ShelfItemCard({
 
         <View style={styles.productActionBar}>
           <Pressable style={styles.productActionCell} onPress={onRefill}>
-            <Ionicons name="cart-outline" size={moderateScale(15)} color={C.fg} />
+            <AppIcon name="shoppingCart" size={moderateScale(15)} color={C.fg} strokeVariant="ui" />
             <Text style={styles.productActionLabel}>{refillLabel}</Text>
           </Pressable>
           <View style={styles.productActionDivider} />
           <Pressable style={styles.productActionCell} onPress={onEdit}>
-            <Ionicons name="create-outline" size={moderateScale(15)} color={C.fg} />
+            <AppIcon name="pencil" size={moderateScale(15)} color={C.fg} strokeVariant="ui" />
             <Text style={styles.productActionLabel}>Tahrir</Text>
           </Pressable>
           <View style={styles.productActionDivider} />
@@ -997,7 +998,7 @@ function ShelfItemCard({
               <ActivityIndicator size="small" color={C.red} />
             ) : (
               <>
-                <Ionicons name="trash-outline" size={moderateScale(15)} color={C.red} />
+                <AppIcon name="trash" size={moderateScale(15)} color={C.red} strokeVariant="ui" />
                 <Text style={[styles.productActionLabel, styles.productActionLabelDanger]}>O'chir</Text>
               </>
             )}
@@ -1054,9 +1055,8 @@ const styles = StyleSheet.create({
   topCenter: { flex: 1, minWidth: 0 },
   topCenterSolo: { paddingLeft: scale(2) },
   topTitle: {
-    ...morphFont,
+    ...appFontBold,
     color: C.fg,
-    fontWeight: "800",
     fontSize: fontSize(17),
     letterSpacing: -0.4,
   },
@@ -1091,17 +1091,15 @@ const styles = StyleSheet.create({
     borderRightColor: C.line,
   },
   segmentValue: {
-    ...morphFont,
-    fontWeight: "800",
+    ...appFontBold,
     fontSize: fontSize(18),
     letterSpacing: -0.4,
   },
   segmentLabel: {
-    ...morphFont,
+    ...appFontSemibold,
     color: C.muted,
     fontSize: fontSize(10),
-    fontWeight: "600",
-  },
+    },
   loaderWrap: { paddingVertical: verticalScale(36), alignItems: "center" },
   empty: {
     alignItems: "center",
@@ -1120,14 +1118,13 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(6),
   },
   emptyTitle: {
-    ...morphFont,
+    ...appFontBold,
     color: C.fg,
-    fontWeight: "800",
     fontSize: fontSize(18),
     letterSpacing: -0.35,
   },
   emptyText: {
-    ...morphFont,
+    ...appFontRegular,
     color: C.muted,
     fontSize: fontSize(13),
     lineHeight: fontSize(18),
@@ -1147,9 +1144,8 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(14),
   },
   emptyPrimaryText: {
-    ...morphFont,
+    ...appFontBold,
     color: "#fff",
-    fontWeight: "700",
     fontSize: fontSize(14),
   },
   emptySecondary: {
@@ -1157,9 +1153,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(12),
   },
   emptySecondaryText: {
-    ...morphFont,
+    ...appFontBold,
     color: C.fg,
-    fontWeight: "700",
     fontSize: fontSize(13),
     textDecorationLine: "underline",
   },
@@ -1191,9 +1186,8 @@ const styles = StyleSheet.create({
     borderColor: C.fg,
   },
   dockBtnText: {
-    ...morphFont,
+    ...appFontBold,
     color: C.fg,
-    fontWeight: "700",
     fontSize: fontSize(12),
   },
   dockBtnTextSolid: { color: "#fff" },
@@ -1219,12 +1213,12 @@ const styles = StyleSheet.create({
   productAvatar: { width: "100%", height: "100%" },
   productAvatarFallback: { flex: 1, alignItems: "center", justifyContent: "center" },
   productHeroCopy: { flex: 1, minWidth: 0, gap: 2 },
-  productName: { ...morphFont, color: C.fg, fontWeight: "800", fontSize: fontSize(14) },
-  productBrand: { ...morphFont, color: C.muted, fontSize: fontSize(10) },
-  productStatusLine: { ...morphFont, fontWeight: "700", fontSize: fontSize(10.5), marginTop: 1 },
+  productName: { ...appFontBold, color: C.fg, fontSize: fontSize(14) },
+  productBrand: { ...appFontRegular, color: C.muted, fontSize: fontSize(10) },
+  productStatusLine: { ...appFontBold, fontSize: fontSize(10.5), marginTop: 1 },
   productPctBlock: { alignItems: "flex-end", minWidth: scale(52) },
-  productPctNum: { ...morphFont, fontWeight: "800", fontSize: fontSize(26), lineHeight: fontSize(28) },
-  productPctUnit: { ...morphFont, color: C.muted, fontSize: fontSize(9), fontWeight: "700" },
+  productPctNum: { ...appFontBold, fontSize: fontSize(26), lineHeight: fontSize(28) },
+  productPctUnit: { ...appFontBold, color: C.muted, fontSize: fontSize(9), },
   productStatsRow: { flexDirection: "row", gap: moderateScale(6) },
   productStatBox: {
     flex: 1,
@@ -1237,8 +1231,8 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(7),
     gap: 2,
   },
-  productStatLabel: { ...morphFont, color: C.muted, fontSize: fontSize(8.5), fontWeight: "700", textTransform: "uppercase" },
-  productStatValue: { ...morphFont, color: C.fg, fontWeight: "800", fontSize: fontSize(11) },
+  productStatLabel: { ...appFontBold, color: C.muted, fontSize: fontSize(8.5), textTransform: "uppercase" },
+  productStatValue: { ...appFontBold, color: C.fg, fontSize: fontSize(11) },
   productMeterTrack: {
     height: verticalScale(5),
     borderRadius: 999,
@@ -1253,9 +1247,9 @@ const styles = StyleSheet.create({
     borderLeftColor: C.line,
     paddingLeft: scale(8),
   },
-  productQuoteMark: { ...morphFont, color: C.muted, fontSize: fontSize(18), lineHeight: fontSize(18), marginTop: -2 },
+  productQuoteMark: { ...appFontRegular, color: C.muted, fontSize: fontSize(18), lineHeight: fontSize(18), marginTop: -2 },
   productQuoteText: {
-    ...morphFont,
+    ...appFontRegular,
     flex: 1,
     color: "rgba(17,17,17,0.62)",
     fontSize: fontSize(10.5),
@@ -1279,9 +1273,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(4),
   },
   productActionDivider: { width: StyleSheet.hairlineWidth, backgroundColor: C.line },
-  productActionLabel: { ...morphFont, color: C.fg, fontSize: fontSize(9), fontWeight: "700", textAlign: "center" },
+  productActionLabel: { ...appFontBold, color: C.fg, fontSize: fontSize(9), textAlign: "center" },
   productActionLabelDanger: { color: C.red },
-  pickHint: { ...morphFont, color: C.muted, fontSize: fontSize(12), lineHeight: fontSize(16) },
+  pickHint: { ...appFontRegular, color: C.muted, fontSize: fontSize(12), lineHeight: fontSize(16) },
   pickGrid: { flexDirection: "row", flexWrap: "wrap", gap: moderateScale(10) },
   pickCard: {
     width: "47.5%",
@@ -1303,8 +1297,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   pickImg: { width: "100%", height: "100%" },
-  pickName: { ...morphFont, color: C.fg, fontWeight: "800", fontSize: fontSize(12), minHeight: fontSize(30) },
-  pickBrand: { ...morphFont, color: C.muted, fontSize: fontSize(10) },
+  pickName: { ...appFontBold, color: C.fg, fontSize: fontSize(12), minHeight: fontSize(30) },
+  pickBrand: { ...appFontRegular, color: C.muted, fontSize: fontSize(10) },
   pickBadge: {
     marginTop: verticalScale(2),
     alignSelf: "flex-start",
@@ -1317,7 +1311,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.promo,
   },
   pickBadgeLinked: { backgroundColor: "rgba(16,185,129,0.12)" },
-  pickBadgeText: { ...morphFont, color: C.fg, fontWeight: "700", fontSize: fontSize(9.5) },
+  pickBadgeText: { ...appFontBold, color: C.fg, fontSize: fontSize(9.5) },
   pickBadgeTextLinked: { color: C.emerald },
   pickManualBtn: {
     marginTop: verticalScale(8),
@@ -1326,7 +1320,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: C.fg,
   },
-  pickManualBtnText: { ...morphFont, color: "#fff", fontWeight: "700", fontSize: fontSize(11) },
+  pickManualBtnText: { ...appFontBold, color: "#fff", fontSize: fontSize(11) },
   formShell: { flex: 1, minHeight: 0 },
   formScroll: { flex: 1, minHeight: 0 },
   formPad: {
@@ -1374,8 +1368,8 @@ const styles = StyleSheet.create({
   },
   formHeroImg: { width: "100%", height: "100%" },
   formHeroCopy: { flex: 1, minWidth: 0 },
-  formHeroTitleSm: { ...morphFont, color: C.fg, fontWeight: "800", fontSize: fontSize(12.5) },
-  formHeroBrandSm: { ...morphFont, color: C.muted, fontSize: fontSize(10), marginTop: 1 },
+  formHeroTitleSm: { ...appFontBold, color: C.fg, fontSize: fontSize(12.5) },
+  formHeroBrandSm: { ...appFontRegular, color: C.muted, fontSize: fontSize(10), marginTop: 1 },
   lockBadgeSm: {
     flexDirection: "row",
     alignItems: "center",
@@ -1387,7 +1381,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: C.line,
   },
-  lockBadgeTextSm: { ...morphFont, color: C.fg, fontWeight: "800", fontSize: fontSize(10) },
+  lockBadgeTextSm: { ...appFontBold, color: C.fg, fontSize: fontSize(10) },
   inlineBlockSm: {
     paddingHorizontal: scale(10),
     paddingTop: verticalScale(6),
@@ -1395,10 +1389,9 @@ const styles = StyleSheet.create({
     gap: moderateScale(4),
   },
   groupLabelSm: {
-    ...morphFont,
+    ...appFontBold,
     color: C.muted,
     fontSize: fontSize(9.5),
-    fontWeight: "800",
     letterSpacing: 0.4,
     textTransform: "uppercase",
     paddingHorizontal: scale(2),
@@ -1412,19 +1405,17 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(7),
   },
   inlineLabelSm: {
-    ...morphFont,
+    ...appFontBold,
     width: scale(56),
     color: C.muted,
     fontSize: fontSize(10),
-    fontWeight: "700",
-  },
+    },
   inlineInputSm: {
     flex: 1,
     minWidth: 0,
-    ...morphFont,
+    ...appFontSemibold,
     color: C.fg,
     fontSize: fontSize(12),
-    fontWeight: "600",
     padding: 0,
   },
   segRowInline: { gap: moderateScale(6), alignItems: "center" },
@@ -1437,17 +1428,16 @@ const styles = StyleSheet.create({
     borderColor: C.line,
   },
   segChipOn: { backgroundColor: C.fg, borderColor: C.fg },
-  segChipTextSm: { ...morphFont, color: C.fg, fontSize: fontSize(10), fontWeight: "700" },
+  segChipTextSm: { ...appFontBold, color: C.fg, fontSize: fontSize(10), },
   segChipTextOn: { color: "#fff" },
   metricRowInline: { flexDirection: "row", alignItems: "stretch" },
   metricHalf: { flex: 1, paddingHorizontal: scale(10), paddingVertical: verticalScale(8), gap: 2 },
   metricDivider: { width: StyleSheet.hairlineWidth, backgroundColor: C.line },
-  metricLabelSm: { ...morphFont, color: C.muted, fontSize: fontSize(9.5), fontWeight: "700" },
+  metricLabelSm: { ...appFontBold, color: C.muted, fontSize: fontSize(9.5), },
   metricInputSm: {
-    ...morphFont,
+    ...appFontBold,
     color: C.fg,
     fontSize: fontSize(14),
-    fontWeight: "800",
     padding: 0,
   },
   freqRow: { gap: moderateScale(6), paddingBottom: verticalScale(2) },
@@ -1460,7 +1450,7 @@ const styles = StyleSheet.create({
     borderColor: C.line,
   },
   freqChipOn: { backgroundColor: C.fg, borderColor: C.fg },
-  freqChipText: { ...morphFont, color: C.fg, fontSize: fontSize(10), fontWeight: "700" },
+  freqChipText: { ...appFontBold, color: C.fg, fontSize: fontSize(10), },
   freqChipTextOn: { color: "#fff" },
   paoHeader: {
     flexDirection: "row",
@@ -1473,17 +1463,15 @@ const styles = StyleSheet.create({
   },
   expiryInline: { flex: 1, textAlign: "right" },
   expiryInlineMuted: {
-    ...morphFont,
+    ...appFontSemibold,
     color: C.muted,
     fontSize: fontSize(9.5),
-    fontWeight: "600",
-  },
+    },
   expiryInlineValue: {
-    ...morphFont,
+    ...appFontBold,
     color: C.fg,
     fontSize: fontSize(10),
-    fontWeight: "800",
-  },
+    },
   paoRow: {
     flexDirection: "row",
     gap: moderateScale(6),
@@ -1500,7 +1488,7 @@ const styles = StyleSheet.create({
     borderColor: C.line,
   },
   paoChipOn: { backgroundColor: C.fg, borderColor: C.fg },
-  paoChipText: { ...morphFont, color: C.fg, fontSize: fontSize(10), fontWeight: "800" },
+  paoChipText: { ...appFontBold, color: C.fg, fontSize: fontSize(10), },
   paoChipTextOn: { color: "#fff" },
   formCancelBtn: {
     flex: 1,
@@ -1512,7 +1500,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  formCancelText: { ...morphFont, color: C.fg, fontSize: fontSize(11.5), fontWeight: "700" },
+  formCancelText: { ...appFontBold, color: C.fg, fontSize: fontSize(11.5), },
   formSaveBtn: {
     flex: 1.55,
     height: verticalScale(42),
@@ -1521,5 +1509,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  formSaveText: { ...morphFont, color: "#fff", fontSize: fontSize(11.5), fontWeight: "700" },
+  formSaveText: { ...appFontBold, color: "#fff", fontSize: fontSize(11.5), },
 });

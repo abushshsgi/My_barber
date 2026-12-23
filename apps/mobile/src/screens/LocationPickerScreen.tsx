@@ -1,5 +1,7 @@
+import { appFontBold } from "../theme/app-font";
+import { AppIcon } from "../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../components/ui/DynamicAppIcon";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -290,14 +292,14 @@ export function LocationPickerScreen({
             style={styles.backCircle}
             accessibilityLabel={t("common.back")}
           >
-            <Ionicons name="arrow-back" size={22} color={colors.fg} />
+            <AppIcon name="back" size="header" color={colors.fg} strokeVariant="ui" />
           </Pressable>
           <Text style={styles.searchNavTitle}>{t("onboarding.locationTitle")}</Text>
           <View style={{ width: scale(44) }} />
         </View>
 
         <View style={styles.searchField}>
-          <Ionicons name="search" size={20} color={colors.muted} />
+          <AppIcon name="search" size="button" color={colors.muted} strokeVariant="ui" />
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -310,7 +312,7 @@ export function LocationPickerScreen({
           />
           {searchQuery.length > 0 ? (
             <Pressable onPress={() => setSearchQuery("")} hitSlop={8}>
-              <Ionicons name="close-circle" size={20} color={colors.muted} />
+              <AppIcon name="closeCircle" size="button" color={colors.muted} strokeVariant="ui" />
             </Pressable>
           ) : null}
         </View>
@@ -334,13 +336,13 @@ export function LocationPickerScreen({
             ListFooterComponent={
               <Pressable style={styles.mapPickRow} onPress={openMap}>
                 <View style={styles.mapPickIcon}>
-                  <Ionicons name="map" size={20} color="#FFF" />
+                  <AppIcon name="map" size="button" color="#FFF" strokeVariant="ui" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.mapPickTitle}>{t("onboarding.locationMap")}</Text>
                   <Text style={styles.mapPickSub}>{t("onboarding.mapPinHint")}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+                <AppIcon name="chevron" size="chevron" color={colors.muted} strokeVariant="chevron" />
               </Pressable>
             }
             renderItem={({ item }) => (
@@ -349,7 +351,7 @@ export function LocationPickerScreen({
                 onPress={() => pickSearchResult(item)}
               >
                 <View style={styles.searchIconWrap}>
-                  <Ionicons name="location" size={18} color={colors.fg} />
+                  <AppIcon name="mapPin" size="button" color={colors.fg} strokeVariant="ui" />
                 </View>
                 <View style={styles.searchRowBody}>
                   <Text style={styles.searchRowTitle} numberOfLines={1}>
@@ -392,7 +394,7 @@ export function LocationPickerScreen({
       {/* Faqat markaz pin — yonida matn yo'q */}
       <View pointerEvents="none" style={styles.centerPinWrap}>
         <View style={styles.centerPinHead}>
-          <Ionicons name="home" size={18} color="#FFF" />
+          <AppIcon name="home" size="button" color="#FFF" strokeVariant="ui" />
         </View>
         <View style={styles.centerPinStem} />
         <View style={styles.pinDot} />
@@ -404,7 +406,7 @@ export function LocationPickerScreen({
           style={styles.backCircle}
           accessibilityLabel="Qidiruvga qaytish"
         >
-          <Ionicons name="arrow-back" size={22} color={colors.fg} />
+          <AppIcon name="back" size="header" color={colors.fg} strokeVariant="ui" />
         </Pressable>
         <Pressable
           onPress={openSearch}
@@ -412,7 +414,7 @@ export function LocationPickerScreen({
           disabled={busy}
           accessibilityLabel="Qidiruv"
         >
-          <Ionicons name="search" size={18} color={colors.fg} />
+          <AppIcon name="search" size="button" color={colors.fg} strokeVariant="ui" />
           <Text style={styles.searchPillText}>Qidiruv</Text>
         </Pressable>
       </View>
@@ -427,7 +429,7 @@ export function LocationPickerScreen({
         {locating ? (
           <ActivityIndicator color={colors.fg} />
         ) : (
-          <Ionicons name="navigate" size={22} color={colors.fg} />
+          <AppIcon name="navigate" size="settings" color={colors.fg} strokeVariant="ui" />
         )}
       </Pressable>
 
@@ -443,7 +445,7 @@ export function LocationPickerScreen({
 
         <View style={styles.addressRow}>
           <View style={styles.addressIcon}>
-            <Ionicons name="location" size={18} color={colors.fg} />
+            <AppIcon name="mapPin" size="button" color={colors.fg} strokeVariant="ui" />
           </View>
           <View style={styles.addressBody}>
             <Text style={styles.addressTitle} numberOfLines={2}>
@@ -496,7 +498,6 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "center",
     fontSize: fontSize(16),
-    fontWeight: "800",
     color: colors.fg,
   },
   backCircle: {
@@ -592,7 +593,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  mapPickTitle: { fontSize: fontSize(14), fontWeight: "800", color: colors.fg },
+  mapPickTitle: { fontSize: fontSize(14), color: colors.fg },
   mapPickSub: { marginTop: verticalScale(2), fontSize: fontSize(11), fontWeight: "500", color: colors.muted },
 
   mapRoot: { flex: 1, backgroundColor: "#EEF0F3" },
@@ -738,7 +739,6 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontSize: fontSize(18),
-    fontWeight: "800",
     color: colors.fg,
     letterSpacing: -0.3,
   },
@@ -756,7 +756,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   addressBody: { flex: 1, gap: moderateScale(2) },
-  addressTitle: { fontSize: fontSize(14), fontWeight: "800", color: colors.fg },
+  addressTitle: { fontSize: fontSize(14), color: colors.fg },
   addressSub: { fontSize: fontSize(12), fontWeight: "500", color: colors.muted },
   mapError: {
     textAlign: "center",
@@ -775,7 +775,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  confirmText: { color: "#FFF", fontSize: fontSize(15), fontWeight: "800" },
+  confirmText: {...appFontBold, color: "#FFF", fontSize: fontSize(15) },
   disabled: { opacity: 0.5 },
   pressed: { opacity: 0.88 },
 });

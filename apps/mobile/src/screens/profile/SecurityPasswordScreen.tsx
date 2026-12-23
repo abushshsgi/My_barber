@@ -2,17 +2,17 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import {
   ActivityIndicator,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 import { NativeHeader } from "../../components/ui/NativeHeader";
+import { NativeStackScrollBody } from "../../components/ui/NativeStackScrollBody";
 import { changePassword, setPassword } from "../../api/auth";
 import { useAuth } from "../../auth/AuthContext";
 import { useProfileData } from "../../hooks/useProfileData";
@@ -93,7 +93,7 @@ export function SecurityPasswordScreen({ navigation }: Props) {
         title={isGoogle ? "Parol" : hasPassword ? "Parolni o'zgartirish" : "Parol qo'shish"}
         onBack={() => navigation.goBack()}
       />
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <NativeStackScrollBody contentContainerStyle={styles.body}>
         <View style={[styles.hero, { backgroundColor: pal.iconTile }]}>
           <Ionicons name={isGoogle ? "logo-google" : "lock-closed-outline"} size={22} color={pal.fg} />
         </View>
@@ -160,7 +160,7 @@ export function SecurityPasswordScreen({ navigation }: Props) {
             </Pressable>
           </>
         )}
-      </ScrollView>
+      </NativeStackScrollBody>
     </View>
   );
 }

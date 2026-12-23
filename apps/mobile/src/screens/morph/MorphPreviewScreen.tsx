@@ -1,5 +1,6 @@
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useFocusEffect } from "@react-navigation/native";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
@@ -14,14 +15,12 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import {
-  formatMorphUserError,
-  generateAiStyleTryOn,
-  saveMorphAiGeneration,
-} from "../../api/ai";
+import { formatMorphUserError, saveMorphAiGeneration } from "../../api/ai";
+import { MorfTryOnJobStatus } from "../../components/morph/MorfTryOnJobStatus";
 import { NativeBackButton } from "../../components/ui/NativeBackButton";
 import { useHideTabBar } from "../../hooks/useHideTabBar";
 import { useMorphLimitGate } from "../../hooks/useMorphLimitGate";
+import { useTryOnGeneration } from "../../hooks/useTryOnGeneration";
 import { presentMorphPaywall } from "../../lib/morph-return";
 import { useMorphSession } from "../../lib/morph-session";
 import { shareMorphLook } from "../../lib/morph-share";
@@ -30,6 +29,9 @@ import { useShellNavigation } from "../../lib/shell-nav";
 import { useShellTheme } from "../../lib/useShellTheme";
 import type { MorphPendingTryOn, MorphStackParamList } from "../../navigation/MorphStack";
 import { useTranslation } from "react-i18next";
+import { appFontBold, appFontSemibold } from "../../theme/app-font";
+import { typographyStyle } from "../../theme/typography";
+import { PressableFeedback } from "../../components/ui/PressableFeedback";
 import { fontSize, moderateScale, scale, verticalScale } from "../../utils/responsive";
 
 type Props = NativeStackScreenProps<MorphStackParamList, "MorphPreview">;
@@ -65,8 +67,9 @@ export function MorphPreviewScreen({ navigation, route }: Props) {
   const [preview, setPreview] = useState<string | null>(
     autoTryOn ? null : initialPreview || session.tryOnByStyle[styleId] || null,
   );
-  const [busy, setBusy] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const tryOn = useTryOnGeneration({ photo: session.selfieDataUrl });
+  const busy = tryOn.loading;
 
   const imageSrc = preview || imageUrl || null;
   const showMatch = Number.isFinite(match) && match > 0;
@@ -154,9 +157,8 @@ export function MorphPreviewScreen({ navigation, route }: Props) {
       }
 
       if (opts?.force) setPreview(null);
-      setBusy(true);
       try {
-        const out = await generateAiStyleTryOn(photo, styleId);
+        const out = await tryOn.runTryOn(photo, styleId);
         const nextPreview = out.preview_image;
         const nextId = out.style_id || styleId;
         const nextTitle = out.style_title || title;
@@ -171,6 +173,7 @@ export function MorphPreviewScreen({ navigation, route }: Props) {
         }).catch(() => undefined);
         gate.refresh();
       } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
         if (gate.handleError(err)) {
           presentMorphPaywall(navigation, "limit", "MorphPreview");
           return;
@@ -182,12 +185,21 @@ export function MorphPreviewScreen({ navigation, route }: Props) {
             t("morph.preview.error"),
           ),
         );
-      } finally {
-        setBusy(false);
       }
     },
-    [session, preview, gate, navigation, openCapture, styleId, title, t],
+    [session, preview, gate, navigation, openCapture, styleId, title, t, tryOn],
   );
+
+  const resumedJobs = useRef(false);
+  useEffect(() => {
+    if (resumedJobs.current || !session.selfieDataUrl) return;
+    resumedJobs.current = true;
+    void tryOn.resumePending().then((out) => {
+      if (!out?.preview_image) return;
+      setPreview(out.preview_image);
+      session.setTryOn(out.preview_image, out.style_id || styleId, out.style_title || title);
+    });
+  }, [session, session.selfieDataUrl, styleId, title, tryOn]);
 
   useEffect(() => {
     if (!autoTryOn || !session.selfieDataUrl) return;
@@ -276,48 +288,70 @@ export function MorphPreviewScreen({ navigation, route }: Props) {
           </View>
         ) : null}
 
+        {tryOn.job ? (
+          <View style={{ paddingHorizontal: scale(16), marginTop: verticalScale(10) }}>
+            <MorfTryOnJobStatus
+              job={tryOn.job}
+              busy={busy}
+              onCancel={() => void tryOn.cancelTryOn()}
+              onRetry={() => {
+                const photo = session.selfieDataUrl;
+                if (!photo) return;
+                void tryOn.retryTryOn(photo).then((out) => {
+                  if (!out) return;
+                  setPreview(out.preview_image);
+                  session.setTryOn(out.preview_image, out.style_id || styleId, out.style_title || title);
+                  gate.refresh();
+                });
+              }}
+            />
+          </View>
+        ) : null}
+
         {preview ? (
           <View style={styles.actions}>
-            <Pressable
+            <PressableFeedback
               style={[styles.primary, { backgroundColor: pal.accent }, sharing && styles.disabled]}
               disabled={sharing || busy}
+              pressedOpacity={sharing || busy ? 1 : 0.92}
               onPress={() => void shareLook()}
             >
               {sharing ? (
                 <ActivityIndicator color={pal.onAccent} />
               ) : (
                 <>
-                  <Ionicons name="share-outline" size={18} color={pal.onAccent} />
+                  <AppIcon name="share" size="button" color={pal.onAccent} strokeVariant="ui" />
                   <Text style={[styles.primaryText, { color: pal.onAccent }, pal.font]}>
                     {t("morph.preview.share")}
                   </Text>
                 </>
               )}
-            </Pressable>
-            <Pressable style={styles.textBtn} disabled={busy} onPress={openCapture}>
+            </PressableFeedback>
+            <PressableFeedback style={styles.textBtn} disabled={busy} onPress={openCapture}>
               <Text style={[styles.textBtnLabel, { color: pal.muted }, pal.font]}>
                 {t("morph.preview.newPhoto")}
               </Text>
-            </Pressable>
+            </PressableFeedback>
           </View>
         ) : (
           <View style={styles.actions}>
-            <Pressable
+            <PressableFeedback
               style={[styles.primary, { backgroundColor: pal.accent }, busy && styles.disabled]}
               disabled={busy}
+              pressedOpacity={busy ? 1 : 0.92}
               onPress={() => void runTryOn()}
             >
               {busy ? (
                 <ActivityIndicator color={pal.onAccent} />
               ) : (
                 <>
-                  <Ionicons name="sparkles" size={18} color={pal.onAccent} />
+                  <AppIcon name="sparkles" size="button" color={pal.onAccent} strokeVariant="ui" />
                   <Text style={[styles.primaryText, { color: pal.onAccent }, pal.font]}>
                     {t("morph.preview.tryOn")}
                   </Text>
                 </>
               )}
-            </Pressable>
+            </PressableFeedback>
             <Text style={[styles.hint, { color: pal.muted }, pal.font]}>{t("morph.preview.hint")}</Text>
           </View>
         )}
@@ -338,8 +372,7 @@ const styles = StyleSheet.create({
   topKicker: {
     flex: 1,
     textAlign: "center",
-    fontSize: fontSize(13),
-    fontWeight: "700",
+    ...typographyStyle("sectionLabel", fontSize),
     letterSpacing: 0.6,
     textTransform: "uppercase",
   },
@@ -352,7 +385,7 @@ const styles = StyleSheet.create({
     minHeight: verticalScale(240),
   },
   empty: { flex: 1, alignItems: "center", justifyContent: "center" },
-  emptyText: { fontSize: fontSize(14), fontWeight: "600" },
+  emptyText: { ...typographyStyle("secondary", fontSize), ...appFontSemibold },
   posterBadge: {
     position: "absolute",
     left: scale(14),
@@ -364,8 +397,8 @@ const styles = StyleSheet.create({
   },
   posterBadgeText: {
     color: "#FFF",
-    fontSize: fontSize(12),
-    fontWeight: "700",
+    ...typographyStyle("caption", fontSize),
+    ...appFontSemibold,
   },
   busy: {
     ...StyleSheet.absoluteFill,
@@ -374,18 +407,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: moderateScale(10),
   },
-  busyText: { color: "#FFF", fontWeight: "700", fontSize: fontSize(14) },
+  busyText: { color: "#FFF", ...typographyStyle("secondary", fontSize), ...appFontSemibold },
   title: {
     paddingHorizontal: scale(22),
-    fontSize: fontSize(28),
-    fontWeight: "700",
+    ...typographyStyle("heroTitle", fontSize),
     letterSpacing: -0.4,
   },
   reason: {
     paddingHorizontal: scale(22),
     marginTop: verticalScale(6),
-    fontSize: fontSize(14),
-    lineHeight: fontSize(20),
+    ...typographyStyle("secondary", fontSize),
   },
   matchPill: {
     alignSelf: "flex-start",
@@ -395,7 +426,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
   },
-  matchText: { fontSize: fontSize(12), fontWeight: "700" },
+  matchText: { ...typographyStyle("caption", fontSize), ...appFontSemibold },
   actions: {
     paddingHorizontal: scale(16),
     marginTop: verticalScale(16),
@@ -409,12 +440,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: moderateScale(8),
   },
-  primaryText: { fontSize: fontSize(16), fontWeight: "700" },
+  primaryText: { ...typographyStyle("button", fontSize), ...appFontSemibold },
   disabled: { opacity: 0.6 },
   hint: {
     textAlign: "center",
-    fontSize: fontSize(12),
-    lineHeight: fontSize(17),
+    ...typographyStyle("caption", fontSize),
     paddingHorizontal: scale(12),
   },
   textBtn: {
@@ -422,5 +452,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  textBtnLabel: { fontSize: fontSize(14), fontWeight: "700" },
+  textBtnLabel: { ...typographyStyle("secondary", fontSize), ...appFontSemibold },
 });

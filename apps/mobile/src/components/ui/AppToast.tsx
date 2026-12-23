@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "./DynamicAppIcon";
 import { useEffect, useRef } from "react";
 import { Animated, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
 import {

@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -87,7 +87,6 @@ function createFaqStyles(pal: ShellTheme) {
       flex: 1,
       textAlign: "center",
       fontSize: fontSize(17),
-      fontWeight: "800",
       color: pal.fg,
     },
     lead: { fontSize: fontSize(13), color: pal.muted, marginBottom: verticalScale(6) },

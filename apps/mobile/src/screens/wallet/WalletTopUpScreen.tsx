@@ -27,7 +27,7 @@ export function WalletTopUpScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: scale(20), paddingTop: verticalScale(16) },
-  title: { fontSize: fontSize(18), fontWeight: "800", color: colors.fg },
+  title: { fontSize: fontSize(18), color: colors.fg },
   copy: {
     marginTop: verticalScale(10),
     fontSize: fontSize(14),

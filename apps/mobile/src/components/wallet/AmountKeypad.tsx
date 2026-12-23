@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useShellTheme } from "../../lib/useShellTheme";
 import {
@@ -44,7 +45,7 @@ export function AmountKeypad({ onDigit, onBackspace }: Props) {
               accessibilityRole="button"
               accessibilityLabel="O'chirish"
             >
-              <Ionicons name="backspace-outline" size={22} color={pal.fg} />
+              <AppIcon name="backspace" size="button" color={pal.fg} strokeVariant="ui" />
             </Pressable>
           );
         }

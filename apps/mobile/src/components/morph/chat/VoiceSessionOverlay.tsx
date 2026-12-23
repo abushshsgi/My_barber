@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
@@ -193,7 +194,7 @@ export function VoiceSessionOverlay({
           accessibilityLabel={closeA11y}
           style={({ pressed }) => [styles.close, pressed && styles.pressed]}
         >
-          <Ionicons name="close" size={20} color="#FFFFFF" />
+          <AppIcon name="close" size="button" color="#FFFFFF" strokeVariant="ui" />
         </Pressable>
       </View>
 

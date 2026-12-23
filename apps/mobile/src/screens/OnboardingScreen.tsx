@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../lib/ionicon-types";
+import { AppIcon } from "../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../components/ui/DynamicAppIcon";
 import {
   useCallback,
   useEffect,
@@ -275,7 +277,7 @@ export function OnboardingScreen({ onComplete }: { onComplete?: () => void }) {
 
         {nameError || ageError || error ? (
           <View style={styles.errorRow}>
-            <Ionicons name="alert-circle" size={15} color="#FF3B30" />
+            <AppIcon name="alert" size="chevron" color="#FF3B30" strokeVariant="ui" />
             <Text style={styles.fieldError}>{nameError || ageError || error}</Text>
           </View>
         ) : (
@@ -296,7 +298,7 @@ export function OnboardingScreen({ onComplete }: { onComplete?: () => void }) {
               accessibilityLabel={t("onboarding.continue")}
             >
               <Text style={styles.primaryText}>{t("onboarding.continue")}</Text>
-              <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+              <AppIcon name="forward" size="button" color="#FFFFFF" strokeVariant="ui" />
             </Pressable>
           </Animated.View>
 
@@ -321,7 +323,7 @@ function Field({
   onFocus,
   onBlur,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconName;
   label: string;
   active: boolean;
   value: string;
@@ -409,7 +411,6 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(6),
     fontSize: fontSize(28),
     lineHeight: fontSize(34),
-    fontWeight: "800",
     color: colors.fg,
     letterSpacing: -0.6,
     textAlign: "center",
@@ -509,7 +510,6 @@ const styles = StyleSheet.create({
   primaryText: {
     color: "#FFFFFF",
     fontSize: fontSize(16),
-    fontWeight: "800",
     letterSpacing: -0.2,
   },
   disabled: {

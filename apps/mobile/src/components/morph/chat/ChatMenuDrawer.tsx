@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { UserAvatar } from "../../profile/UserAvatar";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
@@ -23,7 +24,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { safeBottom, safeTop } from "../../../lib/safe-area";
 import type { MorphChatThread } from "../../../hooks/useMorphChat";
 
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontMedium, appFontSemibold, appFontBold } from "../../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -174,7 +175,7 @@ export function ChatMenuDrawer({
               accessibilityRole="button"
               accessibilityLabel="Close"
             >
-              <Ionicons name="close" size={18} color={MENU.fg} />
+              <AppIcon name="close" size="button" color={MENU.fg} strokeVariant="ui" />
             </Pressable>
           </View>
 
@@ -183,13 +184,13 @@ export function ChatMenuDrawer({
             style={({ pressed }) => [styles.newChat, pressed && styles.pressed]}
             accessibilityRole="button"
           >
-            <Ionicons name="create-outline" size={18} color={MENU.fg} />
+            <AppIcon name="pencil" size="button" color={MENU.fg} strokeVariant="ui" />
             <Text style={styles.newChatText}>{newChatLabel}</Text>
           </Pressable>
 
           {searchOpen ? (
             <View style={styles.searchBox}>
-              <Ionicons name="search" size={18} color={MENU.muted} />
+              <AppIcon name="search" size="button" color={MENU.muted} strokeVariant="ui" />
               <TextInput
                 value={query}
                 onChangeText={setQuery}
@@ -205,7 +206,7 @@ export function ChatMenuDrawer({
                 }}
                 hitSlop={8}
               >
-                <Ionicons name="close" size={16} color={MENU.muted} />
+                <AppIcon name="close" size="button" color={MENU.muted} strokeVariant="ui" />
               </Pressable>
             </View>
           ) : (
@@ -214,7 +215,7 @@ export function ChatMenuDrawer({
               style={({ pressed }) => [styles.navRow, pressed && styles.pressed]}
               accessibilityRole="button"
             >
-              <Ionicons name="search" size={20} color={MENU.fg} />
+              <AppIcon name="search" size="button" color={MENU.fg} strokeVariant="ui" />
               <Text style={styles.navText}>{searchLabel}</Text>
             </Pressable>
           )}
@@ -224,7 +225,7 @@ export function ChatMenuDrawer({
             style={({ pressed }) => [styles.navRow, pressed && styles.pressed]}
             accessibilityRole="button"
           >
-            <Ionicons name="grid-outline" size={20} color={MENU.fg} />
+            <AppIcon name="grid" size="button" color={MENU.fg} strokeVariant="ui" />
             <Text style={styles.navText}>{libraryLabel}</Text>
           </Pressable>
 
@@ -234,7 +235,7 @@ export function ChatMenuDrawer({
               style={({ pressed }) => [styles.navRow, pressed && styles.pressed]}
               accessibilityRole="button"
             >
-              <Ionicons name="sparkles-outline" size={20} color={MENU.fg} />
+              <AppIcon name="sparkles" size="button" color={MENU.fg} strokeVariant="ui" />
               <Text style={styles.navText}>{tryOnLabel}</Text>
             </Pressable>
           ) : null}
@@ -245,7 +246,7 @@ export function ChatMenuDrawer({
               style={({ pressed }) => [styles.navRow, pressed && styles.pressed]}
               accessibilityRole="button"
             >
-              <Ionicons name="water-outline" size={20} color={MENU.fg} />
+              <AppIcon name="droplet" size="button" color={MENU.fg} strokeVariant="ui" />
               <Text style={styles.navText}>{careLabel}</Text>
             </Pressable>
           ) : null}
@@ -256,7 +257,7 @@ export function ChatMenuDrawer({
               style={({ pressed }) => [styles.navRow, pressed && styles.pressed]}
               accessibilityRole="button"
             >
-              <Ionicons name="storefront-outline" size={20} color={MENU.fg} />
+              <AppIcon name="store" size="button" color={MENU.fg} strokeVariant="ui" />
               <Text style={styles.navText}>{mysaloonLabel}</Text>
             </Pressable>
           ) : null}
@@ -281,11 +282,7 @@ export function ChatMenuDrawer({
                   ]}
                   accessibilityRole="button"
                 >
-                  <Ionicons
-                    name="chatbubble-ellipses-outline"
-                    size={16}
-                    color={th.id === activeThreadId ? MENU.fg : MENU.muted}
-                  />
+                  <AppIcon name="chat" size="chevron" color={th.id === activeThreadId ? MENU.fg : MENU.muted} strokeVariant="ui" />
                   <Text style={styles.recentText} numberOfLines={1}>
                     {th.title || previewOf(th)}
                   </Text>
@@ -312,7 +309,7 @@ export function ChatMenuDrawer({
               accessibilityRole="button"
               accessibilityLabel={settingsA11y}
             >
-              <Ionicons name="settings-outline" size={20} color={MENU.fg} />
+              <AppIcon name="settings" size="button" color={MENU.fg} strokeVariant="ui" />
             </Pressable>
           </View>
         </Animated.View>
@@ -349,9 +346,8 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(18),
   },
   brand: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(18),
-    fontWeight: "700",
     color: MENU.fg,
     letterSpacing: -0.4,
   },
@@ -383,11 +379,10 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(12),
   },
   newChatText: {
-    ...morphFont,
+    ...appFontSemibold,
     color: MENU.fg,
     fontSize: fontSize(14),
-    fontWeight: "600",
-  },
+    },
   navRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -397,12 +392,11 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(14),
   },
   navText: {
-    ...morphFont,
+    ...appFontMedium,
     flex: 1,
     color: MENU.fg,
     fontSize: fontSize(14),
-    fontWeight: "500",
-  },
+    },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -416,7 +410,7 @@ const styles = StyleSheet.create({
     marginVertical: verticalScale(6),
   },
   searchInput: {
-    ...morphFont,
+    ...appFontRegular,
     flex: 1,
     color: MENU.fg,
     fontSize: fontSize(14),
@@ -432,15 +426,14 @@ const styles = StyleSheet.create({
   section: {
     marginTop: verticalScale(12),
     marginBottom: verticalScale(6),
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: MENU.muted,
     letterSpacing: 0.6,
     textTransform: "uppercase",
   },
   empty: {
-    ...morphFont,
+    ...appFontRegular,
     color: MENU.muted,
     fontSize: fontSize(13),
     paddingVertical: verticalScale(10),
@@ -460,12 +453,11 @@ const styles = StyleSheet.create({
     borderColor: MENU.line,
   },
   recentText: {
-    ...morphFont,
+    ...appFontMedium,
     flex: 1,
     color: MENU.fg,
     fontSize: fontSize(13.5),
-    fontWeight: "500",
-  },
+    },
   footer: {
     flexDirection: "row",
     alignItems: "center",
@@ -498,16 +490,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   avatarText: {
-    ...morphFont,
+    ...appFontBold,
     color: MENU.fg,
     fontSize: fontSize(11),
-    fontWeight: "700",
-  },
+    },
   footerName: {
-    ...morphFont,
+    ...appFontSemibold,
     flex: 1,
     color: MENU.fg,
     fontSize: fontSize(13),
-    fontWeight: "600",
-  },
+    },
 });
