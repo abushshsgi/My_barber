@@ -1,14 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  Check,
-  Crown,
-  Loader2,
-  Lock,
-  ShieldCheck,
-  Sparkles,
-  Zap,
-} from "lucide-react";
+import { Check, Crown, Loader2, Lock, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/barber/primitives";
@@ -23,6 +15,7 @@ import {
 } from "@/hooks/use-shop-subscription";
 import {
   formatShopPrice,
+  isShopProviderEnabled,
   newCheckoutIdempotencyKey,
   type ShopPlan,
   type ShopPlanCode,
@@ -37,10 +30,7 @@ export const Route = createFileRoute("/barber/subscription")({
         : typeof raw.order_id === "string"
           ? raw.order_id
           : undefined;
-    const provider =
-      typeof raw.provider === "string"
-        ? raw.provider.toLowerCase()
-        : undefined;
+    const provider = typeof raw.provider === "string" ? raw.provider.toLowerCase() : undefined;
     const planRaw = typeof raw.plan === "string" ? raw.plan.toLowerCase() : "";
     const plan =
       planRaw === "start" || planRaw === "business" || planRaw === "pro"
@@ -67,7 +57,9 @@ function FeatureLine({ included, label }: { included: boolean; label: string }) 
       >
         {included ? <Check className="size-3" strokeWidth={3} /> : <Lock className="size-2.5" />}
       </span>
-      <span className={cn(!included && "line-through decoration-muted-foreground/40")}>{label}</span>
+      <span className={cn(!included && "line-through decoration-muted-foreground/40")}>
+        {label}
+      </span>
     </li>
   );
 }
@@ -77,6 +69,7 @@ function PlanCard({
   selected,
   current,
   busy,
+  paymeEnabled,
   onSelect,
   onBuy,
 }: {
@@ -84,6 +77,7 @@ function PlanCard({
   selected: boolean;
   current: boolean;
   busy: boolean;
+  paymeEnabled: boolean;
   onSelect: () => void;
   onBuy: (method: "wallet" | "click" | "payme") => void;
 }) {
@@ -156,15 +150,17 @@ function PlanCard({
         >
           {current ? "Joriy tarif" : "Click orqali to'lash"}
         </button>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            disabled={busy || current}
-            onClick={() => onBuy("payme")}
-            className="h-10 rounded-xl border border-border text-xs font-medium hover:bg-muted/50 disabled:opacity-60"
-          >
-            Payme
-          </button>
+        <div className={cn("grid gap-2", paymeEnabled ? "grid-cols-2" : "grid-cols-1")}>
+          {paymeEnabled ? (
+            <button
+              type="button"
+              disabled={busy || current}
+              onClick={() => onBuy("payme")}
+              className="h-10 rounded-xl border border-border text-xs font-medium hover:bg-muted/50 disabled:opacity-60"
+            >
+              Payme
+            </button>
+          ) : null}
           <button
             type="button"
             disabled={busy || current}
@@ -192,6 +188,7 @@ function BarberSubscriptionPage() {
   const [confirming, setConfirming] = useState(false);
 
   const plans = plansQ.data?.plans ?? [];
+  const paymeEnabled = isShopProviderEnabled(plansQ.data?.providers, "payme");
   const me = meQ.data;
   const currentCode = me?.subscription?.is_active ? me.subscription.plan_code : null;
 
@@ -240,6 +237,10 @@ function BarberSubscriptionPage() {
   }
 
   async function buy(planCode: ShopPlanCode, method: "wallet" | "click" | "payme") {
+    if (method === "payme" && !paymeEnabled) {
+      toast.error("Payme orqali to'lov vaqtincha to'xtatilgan.");
+      return;
+    }
     try {
       const result = await checkout.mutateAsync({
         plan_code: planCode,
@@ -275,10 +276,7 @@ function BarberSubscriptionPage() {
 
   return (
     <div className="relative min-h-[70vh]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute -top-24 left-1/2 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-gradient-to-br from-amber-200/40 via-stone-200/30 to-transparent blur-3xl animate-pulse" />
         <div className="absolute bottom-0 right-0 h-56 w-56 rounded-full bg-emerald-200/20 blur-3xl" />
       </div>
@@ -293,9 +291,7 @@ function BarberSubscriptionPage() {
           <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-3 flex flex-wrap items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-500">
             <ShieldCheck className="size-5 text-emerald-700" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">
-                Faol: {me.subscription.plan_name}
-              </p>
+              <p className="text-sm font-semibold">Faol: {me.subscription.plan_name}</p>
               <p className="text-xs text-muted-foreground">
                 Amal qiladi:{" "}
                 {me.subscription.ends_at
@@ -322,18 +318,14 @@ function BarberSubscriptionPage() {
               <p className="text-sm font-semibold">Obunasiz panel yopiq</p>
               <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
                 Bronlar, mijozlar, daromad va marketing — faqat to'lovdan keyin. Agent taklif kodi
-                bo'lsa — 21 kun bepul ochiladi. Aks holda Click / Payme yoki hisob raqam orqali
-                to'lang.
+                bo'lsa — 21 kun bepul ochiladi. Aks holda {paymeEnabled ? "Click / Payme" : "Click"}{" "}
+                yoki hisob raqam orqali to'lang.
               </p>
             </div>
           </div>
         )}
 
-        <AgentTrialClaimCard
-          trial={me?.agent_trial}
-          busy={busy}
-          onClaim={onClaimTrial}
-        />
+        <AgentTrialClaimCard trial={me?.agent_trial} busy={busy} onClaim={onClaimTrial} />
 
         {plansQ.isLoading ? (
           <div className="flex justify-center py-20 text-muted-foreground gap-2 text-sm">
@@ -357,6 +349,7 @@ function BarberSubscriptionPage() {
                   selected={selected === plan.code}
                   current={currentCode === plan.code}
                   busy={busy}
+                  paymeEnabled={paymeEnabled}
                   onSelect={() => setSelected(plan.code)}
                   onBuy={(method) => void buy(plan.code, method)}
                 />

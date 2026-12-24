@@ -27,6 +27,9 @@ export type RegionCode = string;
 
 export type UserSignupMethod = "google" | "phone" | "email" | "unknown";
 export type UserAccountStatus = "active" | "blocked";
+export type RegistrationMethod = "google" | "telegram" | "email" | "unknown";
+export type RegistrationMethodSource = "recorded" | "inferred" | "unknown";
+export type AuthMethod = "google" | "telegram" | "password" | "email_otp";
 
 export type AdminUserAuthSummary = {
   signupMethod: UserSignupMethod;
@@ -76,6 +79,11 @@ export type AdminUser = {
   passwordConfigured: boolean;
   linkedProviders: string[];
   auth: AdminUserAuthSummary;
+  username: string;
+  registrationMethod: RegistrationMethod;
+  registrationMethodSource: RegistrationMethodSource;
+  authMethods: AuthMethod[];
+  multipleProviders: boolean;
   bookings_count: number;
 };
 
@@ -579,6 +587,11 @@ type BackendUserRow = {
   has_password?: boolean;
   password_configured?: boolean;
   linked_providers?: string[];
+  username?: string;
+  registration_method?: string;
+  registration_method_source?: string;
+  auth_methods?: string[];
+  multiple_providers?: boolean;
   auth?: {
     signup_method?: string;
     account_status?: string;
@@ -956,8 +969,27 @@ function mapUser(u: BackendUserRow): AdminUser {
     passwordConfigured: auth.passwordConfigured,
     linkedProviders: auth.linkedProviders,
     auth,
+    username: (u.username || "").trim(),
+    registrationMethod: mapRegistrationMethod(u.registration_method),
+    registrationMethodSource: mapRegistrationSource(u.registration_method_source),
+    authMethods: (u.auth_methods ?? []).filter(isAuthMethod),
+    multipleProviders: Boolean(u.multiple_providers),
     bookings_count: toInt(u.bookings_count, 0),
   };
+}
+
+function mapRegistrationMethod(raw: string | undefined): RegistrationMethod {
+  const v = (raw || "").trim();
+  return v === "google" || v === "telegram" || v === "email" ? v : "unknown";
+}
+
+function mapRegistrationSource(raw: string | undefined): RegistrationMethodSource {
+  const v = (raw || "").trim();
+  return v === "recorded" || v === "inferred" ? v : "unknown";
+}
+
+function isAuthMethod(v: string): v is AuthMethod {
+  return v === "google" || v === "telegram" || v === "password" || v === "email_otp";
 }
 
 function mapUserDetail(u: BackendUserRow): AdminUserDetail {
@@ -1818,12 +1850,103 @@ export async function fetchPlatformLiveStats(limit = 50): Promise<PlatformLiveAn
   }
 }
 
+export type RegistrationRangeKey = "today" | "7d" | "30d" | "year" | "custom";
+
+export type RegistrationTrendPoint = {
+  date: string;
+  total: number;
+  google: number;
+  telegram: number;
+  email: number;
+  unknown: number;
+};
+
+export type AdminRegistrationAnalytics = {
+  generatedAt: string;
+  range: {
+    key: RegistrationRangeKey;
+    dateFrom: string;
+    dateTo: string;
+    granularity: "day" | "month";
+  };
+  periods: { allTime: number; today: number; thisWeek: number; thisMonth: number };
+  summary: {
+    total: number;
+    google: number;
+    telegram: number;
+    email: number;
+    unknown: number;
+    multiple: number;
+    recorded: number;
+    inferred: number;
+  };
+  methods: Array<{ method: RegistrationMethod; count: number; percent: number }>;
+  trend: RegistrationTrendPoint[];
+};
+
+export async function fetchAdminRegistrationAnalytics(params: {
+  range: RegistrationRangeKey;
+  date_from?: string;
+  date_to?: string;
+}): Promise<AdminRegistrationAnalytics> {
+  const sp = new URLSearchParams({ range: params.range });
+  if (params.range === "custom") {
+    if (params.date_from) sp.set("date_from", params.date_from);
+    if (params.date_to) sp.set("date_to", params.date_to);
+  }
+  const j = await apiJson<any>(`/api/v1/admin/users/registration-analytics/?${sp.toString()}`);
+  const s = j.summary ?? {};
+  const p = j.periods ?? {};
+  return {
+    generatedAt: String(j.generated_at ?? ""),
+    range: {
+      key: (j.range?.key ?? params.range) as RegistrationRangeKey,
+      dateFrom: String(j.range?.date_from ?? ""),
+      dateTo: String(j.range?.date_to ?? ""),
+      granularity: j.range?.granularity === "month" ? "month" : "day",
+    },
+    periods: {
+      allTime: toInt(p.all_time),
+      today: toInt(p.today),
+      thisWeek: toInt(p.this_week),
+      thisMonth: toInt(p.this_month),
+    },
+    summary: {
+      total: toInt(s.total),
+      google: toInt(s.google),
+      telegram: toInt(s.telegram),
+      email: toInt(s.email),
+      unknown: toInt(s.unknown),
+      multiple: toInt(s.multiple),
+      recorded: toInt(s.recorded),
+      inferred: toInt(s.inferred),
+    },
+    methods: (j.methods ?? []).map((m: any) => ({
+      method: mapRegistrationMethod(m.method),
+      count: toInt(m.count),
+      percent: Number(m.percent) || 0,
+    })),
+    trend: (j.trend ?? []).map((t: any) => ({
+      date: String(t.date),
+      total: toInt(t.total),
+      google: toInt(t.google),
+      telegram: toInt(t.telegram),
+      email: toInt(t.email),
+      unknown: toInt(t.unknown),
+    })),
+  };
+}
+
 export async function fetchAdminUsers(params?: {
   q?: string;
   region?: RegionCode | "";
   page?: number;
   provider?: string;
+  registration_method?: string;
   status?: string;
+  email_verified?: string;
+  has_phone?: string;
+  last_login?: string;
   date_from?: string;
   date_to?: string;
   ordering?: string;
@@ -1835,7 +1958,11 @@ export async function fetchAdminUsers(params?: {
       if (params?.q) sp.set("q", params.q);
       if (params?.region) sp.set("region", params.region);
       if (params?.provider) sp.set("provider", params.provider);
+      if (params?.registration_method) sp.set("registration_method", params.registration_method);
       if (params?.status) sp.set("status", params.status);
+      if (params?.email_verified) sp.set("email_verified", params.email_verified);
+      if (params?.has_phone) sp.set("has_phone", params.has_phone);
+      if (params?.last_login) sp.set("last_login", params.last_login);
       if (params?.date_from) sp.set("date_from", params.date_from);
       if (params?.date_to) sp.set("date_to", params.date_to);
       if (params?.ordering) sp.set("ordering", params.ordering);

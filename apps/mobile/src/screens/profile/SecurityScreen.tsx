@@ -1,147 +1,72 @@
-import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { StatusBar } from "expo-status-bar";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { NativeHeader } from "../../components/ui/NativeHeader";
-import { useProfileData } from "../../hooks/useProfileData";
-import { useShellTheme } from "../../lib/useShellTheme";
-import type { ProfileStackParamList } from "../../navigation/ProfileStack";
+import { StyleSheet, View } from "react-native";
+import { useAuth } from "../../auth/AuthContext";
 import {
-  fontSize,
-  moderateScale,
-  scale,
-  verticalScale,
-} from "../../utils/responsive";
+  SecurityDivider,
+  SecurityGroup,
+  SecurityIntro,
+  SecurityRow,
+  useSecurityTheme,
+} from "../../components/security/SecurityKit";
+import { NativeStackScrollBody } from "../../components/ui/NativeStackScrollBody";
+import { SettingsNavigationHeader } from "../../components/ui/SettingsNavigationHeader";
+import type { ProfileStackParamList } from "../../navigation/ProfileStack";
+import { scale, verticalScale } from "../../utils/responsive";
 
 type Props = NativeStackScreenProps<ProfileStackParamList, "Security">;
 
-export function SecurityScreen({ navigation }: Props) {
-  const { t } = useTranslation();
-  const data = useProfileData();
-  const pal = useShellTheme();
-  const hasPassword = Boolean(data.user?.has_password);
-  const isGoogle = Boolean(data.user) && (data.user?.sign_in_method === "google" || !data.user?.phone);
-
-  return (
-    <View style={[styles.root, { backgroundColor: pal.bg }]}>
-      <StatusBar style={pal.status} />
-      <NativeHeader title={t("profile.security")} onBack={() => navigation.goBack()} />
-      <View style={[styles.card, { backgroundColor: pal.card, borderColor: pal.border }]}>
-        {isGoogle ? (
-          <SecRow
-            pal={pal}
-            icon="logo-google"
-            title={t("profile.googleAccount")}
-            subtitle={t("profile.googleAccountSub")}
-          />
-        ) : (
-          <SecRow
-            pal={pal}
-            icon="key"
-            title={t("profile.password")}
-            subtitle={
-              hasPassword
-                ? t("profile.passwordSaved")
-                : t("profile.setPasswordHint")
-            }
-            action={hasPassword ? t("profile.change") : t("profile.add")}
-            onAction={() => navigation.navigate("SecurityPassword")}
-          />
-        )}
-        <SecRow
-          pal={pal}
-          icon={isGoogle ? "mail-outline" : "phone-portrait"}
-          title={t("profile.signInMethod")}
-          subtitle={isGoogle ? "Google" : t("profile.phoneVerified")}
-        />
-        <SecRow
-          pal={pal}
-          icon="laptop-outline"
-          title={t("profile.sessions")}
-          subtitle={t("profile.sessionsSub")}
-          action={t("profile.manage")}
-          onAction={() => navigation.navigate("SecuritySessions")}
-          last
-        />
-      </View>
-    </View>
-  );
+function signInMethodSummary(user: ReturnType<typeof useAuth>["user"]): string {
+  if (!user) return "";
+  const isGoogle = user.sign_in_method === "google" || !user.phone;
+  if (isGoogle) return "Google hisobi orqali";
+  return user.phone ? `Telefon raqam · ${user.phone}` : "Telefon raqam";
 }
 
-function SecRow({
-  pal,
-  icon,
-  title,
-  subtitle,
-  action,
-  onAction,
-  last,
-}: {
-  pal: ReturnType<typeof useShellTheme>;
-  icon: keyof typeof Ionicons.glyphMap;
-  title: string;
-  subtitle?: string;
-  action?: string;
-  onAction?: () => void;
-  last?: boolean;
-}) {
+export function SecurityScreen({ navigation }: Props) {
+  const t = useSecurityTheme();
+  const { user } = useAuth();
+
   return (
-    <View
-      style={[styles.row, !last && styles.border, !last && { borderBottomColor: pal.border }]}
-    >
-      <View style={[styles.iconTile, { backgroundColor: pal.iconTile }]}>
-        <Ionicons name={icon} size={18} color={pal.fg} />
-      </View>
-      <View style={styles.main}>
-        <Text style={[styles.title, { color: pal.fg, fontFamily: pal.font.fontFamily }]}>
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text style={[styles.sub, { color: pal.muted, fontFamily: pal.font.fontFamily }]}>
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-      {action ? (
-        <Pressable onPress={onAction} hitSlop={8}>
-          <Text style={[styles.action, { color: pal.accent, fontFamily: pal.font.fontFamily }]}>
-            {action}
-          </Text>
-        </Pressable>
-      ) : null}
+    <View style={[styles.root, { backgroundColor: t.bg }]}>
+      <SettingsNavigationHeader
+        title="Kirish va xavfsizlik"
+        onBack={() => navigation.goBack()}
+        backgroundColor={t.bg}
+      />
+      <NativeStackScrollBody contentContainerStyle={styles.content}>
+        <SecurityIntro>Hisobingiz xavfsizligini boshqaring.</SecurityIntro>
+        <SecurityGroup>
+          <SecurityRow
+            icon="keyRound"
+            title="Parol"
+            description="Parolni o'rnating yoki o'zgartiring."
+            onPress={() => navigation.navigate("SecurityPassword")}
+          />
+          <SecurityDivider />
+          <SecurityRow
+            icon="smartphone"
+            title="Kirish usuli"
+            description={signInMethodSummary(user) || null}
+            onPress={() => navigation.navigate("SecurityLoginMethod")}
+          />
+          <SecurityDivider />
+          <SecurityRow
+            icon="laptop"
+            title="Faol sessiyalar"
+            description="Hisobingiz ochiq bo'lgan qurilmalar ro'yxati."
+            onPress={() => navigation.navigate("SecuritySessions")}
+          />
+        </SecurityGroup>
+      </NativeStackScrollBody>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  card: {
-    marginHorizontal: scale(16),
-    marginTop: verticalScale(8),
-    borderRadius: moderateScale(18),
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: "hidden",
-    shadowOpacity: 0,
-    elevation: 0,
+  root: { flex: 1, minHeight: 0 },
+  content: {
+    paddingHorizontal: scale(16),
+    paddingTop: verticalScale(4),
+    paddingBottom: verticalScale(40),
   },
-  row: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: moderateScale(14),
-    paddingHorizontal: scale(14),
-    paddingVertical: verticalScale(16),
-  },
-  border: { borderBottomWidth: StyleSheet.hairlineWidth },
-  iconTile: {
-    width: scale(34),
-    height: scale(34),
-    borderRadius: moderateScale(10),
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  main: { flex: 1 },
-  title: { fontSize: fontSize(16), fontWeight: "700" },
-  sub: { marginTop: verticalScale(4), fontSize: fontSize(13), lineHeight: fontSize(18) },
-  action: { fontSize: fontSize(13), fontWeight: "600", marginTop: verticalScale(2) },
 });

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { trackEvent } from "@/lib/analytics";
 import { ProfileSubpageLayout } from "@/components/profile/ProfileSubpageLayout";
 import { SettingsSubscriptionsPanel } from "@/components/settings/panels/SettingsSubscriptionsPanel";
+import { usePaymeEnabled } from "@/hooks/use-subscription";
 import { parseSubscriptionsSearch } from "@/lib/subscriptions-nav";
 
 export const Route = createFileRoute("/subscriptions")({
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/subscriptions")({
   head: () => ({
     meta: [
       { title: "Obuna — mysaloon.uz" },
-      { name: "description", content: "Morf AI obuna tariflari. To‘lov Payme orqali." },
+      { name: "description", content: "Morf AI obuna tariflari." },
     ],
   }),
   component: SubscriptionsPage,
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/subscriptions")({
 
 function SubscriptionsPage() {
   const { t } = useTranslation();
+  const paymeEnabled = usePaymeEnabled();
   const search = Route.useSearch();
   const backTo = search.returnTo || "/profile";
   useEffect(() => {
@@ -29,9 +31,15 @@ function SubscriptionsPage() {
   return (
     <ProfileSubpageLayout
       title={t("subscriptions.title", { defaultValue: "Obunalar" })}
-      subtitle={t("subscriptions.subtitle", {
-        defaultValue: "Morf AI uchun tarif tanlang — to‘lov Payme orqali.",
-      })}
+      subtitle={
+        paymeEnabled
+          ? t("subscriptions.subtitle", {
+              defaultValue: "Morf AI uchun tarif tanlang — to‘lov Payme orqali.",
+            })
+          : t("subscriptions.subtitlePaused", {
+              defaultValue: "Morf AI tariflari. Onlayn to'lov vaqtincha to'xtatilgan.",
+            })
+      }
       backTo={backTo}
       strictBack
       flush

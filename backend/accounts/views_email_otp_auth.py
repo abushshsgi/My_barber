@@ -42,6 +42,7 @@ def _get_or_create_user_by_email(email: str) -> tuple[User, bool]:
             user = User.objects.create(
                 email=email,
                 username=email,
+                signup_provider=User.SignupProvider.EMAIL,
                 role=User.Role.USER,
                 password=make_password(None),
                 email_verified_at=timezone.now(),

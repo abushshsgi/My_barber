@@ -1,9 +1,11 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../lib/ionicon-types";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { useMemo } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import type { WeatherAlert, WeatherData } from "../../types/weatherShield";
 import { shellChrome, useShellTheme, type ShellChrome } from "../../lib/useShellTheme";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../utils/responsive";
 
 type Props = {
@@ -15,7 +17,7 @@ type Props = {
 function metric(
   label: string,
   value: string,
-  icon: keyof typeof Ionicons.glyphMap,
+  icon: IoniconName,
 ) {
   return (
     <View style={styles.metric}>
@@ -60,7 +62,7 @@ export function WeatherWidget({ weather, alerts, loading }: Props) {
   if (!weather) {
     return (
       <View style={[styles.card, styles.center]}>
-        <Ionicons name="cloud-offline-outline" size={22} color={colors.muted} />
+        <AppIcon name="cloudOff" size="settings" color={colors.muted} strokeVariant="ui" />
         <Text style={styles.loadingText}>Ob-havo ma’lumoti yo‘q</Text>
       </View>
     );
@@ -93,11 +95,7 @@ export function WeatherWidget({ weather, alerts, loading }: Props) {
             topAlert.severity === "medium" && styles.badgeMed,
           ]}
         >
-          <Ionicons
-            name="shield-checkmark"
-            size={14}
-            color={topAlert.severity === "high" ? "#fff" : colors.fg}
-          />
+          <AppIcon name="shield" size="inline" color={topAlert.severity === "high" ? "#fff" : colors.fg} strokeVariant="ui" />
           <Text
             style={[
               styles.badgeText,
@@ -110,7 +108,7 @@ export function WeatherWidget({ weather, alerts, loading }: Props) {
         </View>
       ) : (
         <View style={[styles.badge, styles.badgeCalm]}>
-          <Ionicons name="checkmark-circle" size={14} color={colors.fg} />
+          <AppIcon name="verified" size="inline" color={colors.fg} strokeVariant="ui" />
           <Text style={styles.badgeText}>Barqaror — oddiy rejim</Text>
         </View>
       )}
@@ -171,36 +169,33 @@ function createWidgetStyles(colors: ShellChrome) {
     gap: moderateScale(8),
   },
   loadingText: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     color: colors.muted,
   },
   row: { flexDirection: "row", alignItems: "flex-start", gap: moderateScale(12) },
   eyebrow: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     color: colors.muted,
     textTransform: "uppercase",
     letterSpacing: 0.6,
   },
   location: {
-    ...morphFont,
+    ...appFontBold,
     marginTop: 2,
     fontSize: fontSize(18),
-    fontWeight: "800",
     color: colors.fg,
   },
   condition: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: 2,
     fontSize: fontSize(13),
     color: colors.muted,
   },
   temp: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(40),
-    fontWeight: "800",
     color: colors.fg,
     letterSpacing: -1,
   },
@@ -218,9 +213,8 @@ function createWidgetStyles(colors: ShellChrome) {
   badgeMed: { backgroundColor: "#FFE8D6" },
   badgeCalm: { backgroundColor: colors.promo },
   badgeText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: colors.fg,
   },
   badgeTextOn: { color: "#fff" },
@@ -238,15 +232,13 @@ function createWidgetStyles(colors: ShellChrome) {
     paddingVertical: verticalScale(10),
   },
   metricValue: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(14),
-    fontWeight: "800",
     color: colors.fg,
   },
   metricLabel: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(10),
-    fontWeight: "600",
     color: colors.muted,
   },
   });

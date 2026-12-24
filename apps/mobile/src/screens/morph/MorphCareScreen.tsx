@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
@@ -23,7 +24,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fetchCareAccess } from "../../api/ai";
-import { HairConditionQuiz, type HairQuizAnswers } from "../../components/morph/HairConditionQuiz";
 import { MorphPaywallView } from "../../components/morph/MorphPaywallView";
 import {
   fetchCareProducts,
@@ -81,7 +81,7 @@ import { regionLabel } from "../../lib/uz-regions";
 import type { MorphCareStackParamList } from "../../navigation/MorphCareStack";
 import { useShellNavigation } from "../../lib/shell-nav";
 import { useShellTheme, type ShellTheme } from "../../lib/useShellTheme";
-import { morphFont } from "../../theme/morph-font";
+import { appFontSemibold, appFontBold, appFontRegular, appFontMedium } from "../../theme/app-font";
 import {
   ASPECT,
   fontSize,
@@ -127,14 +127,14 @@ function LikeHeartsBadge({ count }: { count: number }) {
   const n = Math.max(0, count);
   return (
     <View style={likeStyles.wrap}>
-      {n === 1 ? <Ionicons name="heart" size={10} color="#EF4444" /> : null}
+      {n === 1 ? <AppIcon name="heart" size="inline" color="#EF4444" strokeVariant="ui" /> : null}
       {n >= 2 ? (
         <View style={likeStyles.pair}>
-          <Ionicons name="heart" size={10} color="#EF4444" />
+          <AppIcon name="heart" size="inline" color="#EF4444" strokeVariant="ui" />
           <View style={likeStyles.halfMask}>
-            <Ionicons name="heart" size={10} color="#FECACA" />
+            <AppIcon name="heart" size="inline" color="#FECACA" strokeVariant="ui" />
             <View style={likeStyles.halfClip}>
-              <Ionicons name="heart" size={10} color="#EF4444" />
+              <AppIcon name="heart" size="inline" color="#EF4444" strokeVariant="ui" />
             </View>
           </View>
         </View>
@@ -165,9 +165,8 @@ const likeStyles = StyleSheet.create({
     overflow: "hidden",
   },
   count: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: "#111111",
   },
 });
@@ -750,44 +749,6 @@ export function MorphCareScreen({ navigation, route }: Props) {
     void bootstrap();
   }, [bootstrap]);
 
-  const persistHair = async (answers: HairQuizAnswers) => {
-    setQuiz(answers);
-    setSaving(true);
-    try {
-      await saveCareQuiz(answers);
-      await saveCareSchedule({
-        morningTime: draftMorning,
-        eveningTime: draftEvening,
-      });
-      await updateHairCareProfile({
-        condition: answers.condition,
-        texture: answers.texture,
-        color_status: answers.colorStatus,
-        scalp:
-          answers.condition === "oily"
-            ? "oily"
-            : answers.condition === "dry" || answers.condition === "damaged"
-              ? "dry"
-              : "normal",
-      });
-      void markCareOnboardingSeen();
-      const greet =
-        user?.full_name ||
-        [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
-        user?.first_name ||
-        null;
-      void scheduleCareWelcomeNotification({
-        userName: greet,
-        morningTime: draftMorning,
-        eveningTime: draftEvening,
-      });
-      setStep("plan");
-      setViewMode("hub");
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const finishQuiz = async () => {
     if (!isCareQuizComplete(quiz)) return;
     setSaving(true);
@@ -1126,38 +1087,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
     );
   }
 
-  if (step !== "plan" && step !== 3) {
-    return (
-      <View style={[styles.onboardRoot, { backgroundColor: pal.bg }]}>
-        <AppStatusBar style={pal.status} />
-        <View
-          style={[
-            styles.onboardPad,
-            {
-              paddingTop: safeTop(insets.top, 12),
-              paddingBottom: safeBottom(insets.bottom, 16),
-            },
-          ]}
-        >
-          <View style={styles.navBarRow}>
-            <NativeBackButton onPress={handleBack} accessibilityLabel={t("common.back")} />
-            <Text style={styles.onboardBadge}>{t("care.onboarding.badge")}</Text>
-            <View style={{ width: scale(42) }} />
-          </View>
-          <ScrollView
-            style={{ flex: 1, minHeight: 0 }}
-            contentContainerStyle={{ flexGrow: 1, paddingBottom: verticalScale(24) }}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            <HairConditionQuiz lead={t("chat.hairAsk.lead")} onDone={persistHair} />
-          </ScrollView>
-        </View>
-      </View>
-    );
-  }
-
-  if (step !== "plan") {
+  if (step !== "plan" && typeof step === "number") {
     const isScheduleStep = step === 3;
     const quizMeta =
       step === 0
@@ -1384,11 +1314,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
                   accessibilityLabel={t("common.back")}
                   hitSlop={8}
                 >
-                  <Ionicons
-                    name="arrow-back"
-                    size={hubLayout.promoUi.backIcon}
-                    color="#111111"
-                  />
+                  <AppIcon name="back" size={hubLayout.promoUi.backIcon} color="#111111" strokeVariant="ui" />
                 </Pressable>
               }
               topRight={
@@ -1617,7 +1543,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
               accessibilityRole="button"
               accessibilityLabel={t("care.catalog.title")}
             >
-              <Ionicons name="search-outline" size={hubLayout.searchUi.icon} color={pal.fg} />
+              <AppIcon name="search" size={hubLayout.searchUi.icon} color={pal.fg} strokeVariant="ui" />
               <Text style={[styles.searchPlaceholder, { fontSize: hubLayout.searchUi.fs }]}>
                 {t("care.catalog.search")}...
               </Text>
@@ -1631,7 +1557,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
                   },
                 ]}
               >
-                <Ionicons name="options-outline" size={hubLayout.searchUi.filterIcon} color={pal.onAccent} />
+                <AppIcon name="options" size={hubLayout.searchUi.filterIcon} color={pal.onAccent} strokeVariant="ui" />
               </View>
             </Pressable>
           </View>
@@ -1772,7 +1698,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
                           },
                         ]}
                       >
-                        <Ionicons name="time-outline" size={fui.durationIcon} color="#111111" />
+                        <AppIcon name="history" size={fui.durationIcon} color="#111111" strokeVariant="ui" />
                         <Text style={[styles.featuredDurationText, { fontSize: fui.durationFs }]}>
                           {prod.duration}
                         </Text>
@@ -1824,7 +1750,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
                         hitSlop={6}
                         accessibilityLabel={t("care.myProducts.addShort", { defaultValue: "Qo‘shish" })}
                       >
-                        <Ionicons name="add" size={fui.icon} color="#111111" />
+                        <AppIcon name="plus" size={fui.icon} color="#111111" strokeVariant="ui" />
                       </Pressable>
                     )}
 
@@ -1886,11 +1812,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
                     ]}
                     onPress={openMyProducts}
                   >
-                    <Ionicons
-                      name="bag-handle-outline"
-                      size={hubLayout.sheetUi.filterIcon}
-                      color={pal.fg}
-                    />
+                    <AppIcon name="shoppingBag" size="button" color={pal.fg} strokeVariant="ui" />
                     <Text
                       style={[
                         styles.reportFilterText,
@@ -1899,11 +1821,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
                     >
                       {t("care.myProducts.title")}
                     </Text>
-                    <Ionicons
-                      name="chevron-forward"
-                      size={Math.max(10, hubLayout.sheetUi.filterIcon - 2)}
-                      color={pal.muted}
-                    />
+                    <AppIcon name="chevron" size="chevron" color={pal.muted} strokeVariant="chevron" />
                   </Pressable>
                 </View>
 
@@ -2023,7 +1941,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
                 <View style={styles.searchSheetHandle} />
                 <View style={styles.searchSheetHeader}>
                   <View style={[styles.searchBar, styles.searchBarInSheet, styles.searchBarActive]}>
-                    <Ionicons name="search-outline" size={18} color={pal.fg} />
+                    <AppIcon name="search" size="button" color={pal.fg} strokeVariant="ui" />
                     <TextInput
                       ref={searchInputRef}
                       value={searchQuery}
@@ -2047,7 +1965,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
                     accessibilityLabel={t("common.back")}
                     hitSlop={8}
                   >
-                    <Ionicons name="close" size={18} color={pal.fg} />
+                    <AppIcon name="close" size="button" color={pal.fg} strokeVariant="ui" />
                   </Pressable>
                 </View>
                 <Text style={styles.searchSheetTitle}>{t("care.catalog.title")}</Text>
@@ -2088,7 +2006,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
                               />
                             ) : (
                               <View style={[styles.searchCardImg, styles.searchRowPh]}>
-                                <Ionicons name="flask-outline" size={22} color={pal.fg} />
+                                <AppIcon name="flask" size="settings" color={pal.fg} strokeVariant="ui" />
                               </View>
                             )}
                             <CareCatalogMark />
@@ -2219,7 +2137,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
               </Text>
             </View>
             <View style={styles.addToastCheck}>
-              <Ionicons name="checkmark" size={14} color={pal.onAccent} />
+              <AppIcon name="check" size="inline" color={pal.onAccent} strokeVariant="ui" />
             </View>
           </Animated.View>
         ) : null}
@@ -2238,7 +2156,7 @@ export function MorphCareScreen({ navigation, route }: Props) {
           hitSlop={8}
           accessibilityLabel={t("common.back")}
         >
-          <Ionicons name="arrow-back" size={18} color={pal.fg} />
+          <AppIcon name="back" size="button" color={pal.fg} strokeVariant="ui" />
         </Pressable>
         <View style={styles.routineHeaderCenter}>
           <Text style={styles.routineHeaderTitle} numberOfLines={1}>
@@ -2341,9 +2259,8 @@ function createCareStyles(pal: Pick<
     zIndex: 2,
   },
   quickActionSoonBadgeText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(9),
-    fontWeight: "700",
     color: "#FFFFFF",
     letterSpacing: 0.2,
   },
@@ -2394,15 +2311,13 @@ function createCareStyles(pal: Pick<
   },
   addToastBody: { flex: 1, minWidth: 0, gap: 1 },
   addToastEyebrow: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: pal.fg,
   },
   addToastTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(14),
-    fontWeight: "700",
     color: pal.fg,
   },
   addToastCheck: {
@@ -2525,8 +2440,7 @@ function createCareStyles(pal: Pick<
     elevation: 2,
   },
   promoRegionLabel: {
-    ...morphFont,
-    fontWeight: "700",
+    ...appFontBold,
     color: "#111111",
     letterSpacing: -0.15,
     textAlign: "right",
@@ -2554,9 +2468,8 @@ function createCareStyles(pal: Pick<
     gap: 2,
   },
   promoCondition: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(15),
-    fontWeight: "800",
     color: "#FFFFFF",
     letterSpacing: -0.2,
     textShadowColor: "rgba(0,0,0,0.55)",
@@ -2564,9 +2477,8 @@ function createCareStyles(pal: Pick<
     textShadowRadius: 4,
   },
   promoHumidity: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(12),
-    fontWeight: "700",
     color: "rgba(255,255,255,0.95)",
     textShadowColor: "rgba(0,0,0,0.5)",
     textShadowOffset: { width: 0, height: verticalScale(1) },
@@ -2599,9 +2511,8 @@ function createCareStyles(pal: Pick<
     backgroundColor: "#86EFAC",
   },
   promoStatusChipText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: "#FFFFFF",
   },
   promoWeatherRow: {
@@ -2611,9 +2522,8 @@ function createCareStyles(pal: Pick<
     gap: moderateScale(12),
   },
   promoTemp: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(42),
-    fontWeight: "800",
     color: "#FFFFFF",
     letterSpacing: -1.5,
     lineHeight: fontSize(46),
@@ -2628,26 +2538,23 @@ function createCareStyles(pal: Pick<
     zIndex: 1,
   },
   promoEyebrow: {
-    ...morphFont,
+    ...appFontBold,
     flexShrink: 0,
     fontSize: fontSize(10),
-    fontWeight: "700",
     color: "rgba(255,255,255,0.55)",
     letterSpacing: 1.2,
     textTransform: "uppercase",
   },
   promoTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(16),
-    fontWeight: "700",
     color: "#FFFFFF",
     lineHeight: fontSize(20),
     letterSpacing: -0.3,
   },
   promoHint: {
-    ...morphFont,
+    ...appFontMedium,
     fontSize: fontSize(12),
-    fontWeight: "500",
     color: "rgba(255,255,255,0.72)",
     lineHeight: fontSize(16),
     marginTop: verticalScale(2),
@@ -2662,9 +2569,8 @@ function createCareStyles(pal: Pick<
     paddingVertical: verticalScale(8),
   },
   promoChipText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(12),
-    fontWeight: "700",
     color: "#111111",
   },
   promoBtn: {
@@ -2688,18 +2594,16 @@ function createCareStyles(pal: Pick<
     elevation: 3,
   },
   promoBtnText: {
-    ...morphFont,
+    ...appFontBold,
     flexShrink: 1,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: "#0A0A0A",
     letterSpacing: -0.2,
   },
   promoBtnArrow: {
-    ...morphFont,
+    ...appFontBold,
     flexShrink: 0,
     fontSize: fontSize(12),
-    fontWeight: "700",
     color: "#0A0A0A",
     lineHeight: fontSize(15),
     marginTop: -1,
@@ -2772,7 +2676,7 @@ function createCareStyles(pal: Pick<
     height: "100%",
   },
   searchInput: {
-    ...morphFont,
+    ...appFontRegular,
     flex: 1,
     fontSize: fontSize(15),
     color: pal.fg,
@@ -2780,10 +2684,9 @@ function createCareStyles(pal: Pick<
     height: "100%",
   },
   searchPlaceholder: {
-    ...morphFont,
+    ...appFontMedium,
     flex: 1,
     fontSize: fontSize(13),
-    fontWeight: "500",
     color: pal.muted,
   },
   searchCloseBtn: {
@@ -2859,10 +2762,9 @@ function createCareStyles(pal: Pick<
     backgroundColor: "rgba(15,23,42,0.18)",
   },
   searchSheetTitle: {
-    ...morphFont,
+    ...appFontBold,
     marginBottom: verticalScale(4),
     fontSize: fontSize(15),
-    fontWeight: "700",
     color: pal.fg,
   },
   searchSheetScroll: {
@@ -2875,7 +2777,7 @@ function createCareStyles(pal: Pick<
     paddingBottom: verticalScale(16),
   },
   searchEmpty: {
-    ...morphFont,
+    ...appFontRegular,
     paddingVertical: verticalScale(28),
     textAlign: "center",
     color: "rgba(15,23,42,0.45)",
@@ -2926,23 +2828,21 @@ function createCareStyles(pal: Pick<
     bottom: verticalScale(6),
   },
   searchLikeCountText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: pal.fg,
   },
   searchCardTitle: {
-    ...morphFont,
+    ...appFontBold,
     marginTop: verticalScale(6),
     paddingHorizontal: scale(8),
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: pal.fg,
     lineHeight: fontSize(14),
     minHeight: verticalScale(28),
   },
   searchCardBrand: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: 1,
     paddingHorizontal: scale(8),
     fontSize: fontSize(10),
@@ -2972,9 +2872,8 @@ function createCareStyles(pal: Pick<
     backgroundColor: pal.fg,
   },
   searchAddBtnText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: pal.onAccent,
   },
   searchAddBtnTextAdded: {
@@ -3041,23 +2940,21 @@ function createCareStyles(pal: Pick<
     justifyContent: "center",
   },
   previewTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(18),
-    fontWeight: "800",
     color: pal.fg,
   },
   previewBrand: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     color: "rgba(15,23,42,0.55)",
     marginTop: verticalScale(2),
   },
   previewCat: {
-    ...morphFont,
+    ...appFontBold,
     marginTop: verticalScale(6),
     alignSelf: "flex-start",
     fontSize: fontSize(12),
-    fontWeight: "700",
     color: pal.fg,
     backgroundColor: pal.iconTile,
     paddingHorizontal: scale(10),
@@ -3074,33 +2971,32 @@ function createCareStyles(pal: Pick<
     gap: moderateScale(4),
   },
   previewSectionTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: pal.muted,
     textTransform: "uppercase",
     letterSpacing: 0.4,
   },
   previewBody: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     lineHeight: fontSize(19),
     color: pal.fg,
   },
   previewIngredients: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     lineHeight: fontSize(18),
     color: pal.muted,
   },
   previewWarn: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     lineHeight: fontSize(17),
     color: pal.fg,
   },
   previewUsage: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     lineHeight: fontSize(17),
     color: "rgba(15,23,42,0.55)",
@@ -3134,9 +3030,8 @@ function createCareStyles(pal: Pick<
     gap: moderateScale(8),
   },
   previewCareBtnText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(15),
-    fontWeight: "700",
     color: pal.onAccent,
   },
   previewAddBtnAdded: {
@@ -3145,9 +3040,8 @@ function createCareStyles(pal: Pick<
     borderColor: "rgba(79,70,229,0.25)",
   },
   previewAddBtnText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(15),
-    fontWeight: "700",
     color: pal.onAccent,
   },
   previewAddBtnTextAdded: {
@@ -3228,8 +3122,7 @@ function createCareStyles(pal: Pick<
     zIndex: 2,
   },
   featuredDurationText: {
-    ...morphFont,
-    fontWeight: "700",
+    ...appFontBold,
     color: "#111111",
   },
   featuredMeta: {
@@ -3238,30 +3131,26 @@ function createCareStyles(pal: Pick<
     zIndex: 2,
   },
   featuredProdTitle: {
-    ...morphFont,
-    fontWeight: "600",
+    ...appFontSemibold,
     color: "#FFFFFF",
     letterSpacing: -0.2,
   },
   featuredProdBrand: {
-    ...morphFont,
-    fontWeight: "600",
+    ...appFontSemibold,
     color: "rgba(255,255,255,0.65)",
     letterSpacing: 0.4,
     textTransform: "uppercase",
   },
   featuredProdPrice: {
-    ...morphFont,
+    ...appFontMedium,
     fontSize: fontSize(12),
-    fontWeight: "500",
     color: "#94A3B8",
   },
   routineTop: { paddingHorizontal: scale(20), paddingBottom: verticalScale(8), gap: moderateScale(10) },
-  routineTopTitle: { ...morphFont, fontSize: fontSize(16), fontWeight: "700", color: pal.fg },
+  routineTopTitle: { ...appFontBold, fontSize: fontSize(16), color: pal.fg },
   routineHeadline: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(28),
-    fontWeight: "700",
     color: pal.fg,
     letterSpacing: -0.6,
     lineHeight: fontSize(32),
@@ -3302,16 +3191,14 @@ function createCareStyles(pal: Pick<
     gap: 2,
   },
   routineHeaderTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(17),
-    fontWeight: "800",
     color: pal.fg,
     letterSpacing: -0.3,
   },
   routineHeaderSub: {
-    ...morphFont,
+    ...appFontMedium,
     fontSize: fontSize(12),
-    fontWeight: "500",
     color: pal.muted,
   },
   hubDockOuter: {
@@ -3352,11 +3239,10 @@ function createCareStyles(pal: Pick<
     marginBottom: verticalScale(0),
   },
   reportTitle: {
-    ...morphFont,
+    ...appFontBold,
     flex: 1,
     minWidth: 0,
     fontSize: fontSize(18),
-    fontWeight: "800",
     color: pal.fg,
     letterSpacing: -0.3,
   },
@@ -3372,7 +3258,7 @@ function createCareStyles(pal: Pick<
     borderColor: pal.border,
     flexShrink: 0,
   },
-  reportFilterText: { ...morphFont, fontSize: fontSize(11), fontWeight: "700", color: pal.fg },
+  reportFilterText: { ...appFontBold, fontSize: fontSize(11), color: pal.fg },
   hubCards: {
     flexDirection: "row",
     width: "100%",
@@ -3425,33 +3311,30 @@ function createCareStyles(pal: Pick<
     backgroundColor: "rgba(255,255,255,0.92)",
   },
   hubStatusText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(9),
-    fontWeight: "700",
     letterSpacing: 0.2,
     color: pal.fg,
   },
   hubCardTitle: {
-    ...morphFont,
+    ...appFontSemibold,
     flexShrink: 0,
     fontSize: fontSize(11),
     lineHeight: fontSize(14),
-    fontWeight: "600",
     color: "rgba(255,255,255,0.85)",
   },
   hubCardMetric: {
-    ...morphFont,
+    ...appFontBold,
     flexShrink: 0,
     fontSize: fontSize(14),
     lineHeight: fontSize(18),
-    fontWeight: "800",
     color: "#FFFFFF",
     letterSpacing: -0.2,
   },
   rowBetweenLight: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  onboardBadge: { ...morphFont, fontSize: fontSize(12), fontWeight: "600", color: pal.fg },
-  onboardH1: { ...morphFont, fontSize: fontSize(28), fontWeight: "700", color: pal.fg, letterSpacing: -0.6, lineHeight: fontSize(34) },
-  onboardSub: { marginTop: verticalScale(10), ...morphFont, fontSize: fontSize(15), lineHeight: fontSize(22), color: pal.muted },
+  onboardBadge: { ...appFontSemibold, fontSize: fontSize(12), color: pal.fg },
+  onboardH1: { ...appFontBold, fontSize: fontSize(28), color: pal.fg, letterSpacing: -0.6, lineHeight: fontSize(34) },
+  onboardSub: { marginTop: verticalScale(10), ...appFontRegular, fontSize: fontSize(15), lineHeight: fontSize(22), color: pal.muted },
   progressTrackLight: {
     marginTop: verticalScale(20),
     height: verticalScale(4),
@@ -3463,9 +3346,8 @@ function createCareStyles(pal: Pick<
   optGridLight: { marginTop: verticalScale(24), flexDirection: "row", flexWrap: "wrap", gap: moderateScale(10) },
   scheduleOnboard: { marginTop: verticalScale(20), gap: moderateScale(10) },
   scheduleOnboardLabel: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(12),
-    fontWeight: "700",
     color: pal.muted,
     textTransform: "uppercase",
     letterSpacing: 0.4,
@@ -3482,9 +3364,8 @@ function createCareStyles(pal: Pick<
   },
   scheduleOnboardChipOn: { backgroundColor: pal.fg, borderColor: pal.fg },
   scheduleOnboardChipText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(13),
-    fontWeight: "700",
     color: pal.fg,
   },
   scheduleOnboardChipTextOn: { color: pal.onAccent },
@@ -3499,7 +3380,7 @@ function createCareStyles(pal: Pick<
     justifyContent: "center",
   },
   optCardLightOn: { borderColor: pal.fg, backgroundColor: pal.card },
-  optTextLight: { ...morphFont, fontSize: fontSize(14), fontWeight: "600", color: pal.muted },
+  optTextLight: { ...appFontSemibold, fontSize: fontSize(14), color: pal.muted },
   optTextLightOn: { color: pal.fg },
   onboardFooter: { flexDirection: "row", gap: moderateScale(8), width: "100%" },
   primaryBtnLight: {
@@ -3511,7 +3392,7 @@ function createCareStyles(pal: Pick<
     paddingHorizontal: scale(24),
   },
   primaryBtnLightGrow: { flex: 1 },
-  primaryBtnLightText: { ...morphFont, fontSize: fontSize(14), fontWeight: "600", color: pal.onAccent },
+  primaryBtnLightText: { ...appFontSemibold, fontSize: fontSize(14), color: pal.onAccent },
   ghostBtnLight: {
     height: verticalScale(52),
     flex: 1,
@@ -3522,15 +3403,15 @@ function createCareStyles(pal: Pick<
     justifyContent: "center",
     backgroundColor: pal.card,
   },
-  ghostBtnLightText: { ...morphFont, fontSize: fontSize(14), fontWeight: "600", color: pal.fg },
+  ghostBtnLightText: { ...appFontSemibold, fontSize: fontSize(14), color: pal.fg },
   flexGrow: { flex: 1.6 },
   disabled: { opacity: 0.5 },
-  muted: { ...morphFont, fontSize: fontSize(12), color: pal.muted, fontWeight: "500" },
+  muted: { ...appFontMedium, fontSize: fontSize(12), color: pal.muted, },
   lockWrap: { marginTop: verticalScale(80), alignItems: "center", paddingHorizontal: scale(24) },
-  lockTitle: { marginTop: verticalScale(16), ...morphFont, fontSize: fontSize(18), fontWeight: "600", color: pal.fg },
+  lockTitle: { marginTop: verticalScale(16), ...appFontSemibold, fontSize: fontSize(18), color: pal.fg },
   lockSub: {
     marginTop: verticalScale(8),
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(14),
     lineHeight: fontSize(20),
     color: pal.muted,
@@ -3544,6 +3425,6 @@ function createCareStyles(pal: Pick<
     justifyContent: "center",
     paddingHorizontal: scale(24),
   },
-  primaryBtnDarkText: { ...morphFont, fontSize: fontSize(14), fontWeight: "600", color: pal.onAccent },
+  primaryBtnDarkText: { ...appFontSemibold, fontSize: fontSize(14), color: pal.onAccent },
   });
 }

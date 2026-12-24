@@ -13,7 +13,7 @@ from django.utils import timezone
 from barbers.models import Barber, BarberShopSubscriptionPayment
 from barbers.shop_plans import PLAN_CODES, get_plan, plan_price
 from barbers.shop_subscription_services import activate_subscription, log_event
-from wallet.payments import _provider_configured, init_checkout
+from wallet.payments import _provider_configured, init_checkout, provider_enabled
 
 
 def build_order_id(*, barber_id: int, plan_code: str, amount: int) -> str:
@@ -165,6 +165,8 @@ def start_provider_checkout(
         raise ValueError("Noto'g'ri tarif.")
     if provider not in ("click", "payme"):
         raise ValueError("provider click yoki payme bo'lishi kerak.")
+    if not provider_enabled(provider):  # type: ignore[arg-type]
+        raise RuntimeError(f"{provider.upper()} orqali to'lov vaqtincha to'xtatilgan.")
 
     safe_return = _safe_return_url(return_url)
     if not safe_return:
@@ -274,6 +276,10 @@ def confirm_provider_payment(
         from barbers.shop_subscription_services import get_active_subscription
 
         return get_active_subscription(barber) or payment.subscription
+
+    if not provider_enabled(provider):  # type: ignore[arg-type]
+        # Kutilayotgan yozuv o'zgartirilmaydi — faqat tasdiqlash yopiq.
+        raise RuntimeError(f"{provider.upper()} orqali to'lov vaqtincha to'xtatilgan.")
 
     configured = _provider_configured(provider)  # type: ignore[arg-type]
     debug = getattr(settings, "DEBUG", False)

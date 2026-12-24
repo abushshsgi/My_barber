@@ -35,4 +35,15 @@ class SoftUserJWTAuthentication(JWTAuthentication):
         user, validated = result
         if user is None:
             return None
+        from accounts.session_service import is_session_revoked
+
+        sid = None
+        try:
+            sid = validated.get("sid")
+        except Exception:
+            sid = None
+        if sid is None:
+            sid = request.headers.get("X-Session-Id")
+        if sid is not None and is_session_revoked(sid):
+            return None
         return user, validated

@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   close: { fontSize: fontSize(15), fontWeight: "700", color: colors.fg },
   powered: { fontSize: fontSize(11), fontWeight: "700", color: "#00CCCC" },
   frame: { flex: 1, backgroundColor: "#fff" },
-  loading: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  loading: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
   webBody: {
     flex: 1,
     alignItems: "center",
@@ -183,7 +183,6 @@ const styles = StyleSheet.create({
   },
   webTitle: {
     fontSize: fontSize(20),
-    fontWeight: "800",
     color: colors.fg,
     textAlign: "center",
   },
@@ -203,7 +202,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  webBtnText: { fontSize: fontSize(15), fontWeight: "800", color: "#041414" },
+  webBtnText: { fontSize: fontSize(15), color: "#041414" },
   webSpin: { marginTop: verticalScale(8) },
   note: {
     padding: scale(12),

@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -262,11 +263,11 @@ export function WalletGiftAmountScreen({ navigation, route }: Props) {
                     >
                       {on ? (
                         <View style={styles.giftCheck}>
-                          <Ionicons name="checkmark" size={14} color="#0A0A0A" />
+                          <AppIcon name="check" size="inline" color="#0A0A0A" strokeVariant="ui" />
                         </View>
                       ) : null}
                       <View style={styles.giftTop}>
-                        <Ionicons name="gift" size={18} color={c.accent} />
+                        <AppIcon name="gift" size="button" color={c.accent} strokeVariant="ui" />
                         <Text style={[styles.giftBrand, { color: c.accent }]}>Mysaloon</Text>
                       </View>
                       <Text style={[styles.giftName, { color: c.accent }]} numberOfLines={2}>
@@ -321,7 +322,6 @@ function createAmountStyles(pal: ShellTheme) {
     flex: 1,
     textAlign: "center",
     fontSize: fontSize(20),
-    fontWeight: "800",
     color: pal.fg,
     letterSpacing: -0.3,
   },
@@ -348,7 +348,7 @@ function createAmountStyles(pal: ShellTheme) {
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarText: { fontSize: fontSize(15), fontWeight: "800", color: "#FFF" },
+  avatarText: { fontSize: fontSize(15), color: "#FFF" },
   toLabel: { fontSize: fontSize(11), fontWeight: "600", color: pal.muted, letterSpacing: 0.4 },
   toName: { marginTop: verticalScale(2), fontSize: fontSize(16), fontWeight: "700", color: pal.fg },
   toMeta: { marginTop: verticalScale(2), fontSize: fontSize(12), color: pal.muted },
@@ -367,7 +367,6 @@ function createAmountStyles(pal: ShellTheme) {
   amountInput: {
     width: "100%",
     fontSize: fontSize(52),
-    fontWeight: "800",
     color: pal.fg,
     letterSpacing: -1.6,
     textAlign: "center",
@@ -409,7 +408,6 @@ function createAmountStyles(pal: ShellTheme) {
     marginTop: verticalScale(4),
     marginHorizontal: scale(16),
     fontSize: fontSize(17),
-    fontWeight: "800",
     color: pal.fg,
   },
   giftHint: {
@@ -460,7 +458,6 @@ function createAmountStyles(pal: ShellTheme) {
   giftBrand: { fontSize: fontSize(13), fontWeight: "700" },
   giftName: {
     fontSize: fontSize(20),
-    fontWeight: "800",
     letterSpacing: -0.4,
   },
   giftFee: {

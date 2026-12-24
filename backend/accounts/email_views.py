@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from accounts.customer_email import send_customer_email_verification
 from accounts.email_otp import (
     OTP_RESEND_COOLDOWN_SECONDS,
+    clear_email_otp,
     clear_pending_email,
     generate_email_otp,
     get_pending_email,
@@ -35,7 +36,8 @@ def _expose_debug_code() -> bool:
 
 
 def _email_taken(email: str, user: User) -> bool:
-    if User.objects.filter(email__iexact=email).exclude(pk=user.pk).exists():
+    others = User.objects.exclude(pk=user.pk)
+    if others.filter(email__iexact=email).exists() or others.filter(username__iexact=email).exists():
         return True
     return Barber.objects.filter(email__iexact=email).exists()
 
@@ -70,18 +72,24 @@ class UserEmailSendCodeView(APIView):
         code = generate_email_otp()
         set_pending_email(user_id, email)
         store_email_otp(user_id, code)
-        ok, err = send_customer_email_verification(user_id, email, code)
+        ok, _err = send_customer_email_verification(user_id, email, code)
+        if not ok:
+            # Kodni hech qachon javobda qaytarmaymiz: aks holda begona emailni tasdiqlab bo'ladi.
+            clear_pending_email(user_id)
+            clear_email_otp(user_id)
+            return Response(
+                {"detail": "Emailga kod yuborib bo'lmadi. Birozdan keyin qayta urinib ko'ring."},
+                status=503,
+            )
         mark_email_otp_sent(user_id)
 
         body = {
-            "detail": "Tasdiq kodi emailga yuborildi." if ok else "Kod yaratildi, lekin email yuborilmadi.",
+            "detail": "Tasdiq kodi emailga yuborildi.",
             "email": email,
             "resend_after": OTP_RESEND_COOLDOWN_SECONDS,
-            "delivery": "email" if ok else "app",
+            "delivery": "email",
         }
-        if not ok and err:
-            body["email_error"] = err
-        if _expose_debug_code() or not ok:
+        if _expose_debug_code():
             body["debug_code"] = code
         return Response(body)
 

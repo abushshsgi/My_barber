@@ -57,6 +57,15 @@ export function clearPaymeAwaitReturn() {
   }
 }
 
+/** Payme to'xtatilgan bo'lsa eski checkout_url bo'yicha to'lov ochilmasin. */
+export function canOpenPaymeCheckout(
+  row: Pick<SubscriptionPaymentStatus, "status" | "checkout_url" | "payme_enabled"> | null,
+): boolean {
+  return Boolean(
+    row?.checkout_url && (row.status || "pending") === "pending" && row.payme_enabled !== false,
+  );
+}
+
 /** Payme'dan to'liq qaytganda bir marta holat sahifasiga olib kiradi. Client routingni qamab qo'ymaydi. */
 export function PaymeReturnCatcher() {
   const navigate = useNavigate();
@@ -195,7 +204,14 @@ export function PaymeCheckoutStatus({ orderId }: { orderId: string }) {
   const status = row?.status || "pending";
   const isFlash = row?.plan_code === "flash";
   const flashReady = Boolean(row?.me?.flash_tryon?.can_generate);
-  const copy = statusCopy(status, isFlash, flashReady);
+  const baseCopy = statusCopy(status, isFlash, flashReady);
+  const copy =
+    status === "pending" && row?.payme_enabled === false
+      ? {
+          title: baseCopy.title,
+          body: "Onlayn to‘lov vaqtincha to‘xtatilgan. Avval to‘lagan bo‘lsangiz, server holatni o‘zi tasdiqlaydi.",
+        }
+      : baseCopy;
   const needsLogin = Boolean(error && /401|credentials|Authentication/i.test(error));
 
   return (
@@ -245,7 +261,7 @@ export function PaymeCheckoutStatus({ orderId }: { orderId: string }) {
             Obunalarga qaytish
           </Link>
         )}
-        {row?.checkout_url && status === "pending" ? (
+        {row?.checkout_url && canOpenPaymeCheckout(row) ? (
           <a
             href={row.checkout_url}
             className="inline-flex h-12 items-center justify-center rounded-full border border-black/15 px-4 text-sm font-bold"

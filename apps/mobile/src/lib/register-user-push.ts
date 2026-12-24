@@ -5,6 +5,10 @@ import { emitWalletTopUp } from "./wallet-topup-live";
 
 type PushData = Record<string, unknown>;
 
+const PUSH_TOKEN_PATH = "/api/v1/notifications/push-token/";
+
+let registeredToken: string | null = null;
+
 function projectId(): string {
   const extra = Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined;
   return extra?.eas?.projectId || Constants.easConfig?.projectId || "";
@@ -21,6 +25,34 @@ function publishTopUp(seen: Set<string>, data: PushData) {
   if (!depositId || seen.has(depositId)) return;
   seen.add(depositId);
   emitWalletTopUp({ depositId, amount: String(data.amount || "") });
+}
+
+/** Backend token'siz DELETE da foydalanuvchining barcha qurilmalaridagi token'larni o'chiradi. */
+export function pushTokenDeletePath(token: string): string | null {
+  const clean = token.trim();
+  if (!clean.startsWith("ExponentPushToken")) return null;
+  return `${PUSH_TOKEN_PATH}?token=${encodeURIComponent(clean)}`;
+}
+
+/** Ruxsat so'ramaydi: ruxsat yo'q bo'lsa bu qurilmada token ham ro'yxatdan o'tmagan. */
+async function currentDeviceToken(): Promise<string | null> {
+  try {
+    const Notifications = await import("expo-notifications");
+    const id = projectId();
+    if (!id || !(await Notifications.getPermissionsAsync()).granted) return null;
+    return (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
+  } catch {
+    return null;
+  }
+}
+
+/** Chiqishda sessiya hali tirik bo'lganda chaqiriladi — aks holda backend 401 qaytaradi. */
+export async function unregisterUserPushTokens(): Promise<void> {
+  if (Platform.OS === "web") return;
+  const path = pushTokenDeletePath(registeredToken ?? (await currentDeviceToken()) ?? "");
+  if (!path) return;
+  await apiJson(path, { method: "DELETE" });
+  registeredToken = null;
 }
 
 /** Ilova yopiq bo'lsa ham tizim pushi uchun Expo token. OTP emas. */
@@ -73,10 +105,11 @@ export async function startUserPush(seen: Set<string>): Promise<() => void> {
     try {
       const token = (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
       if (token.startsWith("ExponentPushToken")) {
-        await apiJson("/api/v1/notifications/push-token/", {
+        await apiJson(PUSH_TOKEN_PATH, {
           method: "POST",
           body: JSON.stringify({ token, platform: Platform.OS }),
         });
+        registeredToken = token;
       }
     } catch {
       /* simulyator yoki ruxsat yo'q */

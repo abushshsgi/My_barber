@@ -1,11 +1,11 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../lib/ionicon-types";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -13,6 +13,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { formatSubDate } from "../../api/subscriptions";
 import { NativeHeader } from "../../components/ui/NativeHeader";
+import { NativeStackScrollBody } from "../../components/ui/NativeStackScrollBody";
 import { useSubscriptions } from "../../hooks/useSubscriptions";
 import { pickPlanName } from "../../lib/plan-labels";
 import type { ProfileStackParamList } from "../../navigation/ProfileStack";
@@ -90,7 +91,7 @@ export function CancelSubscriptionScreen({ navigation }: Props) {
   return (
     <View style={styles.root}>
       <NativeHeader title={t("profile.cancelPageTitle")} onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <NativeStackScrollBody contentContainerStyle={styles.content}>
         {loading && !me ? (
           <ActivityIndicator color={colors.fg} style={{ marginTop: 32 }} />
         ) : (
@@ -148,12 +149,12 @@ export function CancelSubscriptionScreen({ navigation }: Props) {
             </Pressable>
           </>
         )}
-      </ScrollView>
+      </NativeStackScrollBody>
     </View>
   );
 }
 
-function Fact({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: string }) {
+function Fact({ icon, text }: { icon: IoniconName; text: string }) {
   return (
     <View style={styles.factRow}>
       <Ionicons name={icon} size={18} color={colors.fg} />
@@ -180,7 +181,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: fontSize(24),
-    fontWeight: "800",
     color: colors.fg,
     letterSpacing: -0.4,
   },
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   busy: { opacity: 0.7 },
-  primaryText: { fontSize: fontSize(15), fontWeight: "800", color: "#FFF" },
+  primaryText: { fontSize: fontSize(15), color: "#FFF" },
   secondary: {
     minHeight: verticalScale(48),
     alignItems: "center",

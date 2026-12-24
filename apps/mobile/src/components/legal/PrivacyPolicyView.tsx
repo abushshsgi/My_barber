@@ -1,8 +1,10 @@
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { NativeStackScrollBody } from "../ui/NativeStackScrollBody";
 import { useTranslation } from "react-i18next";
 import { NativeHeader } from "../ui/NativeHeader";
 import { getPrivacyPolicy } from "../../content/privacy-policy";
 import { colors } from "../../theme/colors";
+import { INTER_FONT } from "../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../utils/responsive";
 
 type Props = { onBack: () => void };
@@ -14,7 +16,7 @@ export function PrivacyPolicyView({ onBack }: Props) {
   return (
     <View style={styles.root}>
       <NativeHeader title={doc.title} onBack={onBack} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <NativeStackScrollBody contentContainerStyle={styles.content}>
         <Text style={styles.updated}>{doc.updated}</Text>
         <Text style={styles.intro}>{doc.intro}</Text>
         {doc.sections.map((section) => (
@@ -27,7 +29,7 @@ export function PrivacyPolicyView({ onBack }: Props) {
               </Text>
             ))}
             {section.link ? (
-              <Pressable onPress={() => void Linking.openURL(section.link)}>
+              <Pressable onPress={() => section.link && void Linking.openURL(section.link)}>
                 <Text style={styles.link}>{section.link}</Text>
               </Pressable>
             ) : null}
@@ -42,67 +44,85 @@ export function PrivacyPolicyView({ onBack }: Props) {
         {doc.externalLink ? (
           <Pressable
             style={styles.contact}
-            onPress={() => void Linking.openURL(doc.externalLink)}
+            onPress={() => doc.externalLink && void Linking.openURL(doc.externalLink)}
           >
             <Text style={styles.link}>{doc.externalLink}</Text>
           </Pressable>
         ) : null}
-      </ScrollView>
+      </NativeStackScrollBody>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+  root: {
+    flex: 1,
+    minHeight: 0,
+    backgroundColor: colors.bg,
+    ...(Platform.OS === "web"
+      ? { height: "100%" as never, maxHeight: "100vh" as never, overflow: "hidden" as never }
+      : null),
+  },
   content: {
-    padding: moderateScale(20),
-    paddingBottom: verticalScale(40),
+    paddingHorizontal: moderateScale(20),
+    paddingTop: verticalScale(16),
+    paddingBottom: verticalScale(48),
   },
   updated: {
-    fontSize: fontSize(13),
+    fontFamily: INTER_FONT[500],
+    fontSize: fontSize(12.5),
+    lineHeight: fontSize(18),
+    letterSpacing: 0.1,
     color: colors.muted,
-    marginBottom: verticalScale(20),
+    marginBottom: verticalScale(16),
   },
   intro: {
-    fontSize: fontSize(15),
+    fontFamily: INTER_FONT[400],
+    fontSize: fontSize(14.5),
     lineHeight: fontSize(23),
-    color: colors.muted,
+    color: "#3F3F46",
     marginBottom: verticalScale(24),
   },
   section: {
-    marginBottom: verticalScale(28),
+    marginBottom: verticalScale(24),
   },
   sectionTitle: {
-    fontSize: fontSize(18),
-    fontWeight: "800",
-    letterSpacing: -0.4,
+    fontFamily: INTER_FONT[700],
+    fontSize: fontSize(16.5),
+    lineHeight: fontSize(23),
+    letterSpacing: -0.3,
     color: colors.fg,
-    marginBottom: verticalScale(12),
+    marginBottom: verticalScale(10),
   },
   body: {
-    fontSize: fontSize(15),
+    fontFamily: INTER_FONT[400],
+    fontSize: fontSize(14.5),
     lineHeight: fontSize(23),
-    color: colors.muted,
+    color: "#3F3F46",
     marginBottom: verticalScale(8),
   },
   bullet: {
-    fontSize: fontSize(15),
-    lineHeight: fontSize(23),
+    fontFamily: INTER_FONT[400],
+    fontSize: fontSize(14),
+    lineHeight: fontSize(22),
     color: colors.fg,
-    paddingLeft: scale(8),
-    marginBottom: verticalScale(4),
+    paddingLeft: scale(10),
+    marginBottom: verticalScale(6),
   },
   contact: {
-    marginTop: verticalScale(8),
+    marginTop: verticalScale(10),
   },
   email: {
-    fontSize: fontSize(16),
-    fontWeight: "700",
+    fontFamily: INTER_FONT[600],
+    fontSize: fontSize(15),
+    lineHeight: fontSize(22),
     color: colors.fg,
     textDecorationLine: "underline",
   },
   link: {
-    fontSize: fontSize(15),
+    fontFamily: INTER_FONT[500],
+    fontSize: fontSize(14.5),
+    lineHeight: fontSize(22),
     color: colors.fg,
     textDecorationLine: "underline",
   },

@@ -22,6 +22,7 @@ import {
   type MorphPalette,
   type MorphThemeName,
 } from "../theme/morph-appearance";
+import { fontSize as responsiveFontSize } from "../utils/responsive";
 
 type MorphAppearanceContextValue = {
   ready: boolean;
@@ -100,8 +101,8 @@ export function MorphAppearanceProvider({ children }: { children: ReactNode }) {
       fontScale,
       chatFontScale,
       colors: paletteFor(appearance.theme),
-      fs: (size: number) => Math.round(size * fontScale),
-      chatFs: (size: number) => Math.round(size * chatFontScale),
+      fs: (size: number) => responsiveFontSize(size * fontScale),
+      chatFs: (size: number) => responsiveFontSize(size * chatFontScale),
       setTheme,
       setFontSize,
       setChatFontSize,
@@ -127,8 +128,8 @@ export function useMorphAppearance(): MorphAppearanceContextValue {
       fontScale,
       chatFontScale,
       colors,
-      fs: (size: number) => Math.round(size * fontScale),
-      chatFs: (size: number) => Math.round(size * chatFontScale),
+      fs: (size: number) => responsiveFontSize(size * fontScale),
+      chatFs: (size: number) => responsiveFontSize(size * chatFontScale),
       setTheme: () => undefined,
       setFontSize: () => undefined,
       setChatFontSize: () => undefined,

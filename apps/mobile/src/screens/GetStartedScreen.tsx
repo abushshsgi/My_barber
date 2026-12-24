@@ -213,7 +213,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: fontSize(26),
     lineHeight: fontSize(32),
-    fontWeight: "800",
     color: colors.fg,
     textAlign: "center",
     letterSpacing: -0.5,
@@ -260,8 +259,7 @@ const styles = StyleSheet.create({
   ctaText: {
     color: "#FFFFFF",
     fontSize: fontSize(16),
-    fontWeight: "800",
-  },
+    },
   secondary: {
     textAlign: "center",
     fontSize: fontSize(15),

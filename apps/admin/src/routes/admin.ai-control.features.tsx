@@ -53,7 +53,7 @@ function AiControlFeaturesPage() {
         onRetry={() => void q.refetch()}
       >
         {q.data ? (
-          <motionless className="space-y-3">
+          <div className="space-y-3">
             {TOGGLES.map((t) => (
               <div
                 key={t.key}
@@ -70,13 +70,9 @@ function AiControlFeaturesPage() {
             <Button size="sm" variant="outline" onClick={() => void q.refetch()}>
               Yangilash
             </Button>
-          </motionless>
+          </div>
         ) : null}
       </AdminQueryBoundary>
     </AdminSectionCard>
   );
-}
-
-function motionless({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={className}>{children}</div>;
 }

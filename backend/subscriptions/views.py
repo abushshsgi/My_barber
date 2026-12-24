@@ -12,7 +12,7 @@ from subscriptions.payment import (
     confirm_provider_payment,
     start_provider_checkout,
 )
-from subscriptions.payme_client import PaymeError, PaymeNotConfigured
+from subscriptions.payme_client import PaymeDisabled, PaymeError, PaymeNotConfigured, payme_enabled
 from subscriptions.payme_service import PaymePaymentError, serialize_payme_payment, sync_payme_payment
 from subscriptions.messages import error_body, localize_detail, raise_localized_throttled, text
 from subscriptions.plans import PLAN_CODES, list_plans, serialize_plan
@@ -63,6 +63,7 @@ class SubscriptionPlansView(APIView):
             {
                 "plans": [serialize_plan(p) for p in list_plans()],
                 "promos": list_public_promos(),
+                "payments": {"payme_enabled": payme_enabled()},
             }
         )
 
@@ -151,6 +152,10 @@ class SubscriptionCheckoutView(SubscriptionErrorMixin, APIView):
         if not return_url.startswith(("http://", "https://")):
             return Response(error_body("return_url_invalid", request), status=status.HTTP_400_BAD_REQUEST)
 
+        # Obuna faqat Payme orqali sotiladi — o'chiq bo'lsa hech qaysi usul ochilmaydi.
+        if not payme_enabled():
+            return Response(error_body("payme_disabled", request), status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
         if method in ("wallet", "click"):
             return Response(error_body("wallet_disabled", request), status=status.HTTP_400_BAD_REQUEST)
 
@@ -164,6 +169,8 @@ class SubscriptionCheckoutView(SubscriptionErrorMixin, APIView):
                     request=request,
                     promo_code=promo_code,
                 )
+            except PaymeDisabled:
+                return Response(error_body("payme_disabled", request), status=status.HTTP_503_SERVICE_UNAVAILABLE)
             except PaymeNotConfigured as exc:
                 return Response(localize_detail(str(exc), request), status=status.HTTP_503_SERVICE_UNAVAILABLE)
             except (PaymeError, PaymePaymentError, ValueError) as exc:
@@ -187,6 +194,8 @@ class FlashTryonCheckoutView(SubscriptionErrorMixin, APIView):
     throttle_code = "checkout_throttled"
 
     def post(self, request):
+        if not payme_enabled():
+            return Response(error_body("payme_disabled", request), status=status.HTTP_503_SERVICE_UNAVAILABLE)
         return_url = str(request.data.get("return_url") or _default_return_url()).strip()
         if len(return_url) > 500 or any(ch in return_url for ch in "\r\n\t"):
             return Response(error_body("return_url_invalid", request), status=status.HTTP_400_BAD_REQUEST)
@@ -200,6 +209,8 @@ class FlashTryonCheckoutView(SubscriptionErrorMixin, APIView):
                 return_url=return_url,
                 request=request,
             )
+        except PaymeDisabled:
+            return Response(error_body("payme_disabled", request), status=status.HTTP_503_SERVICE_UNAVAILABLE)
         except PaymeNotConfigured as exc:
             return Response(localize_detail(str(exc), request), status=status.HTTP_503_SERVICE_UNAVAILABLE)
         except (PaymeError, PaymePaymentError, ValueError) as exc:

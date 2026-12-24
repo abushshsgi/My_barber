@@ -708,6 +708,9 @@ elif _force_db_media or not DEBUG or _is_managed_db:
     }
 
 # External payments (Click / Payme) — see wallet/payments.py
+# Payme vaqtincha to'xtatilgan: yangi chek/checkout yaratilmaydi, mavjud cheklar faqat tekshiriladi.
+# Qayta yoqish: PAYME_ENABLED=true (integratsiya kodi, modellar va migratsiyalar saqlangan).
+PAYME_ENABLED = os.environ.get("PAYME_ENABLED", "").lower() in ("1", "true", "yes")
 CLICK_MERCHANT_ID = os.environ.get("CLICK_MERCHANT_ID", "").strip()
 CLICK_SERVICE_ID = os.environ.get("CLICK_SERVICE_ID", "").strip()
 CLICK_SECRET_KEY = os.environ.get("CLICK_SECRET_KEY", "").strip()

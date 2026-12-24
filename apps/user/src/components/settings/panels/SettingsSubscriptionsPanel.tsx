@@ -7,7 +7,9 @@ import {
   markPaymeAwaitReturn,
   storePaymeOrder,
 } from "@/components/subscriptions/PaymeCheckoutStatus";
+import { PaymentsPausedNotice } from "@/components/subscriptions/PaymentsPausedNotice";
 import {
+  usePaymeEnabled,
   useSubscriptionCancel,
   useSubscriptionCheckout,
   useSubscriptionMe,
@@ -85,6 +87,7 @@ export function SettingsSubscriptionsPanel() {
   const meQ = useSubscriptionMe();
   const checkout = useSubscriptionCheckout();
   const cancelSub = useSubscriptionCancel();
+  const paymeEnabled = usePaymeEnabled();
   const [busyCode, setBusyCode] = useState<string | null>(null);
   const [pendingCode, setPendingCode] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -151,7 +154,7 @@ export function SettingsSubscriptionsPanel() {
       void navigate({ to: "/auth" });
       return;
     }
-    if (isCancelled) return;
+    if (isCancelled || !paymeEnabled) return;
     if (me?.has_active && !isPlanUpgrade(planCode, activeCode)) return;
     if (!upgradeChoices.some((plan) => plan.code === planCode)) return;
     setBusyCode(planCode);
@@ -323,31 +326,35 @@ export function SettingsSubscriptionsPanel() {
 
           <Offer plan={selected} lang={lang} />
 
-          <button
-            type="button"
-            disabled={isCancelled || busyCode === selected.code}
-            onClick={() => {
-              trackEvent("subscription_plan_selected", { plan_code: selected.code });
-              trackEvent(
-                "premium_offer_viewed",
-                { plan_code: selected.code },
-                { dedupeKey: selected.code },
-              );
-              setPendingCode(selected.code);
-            }}
-            className="mt-auto flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--morph-fg,#111)] text-base font-extrabold text-[var(--morph-bg,#fff)] disabled:opacity-45"
-          >
-            {busyCode === selected.code ? (
-              <Loader2 className="size-5 animate-spin" />
-            ) : (
-              <>
-                {isCancelled
-                  ? t("profile.upgradeWait", { defaultValue: "Muddat tugagach" })
-                  : t("morph.paywall.ctaCards", { defaultValue: "Uzcard / Humo orqali to‘lash" })}
-                {isCancelled ? null : <ArrowRight className="size-4" />}
-              </>
-            )}
-          </button>
+          {!paymeEnabled ? (
+            <PaymentsPausedNotice className="mt-auto" />
+          ) : (
+            <button
+              type="button"
+              disabled={isCancelled || busyCode === selected.code}
+              onClick={() => {
+                trackEvent("subscription_plan_selected", { plan_code: selected.code });
+                trackEvent(
+                  "premium_offer_viewed",
+                  { plan_code: selected.code },
+                  { dedupeKey: selected.code },
+                );
+                setPendingCode(selected.code);
+              }}
+              className="mt-auto flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--morph-fg,#111)] text-base font-extrabold text-[var(--morph-bg,#fff)] disabled:opacity-45"
+            >
+              {busyCode === selected.code ? (
+                <Loader2 className="size-5 animate-spin" />
+              ) : (
+                <>
+                  {isCancelled
+                    ? t("profile.upgradeWait", { defaultValue: "Muddat tugagach" })
+                    : t("morph.paywall.ctaCards", { defaultValue: "Uzcard / Humo orqali to‘lash" })}
+                  {isCancelled ? null : <ArrowRight className="size-4" />}
+                </>
+              )}
+            </button>
+          )}
           <a
             href={TELEGRAM_SUPPORT_URL}
             target="_blank"
@@ -363,7 +370,7 @@ export function SettingsSubscriptionsPanel() {
         </p>
       ) : null}
 
-      {pendingCode ? (
+      {pendingCode && paymeEnabled ? (
         <PaySheet
           busy={Boolean(busyCode)}
           onClose={() => {

@@ -1,0 +1,16 @@
+{
+  "exemptFiles": [
+    "components/ui/NativeBackButton.tsx",
+    "components/ui/AppIcon.tsx",
+    "lib/app-icons.tsx",
+    "screens/morph/MorphResultsScreen.tsx",
+    "screens/morph/MorphCareScreen.tsx",
+    "screens/morph/hair-advisor/HairAdvisor2ScanScreen.tsx",
+    "screens/morph/hair-advisor/HairAdvisor2ProductPickScreen.tsx",
+    "screens/morph/hair-advisor/HairAdvisor2IngredientsScreen.tsx",
+    "components/morph/MorphPaywallView.tsx",
+    "components/morph/care/CareShelfTrackerSheet.tsx",
+    "screens/LocationPickerScreen.tsx",
+    "screens/morph/MorphCareGrowthTrackerScreen.tsx"
+  ]
+}

@@ -1,10 +1,17 @@
-import { useEffect, useState } from "react";
-import { Alert, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Alert, Platform, StyleSheet, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useTranslation } from "react-i18next";
 import { clearMyAvatar, uploadMyAvatar } from "../api/user";
 import { useAuth } from "../auth/AuthContext";
+import { AppIcon } from "../components/ui/AppIcon";
+import { AppText } from "../components/ui/AppText";
+import { PressableFeedback } from "../components/ui/PressableFeedback";
+import { PremiumBottomSheet } from "../components/ui/PremiumBottomSheet";
 import { useMorphAppearance } from "../lib/MorphAppearanceContext";
+import { SETTINGS_GROUP_BORDER, SETTINGS_GROUP_DIVIDER } from "../theme/settings-premium";
+import { SPACING } from "../theme/mobile-tokens";
+import { moderateScale, scale, verticalScale } from "../utils/responsive";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -30,6 +37,11 @@ export function useAvatarCacheEpoch() {
 }
 
 type ImageKind = "image/jpeg" | "image/png" | "image/webp";
+
+type PendingAction =
+  | { type: "camera" | "library" }
+  | { type: "remove" }
+  | null;
 
 function normalizeType(name: string, mime?: string | null): ImageKind | null {
   const raw = (mime || "").split(";")[0].trim().toLowerCase();
@@ -83,19 +95,26 @@ export function useAvatarPhoto(onUpdated?: () => void) {
   const { colors: pal } = useMorphAppearance();
   const [busy, setBusy] = useState(false);
   const [menu, setMenu] = useState(false);
+  const pendingAction = useRef<PendingAction>(null);
+  const pickerLock = useRef(false);
+
+  const sheetBorder = SETTINGS_GROUP_BORDER[pal.theme];
+  const sheetDivider = SETTINGS_GROUP_DIVIDER[pal.theme];
+  const sheetBg = pal.theme === "dark" ? pal.cardStrong : "#FFFFFF";
+  const handleColor = pal.theme === "dark" ? "rgba(255,255,255,0.28)" : "rgba(17,17,17,0.18)";
 
   const fail = (message: string) => {
-    Alert.alert(t("profile.avatarError", { defaultValue: "Rasm yuklanmadi" }), message);
+    Alert.alert(t("profile.avatarError"), message);
   };
 
   const sendBlob = async (blob: Blob, name: string, mime?: string | null) => {
     if (blob.size > MAX_BYTES) {
-      fail(t("profile.avatarSize", { defaultValue: "Rasm 5 MB dan katta." }));
+      fail(t("profile.avatarSize"));
       return;
     }
     const meta = fileMeta(name, mime || blob.type);
     if (!meta) {
-      fail(t("profile.avatarType", { defaultValue: "Faqat JPG, PNG yoki WEBP." }));
+      fail(t("profile.avatarType"));
       return;
     }
     setBusy(true);
@@ -105,20 +124,21 @@ export function useAvatarPhoto(onUpdated?: () => void) {
       bumpAvatarCache();
       onUpdated?.();
     } catch (error) {
-      fail(error instanceof Error ? error.message : t("profile.avatarError", { defaultValue: "Rasm yuklanmadi" }));
+      fail(error instanceof Error ? error.message : t("profile.avatarError"));
     } finally {
       setBusy(false);
+      pickerLock.current = false;
     }
   };
 
   const sendUri = async (uri: string, mime?: string | null, size?: number | null) => {
     if (size && size > MAX_BYTES) {
-      fail(t("profile.avatarSize", { defaultValue: "Rasm 5 MB dan katta." }));
+      fail(t("profile.avatarSize"));
       return;
     }
     const meta = fileMeta(uri, mime);
     if (!meta) {
-      fail(t("profile.avatarType", { defaultValue: "Faqat JPG, PNG yoki WEBP." }));
+      fail(t("profile.avatarType"));
       return;
     }
     setBusy(true);
@@ -128,9 +148,10 @@ export function useAvatarPhoto(onUpdated?: () => void) {
       bumpAvatarCache();
       onUpdated?.();
     } catch (error) {
-      fail(error instanceof Error ? error.message : t("profile.avatarError", { defaultValue: "Rasm yuklanmadi" }));
+      fail(error instanceof Error ? error.message : t("profile.avatarError"));
     } finally {
       setBusy(false);
+      pickerLock.current = false;
     }
   };
 
@@ -140,7 +161,7 @@ export function useAvatarPhoto(onUpdated?: () => void) {
         ? await ImagePicker.requestCameraPermissionsAsync()
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      fail(t("profile.avatarDenied", { defaultValue: "Rasm uchun ruxsat kerak." }));
+      fail(t("profile.avatarDenied"));
       return;
     }
     const result =
@@ -162,103 +183,147 @@ export function useAvatarPhoto(onUpdated?: () => void) {
     await sendUri(asset.uri, asset.mimeType, asset.fileSize);
   };
 
-  const choose = (source: "library" | "camera") => {
-    if (Platform.OS === "web") {
-      const pending = pickWebFile(source === "camera");
-      setMenu(false);
-      void pending.then((file) => {
-        if (file) void sendBlob(file, file.name, file.type);
-      });
+  const runPendingAction = useCallback(async () => {
+    const action = pendingAction.current;
+    pendingAction.current = null;
+    if (!action) {
+      pickerLock.current = false;
       return;
     }
+    if (action.type === "remove") {
+      setBusy(true);
+      try {
+        await clearMyAvatar();
+        await refreshMe();
+        bumpAvatarCache();
+        onUpdated?.();
+      } catch (error) {
+        fail(error instanceof Error ? error.message : t("profile.avatarError"));
+      } finally {
+        setBusy(false);
+        pickerLock.current = false;
+      }
+      return;
+    }
+    if (Platform.OS === "web") {
+      const file = await pickWebFile(action.type === "camera");
+      if (file) await sendBlob(file, file.name, file.type);
+      else pickerLock.current = false;
+      return;
+    }
+    await pickNative(action.type);
+  }, [onUpdated, refreshMe, t]);
+
+  const queueAfterDismiss = (action: PendingAction) => {
+    if (pickerLock.current || busy) return;
+    pickerLock.current = true;
+    pendingAction.current = action;
     setMenu(false);
-    void pickNative(source);
   };
 
-  const remove = async () => {
-    setMenu(false);
-    setBusy(true);
-    try {
-      await clearMyAvatar();
-      await refreshMe();
-      bumpAvatarCache();
-      onUpdated?.();
-    } catch (error) {
-      fail(error instanceof Error ? error.message : t("profile.avatarError", { defaultValue: "Rasm yuklanmadi" }));
-    } finally {
-      setBusy(false);
-    }
+  const choose = (source: "library" | "camera") => {
+    queueAfterDismiss({ type: source });
+  };
+
+  const remove = () => {
+    queueAfterDismiss({ type: "remove" });
   };
 
   const openMenu = () => {
-    if (busy) return;
+    if (busy || pickerLock.current) return;
     setMenu(true);
   };
 
+  const closeMenu = () => setMenu(false);
+
   const picker = (
-    <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
-      <View style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenu(false)} accessibilityLabel={t("common.cancel", { defaultValue: "Bekor" })} />
-        <View style={[styles.sheet, { backgroundColor: pal.cardStrong }]}>
-          <Text style={[styles.title, { color: pal.fg }]}>
-            {t("profile.avatarPick", { defaultValue: "Profil rasmi" })}
-          </Text>
-          <Pressable style={styles.row} onPress={() => choose("library")} accessibilityRole="button">
-            <Text style={[styles.rowText, { color: pal.fg }]}>
-              {t("profile.avatarGallery", { defaultValue: "Galereya" })}
-            </Text>
-          </Pressable>
-          <Pressable style={styles.row} onPress={() => choose("camera")} accessibilityRole="button">
-            <Text style={[styles.rowText, { color: pal.fg }]}>
-              {t("profile.avatarCamera", { defaultValue: "Kamera" })}
-            </Text>
-          </Pressable>
-          {user?.avatar ? (
-            <Pressable style={styles.row} onPress={() => void remove()} accessibilityRole="button">
-              <Text style={[styles.rowText, styles.danger]}>
-                {t("profile.avatarRemove", { defaultValue: "Rasmni o'chirish" })}
-              </Text>
-            </Pressable>
-          ) : null}
-          <Pressable style={styles.row} onPress={() => setMenu(false)} accessibilityRole="button">
-            <Text style={[styles.rowText, { color: pal.muted }]}>
-              {t("common.cancel", { defaultValue: "Bekor" })}
-            </Text>
-          </Pressable>
-        </View>
-      </View>
-    </Modal>
+    <PremiumBottomSheet
+      visible={menu}
+      onClose={closeMenu}
+      onDismissed={() => void runPendingAction()}
+      backgroundColor={sheetBg}
+      borderColor={sheetBorder}
+      handleColor={handleColor}
+    >
+      <AppText variant="metadata" style={[styles.sheetTitle, { color: pal.muted }]}>
+        {t("profile.avatarPick")}
+      </AppText>
+      <PressableFeedback
+        style={styles.row}
+        onPress={() => choose("camera")}
+        accessibilityRole="button"
+        disabled={pickerLock.current}
+      >
+        <AppIcon name="camera" size="settings" color={pal.fg} strokeVariant="ui" />
+        <AppText variant="rowLabel" style={{ color: pal.fg }}>
+          {t("profile.avatarTakePhoto")}
+        </AppText>
+      </PressableFeedback>
+      <View style={[styles.divider, { backgroundColor: sheetDivider }]} />
+      <PressableFeedback
+        style={styles.row}
+        onPress={() => choose("library")}
+        accessibilityRole="button"
+        disabled={pickerLock.current}
+      >
+        <AppIcon name="image" size="settings" color={pal.fg} strokeVariant="ui" />
+        <AppText variant="rowLabel" style={{ color: pal.fg }}>
+          {t("profile.avatarFromGallery")}
+        </AppText>
+      </PressableFeedback>
+      {user?.avatar ? (
+        <>
+          <View style={[styles.divider, { backgroundColor: sheetDivider }]} />
+          <PressableFeedback
+            style={styles.row}
+            onPress={() => remove()}
+            accessibilityRole="button"
+            disabled={pickerLock.current}
+          >
+            <AppIcon name="trash" size="settings" color={pal.destructive} strokeVariant="ui" />
+            <AppText variant="rowLabel" style={{ color: pal.destructive }}>
+              {t("profile.avatarRemove")}
+            </AppText>
+          </PressableFeedback>
+        </>
+      ) : null}
+      <View style={[styles.divider, { backgroundColor: sheetDivider }]} />
+      <PressableFeedback
+        style={styles.row}
+        onPress={closeMenu}
+        accessibilityRole="button"
+        disabled={pickerLock.current}
+      >
+        <AppText variant="rowLabel" style={[styles.cancelLabel, { color: pal.muted }]}>
+          {t("common.cancel")}
+        </AppText>
+      </PressableFeedback>
+    </PremiumBottomSheet>
   );
 
   return { busy, openMenu, picker };
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: "flex-end",
-    backgroundColor: "rgba(0,0,0,0.45)",
-  },
-  sheet: {
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-    paddingTop: 8,
-    paddingBottom: 18,
-  },
-  title: {
+  sheetTitle: {
     textAlign: "center",
-    fontSize: 13,
-    fontWeight: "700",
-    paddingVertical: 12,
+    paddingBottom: verticalScale(SPACING.compact),
+    paddingHorizontal: scale(SPACING.screen),
   },
   row: {
-    paddingVertical: 14,
-    paddingHorizontal: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: moderateScale(SPACING.iconText),
+    paddingVertical: verticalScale(14),
+    paddingHorizontal: scale(SPACING.screen),
+    minHeight: verticalScale(48),
   },
-  rowText: {
+  divider: {
+    height: 1,
+    marginHorizontal: scale(SPACING.screen),
+  },
+  cancelLabel: {
+    flex: 1,
     textAlign: "center",
-    fontSize: 16,
-    fontWeight: "600",
   },
-  danger: { color: "#FF453A" },
 });

@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../../lib/ionicon-types";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { useMemo, useState } from "react";
@@ -20,7 +22,7 @@ import {
   estimateProductFit,
   type CareQuizAnswers,
 } from "../../../lib/morf-ai-care";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontMedium, appFontSemibold, appFontBold } from "../../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -106,7 +108,7 @@ function InfoBlock({
   title,
   children,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconName;
   tint?: string;
   title: string;
   children: string;
@@ -258,7 +260,7 @@ export function CareProductPreviewSheet({
               />
             ) : (
               <View style={[styles.thumb, styles.thumbPh]}>
-                <Ionicons name="flask-outline" size={32} color={C.muted} />
+                <AppIcon name="flask" size="emptyState" color={C.muted} strokeVariant="ui" />
               </View>
             )}
           </View>
@@ -299,12 +301,12 @@ export function CareProductPreviewSheet({
         ))}
 
         <Pressable style={styles.tarkibCta} onPress={openTarkib}>
-          <Ionicons name="flask-outline" size={16} color={C.fg} />
+          <AppIcon name="flask" size="chevron" color={C.fg} strokeVariant="ui" />
           <Text style={styles.tarkibCtaText}>
             {t("care.catalog.ingredients", { defaultValue: "Tarkib" })}
             {ingredients.length > 0 ? ` · ${ingredients.length}` : ""}
           </Text>
-          <Ionicons name="chevron-forward" size={16} color={C.muted} />
+          <AppIcon name="chevron" size="chevron" color={C.muted} strokeVariant="chevron" />
         </Pressable>
 
         <View style={styles.infoGrid}>
@@ -327,7 +329,7 @@ export function CareProductPreviewSheet({
         {shownAdded && onUseInCare ? (
           <View style={styles.footerRow}>
             <View style={[styles.addBtn, styles.addBtnAdded, styles.footerHalf]}>
-              <Ionicons name="checkmark-circle" size={18} color={C.fg} />
+              <AppIcon name="verified" size="button" color={C.fg} strokeVariant="ui" />
               <Text style={[styles.addBtnText, styles.addBtnTextAdded]} numberOfLines={1}>
                 {t("care.myProducts.alreadyAdded")}
               </Text>
@@ -336,7 +338,7 @@ export function CareProductPreviewSheet({
               style={[styles.careBtn, styles.careBtnPrimary, styles.footerHalf]}
               onPress={onUseInCare}
             >
-              <Ionicons name="sparkles" size={16} color="#fff" />
+              <AppIcon name="sparkles" size="chevron" color="#fff" strokeVariant="ui" />
               <Text style={[styles.careBtnText, styles.careBtnTextPrimary]} numberOfLines={1}>
                 {t("care.myProducts.useInCare")}
               </Text>
@@ -426,21 +428,19 @@ const styles = StyleSheet.create({
     borderColor: C.line,
   },
   catPillText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     color: C.fg,
   },
   title: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(16),
-    fontWeight: "800",
     color: C.fg,
     letterSpacing: -0.2,
     lineHeight: fontSize(20),
   },
   brand: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     color: C.muted,
   },
@@ -475,11 +475,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#fff",
   },
-  fitPct: { ...morphFont, fontSize: fontSize(12), fontWeight: "800", color: C.fg },
-  fitLabel: { ...morphFont, fontSize: fontSize(11), fontWeight: "600", color: C.muted },
-  fitVerdict: { ...morphFont, fontSize: fontSize(14), fontWeight: "700", color: C.fg, marginTop: 1 },
+  fitPct: { ...appFontBold, fontSize: fontSize(12), color: C.fg },
+  fitLabel: { ...appFontSemibold, fontSize: fontSize(11), color: C.muted },
+  fitVerdict: { ...appFontBold, fontSize: fontSize(14), color: C.fg, marginTop: 1 },
   reasonText: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     lineHeight: fontSize(18),
     color: C.muted,
@@ -497,10 +497,9 @@ const styles = StyleSheet.create({
     borderColor: C.line,
   },
   tarkibCtaText: {
-    ...morphFont,
+    ...appFontBold,
     flex: 1,
     fontSize: fontSize(14),
-    fontWeight: "700",
     color: C.fg,
   },
   infoGrid: { gap: moderateScale(8) },
@@ -515,15 +514,14 @@ const styles = StyleSheet.create({
   },
   infoHead: { flexDirection: "row", alignItems: "center", gap: moderateScale(6) },
   infoTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     color: C.muted,
     textTransform: "uppercase",
     letterSpacing: 0.35,
   },
   infoText: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     lineHeight: fontSize(18),
     color: C.fg,
@@ -561,9 +559,8 @@ const styles = StyleSheet.create({
     borderColor: C.line,
   },
   addBtnText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(14),
-    fontWeight: "700",
     color: "#fff",
     flexShrink: 1,
   },
@@ -585,9 +582,8 @@ const styles = StyleSheet.create({
     borderWidth: 0,
   },
   careBtnText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(14),
-    fontWeight: "700",
     color: C.fg,
     flexShrink: 1,
   },
@@ -611,9 +607,8 @@ const styles = StyleSheet.create({
     borderColor: C.line,
   },
   tarkibHeadTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(16),
-    fontWeight: "800",
     color: C.fg,
   },
   tarkibBody: { paddingBottom: verticalScale(20) },
@@ -626,20 +621,18 @@ const styles = StyleSheet.create({
     borderBottomColor: C.line,
   },
   ingIndex: {
-    ...morphFont,
+    ...appFontBold,
     width: scale(22),
     fontSize: fontSize(12),
-    fontWeight: "700",
     color: C.muted,
     marginTop: 1,
   },
   ingName: {
-    ...morphFont,
+    ...appFontMedium,
     flex: 1,
     fontSize: fontSize(14),
     lineHeight: fontSize(20),
     color: C.fg,
-    fontWeight: "500",
-  },
-  emptyText: { ...morphFont, fontSize: fontSize(13), color: C.muted, paddingVertical: verticalScale(20) },
+    },
+  emptyText: { ...appFontRegular, fontSize: fontSize(13), color: C.muted, paddingVertical: verticalScale(20) },
 });

@@ -14,18 +14,18 @@ export const MORPH_FONT_SCALE: Record<MorphFontSize, number> = {
 
 export const MORPH_CHAT_FONT_STEPS: MorphChatFontSize[] = ["xs", "s", "m", "l", "xl"];
 
-/** Soft Paper (#2) — oq/qora kombinatsiya, barcha Morf AI sahifalari. */
+/** Premium compact shell — Morf AI surfaces. */
 export const SOFT_PAPER = {
-  bg: "#FAFAFA",
+  bg: "#FFFFFF",
   card: "#FFFFFF",
-  cardStrong: "#F0F0F0",
-  line: "rgba(17, 17, 17, 0.12)",
+  cardStrong: "#F5F5F5",
+  line: "#EEEEEE",
   fg: "#111111",
-  muted: "#737373",
+  muted: "#71717A",
   accent: "#111111",
-  soft: "#F0F0F0",
-  track: "#E5E5E5",
-  destructive: "#FF3B30",
+  soft: "#F5F5F5",
+  track: "#E4E4E7",
+  destructive: "#DC2626",
   warn: "#FF9F0A",
 } as const;
 
@@ -83,16 +83,16 @@ export const MORPH_PALETTES: Record<MorphThemeName, MorphPalette> = {
   },
   dark: {
     theme: "dark",
-    bg: "#0A0A0A",
-    card: "#141414",
-    cardStrong: "#1C1C1C",
-    line: "rgba(255,255,255,0.14)",
-    fg: "#FFFFFF",
-    muted: "#A3A3A3",
+    bg: "#101010",
+    card: "#101010",
+    cardStrong: "#171717",
+    line: "#292929",
+    fg: "#FAFAFA",
+    muted: "#A1A1AA",
     accent: "#FFFFFF",
-    iconTile: "#222222",
-    track: "#2A2A2A",
-    destructive: "#FF453A",
+    iconTile: "#171717",
+    track: "#303030",
+    destructive: "#F87171",
     warn: "#FF9F0A",
     status: "light",
   },

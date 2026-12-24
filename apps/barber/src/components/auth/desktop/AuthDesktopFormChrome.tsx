@@ -3,7 +3,7 @@ import { AuthOnboardingProgress } from "@/components/auth/uzum/AuthOnboardingPro
 import { AuthDesktopCardTitle } from "@/components/auth/desktop/AuthDesktopCardTitle";
 import type { SignupFlow } from "@/lib/auth-ui";
 import type { AuthAccent } from "@/lib/auth-desktop-variant";
-import { ACCENT_STYLES } from "@/lib/auth-desktop-variant";
+import { ACCENT_STYLES, AUTH_ACCENT } from "@/lib/auth-desktop-variant";
 
 type Props = {
   tab: "login" | "signup";
@@ -18,7 +18,7 @@ export function AuthDesktopFormChrome({
   tab,
   signupStep,
   flow,
-  accent = "violet",
+  accent = AUTH_ACCENT,
   showMarketingTitle = true,
   children,
 }: Props) {

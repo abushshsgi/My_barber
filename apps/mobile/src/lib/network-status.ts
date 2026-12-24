@@ -95,7 +95,7 @@ AppState.addEventListener("change", (state) => {
   if (state === "active" && !online) void probeNetwork();
 });
 
-if (typeof window !== "undefined") {
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
   window.addEventListener("online", () => markOnline());
   window.addEventListener("offline", () => {
     if (browserSaysOnline() === false) markOffline();

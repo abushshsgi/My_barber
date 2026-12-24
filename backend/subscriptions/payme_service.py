@@ -20,6 +20,7 @@ from subscriptions.payme_client import (
     PaymeError,
     build_checkout_url,
     fiscal_detail,
+    payme_enabled,
     receipts_cancel,
     receipts_check,
     receipts_create,
@@ -27,6 +28,7 @@ from subscriptions.payme_client import (
     receipts_send,
     receipts_set_fiscal_data,
     require_merchant_config,
+    require_payme_enabled,
     uzs_to_tiyin,
 )
 from subscriptions.plans import get_plan
@@ -207,6 +209,8 @@ def start_payme_checkout(
     promo_code: str | None = None,
     return_url: str = "",
 ) -> dict:
+    # Kutilayotgan eski chekni qayta ochish ham yangi to'lov hisoblanadi.
+    require_payme_enabled()
     merchant_id, _secret = require_merchant_config()
     del _secret  # xotirada ushlab qolmaslik uchun aniq o'chirish shart emas, lekin logga chiqmaydi
 
@@ -527,17 +531,20 @@ def serialize_payme_payment(payment: SubscriptionPayment) -> dict:
         from subscriptions.services import build_me_payload
 
         me = build_me_payload(payment.user)
+    enabled = payme_enabled()
     return {
         "payment_id": str(payment.pk),
         "provider": payment.provider,
         "method": payment.provider,
         "configured": True,
+        "payme_enabled": enabled,
         "status": payment.status,
         "order_id": payment.order_id,
         "plan_code": payment.plan_code,
         "amount_uzs": int(payment.amount_uzs),
         "amount_tiyin": int(payment.amount_tiyin),
-        "checkout_url": payment.checkout_url or None,
+        # O'chiq paytda kutilayotgan chekka qaytib to'lash havolasi berilmaydi.
+        "checkout_url": (payment.checkout_url or None) if enabled else None,
         "payme_receipt_id": payment.payme_receipt_id or None,
         "payme_state": payment.payme_state,
         "sandbox": True,

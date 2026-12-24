@@ -92,6 +92,10 @@ class AdminUserSerializer(serializers.ModelSerializer):
     password_configured = serializers.SerializerMethodField()
     linked_providers = serializers.SerializerMethodField()
     auth = serializers.SerializerMethodField()
+    registration_method = serializers.SerializerMethodField()
+    registration_method_source = serializers.SerializerMethodField()
+    auth_methods = serializers.SerializerMethodField()
+    multiple_providers = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -129,6 +133,10 @@ class AdminUserSerializer(serializers.ModelSerializer):
             "password_configured",
             "linked_providers",
             "auth",
+            "registration_method",
+            "registration_method_source",
+            "auth_methods",
+            "multiple_providers",
             "bookings_count",
             "default_address",
             "family_members_count",
@@ -160,6 +168,10 @@ class AdminUserSerializer(serializers.ModelSerializer):
             "password_configured",
             "linked_providers",
             "auth",
+            "registration_method",
+            "registration_method_source",
+            "auth_methods",
+            "multiple_providers",
         )
 
     def _location_tuple(self, obj: User) -> tuple[str, str, str]:
@@ -189,6 +201,9 @@ class AdminUserSerializer(serializers.ModelSerializer):
     def get_default_address(self, obj: User) -> str:
         from accounts.models import UserAddress
 
+        prefetched = getattr(obj, "prefetched_addresses", None)
+        if prefetched is not None:
+            return (prefetched[0].address_line if prefetched else "") or ""
         addr = (
             UserAddress.objects.filter(user=obj, is_default=True)
             .order_by("-updated_at")
@@ -276,6 +291,26 @@ class AdminUserSerializer(serializers.ModelSerializer):
 
     def get_auth(self, obj: User) -> dict:
         return self._auth_summary(obj)
+
+    def _registration(self, obj: User) -> dict:
+        cache: dict = self.context.setdefault("_user_registration_cache", {})
+        if obj.pk not in cache:
+            from control_panel.user_registration import build_registration_fields
+
+            cache[obj.pk] = build_registration_fields(obj)
+        return cache[obj.pk]
+
+    def get_registration_method(self, obj: User) -> str:
+        return self._registration(obj)["registration_method"]
+
+    def get_registration_method_source(self, obj: User) -> str:
+        return self._registration(obj)["registration_method_source"]
+
+    def get_auth_methods(self, obj: User) -> list:
+        return list(self._registration(obj)["auth_methods"])
+
+    def get_multiple_providers(self, obj: User) -> bool:
+        return bool(self._registration(obj)["multiple_providers"])
 
 
 class AdminUserUpdateSerializer(serializers.ModelSerializer):

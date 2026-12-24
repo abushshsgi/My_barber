@@ -1,5 +1,6 @@
 import { useContext } from "react";
-import { morphFont } from "../theme/morph-font";
+import { appFontRegular } from "../theme/app-font";
+import { SHELL_COLORS_LIGHT } from "@mybarber/shared/design-system";
 import { AppShellContext } from "./AppShellContext";
 import { useMorphAppearance } from "./MorphAppearanceContext";
 
@@ -35,14 +36,14 @@ export type ShellChrome = {
 };
 
 export const SHELL_LIGHT: ShellChrome = {
-  bg: "#FAFAFA",
-  fg: "#111111",
-  muted: "#737373",
-  surface: "#FFFFFF",
-  border: "rgba(17, 17, 17, 0.12)",
-  promo: "#F0F0F0",
-  iconTile: "#F0F0F0",
-  accent: "#111111",
+  bg: SHELL_COLORS_LIGHT.background,
+  fg: SHELL_COLORS_LIGHT.primaryText,
+  muted: SHELL_COLORS_LIGHT.secondaryText,
+  surface: SHELL_COLORS_LIGHT.background,
+  border: SHELL_COLORS_LIGHT.border,
+  promo: SHELL_COLORS_LIGHT.secondarySurface,
+  iconTile: SHELL_COLORS_LIGHT.secondarySurface,
+  accent: SHELL_COLORS_LIGHT.primaryText,
   onAccent: "#FFFFFF",
   status: "dark",
 };
@@ -85,6 +86,6 @@ export function useShellTheme(): ShellTheme {
     onAccent: onAccentFor(pal.status),
     status: pal.status,
     fs: isMorph ? morph.fs : (size) => size,
-    font: isMorph ? morphFont : {},
+    font: appFontRegular,
   };
 }

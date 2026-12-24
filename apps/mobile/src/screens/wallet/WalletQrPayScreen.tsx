@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import { appFontBold } from "../../theme/app-font";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { useCallback, useMemo, useState } from "react";
@@ -116,7 +118,7 @@ export function WalletQrPayScreen({ navigation }: Props) {
               style={styles.toolBtn}
               onPress={() => Alert.alert("Yordam", "Sartarosh QR kodini skanerlang yoki kodni joylashtiring.")}
             >
-              <Ionicons name="help-circle-outline" size={20} color={pal.fg} />
+              <AppIcon name="help" size="button" color={pal.fg} strokeVariant="ui" />
             </Pressable>
             <Pressable
               style={styles.toolBtn}
@@ -125,7 +127,7 @@ export function WalletQrPayScreen({ navigation }: Props) {
                 Alert.alert("Galereya", "Hozircha kodni qo'lda kiriting yoki joylashtiring.");
               }}
             >
-              <Ionicons name="images-outline" size={18} color={pal.fg} />
+              <AppIcon name="images" size="button" color={pal.fg} strokeVariant="ui" />
             </Pressable>
             <Pressable style={styles.toolBtn} onPress={() => setTorch((v) => !v)}>
               <Ionicons name={torch ? "flash" : "flash-outline"} size={18} color={pal.fg} />
@@ -140,7 +142,7 @@ export function WalletQrPayScreen({ navigation }: Props) {
           </View>
           <View style={styles.artPhone}>
             <View style={styles.artPhoneScreen}>
-              <Ionicons name="scan-outline" size={36} color={pal.fg} />
+              <AppIcon name="scan" size="emptyState" color={pal.fg} strokeVariant="ui" />
             </View>
           </View>
         </View>
@@ -162,7 +164,7 @@ export function WalletQrPayScreen({ navigation }: Props) {
           <View style={styles.sheetRow}>
             <Pressable style={styles.sheetItem} onPress={() => setPhase("scan")}>
               <View style={[styles.sheetIcon, { backgroundColor: pal.iconTile }]}>
-                <Ionicons name="qr-code-outline" size={26} color={pal.fg} />
+                <AppIcon name="qr" size="feature" color={pal.fg} strokeVariant="ui" />
               </View>
               <Text style={styles.sheetLabel}>Kod skaner</Text>
             </Pressable>
@@ -171,7 +173,7 @@ export function WalletQrPayScreen({ navigation }: Props) {
               onPress={() => navigation.navigate("WalletGift")}
             >
               <View style={[styles.sheetIcon, { backgroundColor: pal.iconTile }]}>
-                <Ionicons name="wallet-outline" size={26} color={pal.fg} />
+                <AppIcon name="wallet" size="feature" color={pal.fg} strokeVariant="ui" />
               </View>
               <Text style={styles.sheetLabel}>O'tkazma</Text>
             </Pressable>
@@ -180,7 +182,7 @@ export function WalletQrPayScreen({ navigation }: Props) {
               onPress={() => navigation.navigate("WalletGift")}
             >
               <View style={[styles.sheetIcon, { backgroundColor: pal.iconTile }]}>
-                <Ionicons name="flash-outline" size={26} color={pal.fg} />
+                <AppIcon name="zap" size="feature" color={pal.fg} strokeVariant="ui" />
               </View>
               <Text style={styles.sheetLabel}>Tezkor</Text>
             </Pressable>
@@ -194,7 +196,7 @@ export function WalletQrPayScreen({ navigation }: Props) {
     return (
       <View style={[styles.scanRoot, { paddingTop: safeTop(insets.top, 8), paddingBottom: safeBottom(insets.bottom, 24) }]}>
         <Pressable style={styles.closeBtn} onPress={() => setPhase("intro")}>
-          <Ionicons name="close" size={20} color={pal.fg} />
+          <AppIcon name="close" size="button" color={pal.fg} strokeVariant="ui" />
         </Pressable>
 
         <View style={styles.scanCenter}>
@@ -204,7 +206,7 @@ export function WalletQrPayScreen({ navigation }: Props) {
             <View style={[styles.corner, styles.cBL]} />
             <View style={[styles.corner, styles.cBR]} />
             <View style={styles.scanFrameInner}>
-              <Ionicons name="qr-code" size={72} color={pal.fg} />
+              <AppIcon name="qr" size={72} color={pal.fg} strokeVariant="ui" />
             </View>
           </View>
         </View>
@@ -230,7 +232,7 @@ export function WalletQrPayScreen({ navigation }: Props) {
             {resolving ? (
               <ActivityIndicator color={pal.onAccent} />
             ) : (
-              <Ionicons name="arrow-forward" size={20} color={pal.onAccent} />
+              <AppIcon name="forward" size="button" color={pal.onAccent} strokeVariant="ui" />
             )}
           </Pressable>
         </View>
@@ -377,7 +379,6 @@ function createQrStyles(pal: ShellTheme) {
     textAlign: "center",
     alignSelf: "center",
     fontSize: fontSize(28),
-    fontWeight: "800",
     color: pal.fg,
     letterSpacing: -0.6,
     lineHeight: fontSize(34),
@@ -428,7 +429,7 @@ function createQrStyles(pal: ShellTheme) {
     backgroundColor: pal.border,
     marginBottom: verticalScale(14),
   },
-  sheetTitle: { fontSize: fontSize(17), fontWeight: "800", color: pal.fg, marginBottom: verticalScale(16) },
+  sheetTitle: { fontSize: fontSize(17), color: pal.fg, marginBottom: verticalScale(16) },
   sheetRow: { flexDirection: "row", justifyContent: "space-between", paddingBottom: verticalScale(8) },
   sheetItem: { width: "30%", alignItems: "center", gap: moderateScale(8) },
   sheetIcon: {
@@ -485,7 +486,6 @@ function createQrStyles(pal: ShellTheme) {
     alignSelf: "center",
     color: pal.fg,
     fontSize: fontSize(28),
-    fontWeight: "800",
     letterSpacing: -0.4,
   },
   scanSub: {
@@ -524,20 +524,19 @@ function createQrStyles(pal: ShellTheme) {
     alignItems: "center",
     marginBottom: verticalScale(20),
   },
-  payHeaderTitle: { flex: 1, textAlign: "center", fontSize: fontSize(17), fontWeight: "800", color: pal.fg },
+  payHeaderTitle: { flex: 1, textAlign: "center", fontSize: fontSize(17), color: pal.fg },
   payCard: {
     borderRadius: moderateScale(24),
     padding: moderateScale(22),
     marginBottom: verticalScale(28),
   },
   payTo: { color: "rgba(255,255,255,0.55)", fontSize: fontSize(12), fontWeight: "600" },
-  payName: { marginTop: verticalScale(6), color: "#FFF", fontSize: fontSize(22), fontWeight: "800" },
+  payName: {...appFontBold, marginTop: verticalScale(6), color: "#FFF", fontSize: fontSize(22) },
   payBal: { marginTop: verticalScale(10), color: "rgba(255,255,255,0.65)", fontSize: fontSize(13) },
   amtLabel: { textAlign: "center", color: pal.muted, fontSize: fontSize(13), marginBottom: verticalScale(8) },
   amtInput: {
     textAlign: "center",
     fontSize: fontSize(44),
-    fontWeight: "800",
     color: pal.fg,
     letterSpacing: -1,
     marginBottom: verticalScale(24),

@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { typographyStyle } from "../../theme/typography";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
 import { useMemo } from "react";
@@ -37,10 +38,10 @@ import {
 type Props = NativeStackScreenProps<ProfileStackParamList, "ProfileHome">;
 
 const QUICK = [
-  { key: "Orders", labelKey: "profile.orders", icon: "calendar-outline" as const },
-  { key: "Notifications", labelKey: "profile.notifications", icon: "notifications-outline" as const },
-  { key: "Addresses", labelKey: "profile.addresses", icon: "location-outline" as const },
-  { key: "Settings", labelKey: "profile.settings", icon: "settings-outline" as const },
+  { key: "Orders", labelKey: "profile.orders", icon: "calendar" as const },
+  { key: "Notifications", labelKey: "profile.notifications", icon: "bell" as const },
+  { key: "Addresses", labelKey: "profile.addresses", icon: "mapPin" as const },
+  { key: "Settings", labelKey: "profile.settings", icon: "settings" as const },
 ] as const;
 
 export function ProfileHomeScreen(props: Props) {
@@ -99,12 +100,12 @@ function MysaloonProfileHome({ navigation }: Props) {
         <View style={styles.topRow}>
           <HeaderPill
             label={t("profile.bonusSoon")}
-            icon={<Ionicons name="star" size={13} color={pal.fg} />}
+            icon={<AppIcon name="star" size="inline" color={pal.fg} />}
           />
           <HeaderPill
             label={sub?.has_active ? plan : t("profile.subscription")}
             dark
-            icon={<Ionicons name="diamond" size={13} color="#FFF" />}
+            icon={<AppIcon name="diamond" size="inline" color="#FFF" />}
             onPress={() => navigation.navigate("Subscriptions")}
           />
         </View>
@@ -135,9 +136,9 @@ function MysaloonProfileHome({ navigation }: Props) {
           >
             <Text style={styles.name}>{display}</Text>
             {verified ? (
-              <Ionicons name="checkmark-circle" size={18} color="#007AFF" />
+              <AppIcon name="verified" size="buttonSecondary" color="#007AFF" />
             ) : null}
-            <Ionicons name="chevron-forward" size={16} color={pal.muted} />
+            <AppIcon name="chevron" size="chevron" strokeVariant="chevron" color={pal.muted} />
           </Pressable>
           <View style={styles.audiencePill}>
             <Text style={styles.audienceText}>
@@ -162,7 +163,7 @@ function MysaloonProfileHome({ navigation }: Props) {
               }}
             >
               <View style={styles.quickIcon}>
-                <Ionicons name={item.icon} size={22} color={pal.fg} />
+                <AppIcon name={item.icon} size="settingsRow" color={pal.fg} />
               </View>
               <Text style={styles.quickLabel}>{t(item.labelKey)}</Text>
             </Pressable>
@@ -173,7 +174,8 @@ function MysaloonProfileHome({ navigation }: Props) {
           <SettingsRow
             title={t("profile.wallet")}
             subtitle={formatSom(wallet?.balance ?? 0)}
-            icon="wallet-outline"
+            icon="wallet"
+            iconInTile
             iconDark
             darkText
             onPress={() => {
@@ -193,13 +195,13 @@ function MysaloonProfileHome({ navigation }: Props) {
           <SettingsRow
             title={t("profile.activity")}
             subtitle={t("profile.activitySub")}
-            icon="calendar-outline"
+            icon="calendar"
             onPress={() => navigation.navigate("Orders")}
           />
           <SettingsRow
             title={t("profile.promos")}
             subtitle={t("profile.soon")}
-            icon="pricetag-outline"
+            icon="tag"
             last
           />
         </SettingsGroup>
@@ -209,6 +211,7 @@ function MysaloonProfileHome({ navigation }: Props) {
             title={t("profile.bonusProgram")}
             subtitle={t("profile.soon")}
             icon="sparkles"
+            iconInTile
             iconDark
             darkText
             onPress={() => undefined}
@@ -219,17 +222,17 @@ function MysaloonProfileHome({ navigation }: Props) {
         <SettingsGroup>
           <SettingsRow
             title={t("profile.privacy")}
-            icon="shield-checkmark-outline"
+            icon="shield"
             onPress={() => navigation.navigate("PrivacyPolicy")}
           />
           <SettingsRow
             title={t("profile.terms")}
-            icon="document-text-outline"
+            icon="document"
             onPress={() => navigation.navigate("Terms")}
           />
           <SettingsRow
             title={t("profile.notifications")}
-            icon="notifications-outline"
+            icon="bell"
             badge={unreadCount}
             onPress={() => navigation.navigate("Notifications")}
             last
@@ -239,14 +242,14 @@ function MysaloonProfileHome({ navigation }: Props) {
         <SettingsGroup>
           <SettingsRow
             title={t("profile.about")}
-            icon="information-circle-outline"
-            onPress={() => navigation.navigate("Settings")}
+            icon="info"
+            onPress={() => navigation.navigate("AboutApp")}
             last
           />
         </SettingsGroup>
 
         <Pressable style={styles.logout} onPress={() => void signOut()}>
-          <Ionicons name="log-out-outline" size={18} color={pal.fg} />
+          <AppIcon name="logout" size="button" color={pal.fg} />
           <Text style={styles.logoutText}>{t("profile.logout")}</Text>
         </Pressable>
 
@@ -260,6 +263,11 @@ function MysaloonProfileHome({ navigation }: Props) {
 }
 
 function createProfileStyles(pal: ShellTheme) {
+  const subheading = typographyStyle("subheading", fontSize);
+  const secondary = typographyStyle("secondary", fontSize);
+  const caption = typographyStyle("caption", fontSize);
+  const bodyMedium = typographyStyle("bodyMedium", fontSize);
+
   return StyleSheet.create({
   root: { flex: 1, backgroundColor: pal.bg },
   content: { paddingHorizontal: scale(16), paddingBottom: TAB_DOCK_CLEARANCE + 28, gap: moderateScale(4) },
@@ -296,9 +304,9 @@ function createProfileStyles(pal: ShellTheme) {
     justifyContent: "center",
     marginBottom: verticalScale(12),
   },
-  avatarText: { fontSize: fontSize(22), fontWeight: "800", color: pal.fg },
+  avatarText: { ...subheading, color: pal.fg },
   nameRow: { flexDirection: "row", alignItems: "center", gap: moderateScale(6) },
-  name: { fontSize: fontSize(17), fontWeight: "800", color: pal.fg, letterSpacing: -0.3 },
+  name: { ...subheading, color: pal.fg, letterSpacing: -0.3 },
   audiencePill: {
     marginTop: verticalScale(8),
     backgroundColor: pal.card,
@@ -306,8 +314,8 @@ function createProfileStyles(pal: ShellTheme) {
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
   },
-  audienceText: { fontSize: fontSize(12), fontWeight: "600", color: pal.fg },
-  stats: { marginTop: verticalScale(8), fontSize: fontSize(13), color: pal.muted },
+  audienceText: { ...caption, fontFamily: typographyStyle("sectionLabel", fontSize).fontFamily, color: pal.fg },
+  stats: { marginTop: verticalScale(8), ...secondary, color: pal.muted },
   quickRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -323,7 +331,7 @@ function createProfileStyles(pal: ShellTheme) {
     alignItems: "center",
     justifyContent: "center",
   },
-  quickLabel: { fontSize: fontSize(11), fontWeight: "600", color: pal.fg, textAlign: "center" },
+  quickLabel: { ...caption, fontFamily: typographyStyle("sectionLabel", fontSize).fontFamily, color: pal.fg, textAlign: "center" },
   logout: {
     marginTop: verticalScale(8),
     borderWidth: 1,
@@ -336,13 +344,12 @@ function createProfileStyles(pal: ShellTheme) {
     gap: moderateScale(8),
     backgroundColor: pal.bg,
   },
-  logoutText: { fontSize: fontSize(15), fontWeight: "700", color: pal.fg },
+  logoutText: { ...bodyMedium, color: pal.fg },
   guestHint: {
     marginTop: verticalScale(12),
     textAlign: "center",
-    fontSize: fontSize(12),
+    ...caption,
     color: pal.muted,
-    lineHeight: fontSize(17),
   },
   });
 }

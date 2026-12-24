@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { HomeListing } from "../../api/types";
 import { shortPrice } from "../../lib/price";

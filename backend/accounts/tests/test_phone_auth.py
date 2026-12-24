@@ -45,7 +45,7 @@ class PhoneAuthTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    def test_phone_change_requires_fresh_reauth(self):
+    def test_phone_change_is_disabled_even_after_reauth(self):
         user = User.objects.create_user(
             username="phone-change@test",
             email="phone-change@test.com",
@@ -54,34 +54,99 @@ class PhoneAuthTests(TestCase):
         user.phone = "+998901112233"
         user.save(update_fields=["phone"])
         self.client.force_authenticate(user=user)
-        blocked = self.client.post(
-            "/api/v1/auth/phone/change/",
-            {"phone": "901112244", "code": "1234"},
-            format="json",
-        )
-        self.assertEqual(blocked.status_code, 403)
         reauth = self.client.post(
             "/api/v1/auth/account/reverify/",
             {"password": "correct-horse-battery"},
             format="json",
         )
         self.assertEqual(reauth.status_code, 200, reauth.content)
-        with patch("accounts.views_phone_auth.generate_otp_code", return_value="2468"):
-            sent = self.client.post(
-                "/api/v1/auth/phone/send-code/",
-                {"phone": "901112244", "intent": "login"},
-                format="json",
-            )
-        self.assertEqual(sent.status_code, 200, sent.content)
-        self.assertNotIn("debug_code", sent.json())
         changed = self.client.post(
             "/api/v1/auth/phone/change/",
             {"phone": "901112244", "code": "2468"},
             format="json",
         )
-        self.assertEqual(changed.status_code, 200, changed.content)
+        self.assertEqual(changed.status_code, 403, changed.content)
+        self.assertEqual(changed.json().get("error_code"), "PHONE_CHANGE_DISABLED")
         user.refresh_from_db()
-        self.assertEqual(user.phone, "+998901112244")
+        self.assertEqual(user.phone, "+998901112233")
+
+    def test_profile_patch_cannot_change_login_identifiers(self):
+        user = User.objects.create_user(
+            username="ident@test",
+            email="ident@test.com",
+            password="correct-horse-battery",
+        )
+        user.phone = "+998901112233"
+        user.save(update_fields=["phone"])
+        self.client.force_authenticate(user=user)
+        res = self.client.patch(
+            "/api/v1/users/me/",
+            {"phone": "+998901119999", "email": "victim@gmail.com", "full_name": "Ali Valiyev"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 200, res.content)
+        user.refresh_from_db()
+        self.assertEqual(user.phone, "+998901112233")
+        self.assertEqual(user.email, "ident@test.com")
+        self.assertEqual(user.full_name, "Ali Valiyev")
+
+    def test_email_send_failure_does_not_leak_code(self):
+        user = User.objects.create_user(
+            username="mail-fail@test",
+            email="mail-fail@test.com",
+            password="correct-horse-battery",
+        )
+        self.client.force_authenticate(user=user)
+        with patch(
+            "accounts.email_views.send_customer_email_verification",
+            return_value=(False, "smtp down"),
+        ):
+            res = self.client.post(
+                "/api/v1/users/me/email/send-code/",
+                {"email": "someone@gmail.com"},
+                format="json",
+            )
+        self.assertEqual(res.status_code, 503, res.content)
+        body = res.json()
+        self.assertNotIn("debug_code", body)
+        self.assertNotIn("email_error", body)
+        verify = self.client.post("/api/v1/users/me/email/verify/", {"code": "000000"}, format="json")
+        self.assertEqual(verify.status_code, 400)
+        user.refresh_from_db()
+        self.assertEqual(user.email, "mail-fail@test.com")
+
+    def test_verified_email_allows_email_otp_login_to_same_account(self):
+        user = User.objects.create_user(
+            username="mail-ok@test",
+            email="mail-ok@test.com",
+            password="correct-horse-battery",
+        )
+        user.phone = "+998901117777"
+        user.save(update_fields=["phone"])
+        self.client.force_authenticate(user=user)
+        with patch("accounts.email_views.generate_email_otp", return_value="135790"), patch(
+            "accounts.email_views.send_customer_email_verification", return_value=(True, None)
+        ):
+            sent = self.client.post(
+                "/api/v1/users/me/email/send-code/",
+                {"email": "Real.Owner@Gmail.com"},
+                format="json",
+            )
+        self.assertEqual(sent.status_code, 200, sent.content)
+        verified = self.client.post(
+            "/api/v1/users/me/email/verify/", {"code": "135790"}, format="json"
+        )
+        self.assertEqual(verified.status_code, 200, verified.content)
+        user.refresh_from_db()
+        self.assertEqual(user.email, "real.owner@gmail.com")
+        self.assertIsNotNone(user.email_verified_at)
+        self.assertEqual(user.phone, "+998901117777")
+
+        from accounts.views_email_otp_auth import _get_or_create_user_by_email
+
+        same, is_new = _get_or_create_user_by_email("real.owner@gmail.com")
+        self.assertFalse(is_new)
+        self.assertEqual(same.pk, user.pk)
 
     def test_normalize_uz_phone(self):
         self.assertEqual(normalize_uz_phone("901234567"), "+998901234567")

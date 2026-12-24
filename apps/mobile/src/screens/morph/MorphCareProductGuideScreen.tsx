@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../lib/ionicon-types";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -20,7 +22,7 @@ import { NativeBackButton } from "../../components/ui/NativeBackButton";
 import { useHideTabBar } from "../../hooks/useHideTabBar";
 import { setRoutineTaskDone } from "../../lib/morph-my-products";
 import type { MorphCareStackParamList } from "../../navigation/MorphCareStack";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -34,7 +36,7 @@ interface StepItem {
   number: number;
   title: string;
   desc: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconName;
 }
 
 function getStepsForCategory(
@@ -51,7 +53,7 @@ function getStepsForCategory(
         : cat.includes("oil") || cat.includes("serum") || cat.includes("yog")
           ? "oil"
           : "spray";
-  const icons: Record<string, (keyof typeof Ionicons.glyphMap)[]> = {
+  const icons: Record<string, (IoniconName)[]> = {
     shampoo: ["water-outline", "hand-left-outline", "sparkles-outline"],
     mask: ["leaf-outline", "timer-outline", "checkmark-circle-outline"],
     oil: ["color-wand-outline", "finger-print-outline", "sparkles-outline"],
@@ -196,7 +198,7 @@ export function MorphCareProductGuideScreen({ navigation, route }: Props) {
           desc: s.desc,
           icon: (["water-outline", "hand-left-outline", "sparkles-outline", "checkmark-circle-outline"][
             i % 4
-          ] || "sparkles-outline") as keyof typeof Ionicons.glyphMap,
+          ] || "sparkles-outline") as IoniconName,
         }))
       : getStepsForCategory(t, category, usageText);
 
@@ -240,7 +242,7 @@ export function MorphCareProductGuideScreen({ navigation, route }: Props) {
           accessibilityLabel="Reset"
           hitSlop={8}
         >
-          <Ionicons name="refresh" size={18} color="#111" />
+          <AppIcon name="refresh" size="button" color="#111" strokeVariant="ui" />
         </Pressable>
       </View>
 
@@ -344,7 +346,7 @@ export function MorphCareProductGuideScreen({ navigation, route }: Props) {
 
         {/* Pro Tips */}
         <View style={styles.tipCard}>
-          <Ionicons name="information-circle" size={24} color="#3B82F6" />
+          <AppIcon name="info" size="header" color="#3B82F6" strokeVariant="ui" />
           <View style={{ flex: 1 }}>
             <Text style={styles.tipTitle}>{t("care.guide.tipTitle")}</Text>
             <Text style={styles.tipDesc}>{usageText || t("care.guide.tipBody")}</Text>
@@ -359,7 +361,7 @@ export function MorphCareProductGuideScreen({ navigation, route }: Props) {
             end={{ x: 1, y: 1 }}
             style={styles.completeBtnInner}
           >
-            <Ionicons name="checkmark-done" size={20} color="#fff" />
+            <AppIcon name="checkDone" size="button" color="#fff" strokeVariant="ui" />
             <Text style={styles.completeBtnText}>{t("care.guide.finish")}</Text>
           </LinearGradient>
         </Pressable>
@@ -388,9 +390,8 @@ const styles = StyleSheet.create({
     borderColor: "rgba(0,0,0,0.06)",
   },
   navTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(17),
-    fontWeight: "700",
     color: "#111827",
   },
   scroll: { flex: 1, minHeight: 0 },
@@ -425,22 +426,19 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(6),
   },
   catBadgeText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "800",
     color: "#111111",
     letterSpacing: 0.5,
   },
   heroBrand: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(12),
-    fontWeight: "600",
     color: "#6B7280",
   },
   heroTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(16),
-    fontWeight: "800",
     color: "#111827",
     lineHeight: fontSize(20),
   },
@@ -457,9 +455,8 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   timerSubtitle: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(13),
-    fontWeight: "600",
     color: "#6B7280",
     marginBottom: verticalScale(16),
   },
@@ -482,16 +479,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   timerText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(36),
-    fontWeight: "900",
     color: "#FFFFFF",
     letterSpacing: -1,
   },
   timerStateLabel: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(12),
-    fontWeight: "600",
     color: "rgba(255,255,255,0.8)",
     marginTop: verticalScale(4),
   },
@@ -507,9 +502,8 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   adjustBtnText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(12),
-    fontWeight: "700",
     color: "#4B5563",
   },
   timerControls: {
@@ -532,9 +526,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#111111",
   },
   mainActionBtnText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(15),
-    fontWeight: "700",
     color: "#FFFFFF",
   },
   stepsSection: {
@@ -542,9 +535,8 @@ const styles = StyleSheet.create({
     gap: moderateScale(12),
   },
   sectionHeader: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(17),
-    fontWeight: "800",
     color: "#111827",
   },
   stepsList: {
@@ -569,20 +561,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   stepNumberText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(14),
-    fontWeight: "800",
     color: "#111111",
   },
   stepContent: { flex: 1, gap: moderateScale(2) },
   stepTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(14),
-    fontWeight: "700",
     color: "#111827",
   },
   stepDesc: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     color: "#6B7280",
     lineHeight: fontSize(16),
@@ -607,13 +597,12 @@ const styles = StyleSheet.create({
     borderColor: "rgba(59,130,246,0.15)",
   },
   tipTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(13),
-    fontWeight: "700",
     color: "#1E40AF",
   },
   tipDesc: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     color: "#3B82F6",
     lineHeight: fontSize(16),
@@ -632,9 +621,8 @@ const styles = StyleSheet.create({
     gap: moderateScale(8),
   },
   completeBtnText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(16),
-    fontWeight: "700",
     color: "#FFFFFF",
   },
 });

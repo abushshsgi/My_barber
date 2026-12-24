@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -23,7 +24,7 @@ import { NativeBackButton } from "../../ui/NativeBackButton";
 import { SafeModal } from "../../ui/SafeModal";
 import { safeBottom } from "../../../lib/safe-area";
 import { colors } from "../../../theme/colors";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
 type Phase = 1 | 2 | 3 | "loading" | "result";
@@ -219,7 +220,7 @@ export function CareSosSheet({ visible, onClose }: Props) {
 
           <View style={styles.topBar}>
             <View style={styles.headIcon}>
-              <Ionicons name="flash" size={moderateScale(16)} color={C.fg} />
+              <AppIcon name="zap" size={moderateScale(16)} color={C.fg} strokeVariant="ui" />
             </View>
             <View style={styles.headText}>
               <Text style={styles.headEyebrow}>SOS</Text>
@@ -377,7 +378,7 @@ export function CareSosSheet({ visible, onClose }: Props) {
             ]}
           >
             <View style={styles.doneCircle}>
-              <Ionicons name="checkmark" size={moderateScale(26)} color="#FFFFFF" />
+              <AppIcon name="check" size={moderateScale(26)} color="#FFFFFF" strokeVariant="ui" />
             </View>
           </Animated.View>
         </Animated.View>
@@ -413,7 +414,7 @@ function OptionRow({
         ) : null}
       </View>
       <View style={[styles.rowMark, selected && styles.rowMarkOn]}>
-        {selected ? <Ionicons name="checkmark" size={moderateScale(12)} color={C.fg} /> : null}
+        {selected ? <AppIcon name="check" size={moderateScale(12)} color={C.fg} strokeVariant="ui" /> : null}
       </View>
     </Pressable>
   );
@@ -467,7 +468,7 @@ function ResultBody({
           onPress={onRetry}
           accessibilityLabel={t("care.sos.again", { defaultValue: "Qayta" })}
         >
-          <Ionicons name="refresh" size={moderateScale(16)} color={C.fg} />
+          <AppIcon name="refresh" size={moderateScale(16)} color={C.fg} strokeVariant="ui" />
         </Pressable>
         <Pressable style={styles.primaryBtn} onPress={onDone}>
           <Text style={styles.primaryText}>
@@ -516,17 +517,15 @@ const styles = StyleSheet.create({
   },
   headText: { flex: 1, minWidth: 0 },
   headEyebrow: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     letterSpacing: 0.6,
     color: C.warn,
     textTransform: "uppercase",
   },
   headTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(15),
-    fontWeight: "800",
     color: C.fg,
     letterSpacing: -0.2,
   },
@@ -561,15 +560,14 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(8),
   },
   question: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(20),
-    fontWeight: "800",
     color: C.fg,
     letterSpacing: -0.3,
     lineHeight: fontSize(25),
   },
   questionHint: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     color: C.muted,
     marginTop: verticalScale(4),
@@ -589,9 +587,9 @@ const styles = StyleSheet.create({
   rowOn: { backgroundColor: C.fg, borderColor: C.fg },
   rowEmoji: { fontSize: fontSize(18) },
   rowBody: { flex: 1 },
-  rowLabel: { ...morphFont, fontSize: fontSize(14), fontWeight: "700", color: C.fg },
+  rowLabel: { ...appFontBold, fontSize: fontSize(14), color: C.fg },
   rowLabelOn: { color: "#FFFFFF" },
-  rowHint: { ...morphFont, fontSize: fontSize(11), color: C.muted, marginTop: 2 },
+  rowHint: { ...appFontRegular, fontSize: fontSize(11), color: C.muted, marginTop: 2 },
   rowHintOn: { color: "rgba(255,255,255,0.6)" },
   rowMark: {
     width: moderateScale(20),
@@ -622,10 +620,10 @@ const styles = StyleSheet.create({
   },
   chipOn: { backgroundColor: C.fg, borderColor: C.fg },
   chipEmoji: { fontSize: fontSize(13) },
-  chipText: { ...morphFont, fontSize: fontSize(12), fontWeight: "700", color: "rgba(17,17,17,0.7)" },
+  chipText: { ...appFontBold, fontSize: fontSize(12), color: "rgba(17,17,17,0.7)" },
   chipTextOn: { color: "#FFFFFF" },
   error: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     color: "#C2410C",
     backgroundColor: "#FFF7ED",
@@ -652,7 +650,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  backBtnText: { ...morphFont, fontSize: fontSize(13), fontWeight: "700", color: C.fg },
+  backBtnText: { ...appFontBold, fontSize: fontSize(13), color: C.fg },
   primaryBtn: {
     flex: 1.7,
     height: verticalScale(46),
@@ -662,7 +660,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   primaryBtnOff: { backgroundColor: C.soft },
-  primaryText: { ...morphFont, fontSize: fontSize(13), fontWeight: "800", color: "#FFFFFF" },
+  primaryText: { ...appFontBold, fontSize: fontSize(13), color: "#FFFFFF" },
   primaryTextOff: { color: "rgba(17,17,17,0.35)" },
   retryBtn: {
     width: verticalScale(46),
@@ -681,24 +679,21 @@ const styles = StyleSheet.create({
     gap: moderateScale(14),
   },
   loadingText: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(13),
-    fontWeight: "600",
     color: C.muted,
     textAlign: "center",
   },
   resultTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(19),
-    fontWeight: "800",
     color: C.fg,
     letterSpacing: -0.3,
     lineHeight: fontSize(24),
   },
   sectionLabel: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
     color: "rgba(17,17,17,0.4)",
@@ -723,9 +718,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  stepNumText: { ...morphFont, fontSize: fontSize(10), fontWeight: "800", color: "#FFFFFF" },
+  stepNumText: { ...appFontBold, fontSize: fontSize(10), color: "#FFFFFF" },
   stepText: {
-    ...morphFont,
+    ...appFontRegular,
     flex: 1,
     fontSize: fontSize(13),
     color: C.fg,
@@ -741,17 +736,15 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(12),
   },
   styleLabel: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
     color: C.muted,
   },
   styleValue: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(15),
-    fontWeight: "800",
     color: C.fg,
     marginTop: 3,
   },
@@ -763,15 +756,14 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(12),
   },
   tipLabel: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
     color: "rgba(255,255,255,0.5)",
   },
   tipText: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     color: "rgba(255,255,255,0.9)",
     lineHeight: fontSize(18),

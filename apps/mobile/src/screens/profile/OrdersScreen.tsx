@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -46,7 +47,7 @@ export function OrdersScreen({ navigation }: Props) {
           <View style={styles.empty}>
             <View style={styles.emptyGlow}>
               <View style={styles.emptyIcon}>
-                <Ionicons name="calendar-outline" size={32} color={colors.muted} />
+                <AppIcon name="calendar" size="emptyState" color={colors.muted} strokeVariant="ui" />
               </View>
             </View>
             <Text style={styles.emptyTitle}>{t("profile.noBookings")}</Text>
@@ -55,7 +56,7 @@ export function OrdersScreen({ navigation }: Props) {
               style={styles.cta}
               onPress={() => navigation.getParent()?.navigate("Home" as never)}
             >
-              <Ionicons name="calendar" size={18} color="#FFF" />
+              <AppIcon name="calendar" size="button" color="#FFF" strokeVariant="ui" />
               <Text style={styles.ctaText}>{t("booking.book")}</Text>
             </Pressable>
           </View>
@@ -96,7 +97,6 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: fontSize(20),
-    fontWeight: "800",
     color: colors.fg,
     marginBottom: verticalScale(8),
   },

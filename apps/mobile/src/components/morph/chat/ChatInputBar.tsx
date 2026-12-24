@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import Animated, {
@@ -15,7 +16,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular } from "../../../theme/app-font";
 import { useMorphAppearance } from "../../../lib/MorphAppearanceContext";
 import {
   IS_SMALL_DEVICE,
@@ -142,7 +143,7 @@ export function ChatInputBar({
         accessibilityRole="button"
         accessibilityLabel={cameraA11y}
       >
-        <Ionicons name="add" size={22} color="#111111" />
+        <AppIcon name="plus" size="button" color="#111111" strokeVariant="ui" />
       </Pressable>
       <TextInput
         style={[
@@ -209,7 +210,7 @@ export function ChatInputBar({
             {sending ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
-              <Ionicons name="arrow-up" size={18} color="#FFFFFF" />
+              <AppIcon name="arrowUp" size="button" color="#FFFFFF" strokeVariant="ui" />
             )}
           </Pressable>
         </View>
@@ -245,7 +246,7 @@ export function ChatInputBar({
             accessibilityLabel={voiceA11y}
             accessibilityState={{ disabled: true }}
           >
-            <Ionicons name="mic" size={18} color="rgba(17,17,17,0.28)" />
+            <AppIcon name="mic" size="button" color="rgba(17,17,17,0.28)" strokeVariant="ui" />
           </Pressable>
         </Animated.View>
       )}
@@ -290,7 +291,7 @@ const styles = StyleSheet.create({
     maxHeight: verticalScale(IS_SMALL_DEVICE ? 72 : 96),
     paddingHorizontal: scale(8),
     paddingVertical: moderateScale(6),
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(16),
     lineHeight: fontSize(22),
     color: "#111111",

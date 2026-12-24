@@ -70,7 +70,7 @@ function AiControlOverviewBody({ data }: { data: Awaited<ReturnType<typeof fetch
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <motionless className="rounded-2xl border border-border bg-card p-4 text-sm">
+        <div className="rounded-2xl border border-border bg-card p-4 text-sm">
           <p className="font-medium text-foreground">Latency</p>
           <p className="mt-2 text-muted-foreground">
             Median: {monitoring.latency_ms.median ?? "—"} ms · P95: {monitoring.latency_ms.p95 ?? "—"} ms
@@ -78,8 +78,8 @@ function AiControlOverviewBody({ data }: { data: Awaited<ReturnType<typeof fetch
           <p className="mt-3 text-xs text-muted-foreground">
             Muvaffaqiyatsiz: {errors.summary.failed} / {errors.summary.total}
           </p>
-        </motionless>
-        <motionless className="rounded-2xl border border-border bg-card p-4 text-sm">
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-4 text-sm">
           <p className="font-medium text-foreground flex items-center gap-2">
             <Cpu className="size-4" />
             Provider bo&apos;yicha
@@ -96,7 +96,7 @@ function AiControlOverviewBody({ data }: { data: Awaited<ReturnType<typeof fetch
               ))}
             </ul>
           )}
-        </motionless>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -132,8 +132,4 @@ function AiControlOverviewBody({ data }: { data: Awaited<ReturnType<typeof fetch
       </div>
     </div>
   );
-}
-
-function motionless({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={className}>{children}</div>;
 }

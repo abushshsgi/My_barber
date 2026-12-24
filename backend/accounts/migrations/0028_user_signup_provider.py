@@ -1,0 +1,29 @@
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ("accounts", "0027_adminaccount_content_role"),
+    ]
+
+    operations = [
+        migrations.AddField(
+            model_name="user",
+            name="signup_provider",
+            field=models.CharField(
+                blank=True,
+                choices=[
+                    ("google", "Google"),
+                    ("telegram", "Telegram (telefon OTP)"),
+                    ("email", "Email"),
+                ],
+                default="",
+                max_length=16,
+            ),
+        ),
+        migrations.AddIndex(
+            model_name="user",
+            index=models.Index(fields=["date_joined"], name="accounts_user_joined_idx"),
+        ),
+    ]

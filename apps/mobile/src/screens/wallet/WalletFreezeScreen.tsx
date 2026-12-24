@@ -1,3 +1,4 @@
+import { appFontBold } from "../../theme/app-font";
 import { useTranslation } from "react-i18next";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -211,7 +212,6 @@ function createFreezeStyles(pal: ShellTheme) {
     },
     title: {
       fontSize: fontSize(22),
-      fontWeight: "800",
       color: pal.fg,
       letterSpacing: -0.4,
       marginBottom: verticalScale(10),
@@ -232,7 +232,7 @@ function createFreezeStyles(pal: ShellTheme) {
       justifyContent: "center",
     },
     loadingRow: { flexDirection: "row", alignItems: "center", gap: moderateScale(10) },
-    primaryText: { color: pal.onAccent, fontSize: fontSize(16), fontWeight: "800" },
+    primaryText: {...appFontBold, color: pal.onAccent, fontSize: fontSize(16) },
     secondary: {
       backgroundColor: pal.iconTile,
       borderRadius: moderateScale(16),

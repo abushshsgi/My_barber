@@ -985,7 +985,10 @@
     "sourceDefault": "Obuna",
     "usageAi": "Morf AI",
     "usageStudio": "Morf AI Studio",
-    "paymeNote": "Payme orqali to'lov"
+    "paymeNote": "Payme orqali to'lov",
+    "paymentsPausedTitle": "Onlayn to'lov vaqtincha to'xtatilgan",
+    "paymentsPausedBody": "Hozircha obunani sotib olib bo'lmaydi. Joriy obunangiz, hamyon va to'lovlar tarixi o'zgarmaydi.",
+    "subtitlePaused": "Morf AI tariflari. Onlayn to'lov vaqtincha to'xtatilgan."
   },
   "apiErrors": {
     "plan_code_invalid": "Tarif kodi starter, plus yoki pro bo'lishi kerak.",
@@ -1008,6 +1011,7 @@
     "payme_refunded": "Payme to'lovi qaytarilgan.",
     "payme_failed": "Payme to'lovi muvaffaqiyatsiz.",
     "payme_amount": "Payme summasi tarif narxiga teng emas.",
+    "payme_disabled": "Payme orqali to'lov vaqtincha to'xtatilgan.",
     "return_url_invalid": "Qaytish manzili noto'g'ri.",
     "wallet_disabled": "AI Premium faqat Payme orqali to'lanadi.",
     "method_payme": "To'lov usuli Payme bo'lishi kerak.",
@@ -1267,7 +1271,9 @@
         "title": "To'lov usullari",
         "desc": "Click, Payme va mysaloon hamyoni.",
         "meta": "{{method}} · asosiy",
-        "metaEmpty": "Click, Payme va hamyon"
+        "metaEmpty": "Click, Payme va hamyon",
+        "descNoPayme": "Click va mysaloon hamyoni.",
+        "metaEmptyNoPayme": "Click va hamyon"
       },
       "subscriptions": {
         "title": "Obunalar",

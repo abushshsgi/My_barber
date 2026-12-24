@@ -477,6 +477,7 @@ class SubscriptionServiceTests(TestCase):
     MORPH_CARE_ACCESS_DEBUG=False,
     MORPH_VOICE_TEMPORARILY_DISABLED=False,
     MORPH_STUDIO_TEMPORARILY_DISABLED=False,
+    PAYME_ENABLED=True,
     CACHES={
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",

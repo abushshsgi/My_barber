@@ -91,13 +91,26 @@ async function tryRefresh(): Promise<string | null> {
   return refreshPromise;
 }
 
+const PUBLIC_AUTH_PATHS = [
+  "/auth/google",
+  "/auth/phone/send-code",
+  "/auth/phone/send-status",
+  "/auth/phone/check",
+  "/auth/phone/login",
+  "/auth/phone/password-login",
+  "/auth/phone/verify",
+  "/auth/email/register",
+  "/auth/email/login",
+  "/auth/email/forgot",
+  "/auth/email/reset",
+  "/auth/email/verify-link",
+  "/auth/email/send-code",
+  "/auth/email/verify",
+  "/auth/token/refresh",
+];
+
 function isAuthPath(path: string): boolean {
-  return (
-    path.includes("/auth/google") ||
-    path.includes("/auth/phone/") ||
-    path.includes("/auth/email/") ||
-    path.includes("/auth/token/refresh")
-  );
+  return PUBLIC_AUTH_PATHS.some((p) => path.includes(p));
 }
 
 function copyRetryAfter(source: unknown, err: Error): Error {

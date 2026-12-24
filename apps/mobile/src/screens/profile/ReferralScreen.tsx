@@ -1,5 +1,6 @@
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import * as Clipboard from "expo-clipboard";
 import { StatusBar } from "expo-status-bar";
@@ -7,7 +8,6 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
-  ScrollView,
   Share,
   StyleSheet,
   Text,
@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { safeBottom, safeTop } from "../../lib/safe-area";
 import { fetchMyReferral, type ReferralInfo } from "../../api/referrals";
 import { NativeHeader } from "../../components/ui/NativeHeader";
+import { NativeStackScrollBody } from "../../components/ui/NativeStackScrollBody";
 import { useHideTabBar } from "../../hooks/useHideTabBar";
 import type { MorphStackParamList } from "../../navigation/MorphStack";
 import type { ProfileStackParamList } from "../../navigation/ProfileStack";
@@ -86,7 +87,7 @@ export function ReferralScreen({ navigation }: Props) {
     <View style={[styles.root, { paddingBottom: safeBottom(insets.bottom, 0) }]}>
       <StatusBar style="dark" />
       <NativeHeader title={t("chat.settings.referral")} onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <NativeStackScrollBody contentContainerStyle={styles.content}>
         <View style={styles.hero}>
           {refGenOn ? (
             <Text style={styles.heroKicker}>1 referal = 1 generatsiya</Text>
@@ -124,14 +125,14 @@ export function ReferralScreen({ navigation }: Props) {
                   onPress={() => void onCopy()}
                   style={({ pressed }) => [styles.secondaryBtn, pressed && styles.pressed]}
                 >
-                  <Ionicons name="copy-outline" size={16} color="#111" />
+                  <AppIcon name="copy" size="chevron" color="#111" strokeVariant="ui" />
                   <Text style={styles.secondaryText}>Nusxa</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => void onShare()}
                   style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}
                 >
-                  <Ionicons name="share-outline" size={16} color="#FFF" />
+                  <AppIcon name="share" size="chevron" color="#FFF" strokeVariant="ui" />
                   <Text style={styles.primaryText}>Ulashish</Text>
                 </Pressable>
               </View>
@@ -163,7 +164,7 @@ export function ReferralScreen({ navigation }: Props) {
         ) : (
           <Text style={styles.empty}>Referal ma&apos;lumot yuklanmadi.</Text>
         )}
-      </ScrollView>
+      </NativeStackScrollBody>
       {toast ? (
         <View style={styles.toast}>
           <Text style={styles.toastText}>{toast}</Text>
@@ -188,7 +189,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     overflow: "hidden",
   },
-  heroTitle: { fontSize: fontSize(24), fontWeight: "800", color: "#111", letterSpacing: -0.5 },
+  heroTitle: { fontSize: fontSize(24), color: "#111", letterSpacing: -0.5 },
   heroSub: { fontSize: fontSize(14), lineHeight: fontSize(20), color: "#71717A" },
   creditRow: { flexDirection: "row", gap: moderateScale(10) },
   creditCard: {
@@ -198,7 +199,7 @@ const styles = StyleSheet.create({
     padding: moderateScale(14),
   },
   creditLabel: { fontSize: fontSize(12), fontWeight: "600", color: "#71717A" },
-  creditValue: { marginTop: verticalScale(4), fontSize: fontSize(28), fontWeight: "800", color: "#111" },
+  creditValue: { marginTop: verticalScale(4), fontSize: fontSize(28), color: "#111" },
   codeCard: {
     backgroundColor: "#111",
     borderRadius: moderateScale(20),
@@ -208,7 +209,6 @@ const styles = StyleSheet.create({
   codeLabel: { fontSize: fontSize(12), fontWeight: "600", color: "#A1A1AA" },
   codeValue: {
     fontSize: fontSize(28),
-    fontWeight: "800",
     color: "#FFF",
     letterSpacing: 3,
   },
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   avatarText: { fontWeight: "700", color: "#111" },
   inviteName: { fontSize: fontSize(14), fontWeight: "600", color: "#111" },
   inviteMeta: { fontSize: fontSize(12), color: "#71717A" },
-  inviteBonus: { fontSize: fontSize(13), fontWeight: "800", color: "#16A34A" },
+  inviteBonus: { fontSize: fontSize(13), color: "#16A34A" },
   toast: {
     position: "absolute",
     bottom: verticalScale(28),

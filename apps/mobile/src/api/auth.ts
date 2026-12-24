@@ -197,16 +197,6 @@ export async function reverifyAccount(payload: {
   });
 }
 
-export async function changeAccountPhone(
-  phone: string,
-  code: string,
-): Promise<{ detail: string; user: ApiUser }> {
-  return apiJson("/api/v1/auth/phone/change/", {
-    method: "POST",
-    body: JSON.stringify({ phone, code }),
-  });
-}
-
 export async function forgotEmailPassword(email: string): Promise<{ detail: string }> {
   return apiJson("/api/v1/auth/email/forgot/", {
     method: "POST",

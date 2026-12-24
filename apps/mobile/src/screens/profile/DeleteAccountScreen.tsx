@@ -1,5 +1,5 @@
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
@@ -7,15 +7,14 @@ import {
   ActivityIndicator,
   Alert,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { NativeHeader } from "../../components/ui/NativeHeader";
+import { NativeStackScrollBody } from "../../components/ui/NativeStackScrollBody";
 import { useAuth } from "../../auth/AuthContext";
-import { API_BASE } from "../../api/config";
+import { deleteMyAccount } from "../../api/account";
 import { useShellTheme } from "../../lib/useShellTheme";
 import type { ProfileStackParamList } from "../../navigation/ProfileStack";
 import {
@@ -27,72 +26,28 @@ import {
 
 type Props = NativeStackScreenProps<ProfileStackParamList, "DeleteAccount">;
 
-type Step = "confirm" | "request" | "verify" | "success";
+type Step = "confirm" | "success";
 
 export function DeleteAccountScreen({ navigation }: Props) {
   const { t } = useTranslation();
-  const { user, signOut } = useAuth();
+  const { signOut } = useAuth();
   const pal = useShellTheme();
   const [step, setStep] = useState<Step>("confirm");
   const [loading, setLoading] = useState(false);
-  const [requestId, setRequestId] = useState<string | null>(null);
-  const [code, setCode] = useState("");
-  const [debugCode, setDebugCode] = useState<string | null>(null);
 
-  const handleRequest = async () => {
+  const handleDelete = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${API_BASE}/account-deletion-request/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: user?.email || undefined,
-          phone: user?.phone || undefined,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setRequestId(String(data.request_id));
-        setDebugCode(data.debug_code || null);
-        setStep("verify");
-      } else {
-        Alert.alert(t("common.error"), data.detail || t("profile.deleteError"));
-      }
+      await deleteMyAccount();
+      setStep("success");
+      setTimeout(() => {
+        signOut();
+      }, 2000);
     } catch (err) {
-      Alert.alert(t("common.error"), t("errors.network"));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerify = async () => {
-    if (!requestId || !code.trim()) return;
-
-    setLoading(true);
-    try {
-      const response = await fetch(`${API_BASE}/account-deletion-verify/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          request_id: requestId,
-          code: code.trim(),
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setStep("success");
-        setTimeout(() => {
-          signOut();
-        }, 2000);
-      } else {
-        Alert.alert(t("common.error"), data.detail || t("profile.verifyError"));
-      }
-    } catch (err) {
-      Alert.alert(t("common.error"), t("errors.network"));
+      Alert.alert(
+        t("common.error"),
+        err instanceof Error ? err.message : t("profile.deleteError"),
+      );
     } finally {
       setLoading(false);
     }
@@ -103,14 +58,11 @@ export function DeleteAccountScreen({ navigation }: Props) {
       <StatusBar style={pal.status} />
       <NativeHeader title={t("profile.deleteAccount")} onBack={() => navigation.goBack()} />
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <NativeStackScrollBody contentContainerStyle={styles.content}>
         {step === "confirm" && (
           <View style={styles.card}>
             <View style={[styles.iconBox, { backgroundColor: "#FEE2E2" }]}>
-              <Ionicons name="warning-outline" size={32} color="#DC2626" />
+              <AppIcon name="warning" size="emptyState" color="#DC2626" strokeVariant="ui" />
             </View>
             <Text style={[styles.title, { color: pal.fg, fontFamily: pal.font.fontFamily }]}>
               {t("profile.deleteConfirmTitle")}
@@ -123,7 +75,7 @@ export function DeleteAccountScreen({ navigation }: Props) {
             </Text>
 
             <Pressable
-              onPress={handleRequest}
+              onPress={handleDelete}
               disabled={loading}
               style={({ pressed }) => [
                 styles.button,
@@ -147,58 +99,10 @@ export function DeleteAccountScreen({ navigation }: Props) {
           </View>
         )}
 
-        {step === "verify" && (
-          <View style={styles.card}>
-            <View style={[styles.iconBox, { backgroundColor: "#DBEAFE" }]}>
-              <Ionicons name="mail-outline" size={32} color="#2563EB" />
-            </View>
-            <Text style={[styles.title, { color: pal.fg, fontFamily: pal.font.fontFamily }]}>
-              {t("profile.verifyTitle")}
-            </Text>
-            <Text style={[styles.body, { color: pal.muted, fontFamily: pal.font.fontFamily }]}>
-              {t("profile.verifyBody")}
-            </Text>
-
-            {debugCode && (
-              <View style={[styles.debugBox, { backgroundColor: pal.card, borderColor: pal.border }]}>
-                <Text style={[styles.debugLabel, { color: pal.muted }]}>Debug code:</Text>
-                <Text style={[styles.debugCode, { color: pal.fg }]}>{debugCode}</Text>
-              </View>
-            )}
-
-            <TextInput
-              style={[styles.input, { backgroundColor: pal.card, borderColor: pal.border, color: pal.fg }]}
-              placeholder={t("profile.codePlaceholder")}
-              placeholderTextColor={pal.muted}
-              value={code}
-              onChangeText={setCode}
-              keyboardType="number-pad"
-              maxLength={6}
-              autoFocus
-            />
-
-            <Pressable
-              onPress={handleVerify}
-              disabled={loading || code.length !== 6}
-              style={({ pressed }) => [
-                styles.button,
-                styles.primaryButton,
-                (pressed || loading || code.length !== 6) && styles.buttonPressed,
-              ]}
-            >
-              {loading ? (
-                <ActivityIndicator color="#FFF" />
-              ) : (
-                <Text style={styles.buttonText}>{t("profile.verifyConfirm")}</Text>
-              )}
-            </Pressable>
-          </View>
-        )}
-
         {step === "success" && (
           <View style={styles.card}>
             <View style={[styles.iconBox, { backgroundColor: "#D1FAE5" }]}>
-              <Ionicons name="checkmark-circle-outline" size={32} color="#059669" />
+              <AppIcon name="verified" size="emptyState" color="#059669" strokeVariant="ui" />
             </View>
             <Text style={[styles.title, { color: pal.fg, fontFamily: pal.font.fontFamily }]}>
               {t("profile.deleteSuccessTitle")}
@@ -209,7 +113,7 @@ export function DeleteAccountScreen({ navigation }: Props) {
             <ActivityIndicator size="large" color={pal.accent} style={{ marginTop: verticalScale(16) }} />
           </View>
         )}
-      </ScrollView>
+      </NativeStackScrollBody>
     </View>
   );
 }
@@ -259,9 +163,6 @@ const styles = StyleSheet.create({
   deleteButton: {
     backgroundColor: "#DC2626",
   },
-  primaryButton: {
-    backgroundColor: "#2563EB",
-  },
   buttonText: {
     color: "#FFFFFF",
     fontSize: fontSize(15),
@@ -269,29 +170,5 @@ const styles = StyleSheet.create({
   },
   cancelText: {
     color: "#6B7280",
-  },
-  input: {
-    padding: scale(14),
-    borderRadius: moderateScale(12),
-    borderWidth: 1,
-    fontSize: fontSize(16),
-    textAlign: "center",
-    letterSpacing: 4,
-  },
-  debugBox: {
-    padding: scale(12),
-    borderRadius: moderateScale(12),
-    borderWidth: 1,
-    marginTop: verticalScale(8),
-  },
-  debugLabel: {
-    fontSize: fontSize(12),
-    marginBottom: verticalScale(4),
-  },
-  debugCode: {
-    fontSize: fontSize(18),
-    fontWeight: "700",
-    textAlign: "center",
-    letterSpacing: 2,
   },
 });

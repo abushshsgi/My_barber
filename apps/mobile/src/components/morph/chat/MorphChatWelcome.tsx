@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { StatusBar } from "expo-status-bar";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -6,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { safeBottom, safeTop } from "../../../lib/safe-area";
 import Animated, { FadeInDown, FadeIn } from "react-native-reanimated";
 import { NativeBackButton } from "../../ui/NativeBackButton";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontBold } from "../../../theme/app-font";
 import { useMorphAppearance } from "../../../lib/MorphAppearanceContext";
 import { ChatAmbientBg } from "./ChatAmbientBg";
 import {
@@ -58,7 +59,7 @@ export function MorphChatWelcome({
           accessibilityLabel={menuA11y}
           hitSlop={8}
         >
-          <Ionicons name="menu" size={22} color={pal.fg} />
+          <AppIcon name="menu" size="settings" color={pal.fg} strokeVariant="ui" />
         </Pressable>
         <View style={styles.headerSpacer} />
         <NativeBackButton
@@ -71,7 +72,7 @@ export function MorphChatWelcome({
       <View style={styles.hero}>
         <Animated.View entering={FadeInDown.duration(360).delay(60)} style={styles.copy}>
           <Animated.View entering={FadeIn.duration(420).delay(40)} style={styles.badge}>
-            <Ionicons name="sparkles" size={12} color="#FFFFFF" />
+            <AppIcon name="sparkles" size="inline" color="#FFFFFF" strokeVariant="ui" />
             <Text style={styles.badgeText}>Morf AI</Text>
           </Animated.View>
           <Animated.Text
@@ -158,18 +159,16 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(14),
   },
   badgeText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: "#FFFFFF",
     letterSpacing: 0.6,
     textTransform: "uppercase",
   },
   headline: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(28),
     lineHeight: fontSize(34),
-    fontWeight: "700",
     letterSpacing: -0.7,
     textAlign: "center",
   },
@@ -182,7 +181,7 @@ const styles = StyleSheet.create({
   },
   lede: {
     marginTop: verticalScale(12),
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     lineHeight: fontSize(19),
     textAlign: "center",

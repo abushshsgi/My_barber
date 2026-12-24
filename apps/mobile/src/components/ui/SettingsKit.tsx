@@ -1,8 +1,20 @@
-import { Ionicons } from "@expo/vector-icons";
 import { ReactNode, useMemo } from "react";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { AppSwitch } from "./AppSwitch";
+import { isAppIconName, type AppIconName } from "../../lib/app-icons";
 import { useShellTheme, type ShellTheme } from "../../lib/useShellTheme";
 import { useMorphAppearance } from "../../lib/MorphAppearanceContext";
+import type { MorphPalette } from "../../theme/morph-appearance";
+import { typographyStyle } from "../../theme/typography";
+import { AppIcon } from "./AppIcon";
+import { NavChevron } from "./NavChevron";
+import { PressableFeedback } from "./PressableFeedback";
+import {
+  SETTINGS_GROUP_BORDER,
+  SETTINGS_GROUP_DIVIDER,
+} from "../../theme/settings-premium";
+import { COMPONENT_DIMENSIONS, SPACING } from "../../theme/mobile-tokens";
 import {
   fontSize,
   moderateScale,
@@ -13,15 +25,19 @@ import {
 type RowProps = {
   title: string;
   subtitle?: string;
-  icon?: keyof typeof Ionicons.glyphMap | string;
+  icon?: AppIconName | string;
   iconDark?: boolean;
   darkText?: boolean;
+  /** Gray tile behind icon — use sparingly (e.g. dark promo rows). */
+  iconInTile?: boolean;
   trailing?: ReactNode;
   badge?: number;
   onPress?: () => void;
   last?: boolean;
   destructive?: boolean;
   morph?: boolean;
+  /** Morf hub — Variant 1 inset dividers, 1dp border, no tiles. */
+  minimalPremium?: boolean;
 };
 
 export function SettingsRow({
@@ -30,24 +46,30 @@ export function SettingsRow({
   icon,
   iconDark,
   darkText,
+  iconInTile,
   trailing,
   badge,
   onPress,
   last,
   destructive,
   morph,
+  minimalPremium,
 }: RowProps) {
-  const { pal, styles } = useKitTheme(morph);
-  const body = (
-    <View style={[styles.row, !last && styles.rowBorder, darkText && styles.rowDarkBorder]}>
+  const { pal, styles, dividerColor } = useKitTheme(morph, minimalPremium);
+  const showTile = minimalPremium ? false : (iconInTile ?? Boolean(iconDark));
+
+  const rowInner = (
+    <>
       {icon ? (
-        <View style={[styles.iconWrap, iconDark && styles.iconDark]}>
-          {typeof icon === "string" && icon.length <= 4 ? (
-            <Text style={styles.flagText}>{icon}</Text>
-          ) : (
-            <Ionicons name={icon} size={18} color={iconDark || darkText ? pal.onAccent : pal.fg} />
-          )}
-        </View>
+        showTile ? (
+          <View style={[styles.iconWrap, iconDark && styles.iconDark]}>
+            {renderLeadingIcon(icon, pal, iconDark, darkText, destructive)}
+          </View>
+        ) : (
+          <View style={styles.iconPlain}>
+            {renderLeadingIcon(icon, pal, iconDark, darkText, destructive)}
+          </View>
+        )
       ) : null}
       <View style={styles.textCol}>
         <Text
@@ -56,11 +78,19 @@ export function SettingsRow({
             darkText && styles.titleDark,
             destructive && styles.destructive,
           ]}
+          allowFontScaling={minimalPremium}
+          maxFontSizeMultiplier={minimalPremium ? 2 : undefined}
         >
           {title}
         </Text>
         {subtitle ? (
-          <Text style={[styles.subtitle, darkText && styles.subtitleDark]}>{subtitle}</Text>
+          <Text
+            style={[styles.subtitle, darkText && styles.subtitleDark]}
+            allowFontScaling={minimalPremium}
+            maxFontSizeMultiplier={minimalPremium ? 2 : undefined}
+          >
+            {subtitle}
+          </Text>
         ) : null}
       </View>
       {badge != null && badge > 0 ? (
@@ -72,21 +102,69 @@ export function SettingsRow({
       ) : null}
       {trailing ??
         (onPress ? (
-          <Ionicons
-            name="chevron-forward"
-            size={18}
+          <NavChevron
+            morph={minimalPremium}
             color={darkText ? "rgba(255,255,255,0.55)" : pal.muted}
           />
         ) : null)}
+    </>
+  );
+
+  const row = (
+    <View
+      style={[
+        styles.row,
+        !minimalPremium && !last && styles.rowBorder,
+        !minimalPremium && darkText && styles.rowDarkBorder,
+      ]}
+    >
+      {rowInner}
     </View>
   );
 
-  if (!onPress) return body;
-  return (
-    <Pressable onPress={onPress} style={({ pressed }) => pressed && styles.pressed}>
-      {body}
-    </Pressable>
+  const pressable = onPress ? (
+    <PressableFeedback onPress={onPress} pressedOpacity={0.92} style={styles.pressableRow}>
+      {row}
+    </PressableFeedback>
+  ) : (
+    row
   );
+
+  if (minimalPremium) {
+    return (
+      <View style={styles.itemWrap}>
+        {pressable}
+        {!last && dividerColor ? (
+          <View style={styles.insetDividerRow}>
+            <View style={[styles.insetDivider, { backgroundColor: dividerColor }]} />
+          </View>
+        ) : null}
+      </View>
+    );
+  }
+
+  return pressable;
+}
+
+function renderLeadingIcon(
+  icon: AppIconName | string,
+  pal: ShellTheme,
+  iconDark?: boolean,
+  darkText?: boolean,
+  destructive?: boolean,
+) {
+  if (typeof icon === "string" && !isAppIconName(icon)) {
+    if (/^\p{Regional_Indicator}{2}$/u.test(icon)) {
+      return <Text style={stylesEmoji.flagText}>{icon}</Text>;
+    }
+    return null;
+  }
+  const color = destructive
+    ? pal.destructive
+    : iconDark || darkText
+      ? pal.onAccent
+      : pal.fg;
+  return <AppIcon name={icon as AppIconName} size="settings" color={color} strokeVariant="ui" />;
 }
 
 export function SettingsGroup({
@@ -94,16 +172,18 @@ export function SettingsGroup({
   children,
   dark,
   morph,
+  minimalPremium,
 }: {
   title?: string;
   children: ReactNode;
   dark?: boolean;
   morph?: boolean;
+  minimalPremium?: boolean;
 }) {
-  const { styles } = useKitTheme(morph);
+  const { styles } = useKitTheme(morph, minimalPremium);
   return (
     <View style={styles.groupWrap}>
-      {title ? <Text style={styles.groupTitle}>{title}</Text> : null}
+      {title && !minimalPremium ? <Text style={styles.groupTitle}>{title}</Text> : null}
       <View style={[styles.group, dark && styles.groupDark]}>{children}</View>
     </View>
   );
@@ -120,82 +200,180 @@ export function ToggleRow({
   onValueChange: (v: boolean) => void;
   last?: boolean;
 }) {
-  const { pal, styles } = useKitTheme();
+  const { styles } = useKitTheme();
+  const { t } = useTranslation();
   return (
     <View style={[styles.row, !last && styles.rowBorder]}>
       <View style={styles.textCol}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.subtitle}>{value ? "Yoqilgan" : "O'chirilgan"}</Text>
+        <Text style={styles.title} allowFontScaling maxFontSizeMultiplier={2}>
+          {title}
+        </Text>
+        <Text style={styles.subtitle} allowFontScaling maxFontSizeMultiplier={2}>
+          {value ? t("common.on") : t("common.off")}
+        </Text>
       </View>
-      <Switch
-        value={value}
-        onValueChange={onValueChange}
-        trackColor={{ false: pal.iconTile, true: pal.fg }}
-        thumbColor={pal.card}
-        ios_backgroundColor="#D1D1D6"
-      />
+      <AppSwitch value={value} onValueChange={onValueChange} accessibilityLabel={title} />
     </View>
   );
 }
 
-function useKitTheme(morph?: boolean) {
-  const shellPal = useShellTheme();
-  const morphPal = useMorphAppearance();
-  const pal = morph ? morphPal.colors : shellPal;
-  const styles = useMemo(
-    () => createKitStyles(pal, morph),
-    [pal.bg, pal.fg, pal.muted, pal.card, pal.border, pal.iconTile, pal.onAccent, morph],
-  );
-  return { pal, styles };
+function morphPaletteToShell(colors: MorphPalette): ShellTheme {
+  const onAccent = colors.status === "light" ? "#FFFFFF" : "#111111";
+  return {
+    morph: true,
+    bg: colors.bg,
+    fg: colors.fg,
+    muted: colors.muted,
+    surface: colors.card,
+    card: colors.card,
+    border: colors.line,
+    accent: colors.accent,
+    iconTile: colors.iconTile,
+    destructive: colors.destructive,
+    onAccent,
+    status: colors.status,
+    fs: (size: number) => size,
+    font: { fontFamily: "Inter_400Regular" },
+  };
 }
 
-function createKitStyles(pal: ShellTheme | any, morph?: boolean) {
+const MINIMAL_GROUP_BORDER = SETTINGS_GROUP_BORDER;
+const MINIMAL_DIVIDER = SETTINGS_GROUP_DIVIDER;
+const MINIMAL_ICON_COL = 24;
+
+function rowDividerInsetPx() {
+  return scale(SPACING.iconText) + scale(MINIMAL_ICON_COL) + moderateScale(SPACING.iconText);
+}
+
+function useKitTheme(morph?: boolean, minimalPremium?: boolean) {
+  const shellPal = useShellTheme();
+  const morphPal = useMorphAppearance();
+  const pal = morph ? morphPaletteToShell(morphPal.colors) : shellPal;
+  const themeKey = morph ? morphPal.colors.theme : "light";
+  const dividerColor =
+    minimalPremium && morph
+      ? MINIMAL_DIVIDER[themeKey]
+      : undefined;
+  const styles = useMemo(
+    () => createKitStyles(pal, morph, minimalPremium, themeKey),
+    [
+      pal.bg,
+      pal.fg,
+      pal.muted,
+      pal.card,
+      pal.border,
+      pal.iconTile,
+      pal.onAccent,
+      morph,
+      minimalPremium,
+      themeKey,
+    ],
+  );
+  return { pal, styles, dividerColor };
+}
+
+const stylesEmoji = StyleSheet.create({
+  flagText: { fontSize: 20 },
+});
+
+function createKitStyles(
+  pal: ShellTheme,
+  morph?: boolean,
+  minimalPremium?: boolean,
+  themeKey: "light" | "dark" = "light",
+) {
+  const minimal = Boolean(minimalPremium && morph);
+  const sectionLabel = typographyStyle("sectionLabel", (n) => fontSize(n));
+  const titleStyle = typographyStyle(
+    minimal ? "rowLabel" : morph ? "body" : "rowLabel",
+    (n) => fontSize(n),
+  );
+  const subtitleStyle = typographyStyle("metadata", (n) => fontSize(n));
+  const badgeStyle = typographyStyle("caption", (n) => fontSize(n));
+  const minimalBg = themeKey === "dark" ? "#101010" : "#FFFFFF";
+  const minimalBorder = MINIMAL_GROUP_BORDER[themeKey];
+
   return StyleSheet.create({
   groupWrap: {
-    marginBottom: verticalScale(20),
+    marginBottom: verticalScale(SPACING.iconText),
+  },
+  itemWrap: {
+    width: "100%",
+  },
+  insetDividerRow: {
+    paddingLeft: rowDividerInsetPx(),
+    paddingRight: scale(SPACING.iconText),
+  },
+  insetDivider: {
+    height: StyleSheet.hairlineWidth,
+    width: "100%",
   },
   groupTitle: {
+    ...sectionLabel,
     marginBottom: verticalScale(8),
-    marginLeft: scale(4),
-    fontSize: fontSize(12),
-    fontWeight: "700",
-    letterSpacing: 0.6,
+    marginLeft: scale(morph ? 0 : 4),
+    letterSpacing: morph ? 0.4 : 0.6,
+    textTransform: morph ? "none" : "uppercase",
     color: pal.muted,
-    textTransform: "uppercase",
   },
-  group: {
-    backgroundColor: pal.card,
-    borderRadius: moderateScale(22),
-    overflow: "hidden",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: pal.border,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
-  },
+  group: minimal
+    ? {
+        backgroundColor: minimalBg,
+        borderRadius: moderateScale(COMPONENT_DIMENSIONS.settingsGroupRadius),
+        overflow: "hidden",
+        borderWidth: 1,
+        borderColor: minimalBorder,
+        paddingVertical: verticalScale(SPACING.micro),
+        shadowOpacity: 0,
+        elevation: 0,
+      }
+    : morph
+      ? {
+          backgroundColor: "transparent",
+          borderRadius: 0,
+          overflow: "visible",
+          borderWidth: 0,
+          borderColor: "transparent",
+          shadowOpacity: 0,
+          elevation: 0,
+        }
+      : {
+          backgroundColor: pal.card,
+          borderRadius: moderateScale(COMPONENT_DIMENSIONS.settingsGroupRadius),
+          overflow: "hidden",
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: pal.border,
+          paddingVertical: verticalScale(SPACING.micro),
+          shadowOpacity: 0,
+          elevation: 0,
+        },
   groupDark: {
-    backgroundColor: "#18181B",
-    borderColor: "rgba(255,255,255,0.1)",
-    shadowColor: "#8B5CF6",
-    shadowOpacity: 0.12,
+    backgroundColor: pal.card,
+    borderColor: pal.border,
+    shadowOpacity: 0,
   },
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: moderateScale(12),
-    paddingHorizontal: scale(16),
-    paddingVertical: verticalScale(15),
-    minHeight: verticalScale(56),
+    gap: moderateScale(SPACING.iconText),
+    paddingHorizontal: scale(SPACING.iconText),
+    paddingVertical: verticalScale(2),
+    minHeight: verticalScale(COMPONENT_DIMENSIONS.compactListRowTouch),
   },
   rowBorder: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: pal.border,
   },
+  pressableRow: {
+    borderRadius: 0,
+  },
   pressed: {
-    opacity: 0.82,
-    backgroundColor: "rgba(0,0,0,0.02)",
+    backgroundColor: pal.morph ? "rgba(0,0,0,0.04)" : "#F5F5F5",
+  },
+  iconPlain: {
+    width: scale(minimal ? MINIMAL_ICON_COL : 28),
+    alignItems: "center",
+    justifyContent: "center",
   },
   iconWrap: {
     width: scale(36),
@@ -213,24 +391,22 @@ function createKitStyles(pal: ShellTheme | any, morph?: boolean) {
     minWidth: 0,
   },
   title: {
-    fontSize: fontSize(15),
-    fontWeight: "600",
+    ...titleStyle,
     color: pal.fg,
   },
   titleDark: {
     color: "#FFFFFF",
   },
   subtitle: {
+    ...subtitleStyle,
     marginTop: verticalScale(2),
-    fontSize: fontSize(12),
     color: pal.muted,
-    lineHeight: fontSize(16),
   },
   subtitleDark: {
     color: "rgba(255,255,255,0.7)",
   },
   destructive: {
-    color: "#FF3B30",
+    color: pal.destructive,
   },
   badge: {
     minWidth: scale(22),
@@ -245,8 +421,7 @@ function createKitStyles(pal: ShellTheme | any, morph?: boolean) {
     backgroundColor: "#FFFFFF",
   },
   badgeText: {
-    fontSize: fontSize(11),
-    fontWeight: "700",
+    ...badgeStyle,
     color: pal.onAccent,
   },
   badgeTextOnDark: {
@@ -254,9 +429,6 @@ function createKitStyles(pal: ShellTheme | any, morph?: boolean) {
   },
   rowDarkBorder: {
     borderBottomColor: "rgba(255,255,255,0.12)",
-  },
-  flagText: {
-    fontSize: 20,
   },
   });
 }

@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
@@ -51,13 +52,13 @@ export function GenderSelectScreen({ onFinish, onBack }: Props) {
       <Animated.View entering={FadeInUp.delay(120)} style={styles.row}>
         <Pressable style={styles.card} onPress={() => void pick("male")}>
           <View style={[styles.icon, { backgroundColor: "#EEF2FF" }]}>
-            <Ionicons name="man" size={36} color="#3730A3" />
+            <AppIcon name="user" size="emptyState" color="#3730A3" strokeVariant="ui" />
           </View>
           <Text style={styles.label}>{t("onboarding.male")}</Text>
         </Pressable>
         <Pressable style={styles.card} onPress={() => void pick("female")}>
           <View style={[styles.icon, { backgroundColor: "#FDF2F8" }]}>
-            <Ionicons name="woman" size={36} color="#9D174D" />
+            <AppIcon name="user" size="emptyState" color="#9D174D" strokeVariant="ui" />
           </View>
           <Text style={styles.label}>{t("onboarding.female")}</Text>
         </Pressable>
@@ -80,7 +81,6 @@ const styles = StyleSheet.create({
   backSpacer: { height: verticalScale(12) },
   title: {
     fontSize: fontSize(28),
-    fontWeight: "800",
     color: "#111",
     letterSpacing: -0.6,
     marginTop: verticalScale(16),

@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import {
   FlatList,
   Pressable,
@@ -72,7 +73,7 @@ export function ChatHistorySheet({
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
             <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button">
-              <Ionicons name="close" size={22} color="#737373" />
+              <AppIcon name="close" size="button" color="#737373" strokeVariant="ui" />
             </Pressable>
           </View>
 
@@ -81,7 +82,7 @@ export function ChatHistorySheet({
             onPress={onNewChat}
             accessibilityRole="button"
           >
-            <Ionicons name="add" size={18} color="#FFFFFF" />
+            <AppIcon name="plus" size="button" color="#FFFFFF" strokeVariant="ui" />
             <Text style={styles.newBtnText}>{newChatLabel}</Text>
           </Pressable>
 
@@ -114,7 +115,7 @@ export function ChatHistorySheet({
                     style={styles.deleteBtn}
                     accessibilityRole="button"
                   >
-                    <Ionicons name="trash-outline" size={16} color="#A1A1AA" />
+                    <AppIcon name="trash" size="chevron" color="#A1A1AA" strokeVariant="ui" />
                   </Pressable>
                 </Pressable>
               );

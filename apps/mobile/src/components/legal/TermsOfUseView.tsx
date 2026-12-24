@@ -1,4 +1,5 @@
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { NativeStackScrollBody } from "../ui/NativeStackScrollBody";
 import { useTranslation } from "react-i18next";
 import { NativeHeader } from "../ui/NativeHeader";
 import { getTermsOfUse } from "../../content/terms-of-use";
@@ -14,7 +15,7 @@ export function TermsOfUseView({ onBack }: Props) {
   return (
     <View style={styles.root}>
       <NativeHeader title={doc.title} onBack={onBack} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <NativeStackScrollBody contentContainerStyle={styles.content}>
         <Text style={styles.updated}>{doc.updated}</Text>
         <Text style={styles.intro}>{doc.intro}</Text>
         {doc.sections.map((section) => (
@@ -27,7 +28,7 @@ export function TermsOfUseView({ onBack }: Props) {
               </Text>
             ))}
             {section.link ? (
-              <Pressable onPress={() => void Linking.openURL(section.link)}>
+              <Pressable onPress={() => section.link && void Linking.openURL(section.link)}>
                 <Text style={styles.link}>{section.link}</Text>
               </Pressable>
             ) : null}
@@ -42,12 +43,12 @@ export function TermsOfUseView({ onBack }: Props) {
         {doc.externalLink ? (
           <Pressable
             style={styles.contact}
-            onPress={() => void Linking.openURL(doc.externalLink)}
+            onPress={() => doc.externalLink && void Linking.openURL(doc.externalLink)}
           >
             <Text style={styles.link}>{doc.externalLink}</Text>
           </Pressable>
         ) : null}
-      </ScrollView>
+      </NativeStackScrollBody>
     </View>
   );
 }
@@ -74,7 +75,6 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: fontSize(18),
-    fontWeight: "800",
     letterSpacing: -0.4,
     color: colors.fg,
     marginBottom: verticalScale(12),

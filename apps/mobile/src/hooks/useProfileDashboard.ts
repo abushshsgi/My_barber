@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import {
   fetchNotifications,
@@ -11,6 +11,8 @@ import {
 } from "../api/dashboard";
 import { onPaymeActivated } from "../lib/payme-session";
 
+let profileDashboardCache: ProfileDashboard | null = null;
+
 export type ProfileDashboardState = {
   dashboard: ProfileDashboard | null;
   notifications: ApiNotification[];
@@ -21,11 +23,13 @@ export type ProfileDashboardState = {
 };
 
 export function useProfileDashboard(): ProfileDashboardState {
-  const [dashboard, setDashboard] = useState<ProfileDashboard | null>(null);
+  const [dashboard, setDashboard] = useState<ProfileDashboard | null>(profileDashboardCache);
   const [notifications, setNotifications] = useState<ApiNotification[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!profileDashboardCache);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  const dashboardRef = useRef(profileDashboardCache);
+  dashboardRef.current = dashboard;
 
   const refresh = useCallback(() => setTick((n) => n + 1), []);
 
@@ -34,7 +38,8 @@ export function useProfileDashboard(): ProfileDashboardState {
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
-      setLoading(true);
+      const hadCache = dashboardRef.current !== null;
+      if (!hadCache) setLoading(true);
       setError(null);
 
       void (async () => {
@@ -46,14 +51,17 @@ export function useProfileDashboard(): ProfileDashboardState {
             payload = await fetchProfileDashboardFallback();
           }
           if (cancelled) return;
+          profileDashboardCache = payload;
           setDashboard(payload);
           const notes = await fetchNotifications().catch(() => [] as ApiNotification[]);
           if (cancelled) return;
           setNotifications(notes);
         } catch (err) {
           if (cancelled) return;
-          setDashboard(null);
-          setNotifications([]);
+          if (!dashboardRef.current) {
+            setDashboard(null);
+            setNotifications([]);
+          }
           setError(err instanceof Error ? err.message : "Profil yuklanmadi");
         } finally {
           if (!cancelled) setLoading(false);

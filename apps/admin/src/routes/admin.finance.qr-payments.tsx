@@ -122,10 +122,10 @@ function AdminQrPaymentsPage() {
 function StageTable({ rows }: { rows: Row[] }) {
   if (rows.length === 0) {
     return (
-      <motionless className="rounded-2xl border border-border py-10 text-center text-muted-foreground">
+      <div className="rounded-2xl border border-border py-10 text-center text-muted-foreground">
         <QrCode className="mx-auto mb-2 size-8 opacity-40" />
         QR to&apos;lovlar yo&apos;q
-      </motionless>
+      </div>
     );
   }
   return (
@@ -162,8 +162,4 @@ function StageTable({ rows }: { rows: Row[] }) {
       </table>
     </div>
   );
-}
-
-function motionless({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={className}>{children}</div>;
 }

@@ -21,8 +21,13 @@ import {
   markPaymeAwaitReturn,
   storePaymeOrder,
 } from "@/components/subscriptions/PaymeCheckoutStatus";
+import { PaymentsPausedNotice } from "@/components/subscriptions/PaymentsPausedNotice";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useSubscriptionCheckout, useSubscriptionPlans } from "@/hooks/use-subscription";
+import {
+  usePaymeEnabled,
+  useSubscriptionCheckout,
+  useSubscriptionPlans,
+} from "@/hooks/use-subscription";
 import { hasValidUserSession } from "@/lib/api/client";
 import { trackEvent } from "@/lib/analytics";
 import { checkoutFlashTryon } from "@/lib/api/subscriptions";
@@ -61,7 +66,8 @@ function shopPlans(plans: SubscriptionPlan[]): SubscriptionPlan[] {
 export function MorphLimitUpsell({ open, onOpenChange, kind, me }: Props) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
-  const hero = paywallHero(kind, t);
+  const paymeEnabled = usePaymeEnabled();
+  const hero = paywallHero(kind, t, paymeEnabled);
   const title = hero.title;
   const subtitle = hero.subtitle;
 
@@ -100,6 +106,7 @@ export function MorphLimitUpsell({ open, onOpenChange, kind, me }: Props) {
 function paywallHero(
   kind: MorphLimitKind,
   t: (key: string, opts?: { defaultValue?: string }) => string,
+  paymeEnabled: boolean,
 ) {
   if (kind === "chat") {
     return {
@@ -119,21 +126,28 @@ function paywallHero(
       }),
     };
   }
+  const pausedSubtitle = t("subscriptions.paymentsPausedTitle", {
+    defaultValue: "Onlayn to'lov vaqtincha to'xtatilgan",
+  });
   if (kind === "care") {
     return {
       kicker: "",
       title: t("morph.paywall.titleMonth", { defaultValue: "Morf AI ni bir oyga oching" }),
-      subtitle: t("morph.paywall.subtitleCare", {
-        defaultValue: "Parvarish, SOS, ob-havo. To‘lov Payme — siz qaror qilasiz",
-      }),
+      subtitle: paymeEnabled
+        ? t("morph.paywall.subtitleCare", {
+            defaultValue: "Parvarish, SOS, ob-havo. To‘lov Payme — siz qaror qilasiz",
+          })
+        : pausedSubtitle,
     };
   }
   return {
     kicker: "",
     title: t("morph.paywall.titleMonth", { defaultValue: "Morf AI ni bir oyga oching" }),
-    subtitle: t("morph.paywall.subtitleMonth", {
-      defaultValue: "Selfie va chat. To‘lov Payme — siz qaror qilasiz",
-    }),
+    subtitle: paymeEnabled
+      ? t("morph.paywall.subtitleMonth", {
+          defaultValue: "Selfie va chat. To‘lov Payme — siz qaror qilasiz",
+        })
+      : pausedSubtitle,
   };
 }
 
@@ -154,12 +168,13 @@ function MorphPaywallBody({
   const navigate = useNavigate();
   const plansQ = useSubscriptionPlans();
   const checkout = useSubscriptionCheckout();
+  const paymeEnabled = usePaymeEnabled();
   const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [flashBusy, setFlashBusy] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
   const prevOpen = useRef(open);
-  const hero = paywallHero(kind, t);
+  const hero = paywallHero(kind, t, paymeEnabled);
   const activeCode = me?.has_active ? (me.subscription?.plan_code ?? null) : null;
 
   const cards = useMemo(() => {
@@ -184,7 +199,8 @@ function MorphPaywallBody({
     (f) => f.included !== false && !HIDDEN_FEATURE_KEYS.has(f.key),
   );
   const flash = me?.flash_tryon;
-  const showFlash = (kind === "tryon" || kind === "access") && Boolean(flash?.can_buy);
+  const showFlash =
+    paymeEnabled && (kind === "tryon" || kind === "access") && Boolean(flash?.can_buy);
   const flashEnds = flash?.expires_at ?? null;
   const [flashLeft, setFlashLeft] = useState(0);
 
@@ -204,6 +220,7 @@ function MorphPaywallBody({
       void navigate({ to: "/auth", search: { redirect: "/ai-style" } });
       return;
     }
+    if (!paymeEnabled) return;
     if (flashLeft > 0 && flashLeft < 60) return;
     setFlashBusy(true);
     trackEvent("subscribe_clicked", { plan_code: "flash" });
@@ -232,7 +249,7 @@ function MorphPaywallBody({
   };
 
   const startCheckout = async () => {
-    if (!selected) return;
+    if (!selected || !paymeEnabled) return;
     if (!hasValidUserSession()) {
       void navigate({ to: "/auth", search: { redirect: "/ai-style" } });
       return;
@@ -277,7 +294,7 @@ function MorphPaywallBody({
   };
 
   const onCta = () => {
-    if (!selected) return;
+    if (!selected || !paymeEnabled) return;
     if (!hasValidUserSession()) {
       void navigate({ to: "/auth", search: { redirect: "/ai-style" } });
       return;
@@ -427,21 +444,25 @@ function MorphPaywallBody({
             </span>
             <ArrowRight className="size-4 shrink-0 text-[#737373]" />
           </button>
-          <button
-            type="button"
-            onClick={onCta}
-            disabled={busy}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#111111] text-[15px] font-extrabold text-white disabled:opacity-50"
-          >
-            {busy ? (
-              <Loader2 className="size-5 animate-spin" />
-            ) : (
-              <>
-                {t("morph.paywall.ctaCards", { defaultValue: "Uzcard / Humo orqali to‘lash" })}
-                <ArrowRight className="size-4" />
-              </>
-            )}
-          </button>
+          {paymeEnabled ? (
+            <button
+              type="button"
+              onClick={onCta}
+              disabled={busy}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#111111] text-[15px] font-extrabold text-white disabled:opacity-50"
+            >
+              {busy ? (
+                <Loader2 className="size-5 animate-spin" />
+              ) : (
+                <>
+                  {t("morph.paywall.ctaCards", { defaultValue: "Uzcard / Humo orqali to‘lash" })}
+                  <ArrowRight className="size-4" />
+                </>
+              )}
+            </button>
+          ) : (
+            <PaymentsPausedNotice />
+          )}
           <a
             href={TELEGRAM_SUPPORT_URL}
             target="_blank"
@@ -461,7 +482,7 @@ function MorphPaywallBody({
         </button>
       )}
 
-      {payOpen ? (
+      {payOpen && paymeEnabled ? (
         <PaySheet
           busy={busy}
           onClose={() => setPayOpen(false)}

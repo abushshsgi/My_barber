@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import * as Clipboard from "expo-clipboard";
 import { useCallback, useMemo, useState } from "react";
 import { useShellTheme, type ShellTheme } from "../../lib/useShellTheme";
@@ -81,7 +82,7 @@ export function WalletTransactionReceiptSheet({ tx, visible, onClose }: Props) {
       <View style={[styles.sheet, { paddingBottom: safeBottom(insets.bottom, 8) }]}>
         <View style={styles.handle} />
         <Pressable style={styles.close} onPress={onClose} hitSlop={10}>
-          <Ionicons name="close" size={18} color={pal.muted} />
+          <AppIcon name="close" size="button" color={pal.muted} strokeVariant="ui" />
         </Pressable>
 
         <Text style={styles.title}>Tranzaksiya cheki</Text>
@@ -196,7 +197,7 @@ function createReceiptStyles(pal: ShellTheme) {
     justifyContent: "center",
     zIndex: 2,
   },
-  title: { fontSize: fontSize(17), fontWeight: "800", color: pal.fg },
+  title: { fontSize: fontSize(17), color: pal.fg },
   lead: { marginTop: verticalScale(4), fontSize: fontSize(12), color: pal.muted, marginBottom: verticalScale(14) },
   card: {
     borderRadius: moderateScale(24),
@@ -225,7 +226,6 @@ function createReceiptStyles(pal: ShellTheme) {
     marginTop: verticalScale(18),
     textAlign: "center",
     fontSize: fontSize(32),
-    fontWeight: "800",
     color: pal.onAccent,
     letterSpacing: -0.6,
   },

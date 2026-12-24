@@ -10,7 +10,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from accounts.models import User, UserSession
 
 REVOKED_JTI_PREFIX = "user_revoked_jti:"
-REVOKED_JTI_TTL_SECONDS = 7 * 24 * 3600
+REVOKED_SID_PREFIX = "user_revoked_sid:"
+REVOKED_JTI_TTL_SECONDS = 31 * 24 * 3600
 
 
 def _client_ip(request: Request | None) -> str | None:
@@ -82,13 +83,36 @@ def _client_meta_from_request(request: Request | None) -> tuple[str, str, str]:
 def is_refresh_jti_revoked(jti: str | None) -> bool:
     if not jti:
         return False
-    return cache.get(f"{REVOKED_JTI_PREFIX}{jti}") is not None
+    if cache.get(f"{REVOKED_JTI_PREFIX}{jti}") is not None:
+        return True
+    if UserSession.objects.filter(refresh_jti=jti, revoked_at__isnull=False).exists():
+        cache.set(f"{REVOKED_JTI_PREFIX}{jti}", "1", timeout=REVOKED_JTI_TTL_SECONDS)
+        return True
+    return False
 
 
 def revoke_refresh_jti(jti: str | None) -> None:
     if not jti:
         return
     cache.set(f"{REVOKED_JTI_PREFIX}{jti}", "1", timeout=REVOKED_JTI_TTL_SECONDS)
+
+
+def revoke_session_id(session_id: int | str | None) -> None:
+    if session_id is None or not str(session_id).isdigit():
+        return
+    cache.set(f"{REVOKED_SID_PREFIX}{int(session_id)}", "1", timeout=REVOKED_JTI_TTL_SECONDS)
+
+
+def is_session_revoked(session_id: int | str | None) -> bool:
+    if session_id is None or not str(session_id).isdigit():
+        return False
+    sid = int(session_id)
+    if cache.get(f"{REVOKED_SID_PREFIX}{sid}") is not None:
+        return True
+    if UserSession.objects.filter(pk=sid, revoked_at__isnull=False).exists():
+        cache.set(f"{REVOKED_SID_PREFIX}{sid}", "1", timeout=REVOKED_JTI_TTL_SECONDS)
+        return True
+    return False
 
 
 def record_user_session(
@@ -168,6 +192,7 @@ def revoke_session(user: User, session_id: int, *, except_jti: str | None = None
     session.revoked_at = timezone.now()
     session.save(update_fields=["revoked_at"])
     revoke_refresh_jti(session.refresh_jti)
+    revoke_session_id(session.pk)
     return True
 
 
@@ -180,12 +205,18 @@ def revoke_other_sessions(user: User, current_jti: str | None) -> int:
         session.revoked_at = timezone.now()
         session.save(update_fields=["revoked_at"])
         revoke_refresh_jti(session.refresh_jti)
+        revoke_session_id(session.pk)
         count += 1
     return count
 
 
 def current_session_jti_from_request(request: Request) -> str | None:
     session_id = request.headers.get("X-Session-Id") or request.query_params.get("current_session")
+    if not session_id and getattr(request, "auth", None) is not None:
+        try:
+            session_id = request.auth.get("sid")
+        except Exception:
+            session_id = None
     if session_id and str(session_id).isdigit():
         try:
             session = UserSession.objects.get(

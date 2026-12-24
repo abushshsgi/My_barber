@@ -1,5 +1,7 @@
+import type { IoniconName } from "../../lib/ionicon-types";
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useMemo } from "react";
@@ -24,7 +26,7 @@ type GridItem = {
   key: keyof WalletStackParamList;
   title: string;
   subtitle: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconName;
 };
 
 function buildGrid(t: (key: string) => string): GridItem[] {
@@ -72,7 +74,7 @@ export function WalletMoreScreen({ navigation }: Props) {
         <View style={styles.bonusWrap} pointerEvents="none">
           <View style={styles.bonusCard}>
             <View style={styles.bonusIcon}>
-              <Ionicons name="sparkles-outline" size={22} color={pal.fg} />
+              <AppIcon name="sparkles" size="settings" color={pal.fg} strokeVariant="ui" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.bonusTitle}>{t("walletPages.bonuses")}</Text>
@@ -90,9 +92,9 @@ export function WalletMoreScreen({ navigation }: Props) {
             style={styles.frozenBanner}
             onPress={() => navigation.navigate("WalletFreeze", { isFrozen: true })}
           >
-            <Ionicons name="snow-outline" size={18} color={pal.fg} />
+            <AppIcon name="snow" size="button" color={pal.fg} strokeVariant="ui" />
             <Text style={styles.frozenText}>{t("walletPages.frozenManage")}</Text>
-            <Ionicons name="chevron-forward" size={16} color={pal.muted} />
+            <AppIcon name="chevron" size="chevron" color={pal.muted} strokeVariant="chevron" />
           </Pressable>
         ) : null}
 
@@ -157,7 +159,6 @@ function createMoreStyles(pal: ShellTheme) {
     flex: 1,
     textAlign: "center",
     fontSize: fontSize(17),
-    fontWeight: "800",
     color: pal.fg,
   },
   scroll: { paddingBottom: verticalScale(28) },
@@ -183,7 +184,7 @@ function createMoreStyles(pal: ShellTheme) {
     alignItems: "center",
     justifyContent: "center",
   },
-  bonusTitle: { fontSize: fontSize(16), fontWeight: "800", color: pal.fg },
+  bonusTitle: { fontSize: fontSize(16), color: pal.fg },
   bonusSub: { marginTop: verticalScale(2), fontSize: fontSize(12), color: pal.muted },
   soonPill: {
     paddingHorizontal: scale(10),
@@ -234,7 +235,7 @@ function createMoreStyles(pal: ShellTheme) {
     justifyContent: "center",
     marginBottom: verticalScale(6),
   },
-  tileTitle: { fontSize: fontSize(14), fontWeight: "800", color: pal.fg, letterSpacing: -0.2 },
+  tileTitle: { fontSize: fontSize(14), color: pal.fg, letterSpacing: -0.2 },
   tileSub: { fontSize: fontSize(11), color: pal.muted, fontWeight: "500" },
   });
 }

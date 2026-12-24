@@ -1,6 +1,6 @@
 import { AUTH_CANVAS } from "../theme/auth-canvas";
 import { authErrorKey } from "../auth/auth-errors";
-import { isCompleteOtp, OTP_LENGTH, otpDigits } from "../auth/otp";
+import { DEFAULT_OTP_LENGTH, isCompleteOtp, normalizeOtpLength, OTP_LENGTH, otpDigits } from "../auth/otp";
 import {
   formatUzPhoneDisplay,
   isCompleteUzPhone,
@@ -31,11 +31,21 @@ describe("uz phone format", () => {
 });
 
 describe("otp entry", () => {
-  it("matches the 4-digit backend code", () => {
-    expect(OTP_LENGTH).toBe(4);
-    expect(otpDigits("12ab3456")).toBe("1234");
-    expect(isCompleteOtp("1234")).toBe(true);
-    expect(isCompleteOtp("123")).toBe(false);
+  it("matches the default 4-digit backend code", () => {
+    expect(DEFAULT_OTP_LENGTH).toBe(4);
+    expect(otpDigits("12ab3456", 4)).toBe("1234");
+    expect(isCompleteOtp("1234", 4)).toBe(true);
+    expect(isCompleteOtp("123", 4)).toBe(false);
+  });
+
+  it("follows the server code_length for 6-digit email and gateway codes", () => {
+    expect(normalizeOtpLength(6)).toBe(6);
+    expect(normalizeOtpLength("8")).toBe(8);
+    expect(normalizeOtpLength(undefined)).toBe(DEFAULT_OTP_LENGTH);
+    expect(normalizeOtpLength(12)).toBe(DEFAULT_OTP_LENGTH);
+    expect(otpDigits("12-34-56-78", 6)).toBe("123456");
+    expect(isCompleteOtp("123456", 6)).toBe(true);
+    expect(isCompleteOtp("1234", 6)).toBe(false);
   });
 });
 

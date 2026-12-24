@@ -100,8 +100,11 @@ class UserSerializer(serializers.ModelSerializer):
             "date_joined",
             "require_profile_location",
         )
+        # email/phone — login identifikatorlari: faqat OTP tasdiqlash oqimlari orqali o'zgaradi.
         read_only_fields = (
             "id",
+            "email",
+            "phone",
             "role",
             "has_password",
             "sign_in_method",

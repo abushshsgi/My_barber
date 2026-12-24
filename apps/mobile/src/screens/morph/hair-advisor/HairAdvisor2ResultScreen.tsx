@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { NativeBackButton } from "../../../components/ui/NativeBackButton";
+import { DynamicAppIcon as Ionicons } from "../../../components/ui/DynamicAppIcon";
 import { Image } from "expo-image";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { ReactNode } from "react";
@@ -19,7 +20,7 @@ import { addHairRoutineProduct, compareHairProducts, fetchHairScan, type HairAna
 import { addMyCareProductApi, fetchMyCareProducts } from "../../../api/care";
 import { compatibilityLabel } from "../../../lib/hair-advisor-2/scan-flow";
 import type { MorphIngredientStackParamList } from "../../../navigation/MorphIngredientStack";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontBold, appFontSemibold } from "../../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../../utils/responsive";
 import { safeBottom, safeTop } from "../../../lib/safe-area";
 import {
@@ -87,9 +88,7 @@ export function HairAdvisor2ResultScreen({ navigation, route }: Props) {
     <View style={styles.root}>
       <ScrollView contentContainerStyle={{ paddingBottom: safeBottom(insets.bottom, 100) }}>
         <View style={[styles.header, { paddingTop: safeTop(insets.top, 8) }]}>
-          <Pressable onPress={() => navigation.goBack()}>
-            <Ionicons name="chevron-back" size={24} color="#111" />
-          </Pressable>
+          <NativeBackButton onPress={() => navigation.goBack()} color="#111" backgroundColor="#F7F7F8" />
           <Pressable
             disabled={!product?.id}
             onPress={async () => {
@@ -243,12 +242,12 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   image: { width: "100%", height: "100%" },
-  placeholder: { ...morphFont, color: "#C4C4C8", fontSize: 24 },
+  placeholder: { ...appFontRegular, color: "#C4C4C8", fontSize: 24 },
   meta: { flex: 1.1, justifyContent: "center", gap: 4 },
-  brand: { ...morphFont, fontSize: fontSize(24), fontWeight: "700", color: "#111" },
-  name: { ...morphFont, fontSize: fontSize(17), color: "#111" },
-  badge: { ...morphFont, fontSize: fontSize(12), color: "#16803C", fontWeight: "600", marginTop: 4 },
-  metaLine: { ...morphFont, fontSize: fontSize(13), color: "#71717A" },
+  brand: { ...appFontBold, fontSize: fontSize(24), color: "#111" },
+  name: { ...appFontRegular, fontSize: fontSize(17), color: "#111" },
+  badge: { ...appFontSemibold, fontSize: fontSize(12), color: "#16803C", marginTop: 4 },
+  metaLine: { ...appFontRegular, fontSize: fontSize(13), color: "#71717A" },
   qualityBanner: {
     marginHorizontal: scale(20),
     marginBottom: verticalScale(12),
@@ -259,9 +258,9 @@ const styles = StyleSheet.create({
     padding: scale(14),
     gap: 6,
   },
-  qualityLine: { ...morphFont, fontSize: fontSize(12), fontWeight: "600", color: "#52525B" },
-  qualityHint: { ...morphFont, fontSize: fontSize(12), color: "#71717A", lineHeight: fontSize(18) },
-  provenance: { ...morphFont, fontSize: fontSize(11), color: "#71717A", marginTop: 8 },
+  qualityLine: { ...appFontSemibold, fontSize: fontSize(12), color: "#52525B" },
+  qualityHint: { ...appFontRegular, fontSize: fontSize(12), color: "#71717A", lineHeight: fontSize(18) },
+  provenance: { ...appFontRegular, fontSize: fontSize(11), color: "#71717A", marginTop: 8 },
   card: {
     marginHorizontal: scale(20),
     marginBottom: verticalScale(12),
@@ -272,9 +271,9 @@ const styles = StyleSheet.create({
     padding: scale(14),
   },
   row: { flexDirection: "row", gap: scale(10), paddingHorizontal: scale(20), marginBottom: verticalScale(12) },
-  cardTitle: { ...morphFont, fontSize: fontSize(16), fontWeight: "700", color: "#111", marginBottom: 6 },
-  fit: { ...morphFont, fontWeight: "700", color: "#16803C" },
-  body: { ...morphFont, fontSize: fontSize(14), color: "#111111D9", marginBottom: 4 },
+  cardTitle: { ...appFontBold, fontSize: fontSize(16), color: "#111", marginBottom: 6 },
+  fit: { ...appFontBold, color: "#16803C" },
+  body: { ...appFontRegular, fontSize: fontSize(14), color: "#111111D9", marginBottom: 4 },
   inciBtn: {
     marginHorizontal: scale(20),
     marginBottom: verticalScale(12),
@@ -284,10 +283,10 @@ const styles = StyleSheet.create({
     borderColor: "#E8E8EB",
     padding: scale(14),
   },
-  inciTitle: { ...morphFont, fontSize: fontSize(16), fontWeight: "700" },
+  inciTitle: { ...appFontBold, fontSize: fontSize(16), },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
   chip: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     backgroundColor: "#fff",
     borderWidth: 1,
@@ -308,8 +307,8 @@ const styles = StyleSheet.create({
     paddingTop: verticalScale(12),
   },
   compareBtn: { height: verticalScale(56), borderRadius: moderateScale(18), backgroundColor: "#111", alignItems: "center", justifyContent: "center" },
-  compareText: { ...morphFont, color: "#fff", fontWeight: "700", fontSize: fontSize(16) },
+  compareText: { ...appFontBold, color: "#fff", fontSize: fontSize(16) },
   modalBg: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   modal: { backgroundColor: "#fff", padding: 16, borderTopLeftRadius: 20, borderTopRightRadius: 20, gap: 8 },
-  input: { ...morphFont, borderWidth: 1, borderColor: "#E8E8EB", borderRadius: 12, padding: 12 },
+  input: { ...appFontRegular, borderWidth: 1, borderColor: "#E8E8EB", borderRadius: 12, padding: 12 },
 });

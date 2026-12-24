@@ -4,7 +4,9 @@ import { CheckCircle2, Clock3, Loader2, QrCode, Sparkles, XCircle } from "lucide
 import type { BookingItem } from "@/lib/mock-data";
 import { formatPrice } from "@/lib/mock-data";
 import { useLiveBookingTimer } from "@/components/bookings/BookingProcessParts";
+import { intlLocale } from "@/lib/intl-locale";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 function useAppointmentCountdown(booking: Pick<BookingItem, "status" | "date">) {
   const [now, setNow] = useState(() => Date.now());
@@ -17,9 +19,11 @@ function useAppointmentCountdown(booking: Pick<BookingItem, "status" | "date">) 
 }
 
 export function BookingStageHero({ booking }: { booking: BookingItem }) {
+  const { i18n } = useTranslation();
   const d = new Date(booking.date);
-  const timeStr = d.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
-  const dateStr = d.toLocaleDateString("uz-UZ", {
+  const locale = intlLocale(i18n.language);
+  const timeStr = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  const dateStr = d.toLocaleDateString(locale, {
     weekday: "short",
     day: "numeric",
     month: "short",

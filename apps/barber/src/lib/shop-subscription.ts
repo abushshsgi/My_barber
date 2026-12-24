@@ -115,14 +115,29 @@ async function readJson(res: Response) {
   return res.json().catch(() => null);
 }
 
+export type ShopPaymentProvider = {
+  id: string;
+  label: string;
+  configured: boolean;
+  /** Backend flag (masalan PAYME_ENABLED). Yo'q bo'lsa — o'chirilgan deb hisoblanadi. */
+  enabled?: boolean;
+};
+
 export async function fetchShopPlans(): Promise<{
   plans: ShopPlan[];
-  providers: Array<{ id: string; label: string; configured: boolean }>;
+  providers: ShopPaymentProvider[];
 }> {
   const res = await apiFetch("/api/v1/barber/subscription/plans/");
   const body = await readJson(res);
   if (!res.ok) throw new Error(formatApiError(body, "Tariflar yuklanmadi"));
-  return body as { plans: ShopPlan[]; providers: Array<{ id: string; label: string; configured: boolean }> };
+  return body as { plans: ShopPlan[]; providers: ShopPaymentProvider[] };
+}
+
+export function isShopProviderEnabled(
+  providers: ShopPaymentProvider[] | undefined,
+  id: string,
+): boolean {
+  return providers?.some((p) => p.id === id && p.enabled === true) ?? false;
 }
 
 export async function fetchShopSubscriptionMe(): Promise<ShopSubscriptionMe> {
@@ -233,7 +248,8 @@ export function pathNeedsSubscription(pathname: string): boolean {
   if (pathname === "/barber/profile" || pathname.startsWith("/barber/profile/")) return false;
   if (pathname === "/barber/settings" || pathname.startsWith("/barber/settings/")) return false;
   if (pathname === "/barber/help" || pathname.startsWith("/barber/help/")) return false;
-  if (pathname === "/barber/notifications" || pathname.startsWith("/barber/notifications/")) return false;
+  if (pathname === "/barber/notifications" || pathname.startsWith("/barber/notifications/"))
+    return false;
   if (pathname.startsWith("/barber/verify-email")) return false;
   return pathname.startsWith("/barber");
 }

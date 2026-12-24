@@ -9,6 +9,8 @@ import { useCancelBooking } from "@/hooks/use-bookings-api";
 import { resolveBookingImpressions } from "@/lib/client-impressions";
 import { formatPrice, type BookingItem } from "@/lib/mock-data";
 import { bookingLifecycleStatus } from "@/lib/bookings-utils";
+import { bookingStatusStyles } from "@/lib/booking-status-style";
+import { intlLocale } from "@/lib/intl-locale";
 import { cn } from "@/lib/utils";
 
 export function BookingsEmptyState({ borderless = false }: { borderless?: boolean }) {
@@ -36,20 +38,13 @@ export function BookingsEmptyState({ borderless = false }: { borderless?: boolea
   );
 }
 
-const statusStyles: Record<BookingItem["status"], string> = {
-  pending: "bg-amber-100 text-amber-900",
-  accepted: "bg-foreground text-background",
-  in_progress: "bg-emerald-600 text-white",
-  done: "border border-border bg-surface text-muted-foreground",
-  cancelled: "border border-border bg-surface text-muted-foreground line-through",
-};
-
 export function BookingCard({ booking: b, focused }: { booking: BookingItem; focused?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const cancelMut = useCancelBooking();
   const d = new Date(b.date);
-  const dateStr = d.toLocaleDateString("uz-UZ", { day: "numeric", month: "short" });
-  const timeStr = d.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+  const locale = intlLocale(i18n.language);
+  const dateStr = d.toLocaleDateString(locale, { day: "numeric", month: "short" });
+  const timeStr = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
   const cancelPolicy = getCustomerCancelPolicy({
     createdAt: b.createdAt ?? b.date,
@@ -78,7 +73,7 @@ export function BookingCard({ booking: b, focused }: { booking: BookingItem; foc
       className={cn(
         "neo-panel overflow-hidden p-0 lg:rounded-[24px] lg:border lg:border-border lg:bg-background lg:shadow-[0_8px_30px_-18px_rgba(0,0,0,0.18)]",
         focused && "ring-2 ring-foreground",
-        b.status === "in_progress" && "ring-1 ring-emerald-500/30",
+        b.status === "in_progress" && "ring-1 ring-success/30",
       )}
     >
       <Link
@@ -105,8 +100,8 @@ export function BookingCard({ booking: b, focused }: { booking: BookingItem; foc
               <div className="flex shrink-0 flex-col items-end gap-2">
                 <span
                   className={cn(
-                    "rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide",
-                    statusStyles[b.status],
+                    "rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap",
+                    bookingStatusStyles[b.status],
                   )}
                 >
                   {t(`bookings.status.${b.status}`)}
@@ -136,7 +131,7 @@ export function BookingCard({ booking: b, focused }: { booking: BookingItem; foc
             ) : null}
 
             {impressionPreview.length ? (
-              <p className="mt-3 text-xs font-semibold text-emerald-700">
+              <p className="mt-3 text-xs font-semibold text-success">
                 Sartarosh izohi: {impressionPreview.map((item) => item.customerLabel).join(" · ")}
               </p>
             ) : null}
@@ -153,10 +148,10 @@ export function BookingCard({ booking: b, focused }: { booking: BookingItem; foc
             ) : null}
 
             {b.status === "in_progress" ? (
-              <p className="mt-3 flex items-center gap-2 text-xs font-bold text-emerald-700">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-                  <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              <p className="mt-3 flex items-center gap-2 text-xs font-bold text-success">
+                <span className="relative flex size-2" aria-hidden>
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:animate-none" />
+                  <span className="relative inline-flex size-2 rounded-full bg-success" />
                 </span>
                 Xizmat davom etmoqda — taymerni ko'rish
               </p>
@@ -193,8 +188,9 @@ export function BookingCard({ booking: b, focused }: { booking: BookingItem; foc
           <button
             type="button"
             disabled={cancelMut.isPending}
+            aria-busy={cancelMut.isPending || undefined}
             onClick={onCancel}
-            className="flex-1 rounded-xl border border-border bg-background py-2.5 text-xs font-semibold disabled:opacity-60"
+            className="flex-1 rounded-xl border border-border bg-background py-2.5 text-xs font-semibold transition-colors hover:border-destructive/40 hover:text-destructive disabled:opacity-60"
           >
             {cancelMut.isPending ? "…" : t("common.cancel")}
           </button>

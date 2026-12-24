@@ -19,7 +19,9 @@ import {
 import type { useBookingProcessPage } from "@/hooks/use-booking-process-page";
 import { DESKTOP_SHELL_INSET } from "@/lib/desktop-bazaar-layout";
 import { formatPrice, type BookingItem } from "@/lib/mock-data";
+import { intlLocale } from "@/lib/intl-locale";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 type ProcessState = ReturnType<typeof useBookingProcessPage>;
 
@@ -45,12 +47,12 @@ function getPhase(booking: BookingItem): Phase {
   return "pending";
 }
 
-function formatLabels(booking: BookingItem) {
+function formatLabels(booking: BookingItem, locale: string) {
   const d = new Date(booking.date);
   return {
-    date: d.toLocaleDateString("uz-UZ", { weekday: "long", day: "numeric", month: "long" }),
-    time: d.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" }),
-    shortDate: d.toLocaleDateString("uz-UZ", { day: "numeric", month: "short" }),
+    date: d.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }),
+    time: d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
+    shortDate: d.toLocaleDateString(locale, { day: "numeric", month: "short" }),
   };
 }
 
@@ -332,6 +334,7 @@ function LoadingBlock() {
 }
 
 export function BookingProcessDesktopView({ state }: { state: ProcessState }) {
+  const { i18n } = useTranslation();
   const {
     t,
     booking,
@@ -357,7 +360,7 @@ export function BookingProcessDesktopView({ state }: { state: ProcessState }) {
 
   if (isError) {
     return (
-      <div className={cn("hidden lg:block", CARD, "m-8 text-sm text-destructive")}>
+      <div role="alert" className={cn("hidden lg:block", CARD, "m-8 text-sm text-destructive")}>
         {(error as Error).message}
       </div>
     );
@@ -367,7 +370,7 @@ export function BookingProcessDesktopView({ state }: { state: ProcessState }) {
 
   const phase = getPhase(booking);
   const copy = statusCopy(phase, booking);
-  const { date, time, shortDate } = formatLabels(booking);
+  const { date, time, shortDate } = formatLabels(booking, intlLocale(i18n.language));
   const showQr = phase === "accepted_qr" || phase === "accepted_loading";
   const showTimer = phase === "in_progress" || phase === "done";
   const showCancelHint =

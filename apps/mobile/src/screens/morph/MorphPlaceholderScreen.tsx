@@ -1,9 +1,10 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../lib/ionicon-types";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { safeBottom, safeTop } from "../../lib/safe-area";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontSemibold } from "../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -14,7 +15,7 @@ import {
 type Props = {
   title: string;
   subtitle?: string;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: IoniconName;
 };
 
 /** Morf AI tab placeholder — qorong‘u uslub. */
@@ -56,9 +57,8 @@ const styles = StyleSheet.create({
   },
   title: {
     marginTop: verticalScale(18),
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(18),
-    fontWeight: "600",
     color: "#FFFFFF",
     letterSpacing: -0.4,
     textAlign: "center",
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   subtitle: {
     marginTop: verticalScale(8),
     maxWidth: scale(280),
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     lineHeight: fontSize(18),
     color: "rgba(255,255,255,0.5)",

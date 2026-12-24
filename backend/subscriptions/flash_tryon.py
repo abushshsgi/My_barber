@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from subscriptions.models import FlashTryonPass, SubscriptionEvent, SubscriptionPayment
-from subscriptions.payme_client import uzs_to_tiyin
+from subscriptions.payme_client import payme_enabled, require_payme_enabled, uzs_to_tiyin
 
 FLASH_PLAN = "flash"
 FLASH_PRICE_UZS = 1000
@@ -118,7 +118,7 @@ def flash_snapshot(user: User, *, now=None) -> dict:
         return payload
 
     payload["status"] = "pending" if row and row.status == FlashTryonPass.Status.PENDING else "open"
-    payload["can_buy"] = seconds >= FLASH_MIN_SECONDS_TO_BUY
+    payload["can_buy"] = payme_enabled() and seconds >= FLASH_MIN_SECONDS_TO_BUY
     return payload
 
 
@@ -235,6 +235,7 @@ def start_flash_checkout(*, user: User, return_url: str, request=None) -> dict:
         serialize_payme_payment,
     )
 
+    require_payme_enabled()
     require_merchant_config()
     user = User.objects.select_for_update().get(pk=user.pk)
     snap = flash_snapshot(user)

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { MysaloonLogo } from "@/components/brand/MysaloonLogo";
 import { FooterLanguageSwitch } from "@/components/footer/FooterLanguageSwitch";
 import { SiteFooterSchema } from "@/components/footer/SiteFooterSchema";
+import { usePaymeEnabled } from "@/hooks/use-subscription";
 import { DESKTOP_SHELL_INSET } from "@/lib/desktop-bazaar-layout";
 import {
   FOOTER_CONTACT,
@@ -123,6 +124,10 @@ function FooterSocialRow({ className }: { className?: string }) {
 export function SiteFooter({ insetClassName, className }: Props) {
   const { t } = useTranslation();
   const year = new Date().getFullYear();
+  const paymeEnabled = usePaymeEnabled();
+  const paymentMethods = FOOTER_PAYMENT_METHODS.filter(
+    (method) => paymeEnabled || method !== "Payme",
+  );
 
   return (
     <footer
@@ -150,7 +155,7 @@ export function SiteFooter({ insetClassName, className }: Props) {
           <FooterSocialRow className="mt-4" />
           <FooterLanguageSwitch className="mt-4" />
           <div className="mt-4 flex flex-wrap gap-2">
-            {FOOTER_PAYMENT_METHODS.map((method) => (
+            {paymentMethods.map((method) => (
               <span
                 key={method}
                 className="rounded-md border border-border/70 bg-background px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground"

@@ -14,6 +14,10 @@ import {
 import { formatAdminUzs } from "@/lib/admin-analytics";
 import { uzRegionLabel } from "@/lib/uz-regions";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import {
+  AuthMethodChips,
+  RegistrationMethodBadge,
+} from "@/components/admin/users/RegistrationBadges";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,20 +28,10 @@ export const Route = createFileRoute("/admin/users/$userId")({
   component: UserDetailPage,
 });
 
-const SIGNUP_LABEL: Record<string, string> = {
-  google: "Google",
-  phone: "Telefon",
-  email: "Email",
-  unknown: "Noma'lum",
-};
-
-const PROVIDER_LABEL: Record<string, string> = {
-  google: "Google",
-  telegram: "Telegram",
-  phone: "Telefon",
-  email: "Email",
-  email_otp: "Email OTP",
-  password: "Parol",
+const REGISTRATION_SOURCE_LABEL: Record<string, string> = {
+  recorded: "Ro'yxat paytida qayd etilgan",
+  inferred: "Taxminiy — eski akkaunt, mavjud identifikatorlardan aniqlangan",
+  unknown: "Aniqlab bo'lmaydi — tarixiy ma'lumot yo'q yoki bir nechta identifikator",
 };
 
 function YesNo({ value }: { value: boolean }) {
@@ -195,7 +189,15 @@ function UserDetailPage() {
                   </span>
                 )}
               </Info>
-              <Info term="Ro'yxat usuli">{SIGNUP_LABEL[u.signupMethod] ?? u.signupMethod}</Info>
+              <Info term="Username">
+                <span className="break-all font-mono text-xs">{u.username || "—"}</span>
+              </Info>
+              <Info term="Ro'yxat usuli">
+                <RegistrationMethodBadge
+                  method={u.registrationMethod}
+                  source={u.registrationMethodSource}
+                />
+              </Info>
               <Info term="Oxirgi kirish (timestamp)">
                 {u.lastLogin ? format(new Date(u.lastLogin), "dd MMM yyyy HH:mm") : "—"}
               </Info>
@@ -232,29 +234,54 @@ function UserDetailPage() {
             subtitle="Parol/hash/token ko‘rsatilmaydi — faqat bog‘langan usullar"
           >
             <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Info term="Asl ro‘yxat provayderi">
+                <RegistrationMethodBadge
+                  method={u.registrationMethod}
+                  source={u.registrationMethodSource}
+                />
+                <p className="mt-1 text-xs font-normal text-muted-foreground">
+                  {REGISTRATION_SOURCE_LABEL[u.registrationMethodSource]}
+                </p>
+              </Info>
+              <Info term="Bog‘langan kirish usullari">
+                <AuthMethodChips methods={u.authMethods} />
+                {u.multipleProviders ? (
+                  <p className="mt-1 text-xs font-normal text-muted-foreground">
+                    Bir nechta identifikator bog‘langan
+                  </p>
+                ) : null}
+              </Info>
+              <Info term="Oxirgi kirish">
+                <span className="tabular-nums">
+                  {u.lastLogin ? format(new Date(u.lastLogin), "dd MMM yyyy HH:mm") : "Kirish yo‘q"}
+                </span>
+              </Info>
               <Info term="Google bog‘langan">
                 <YesNo value={u.hasGoogle} />
               </Info>
               <Info term="Telegram / telefon OTP">
                 <YesNo value={u.hasTelegram} />
               </Info>
-              <Info term="Email tasdiqlangan">
-                <YesNo value={u.emailVerified} />
-              </Info>
-              <Info term="Parol sozlangan">
+              <Info term="Email / parol bilan kirish">
                 <YesNo value={u.passwordConfigured} />
               </Info>
-              <Info term="Bog‘langan usullar">
-                <div className="flex flex-wrap gap-1">
-                  {u.linkedProviders.map((p) => (
-                    <span
-                      key={p}
-                      className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase text-muted-foreground"
-                    >
-                      {PROVIDER_LABEL[p] || p}
-                    </span>
-                  ))}
-                </div>
+              <Info term="Email tasdiqlangan">
+                <YesNo value={u.emailVerified} />
+                {u.emailVerifiedAt ? (
+                  <span className="ml-2 text-xs font-normal tabular-nums text-muted-foreground">
+                    {format(new Date(u.emailVerifiedAt), "dd MMM yyyy")}
+                  </span>
+                ) : null}
+              </Info>
+              <Info term="Telefon tasdig‘i">
+                <span className="text-xs font-normal text-muted-foreground">
+                  Alohida qayd etilmaydi
+                </span>
+              </Info>
+              <Info term="Telegram identifikatori">
+                <span className="text-xs font-normal text-muted-foreground">
+                  Saqlanmaydi — kirish telefon raqami orqali
+                </span>
               </Info>
             </dl>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -279,7 +306,10 @@ function UserDetailPage() {
             </div>
           </Section>
 
-          <Section title="Kirish sessiyalari" subtitle="Web yoki Android ilova — oxirgi 20 ta">
+          <Section
+            title="Login tarixi (sessiyalar)"
+            subtitle="Web yoki Android ilova — oxirgi 20 ta sessiya, IP va qurilma"
+          >
             {u.sessions.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 Sessiya yo&apos;q. Foydalanuvchi keyingi login&apos;dan keyin bu yerda
@@ -327,11 +357,15 @@ function UserDetailPage() {
             ) : (
               <ul className="divide-y divide-border">
                 {u.recentAudit.map((row) => (
-                  <li key={row.id} className="flex flex-wrap items-start justify-between gap-2 py-3 first:pt-0 last:pb-0">
+                  <li
+                    key={row.id}
+                    className="flex flex-wrap items-start justify-between gap-2 py-3 first:pt-0 last:pb-0"
+                  >
                     <div>
                       <p className="font-medium text-foreground">{row.action}</p>
                       <p className="text-xs text-muted-foreground">
-                        {row.adminEmail || (row.adminId != null ? `Admin #${row.adminId}` : "Admin")}
+                        {row.adminEmail ||
+                          (row.adminId != null ? `Admin #${row.adminId}` : "Admin")}
                       </p>
                     </div>
                     <p className="text-xs tabular-nums text-muted-foreground">

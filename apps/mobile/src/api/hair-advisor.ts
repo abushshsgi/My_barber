@@ -1,4 +1,7 @@
-import { apiJson } from "./client";
+import { apiFetch, apiJson } from "./client";
+import { API_BASE } from "./config";
+import { friendlyNetworkError, translateApiDetail } from "../lib/network-error";
+import { isHairScanRecord } from "../lib/hair-advisor-scanner-logic";
 import type { CareProduct } from "./care";
 
 export type HairScanStatus =
@@ -14,9 +17,19 @@ export type HairScanStatus =
   | "completed"
   | "failed";
 
+export type HairScanProductCandidate = {
+  id: number;
+  name: string;
+  brand: string;
+  image_url?: string | null;
+  volume_ml?: number | null;
+  is_verified?: boolean;
+  barcode?: string | null;
+};
+
 export type HairScan = {
   id: string;
-  status: HairScanStatus;
+  status: HairScanStatus | string;
   input_method: string;
   barcode: string;
   search_query: string;
@@ -34,6 +47,14 @@ export type HairScan = {
   message_uz?: string;
   submission_allowed?: boolean;
   verified_at?: string | null;
+  recognition_meta?: {
+    recognition_status?: string;
+    candidate_ids?: number[];
+    ocr_brand?: string;
+    ocr_product_name?: string;
+    ui_message_key?: string;
+  };
+  product_candidates?: HairScanProductCandidate[];
 };
 
 export type HairAnalysisRecommendation = "POTENTIAL_MATCH" | "CAUTION" | "INSUFFICIENT_DATA";
@@ -97,6 +118,22 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
   });
 }
 
+function scanCreateFailureMessage(status: number, data: unknown): string {
+  if (data && typeof data === "object") {
+    const row = data as { detail?: string; code?: string; message?: string };
+    const detail =
+      (typeof row.detail === "string" && row.detail) ||
+      (typeof row.message === "string" && row.message) ||
+      "";
+    const code = typeof row.code === "string" ? row.code : "";
+    if (detail || code) return translateApiDetail(detail, code);
+  }
+  if (status === 403) {
+    return translateApiDetail("", "care_plus");
+  }
+  return friendlyNetworkError(new Error(`API ${status}`), API_BASE);
+}
+
 export async function createHairScan(body: {
   input_method: string;
   barcode?: string;
@@ -105,7 +142,27 @@ export async function createHairScan(body: {
   image?: string;
   idempotency_key?: string;
 }): Promise<HairScan> {
-  return postJson("/api/v1/hair-advisor/scans/", body);
+  const res = await apiFetch("/api/v1/hair-advisor/scans/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    timeoutMs: 90_000,
+  });
+  let data: unknown = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  if (isHairScanRecord(data)) {
+    return data;
+  }
+  if (res.ok) {
+    throw new Error(
+      friendlyNetworkError(new Error("API invalid_scan_response"), API_BASE),
+    );
+  }
+  throw new Error(scanCreateFailureMessage(res.status, data));
 }
 
 export async function fetchHairScan(scanId: string): Promise<HairScanDetail> {
@@ -117,6 +174,15 @@ export async function confirmHairScanIngredients(
   ingredients: string[],
 ): Promise<{ scan: HairScan; analysis: HairAnalysis }> {
   return postJson(`/api/v1/hair-advisor/scans/${scanId}/confirm-ingredients/`, { ingredients });
+}
+
+export async function confirmHairScanProduct(
+  scanId: string,
+  careProductId: number,
+): Promise<HairScan> {
+  return postJson(`/api/v1/hair-advisor/scans/${scanId}/confirm-product/`, {
+    care_product_id: careProductId,
+  });
 }
 
 export async function analyzeHairScan(scanId: string): Promise<HairAnalysis> {

@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "./ui/DynamicAppIcon";
 import { useNavigation } from "@react-navigation/native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -27,7 +28,7 @@ export function ComingSoonSalons({ compact = false, blockedOnly = false }: Props
   return (
     <View style={[styles.card, compact && styles.compact]}>
       <View style={styles.iconWrap}>
-        <Ionicons name="storefront-outline" size={compact ? 20 : 24} color={colors.fg} />
+        <AppIcon name="store" size={compact ? 20 : 24} color={colors.fg} strokeVariant="ui" />
       </View>
       <Text style={[styles.title, compact && styles.titleSm]}>{t("comingSoon.title")}</Text>
       <Text style={[styles.sub, compact && styles.subSm]}>{t("comingSoon.sub")}</Text>
@@ -36,7 +37,7 @@ export function ComingSoonSalons({ compact = false, blockedOnly = false }: Props
           onPress={() => goMorph(navigation as never, "MorphTryOn")}
           style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
         >
-          <Ionicons name="sparkles" size={16} color="#FFF" />
+          <AppIcon name="sparkles" size="chevron" color="#FFF" strokeVariant="ui" />
           <Text style={styles.ctaText}>{t("comingSoon.cta")}</Text>
         </Pressable>
       )}
@@ -71,7 +72,6 @@ const styles = StyleSheet.create({
   title: {
     marginTop: spacing.md,
     fontSize: fontSize(17),
-    fontWeight: "800",
     letterSpacing: -0.3,
     color: colors.fg,
     textAlign: "center",

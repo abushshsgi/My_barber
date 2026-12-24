@@ -71,7 +71,7 @@ function ContentArticlesPage() {
         {!groups.length ? (
           <EmptyState title="Maqola topilmadi" description="Filtr yoki qidiruvni o'zgartiring." />
         ) : (
-          <motionless className="overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="overflow-hidden rounded-2xl border border-border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -149,7 +149,7 @@ function ContentArticlesPage() {
               ))}
             </TableBody>
           </Table>
-          </motionless>
+          </div>
         )}
 
       {totalPages > 1 ? (
@@ -178,8 +178,4 @@ function ContentArticlesPage() {
       </AdminQueryBoundary>
     </AdminSectionCard>
   );
-}
-
-function motionless({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={className}>{children}</div>;
 }

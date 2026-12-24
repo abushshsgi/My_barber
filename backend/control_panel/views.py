@@ -1,4 +1,4 @@
-from django.db.models import Avg, Count, Prefetch, Q, Sum
+from django.db.models import Avg, Count, F, Prefetch, Q, Sum
 from django.db.utils import OperationalError, ProgrammingError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -235,12 +235,18 @@ class AdminUserListView(generics.ListAPIView):
     def get_queryset(self):
         from control_panel.user_signups import _google_filter, _phone_filter
 
-        qs = (
-            User.objects.annotate(
-                bookings_count=Count("customer_bookings"),
-                family_members_count=Count("family_members"),
+        from accounts.models import UserAddress
+        from control_panel.user_registration import apply_registration_filter
+
+        qs = User.objects.annotate(
+            bookings_count=Count("customer_bookings", distinct=True),
+            family_members_count=Count("family_members", distinct=True),
+        ).prefetch_related(
+            Prefetch(
+                "addresses",
+                queryset=UserAddress.objects.order_by("-is_default", "-updated_at"),
+                to_attr="prefetched_addresses",
             )
-            .all()
         )
         roles_param = self.request.query_params.get("roles")
         if roles_param:
@@ -282,12 +288,41 @@ class AdminUserListView(generics.ListAPIView):
         elif provider == "password":
             qs = qs.exclude(password__startswith="!")
 
+        qs = apply_registration_filter(qs, self.request.query_params.get("registration_method") or "")
+
+        email_verified = (self.request.query_params.get("email_verified") or "").strip().lower()
+        if email_verified in ("1", "true", "yes"):
+            qs = qs.filter(email_verified_at__isnull=False).exclude(
+                email__iendswith="@phone.mysaloon.local"
+            )
+        elif email_verified in ("0", "false", "no"):
+            qs = qs.filter(
+                Q(email_verified_at__isnull=True) | Q(email__iendswith="@phone.mysaloon.local")
+            )
+
+        has_phone = (self.request.query_params.get("has_phone") or "").strip().lower()
+        if has_phone in ("1", "true", "yes"):
+            qs = qs.filter(phone__isnull=False).exclude(phone="")
+        elif has_phone in ("0", "false", "no"):
+            qs = qs.filter(Q(phone__isnull=True) | Q(phone=""))
+
         date_from = (self.request.query_params.get("date_from") or self.request.query_params.get("from") or "").strip()
         date_to = (self.request.query_params.get("date_to") or self.request.query_params.get("to") or "").strip()
         if date_from:
             qs = qs.filter(date_joined__date__gte=date_from)
         if date_to:
             qs = qs.filter(date_joined__date__lte=date_to)
+
+        last_login = (self.request.query_params.get("last_login") or "").strip().lower()
+        if last_login == "never":
+            qs = qs.filter(last_login__isnull=True)
+        elif last_login in ("7d", "30d", "90d"):
+            days = int(last_login[:-1])
+            qs = qs.filter(last_login__gte=timezone.now() - timezone.timedelta(days=days))
+        elif last_login == "inactive_90d":
+            qs = qs.filter(
+                Q(last_login__lt=timezone.now() - timezone.timedelta(days=90)) | Q(last_login__isnull=True)
+            )
 
         q = self.request.query_params.get("q", "").strip()
         if q:
@@ -316,7 +351,11 @@ class AdminUserListView(generics.ListAPIView):
         }
         if ordering not in allowed:
             ordering = "-date_joined"
-        return qs.order_by(ordering)
+        if ordering in ("last_login", "-last_login"):
+            col = F("last_login")
+            primary = col.desc(nulls_last=True) if ordering.startswith("-") else col.asc(nulls_last=True)
+            return qs.order_by(primary, "-id")
+        return qs.order_by(ordering, "-id")
 
     def list(self, request, *args, **kwargs):
         from accounts.location_sync import sync_user_region_from_gps
@@ -471,6 +510,24 @@ class AdminUserPasswordResetView(APIView):
             after={"sent": True},
         )
         return Response({"ok": True, "sent": True})
+
+
+class AdminUserRegistrationAnalyticsView(APIView):
+    """GET ?range=today|7d|30d|year|custom&date_from&date_to — ro'yxatdan o'tish usullari."""
+
+    permission_classes = [IsAdmin]
+
+    def get(self, request):
+        from control_panel.user_registration import RangeError, build_registration_analytics
+
+        params = request.query_params
+        try:
+            payload = build_registration_analytics(
+                params.get("range"), params.get("date_from"), params.get("date_to")
+            )
+        except RangeError as exc:
+            return Response({"detail": str(exc)}, status=http_status.HTTP_400_BAD_REQUEST)
+        return Response(payload)
 
 
 class AdminUserSignupAnalyticsView(APIView):

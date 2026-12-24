@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useShellTheme } from "../../lib/useShellTheme";
 import { colors } from "../../theme/colors";
+import { typographyStyle } from "../../theme/typography";
 import { AppStatusBar, safeTop } from "./AppStatusBar";
 import { NativeBackButton, NativeBackSpacer } from "./NativeBackButton";
+import { AppText } from "./AppText";
+import { SettingsNavigationHeader } from "./SettingsNavigationHeader";
 import {
   fontSize,
   moderateScale,
@@ -18,6 +21,9 @@ type Props = {
   right?: ReactNode;
   border?: boolean;
   largeTitle?: boolean;
+  /** `settings` — Minimal Premium header (36dp orqaga, border yo‘q). */
+  chrome?: "settings" | "classic";
+  backAccessibilityLabel?: string;
 };
 
 /** Native stack header — back + title + optional right. */
@@ -27,22 +33,35 @@ export function NativeHeader({
   right,
   border = true,
   largeTitle = false,
+  chrome = "settings",
+  backAccessibilityLabel,
 }: Props) {
   const insets = useSafeAreaInsets();
   const pal = useShellTheme();
   const topPad = safeTop(insets.top);
+
+  if (!largeTitle && chrome === "settings") {
+    return (
+      <SettingsNavigationHeader
+        title={title}
+        onBack={onBack}
+        right={right}
+        backAccessibilityLabel={backAccessibilityLabel}
+      />
+    );
+  }
 
   if (largeTitle) {
     return (
       <View style={[styles.largeWrap, { paddingTop: topPad, backgroundColor: pal.bg }]}>
         <AppStatusBar style={pal.status} />
         <View style={styles.largeTop}>
-          {onBack ? <NativeBackButton onPress={onBack} /> : <NativeBackSpacer />}
+          {onBack ? <NativeBackButton minimal={false} onPress={onBack} /> : <NativeBackSpacer />}
           {right ?? <NativeBackSpacer />}
         </View>
-        <Text style={[styles.largeTitle, { color: pal.fg, fontFamily: pal.font.fontFamily }]}>
+        <AppText variant="pageTitle" colorRole="primary" style={styles.largeTitleText}>
           {title}
-        </Text>
+        </AppText>
       </View>
     );
   }
@@ -57,13 +76,19 @@ export function NativeHeader({
     >
       <AppStatusBar style={pal.status} />
       <View style={styles.row}>
-        {onBack ? <NativeBackButton onPress={onBack} /> : <NativeBackSpacer />}
-        <Text
-          style={[styles.title, { color: pal.fg, fontFamily: pal.font.fontFamily }]}
+        {onBack ? (
+          <NativeBackButton onPress={onBack} accessibilityLabel={backAccessibilityLabel} />
+        ) : (
+          <NativeBackSpacer />
+        )}
+        <AppText
+          variant="navigationTitle"
+          colorRole="primary"
+          style={styles.title}
           numberOfLines={1}
         >
           {title}
-        </Text>
+        </AppText>
         <View style={styles.right}>{right ?? <NativeBackSpacer />}</View>
       </View>
     </View>
@@ -87,7 +112,12 @@ export function HeaderPill({
       style={[styles.pill, dark ? styles.pillDark : styles.pillLight]}
     >
       {icon}
-      <Text style={[styles.pillText, dark && styles.pillTextDark]}>{label}</Text>
+      <AppText
+        variant="caption"
+        style={[styles.pillText, dark && styles.pillTextDark]}
+      >
+        {label}
+      </AppText>
     </Pressable>
   );
 }
@@ -108,16 +138,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: moderateScale(10),
-    minHeight: verticalScale(44),
+    minHeight: verticalScale(48),
   },
   title: {
     flex: 1,
     flexShrink: 1,
     minWidth: 0,
-    fontSize: fontSize(17),
-    fontWeight: "700",
-    color: colors.fg,
-    letterSpacing: -0.3,
+    textAlign: "center",
+    letterSpacing: -0.2,
   },
   right: {
     minWidth: scale(40),
@@ -134,11 +162,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: verticalScale(8),
   },
-  largeTitle: {
-    fontSize: fontSize(28),
-    fontWeight: "800",
-    color: colors.fg,
-    letterSpacing: -0.6,
+  largeTitleText: {
+    letterSpacing: -0.5,
     marginBottom: verticalScale(4),
   },
   pill: {
@@ -156,8 +181,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.fg,
   },
   pillText: {
-    fontSize: fontSize(12),
-    fontWeight: "700",
+    ...typographyStyle("caption", fontSize),
     color: colors.fg,
   },
   pillTextDark: {

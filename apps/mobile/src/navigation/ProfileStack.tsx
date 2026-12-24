@@ -1,4 +1,4 @@
-import { Platform } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { createStackNavigator } from "@react-navigation/stack";
 import { useAuth } from "../auth/AuthContext";
 import { useMorphAppearance } from "../lib/MorphAppearanceContext";
@@ -14,11 +14,17 @@ import { HelpCenterScreen } from "../screens/profile/HelpCenterScreen";
 import { PrivacyPolicyScreen } from "../screens/profile/PrivacyPolicyScreen";
 import { TermsScreen } from "../screens/profile/TermsScreen";
 import { SettingsScreen } from "../screens/profile/SettingsScreen";
+import { AboutAppScreen } from "../screens/profile/AboutAppScreen";
+import { AppInformationScreen } from "../screens/profile/about/AppInformationScreen";
+import { ReleaseDetailScreen } from "../screens/profile/about/ReleaseDetailScreen";
+import { ReleaseHistoryScreen } from "../screens/profile/about/ReleaseHistoryScreen";
+import { WhatsNewScreen } from "../screens/profile/about/WhatsNewScreen";
 import { LanguageScreen } from "../screens/profile/LanguageScreen";
 import { DeleteAccountScreen } from "../screens/profile/DeleteAccountScreen";
 import { MorphAiSettingsScreen } from "../screens/morph/MorphAiSettingsScreen";
 import { SecurityPasswordScreen } from "../screens/profile/SecurityPasswordScreen";
 import { SecuritySessionsScreen } from "../screens/profile/SecuritySessionsScreen";
+import { SecurityLoginMethodScreen } from "../screens/profile/SecurityLoginMethodScreen";
 import { SubscriptionsScreen } from "../screens/profile/SubscriptionsScreen";
 import { CancelSubscriptionScreen } from "../screens/profile/CancelSubscriptionScreen";
 import { ReferralScreen } from "../screens/profile/ReferralScreen";
@@ -34,6 +40,7 @@ import { WalletQrPayScreen } from "../screens/wallet/WalletQrPayScreen";
 import { WalletRequisitesScreen } from "../screens/wallet/WalletRequisitesScreen";
 import { WalletTopUpScreen } from "../screens/wallet/WalletTopUpScreen";
 import { WalletTransactionsScreen } from "../screens/wallet/WalletTransactionsScreen";
+import { DesignSystemPreviewScreen } from "../screens/dev/DesignSystemPreviewScreen";
 import {
   walletFreezeSheet,
   walletFromBottom,
@@ -51,12 +58,19 @@ export type ProfileStackParamList = {
   Security: undefined;
   SecurityPassword: undefined;
   SecuritySessions: undefined;
+  SecurityLoginMethod: undefined;
   NotificationPrefs: undefined;
   Notifications: undefined;
   HelpCenter: undefined;
   PrivacyPolicy: undefined;
   Terms: undefined;
-  Subscriptions: undefined;
+  AboutApp: undefined;
+  WhatsNew: undefined;
+  ReleaseHistory: undefined;
+  ReleaseDetail: { releaseId: number };
+  AppInformation: undefined;
+  DesignSystemPreview: undefined;
+  Subscriptions: { highlightPlanCode?: string } | undefined;
   CancelSubscription: undefined;
   MorphPaywall: { reason?: import("../lib/morph-return").PaywallReason; returnTo?: import("../lib/morph-return").MorphReturnTo } | undefined;
   Referrals: undefined;
@@ -87,7 +101,11 @@ export function ProfileStack() {
   const { colors } = useMorphAppearance();
 
   if (!isAuthenticated) {
-    return <LoginScreen />;
+    return (
+      <View style={styles.loginFill}>
+        <LoginScreen />
+      </View>
+    );
   }
 
   return (
@@ -109,10 +127,19 @@ export function ProfileStack() {
       <Stack.Screen name="Security" component={SecurityScreen} />
       <Stack.Screen name="SecurityPassword" component={SecurityPasswordScreen} />
       <Stack.Screen name="SecuritySessions" component={SecuritySessionsScreen} />
+      <Stack.Screen name="SecurityLoginMethod" component={SecurityLoginMethodScreen} />
       <Stack.Screen name="NotificationPrefs" component={NotificationPrefsScreen} />
       <Stack.Screen name="HelpCenter" component={HelpCenterScreen} />
       <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
       <Stack.Screen name="Terms" component={TermsScreen} />
+      <Stack.Screen name="AboutApp" component={AboutAppScreen} />
+      <Stack.Screen name="WhatsNew" component={WhatsNewScreen} />
+      <Stack.Screen name="ReleaseHistory" component={ReleaseHistoryScreen} />
+      <Stack.Screen name="ReleaseDetail" component={ReleaseDetailScreen} />
+      <Stack.Screen name="AppInformation" component={AppInformationScreen} />
+      {__DEV__ ? (
+        <Stack.Screen name="DesignSystemPreview" component={DesignSystemPreviewScreen} />
+      ) : null}
       <Stack.Screen name="Notifications" component={NotificationsScreen} />
       <Stack.Screen name="Subscriptions" component={SubscriptionsScreen} />
       <Stack.Screen name="CancelSubscription" component={CancelSubscriptionScreen} />
@@ -140,3 +167,11 @@ export function ProfileStack() {
     </Stack.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  loginFill: {
+    flex: 1,
+    width: "100%",
+    alignSelf: "stretch",
+  },
+});

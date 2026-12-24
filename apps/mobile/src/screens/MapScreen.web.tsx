@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../components/ui/DynamicAppIcon";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -135,14 +136,14 @@ export function MapScreen() {
     <View style={[styles.root, { paddingTop: safeTop(insets.top, 0) }]}>
       <View style={styles.topBar}>
         <View style={styles.titlePill}>
-          <Ionicons name="map" size={14} color={colors.fg} />
+          <AppIcon name="map" size="inline" color={colors.fg} strokeVariant="ui" />
           <Text style={[styles.titleText, { fontSize: fs(14) }]}>Xarita</Text>
         </View>
         <Pressable style={styles.locBtn} onPress={() => void goMyLocation()} disabled={locating}>
           {locating ? (
             <ActivityIndicator color="#FFF" size="small" />
           ) : (
-            <Ionicons name="locate" size={18} color="#FFF" />
+            <AppIcon name="locate" size="button" color="#FFF" strokeVariant="ui" />
           )}
         </Pressable>
       </View>
@@ -217,7 +218,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
   },
-  titleText: { fontWeight: "800", color: colors.fg },
+  titleText: { color: colors.fg },
   locBtn: {
     width: scale(40),
     height: scale(40),
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
   },
   hint: { color: colors.muted, marginBottom: verticalScale(10), fontWeight: "500" },
   err: { color: "#EF4444", marginBottom: verticalScale(8) },
-  section: { fontWeight: "800", color: colors.fg, marginBottom: verticalScale(10) },
+  section: { color: colors.fg, marginBottom: verticalScale(10) },
   listPad: { gap: moderateScale(10) },
   card: {
     backgroundColor: colors.surface,

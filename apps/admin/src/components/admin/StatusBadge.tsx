@@ -14,15 +14,15 @@ export type StatusVariant =
 const VARIANTS: Record<StatusVariant, { label: string; className: string }> = {
   pending: {
     label: "Kutilmoqda",
-    className: "bg-warning/15 text-warning-foreground border-warning/20",
+    className: "bg-warning/15 text-warning-foreground border-warning/35 dark:text-warning",
   },
   confirmed: {
     label: "Tasdiqlangan",
-    className: "bg-info/15 text-info border-info/20",
+    className: "bg-info/10 text-info border-info/25",
   },
   in_chair: {
     label: "Kresloda",
-    className: "bg-warning/15 text-[oklch(0.45_0.14_75)] border-warning/30",
+    className: "bg-foreground text-background border-foreground",
   },
   completed: {
     label: "Yakunlandi",
@@ -66,11 +66,12 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
         v.className,
         className,
       )}
     >
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current opacity-80" />
       {label ?? v.label}
     </span>
   );

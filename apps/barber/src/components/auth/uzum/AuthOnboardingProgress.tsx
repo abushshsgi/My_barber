@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import type { AuthAccent } from "@/lib/auth-desktop-variant";
-import { ACCENT_STYLES } from "@/lib/auth-desktop-variant";
+import { ACCENT_STYLES, AUTH_ACCENT } from "@/lib/auth-desktop-variant";
 
 const LABELS = ["Tur", "Yo'l", "Ma'lumot", "Tekshirish"] as const;
 
@@ -9,7 +9,7 @@ type Props = {
   accent?: AuthAccent;
 };
 
-export function AuthOnboardingProgress({ step, accent = "violet" }: Props) {
+export function AuthOnboardingProgress({ step, accent = AUTH_ACCENT }: Props) {
   const styles = ACCENT_STYLES[accent];
   return (
     <div className="mb-6">

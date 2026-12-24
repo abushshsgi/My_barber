@@ -51,7 +51,7 @@ function AuthPage() {
         <div className="mb-6">
           <h1 className="font-heading text-2xl font-semibold text-foreground">Admin kirish</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            MyBarber admin paneliga kirish uchun email va parolni kiriting.
+            Mysaloon admin paneliga kirish uchun email va parolni kiriting.
           </p>
         </div>
 

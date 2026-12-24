@@ -1,8 +1,9 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import { useMorphAppearance } from "../../../lib/MorphAppearanceContext";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontBold } from "../../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -112,7 +113,7 @@ export function ChatNotice({
           accessibilityRole="button"
           accessibilityLabel={dismissA11y}
         >
-          <Ionicons name="close" size={16} color={palette.close} />
+          <AppIcon name="close" size="micro" color={palette.close} strokeVariant="ui" />
         </Pressable>
       </View>
 
@@ -187,13 +188,12 @@ const styles = StyleSheet.create({
     paddingTop: verticalScale(1),
   },
   title: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(14),
-    fontWeight: "700",
     letterSpacing: -0.2,
   },
   message: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     lineHeight: fontSize(18),
   },
@@ -218,9 +218,8 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(12),
   },
   ctaText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(14),
-    fontWeight: "700",
     letterSpacing: -0.2,
   },
   close: {

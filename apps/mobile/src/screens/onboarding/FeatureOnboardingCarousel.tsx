@@ -18,7 +18,7 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { safeBottom, safeTop } from "../../lib/safe-area";
 import { setFeaturesSeen } from "../../lib/guest";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontMedium, appFontBold } from "../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -204,22 +204,20 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
   },
   cardTitle: {
-    ...morphFont,
+    ...appFontBold,
     width: "100%",
     color: "#111111",
     fontSize: fontSize(18),
-    fontWeight: "700",
     letterSpacing: -0.3,
     textAlign: "center",
     marginBottom: verticalScale(6),
     includeFontPadding: false,
   },
   cardSub: {
-    ...morphFont,
+    ...appFontMedium,
     width: "100%",
     color: "#5C6370",
     fontSize: fontSize(13),
-    fontWeight: "500",
     textAlign: "center",
     includeFontPadding: false,
   },
@@ -240,10 +238,9 @@ const styles = StyleSheet.create({
   },
   ctaPressed: { opacity: 0.88, transform: [{ scale: 0.985 }] },
   ctaText: {
-    ...morphFont,
+    ...appFontBold,
     color: "#FFFFFF",
     fontSize: fontSize(16),
-    fontWeight: "700",
     letterSpacing: -0.2,
   },
   dots: { flexDirection: "row", justifyContent: "center", gap: 8 },

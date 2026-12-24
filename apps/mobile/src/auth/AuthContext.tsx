@@ -370,7 +370,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     signedInRef.current = false;
     try {
-      const { unregisterUserPushTokens } = await import("../lib/user-push");
+      const { unregisterUserPushTokens } = await import("../lib/register-user-push");
       await unregisterUserPushTokens();
     } catch {
       /* offline */

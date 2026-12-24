@@ -50,6 +50,23 @@ class PaymeSandboxOnly(PaymeError):
     """Jonli Payme hostiga so'rov taqiqlangan."""
 
 
+PAYME_DISABLED_MESSAGE = "Payme orqali to'lov vaqtincha to'xtatilgan."
+
+
+class PaymeDisabled(PaymeError):
+    """PAYME_ENABLED=false — yangi Payme cheki yoki checkout ochilmaydi."""
+
+
+def payme_enabled() -> bool:
+    return bool(getattr(settings, "PAYME_ENABLED", False))
+
+
+def require_payme_enabled() -> None:
+    """Yangi to'lov yaratishdan oldin. Mavjud cheklarni tekshirish (receipts.get/check) bunga bog'liq emas."""
+    if not payme_enabled():
+        raise PaymeDisabled(PAYME_DISABLED_MESSAGE)
+
+
 def uzs_to_tiyin(amount: Decimal | int | str) -> int:
     """So'm → butun tiyin. Floating-point pul hisobi yo'q."""
     value = Decimal(str(amount)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
@@ -213,6 +230,7 @@ def receipts_create(
     description: str = "",
     detail: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    require_payme_enabled()
     if int(amount_tiyin) <= 0 or int(amount_tiyin) % 1 != 0:
         raise PaymeError("amount tiyinda butun son bo'lishi kerak.")
     params: dict[str, Any] = {
@@ -261,6 +279,7 @@ def receipts_cancel(*, receipt_id: str) -> dict[str, Any]:
 
 def receipts_send(*, receipt_id: str, phone: str) -> bool:
     """Invoice SMS: receipts.send. Telefon logga yozilmaydi."""
+    require_payme_enabled()
     rid = (receipt_id or "").strip()
     digits = "".join(ch for ch in (phone or "") if ch.isdigit())
     if not rid:

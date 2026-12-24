@@ -1,5 +1,6 @@
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Image } from "expo-image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -300,7 +301,7 @@ export function MorphGuideCarouselScreen({ navigation, route }: Props) {
                 <ActivityIndicator color="#0A0A0A" />
               ) : (
                 <>
-                  <Ionicons name="camera" size={18} color="#0A0A0A" />
+                  <AppIcon name="camera" size="button" color="#0A0A0A" strokeVariant="ui" />
                   <Text style={styles.ctaText}>{t("morph.camera")}</Text>
                 </>
               )}
@@ -320,7 +321,7 @@ export function MorphGuideCarouselScreen({ navigation, route }: Props) {
                 <ActivityIndicator color="#FFF" />
               ) : (
                 <>
-                  <Ionicons name="images-outline" size={18} color="#FFF" />
+                  <AppIcon name="images" size="button" color="#FFF" strokeVariant="ui" />
                   <Text style={styles.ctaGhostText}>Galereyadan yuklash</Text>
                 </>
               )}
@@ -356,7 +357,6 @@ const styles = StyleSheet.create({
   topTitle: {
     color: "#FFF",
     fontSize: fontSize(13),
-    fontWeight: "800",
     letterSpacing: 0.4,
   },
   backBtn: {
@@ -391,7 +391,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: fontSize(26),
     lineHeight: fontSize(32),
-    fontWeight: "800",
     color: "#FFFFFF",
     textAlign: "center",
     letterSpacing: -0.5,
@@ -453,13 +452,11 @@ const styles = StyleSheet.create({
   ctaText: {
     color: "#0A0A0A",
     fontSize: fontSize(16),
-    fontWeight: "800",
-  },
+    },
   ctaGhostText: {
     color: "#FFFFFF",
     fontSize: fontSize(16),
-    fontWeight: "800",
-  },
+    },
   errorText: {
     textAlign: "center",
     color: "#FECACA",

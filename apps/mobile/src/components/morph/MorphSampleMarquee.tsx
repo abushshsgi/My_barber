@@ -10,7 +10,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontSemibold } from "../../theme/app-font";
 import {
   ASPECT,
   IS_SMALL_DEVICE,
@@ -184,15 +184,14 @@ const styles = StyleSheet.create({
     height: "34%",
   },
   title: {
-    ...morphFont,
+    ...appFontSemibold,
     position: "absolute",
     left: moderateScale(8),
     right: moderateScale(8),
     bottom: moderateScale(8),
     color: "rgba(255,255,255,0.92)",
     fontSize: fontSize(10),
-    fontWeight: "600",
-  },
+    },
   skeletonWrap: { gap: GAP, overflow: "hidden" },
   skeletonRow: { flexDirection: "row", gap: GAP },
   skeletonCard: {

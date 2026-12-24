@@ -1,0 +1,18 @@
+{
+  "fallbackGlyphs": [
+    "logo-google",
+    "logo-apple",
+    "logo-instagram",
+    "logo-facebook",
+    "logo-twitter",
+    "logo-whatsapp",
+    "logo-paypal",
+    "logo-visa",
+    "logo-mastercard"
+  ],
+  "allowedLiteralPx": [10, 11, 12, 26, 30, 32, 36, 64, 72],
+  "exemptFiles": [
+    "components/ui/Ionicon.tsx",
+    "components/ui/DynamicAppIcon.tsx"
+  ]
+}

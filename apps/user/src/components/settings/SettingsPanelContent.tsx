@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
 import { sanitizeDisplayNameInput, validateDisplayName } from "@/lib/validate-display-name";
 import { useCurrency } from "@/hooks/use-currency";
 import { useWalletMe } from "@/hooks/use-wallet";
-import { useSubscriptionMe } from "@/hooks/use-subscription";
+import { usePaymeEnabled, useSubscriptionMe } from "@/hooks/use-subscription";
 import { fetchCurrencyRates } from "@/lib/api/currency";
 import { CURRENCY_VISUAL, LANG_FLAGS } from "@/lib/locale-display";
 import { SUPPORTED_CURRENCY_CODES, type CurrencyCode } from "@mybarber/shared/currency";
@@ -201,6 +201,7 @@ export function SettingsPanelContent({
 
   const { currency, setCurrency } = useCurrency();
   const { data: walletMe } = useWalletMe();
+  const paymeEnabled = usePaymeEnabled();
   const { data: subMe } = useSubscriptionMe();
   const { data: currencyRates } = useQuery({
     queryKey: ["currencies", "rates"],
@@ -827,9 +828,17 @@ export function SettingsPanelContent({
                     method: walletMe.card.card_display,
                     defaultValue: "{{method}} · asosiy",
                   })
-                : t("settings.hubs.payments.metaEmpty", { defaultValue: "Click, Payme va hamyon" })
+                : paymeEnabled
+                  ? t("settings.hubs.payments.metaEmpty", {
+                      defaultValue: "Click, Payme va hamyon",
+                    })
+                  : t("settings.hubs.payments.metaEmptyNoPayme", {
+                      defaultValue: "Click va hamyon",
+                    })
             }
-            hint={t("settings.hubs.payments.desc")}
+            hint={t(
+              paymeEnabled ? "settings.hubs.payments.desc" : "settings.hubs.payments.descNoPayme",
+            )}
             actionLabel={t("settings.actions.manage", { defaultValue: "Boshqarish" })}
             actionTo="/settings"
             actionSearch={manageSearch}

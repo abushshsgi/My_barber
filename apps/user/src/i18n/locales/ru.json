@@ -984,7 +984,10 @@
     "sourceDefault": "Подписка",
     "usageAi": "Morf AI",
     "usageStudio": "Morf AI Studio",
-    "paymeNote": "Оплата через Payme"
+    "paymeNote": "Оплата через Payme",
+    "paymentsPausedTitle": "Онлайн-оплата временно приостановлена",
+    "paymentsPausedBody": "Сейчас подписку купить нельзя. Текущая подписка, кошелёк и история платежей не меняются.",
+    "subtitlePaused": "Тарифы Morf AI. Онлайн-оплата временно приостановлена."
   },
   "apiErrors": {
     "plan_code_invalid": "Код тарифа должен быть starter, plus или pro.",
@@ -1007,6 +1010,7 @@
     "payme_refunded": "Платёж Payme возвращён.",
     "payme_failed": "Платёж Payme не прошёл.",
     "payme_amount": "Сумма Payme не совпадает с ценой тарифа.",
+    "payme_disabled": "Оплата через Payme временно приостановлена.",
     "return_url_invalid": "Некорректный адрес возврата.",
     "wallet_disabled": "AI Premium оплачивается только через Payme.",
     "method_payme": "Способ оплаты должен быть Payme.",
@@ -1268,7 +1272,9 @@
         "title": "Способы оплаты",
         "desc": "Click, Payme и кошелёк mysaloon.",
         "meta": "{{method}} · основной",
-        "metaEmpty": "Click, Payme и кошелёк"
+        "metaEmpty": "Click, Payme и кошелёк",
+        "descNoPayme": "Click и кошелёк mysaloon.",
+        "metaEmptyNoPayme": "Click и кошелёк"
       },
       "subscriptions": {
         "title": "Подписки",

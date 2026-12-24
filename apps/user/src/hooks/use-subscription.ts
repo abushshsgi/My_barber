@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   cancelSubscription,
   checkoutSubscription,
+  fetchPaymentAvailability,
   fetchSubscriptionMe,
   fetchSubscriptionPlans,
   fetchSubscriptionPromos,
@@ -28,6 +29,16 @@ export function useSubscriptionPlans() {
     queryFn: fetchSubscriptionPlans,
     staleTime: 60_000,
   });
+}
+
+/** Payme tugmalari faqat backend `payments.payme_enabled === true` bo'lsa ko'rinadi (yuklanayotganda ham yashirin). */
+export function usePaymeEnabled(): boolean {
+  const q = useQuery({
+    queryKey: ["subscriptions", "payments"],
+    queryFn: fetchPaymentAvailability,
+    staleTime: 60_000,
+  });
+  return q.data?.payme_enabled === true;
 }
 
 export function useSubscriptionPromos() {

@@ -4,5 +4,6 @@
     "strict": true,
     "resolveJsonModule": true
   },
-  "include": ["**/*.ts", "**/*.tsx", "app.json"]
+  "include": ["**/*.ts", "**/*.tsx", "app.json"],
+  "exclude": ["**/__tests__/**", "jest.setup.ts", "node_modules"]
 }

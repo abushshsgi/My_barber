@@ -27,6 +27,8 @@ import {
 import { useTranslation } from "react-i18next";
 import type { BookingItem } from "@/lib/mock-data";
 import { formatPrice } from "@/lib/mock-data";
+import { bookingStatusStyles } from "@/lib/booking-status-style";
+import { intlLocale } from "@/lib/intl-locale";
 import { cn } from "@/lib/utils";
 
 function toLifecycleStatus(status: BookingItem["status"]): BookingLifecycleStatus {
@@ -183,10 +185,11 @@ export function BookingServiceTimer({
 }
 
 export function BookingDetailSummary({ booking }: { booking: BookingItem }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const d = new Date(booking.date);
-  const dateStr = d.toLocaleDateString("uz-UZ", { weekday: "long", day: "numeric", month: "long" });
-  const timeStr = d.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+  const locale = intlLocale(i18n.language);
+  const dateStr = d.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+  const timeStr = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   const lines = booking.lines?.length
     ? booking.lines
     : [
@@ -196,14 +199,6 @@ export function BookingDetailSummary({ booking }: { booking: BookingItem }) {
           price: booking.price,
         },
       ];
-
-  const statusStyles: Record<BookingItem["status"], string> = {
-    pending: "bg-amber-100 text-amber-900",
-    accepted: "bg-foreground text-background",
-    in_progress: "bg-emerald-600 text-white",
-    done: "border border-border bg-surface text-muted-foreground",
-    cancelled: "border border-border bg-surface text-muted-foreground",
-  };
 
   return (
     <div className="space-y-4">
@@ -224,7 +219,7 @@ export function BookingDetailSummary({ booking }: { booking: BookingItem }) {
           <span
             className={cn(
               "mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide",
-              statusStyles[booking.status],
+              bookingStatusStyles[booking.status],
             )}
           >
             {t(`bookings.status.${booking.status}`, { defaultValue: booking.status })}

@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, G } from "react-native-svg";
 import type { ReactNode } from "react";
 import { useMorphAppearance } from "../../lib/MorphAppearanceContext";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../theme/app-font";
 import {
   moderateScale,
   scale,
@@ -127,13 +127,12 @@ const styles = StyleSheet.create({
     gap: moderateScale(12),
   },
   pct: {
-    ...morphFont,
-    fontWeight: "800",
+    ...appFontBold,
     letterSpacing: -2,
     textAlign: "center",
   },
   caption: {
-    ...morphFont,
+    ...appFontRegular,
     textAlign: "center",
     marginTop: -verticalScale(4),
     marginBottom: verticalScale(6),
@@ -146,7 +145,7 @@ const styles = StyleSheet.create({
   },
   legendItem: { flexDirection: "row", alignItems: "center", gap: moderateScale(8), flex: 1 },
   dot: { width: scale(8), height: scale(8), borderRadius: moderateScale(2) },
-  legendText: { ...morphFont, fontWeight: "600", flex: 1 },
+  legendText: { ...appFontSemibold, flex: 1 },
   scale: { flexDirection: "row", justifyContent: "space-between" },
-  scaleText: { ...morphFont, fontWeight: "600" },
+  scaleText: { ...appFontSemibold, },
 });

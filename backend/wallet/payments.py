@@ -19,6 +19,15 @@ class PaymentInitResult:
     message: str
 
 
+def provider_enabled(name: ProviderName) -> bool:
+    """Feature flag (PAYME_ENABLED). Credentials bo'lsa ham o'chiq provider to'lov ochmaydi."""
+    if name == "payme":
+        from subscriptions.payme_client import payme_enabled
+
+        return payme_enabled()
+    return True
+
+
 def _provider_configured(name: ProviderName) -> bool:
     if name == "click":
         return bool(os.environ.get("CLICK_MERCHANT_ID", "").strip() and os.environ.get("CLICK_SERVICE_ID", "").strip())
@@ -30,6 +39,17 @@ def init_checkout(*, provider: ProviderName, amount: Decimal, order_id: str, ret
     Start a payment session. Production requires provider credentials.
     DEBUG without credentials returns a structured stub (no fake paid status).
     """
+    if not provider_enabled(provider):
+        from subscriptions.payme_client import PAYME_DISABLED_MESSAGE
+
+        return PaymentInitResult(
+            provider=provider,
+            checkout_url=None,
+            transaction_id="",
+            configured=False,
+            message=PAYME_DISABLED_MESSAGE,
+        )
+
     configured = _provider_configured(provider)
     debug = os.environ.get("DJANGO_DEBUG", "true").lower() in ("1", "true", "yes")
 
@@ -67,6 +87,7 @@ def init_checkout(*, provider: ProviderName, amount: Decimal, order_id: str, ret
 def list_available_providers() -> list[dict[str, object]]:
     providers: list[dict[str, object]] = []
     for name in ("click", "payme"):
-        configured = _provider_configured(name)  # type: ignore[arg-type]
-        providers.append({"id": name, "label": name.upper(), "configured": configured})
+        enabled = provider_enabled(name)  # type: ignore[arg-type]
+        configured = enabled and _provider_configured(name)  # type: ignore[arg-type]
+        providers.append({"id": name, "label": name.upper(), "configured": configured, "enabled": enabled})
     return providers

@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { NativeBackButton } from "../../../components/ui/NativeBackButton";
+import { DynamicAppIcon as Ionicons } from "../../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useState } from "react";
 import {
@@ -21,7 +22,7 @@ import { fetchHairCareProfile, updateHairCareProfile } from "../../../api/care";
 import { pickProductLabelFromGallery } from "../../../lib/product-label";
 import { toDataUrl } from "../../../lib/selfie";
 import type { MorphIngredientStackParamList } from "../../../navigation/MorphIngredientStack";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../../utils/responsive";
 import { safeTop } from "../../../lib/safe-area";
 
@@ -114,9 +115,7 @@ export function HairAdvisor2RecoverScreen({ navigation, route }: Props) {
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={{ padding: scale(20), paddingTop: safeTop(insets.top, 12) }}>
-      <Pressable onPress={() => navigation.goBack()}>
-        <Ionicons name="chevron-back" size={24} color="#111" />
-      </Pressable>
+      <NativeBackButton onPress={() => navigation.goBack()} color="#111" backgroundColor="#F7F7F8" />
       <Text style={styles.h1}>{notFound ? "Mahsulot topilmadi" : "Tarkib kerak"}</Text>
       <Text style={styles.sub}>
         {notFound
@@ -147,8 +146,8 @@ export function HairAdvisor2RecoverScreen({ navigation, route }: Props) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#fff" },
-  h1: { ...morphFont, fontSize: fontSize(24), fontWeight: "700", marginTop: verticalScale(12) },
-  sub: { ...morphFont, color: "#71717A", marginTop: 8, marginBottom: 16 },
+  h1: { ...appFontBold, fontSize: fontSize(24), marginTop: verticalScale(12) },
+  sub: { ...appFontRegular, color: "#71717A", marginTop: 8, marginBottom: 16 },
   upload: {
     borderRadius: moderateScale(20),
     borderWidth: 1,
@@ -159,9 +158,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 16,
   },
-  uploadText: { ...morphFont, fontWeight: "600" },
+  uploadText: { ...appFontSemibold, },
   input: {
-    ...morphFont,
+    ...appFontRegular,
     borderWidth: 1,
     borderColor: "#E8E8EB",
     borderRadius: 12,
@@ -176,6 +175,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 16,
   },
-  ctaText: { ...morphFont, color: "#fff", fontWeight: "700" },
-  link: { ...morphFont, marginTop: 16, textAlign: "center", color: "#71717A" },
+  ctaText: { ...appFontBold, color: "#fff", },
+  link: { ...appFontRegular, marginTop: 16, textAlign: "center", color: "#71717A" },
 });

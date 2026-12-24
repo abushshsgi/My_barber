@@ -299,6 +299,7 @@ def get_or_create_user_from_google(profile: GoogleProfile) -> tuple[User, bool]:
                 email=profile.email,
                 username=profile.email,
                 google_sub=profile.sub,
+                signup_provider=User.SignupProvider.GOOGLE,
                 full_name=profile.full_name,
                 first_name=profile.first_name,
                 last_name=profile.last_name,

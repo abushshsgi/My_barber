@@ -1,9 +1,11 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../lib/ionicon-types";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useMorphAppearance } from "../../lib/MorphAppearanceContext";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontMedium, appFontBold } from "../../theme/app-font";
 import {
   MORPH_CHAT_FONT_STEPS,
   type MorphChatFontSize,
@@ -17,7 +19,7 @@ import {
   verticalScale,
 } from "../../utils/responsive";
 
-const DOODLES: { name: keyof typeof Ionicons.glyphMap; top: number; pct: number; rotate: string }[] = [
+const DOODLES: { name: IoniconName; top: number; pct: number; rotate: string }[] = [
   { name: "flower", top: 28, pct: 8, rotate: "-18deg" },
   { name: "airplane", top: 86, pct: 72, rotate: "14deg" },
   { name: "moon", top: 160, pct: 14, rotate: "22deg" },
@@ -198,11 +200,11 @@ function Bubble({
           outgoing ? styles.bubbleOut : styles.bubbleIn,
         ]}
       >
-        <Text style={{ ...morphFont, color: fg, fontSize: size, lineHeight: line }}>{text}</Text>
+        <Text style={{ ...appFontRegular, color: fg, fontSize: size, lineHeight: line }}>{text}</Text>
         <View style={styles.meta}>
           <Text style={[styles.time, { color: muted, fontSize: Math.max(10, size - 5) }]}>{time}</Text>
           {ticks ? (
-            <Ionicons name="checkmark-done" size={Math.max(12, size - 3)} color="#9BE4FF" />
+            <AppIcon name="checkDone" size={Math.max(12, size - 3)} color="#9BE4FF" strokeVariant="ui" />
           ) : null}
         </View>
       </View>
@@ -308,14 +310,14 @@ const styles = StyleSheet.create({
     gap: moderateScale(4),
     marginTop: verticalScale(4),
   },
-  time: { ...morphFont, fontWeight: "500" },
+  time: { ...appFontMedium, },
   dock: {
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: scale(16),
     paddingTop: verticalScale(16),
     gap: moderateScale(8),
   },
-  dockLabel: { ...morphFont, fontWeight: "700", letterSpacing: 0.2 },
+  dockLabel: { ...appFontBold, letterSpacing: 0.2 },
   choiceRow: { flexDirection: "row", gap: moderateScale(8), marginBottom: verticalScale(6) },
   choice: {
     flex: 1,
@@ -339,11 +341,11 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(10),
     borderRadius: moderateScale(11),
   },
-  segText: { ...morphFont, fontWeight: "700" },
-  sliderCaption: { ...morphFont, marginTop: verticalScale(2) },
+  segText: { ...appFontBold, },
+  sliderCaption: { ...appFontRegular, marginTop: verticalScale(2) },
   sliderRow: { flexDirection: "row", alignItems: "center", gap: moderateScale(10), marginBottom: verticalScale(4) },
-  aSmall: { ...morphFont, fontSize: fontSize(13), fontWeight: "800", width: scale(16), textAlign: "center" },
-  aBig: { ...morphFont, fontSize: fontSize(22), fontWeight: "800", width: scale(20), textAlign: "center" },
+  aSmall: { ...appFontBold, fontSize: fontSize(13), width: scale(16), textAlign: "center" },
+  aBig: { ...appFontBold, fontSize: fontSize(22), width: scale(20), textAlign: "center" },
   sliderHit: { flex: 1, height: verticalScale(44), justifyContent: "center" },
   track: { height: verticalScale(3), borderRadius: moderateScale(2) },
   notches: {

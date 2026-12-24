@@ -985,7 +985,10 @@
     "sourceDefault": "Subscription",
     "usageAi": "Morf AI",
     "usageStudio": "Morf AI Studio",
-    "paymeNote": "Paid with Payme"
+    "paymeNote": "Paid with Payme",
+    "paymentsPausedTitle": "Online payments are temporarily paused",
+    "paymentsPausedBody": "Subscriptions can't be purchased right now. Your current plan, wallet, and payment history are unchanged.",
+    "subtitlePaused": "Morf AI plans. Online payments are temporarily paused."
   },
   "apiErrors": {
     "plan_code_invalid": "Plan code must be starter, plus, or pro.",
@@ -1008,6 +1011,7 @@
     "payme_refunded": "Payme payment was refunded.",
     "payme_failed": "Payme payment failed.",
     "payme_amount": "Payme amount does not match the plan price.",
+    "payme_disabled": "Payme payments are temporarily unavailable.",
     "return_url_invalid": "Return address is invalid.",
     "wallet_disabled": "AI Premium is paid only via Payme.",
     "method_payme": "Payment method must be Payme.",
@@ -1267,7 +1271,9 @@
         "title": "Payment methods",
         "desc": "Click, Payme, and mysaloon wallet.",
         "meta": "{{method}} · primary",
-        "metaEmpty": "Click, Payme & wallet"
+        "metaEmpty": "Click, Payme & wallet",
+        "descNoPayme": "Click and mysaloon wallet.",
+        "metaEmptyNoPayme": "Click & wallet"
       },
       "subscriptions": {
         "title": "Subscriptions",

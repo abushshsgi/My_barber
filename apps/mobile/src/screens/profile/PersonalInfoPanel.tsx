@@ -16,7 +16,7 @@ import { sendEmailVerificationCode, updateMe, verifyEmailCode } from "../../api/
 import { useAuth } from "../../auth/AuthContext";
 import { useProfileData } from "../../hooks/useProfileData";
 import { useAppShell } from "../../lib/AppShellContext";
-import { useMorphAppearance } from "../../lib/MorphAppearanceContext";
+import { useShellTheme } from "../../lib/useShellTheme";
 import {
   fontSize,
   moderateScale,
@@ -32,7 +32,7 @@ export function PersonalInfoPanel() {
   const data = useProfileData();
   const { refreshMe } = useAuth();
   const { shell } = useAppShell();
-  const { colors: pal } = useMorphAppearance();
+  const pal = useShellTheme();
   const hideAddress = shell === "morph";
   const email = data.user?.display_email || data.user?.email || "";
   const phone = data.user?.phone?.trim() || "";

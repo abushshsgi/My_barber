@@ -125,6 +125,11 @@ class BarberShopCheckoutView(APIView):
                 )
             except ValueError as exc:
                 return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+            except RuntimeError as exc:
+                return Response(
+                    {"detail": str(exc), "code": f"{method}_disabled"},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
             code = (
                 status.HTTP_200_OK
                 if payload.get("ok")

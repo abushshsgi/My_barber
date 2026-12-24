@@ -127,7 +127,7 @@ export async function fetchWeatherRegions(): Promise<WeatherRegion[]> {
 
 export function weatherIconName(
   key: WeatherConditionKey,
-): keyof typeof import("@expo/vector-icons").Ionicons.glyphMap {
+): string {
   switch (key) {
     case "clear":
     case "mainly_clear":

@@ -141,6 +141,12 @@ export type SubscriptionMe = {
     label_ru?: string;
     label_en?: string;
   } | null;
+  payments?: PaymentAvailability;
+};
+
+/** Backend PAYME_ENABLED flagi. Maydon yo'q bo'lsa Payme o'chiq deb olinadi. */
+export type PaymentAvailability = {
+  payme_enabled: boolean;
 };
 
 export type SubscriptionPromo = {
@@ -172,6 +178,11 @@ export async function fetchSubscriptionPlans(): Promise<SubscriptionPlan[]> {
     "/api/v1/subscriptions/plans/",
   );
   return data.plans ?? [];
+}
+
+export async function fetchPaymentAvailability(): Promise<PaymentAvailability> {
+  const data = await apiJson<{ payments?: PaymentAvailability }>("/api/v1/subscriptions/plans/");
+  return { payme_enabled: data.payments?.payme_enabled === true };
 }
 
 export async function fetchSubscriptionPromos(): Promise<SubscriptionPromo[]> {
@@ -290,6 +301,7 @@ export type SubscriptionPaymentStatus = {
   amount_tiyin?: number;
   checkout_url?: string | null;
   payme_receipt_id?: string | null;
+  payme_enabled?: boolean;
   sandbox?: boolean;
   message?: string;
   subscription?: UserSubscription | null;

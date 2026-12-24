@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { Platform, StyleSheet, Text, View, type TextStyle } from "react-native";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -330,14 +330,13 @@ const styles = StyleSheet.create({
     gap: moderateScale(8),
   },
   p: {
-    ...morphFont,
+    ...appFontRegular,
     width: "100%",
     fontSize: fontSize(13),
     lineHeight: fontSize(19),
   },
   h: {
-    ...morphFont,
-    fontWeight: "600",
+    ...appFontSemibold,
     letterSpacing: -0.2,
     marginTop: verticalScale(2),
   },
@@ -445,11 +444,10 @@ const styles = StyleSheet.create({
     borderRightWidth: 0,
   },
   thText: {
-    ...morphFont,
-    fontWeight: "700",
+    ...appFontBold,
     color: "#111111",
   },
   tdText: {
-    ...morphFont,
+    ...appFontRegular,
   },
 });

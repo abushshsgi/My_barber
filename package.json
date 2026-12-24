@@ -33,5 +33,10 @@
   "devDependencies": {
     "@playwright/test": "1.52.0",
     "playwright": "1.52.0"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "sharp": true,
+    "workerd@1.20260526.1": true
   }
 }

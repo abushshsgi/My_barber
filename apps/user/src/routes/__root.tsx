@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/inter";
 import "../i18n/config";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -10,7 +10,7 @@ import appCss from "../styles.css?url";
 import { EXPLORE_LCP_BOOT_SCRIPT } from "@/lib/explore-lcp-static";
 import { MORPH_LCP_BOOT_SCRIPT } from "@/lib/try-on-hero-assets";
 import { DeferredClientWidgets } from "@/components/DeferredClientWidgets";
-import spaceGroteskLatin from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
+import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import { I18nProvider } from "../components/I18nProvider";
 import { LangAwareOutlet } from "../components/LangAwareOutlet";
 import { UserLayout } from "../components/UserLayout";
@@ -142,7 +142,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       {
         rel: "preload",
-        href: spaceGroteskLatin,
+        href: interLatin,
         as: "font",
         type: "font/woff2",
         crossOrigin: "anonymous",

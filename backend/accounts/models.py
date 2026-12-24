@@ -60,6 +60,16 @@ class User(AbstractUser):
     google_sub = models.CharField(
         max_length=64, blank=True, null=True, unique=True, db_index=True
     )
+
+    class SignupProvider(models.TextChoices):
+        GOOGLE = "google", "Google"
+        TELEGRAM = "telegram", "Telegram (telefon OTP)"
+        EMAIL = "email", "Email"
+
+    # Akkaunt yaratilgan paytdagi provayder. Bo'sh = yozuv bu maydondan oldin yaratilgan (legacy).
+    signup_provider = models.CharField(
+        max_length=16, blank=True, default="", choices=SignupProvider.choices
+    )
     referral_code = models.CharField(
         max_length=12, blank=True, null=True, unique=True, db_index=True
     )
@@ -85,6 +95,11 @@ class User(AbstractUser):
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]
+
+    class Meta(AbstractUser.Meta):
+        indexes = [
+            models.Index(fields=["date_joined"], name="accounts_user_joined_idx"),
+        ]
 
     def __str__(self):
         return self.email

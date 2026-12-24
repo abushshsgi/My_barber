@@ -55,6 +55,7 @@ _TEST_THROTTLE_RATES = {
 @override_settings(
     DEBUG=True,
     MORPH_ENTITLEMENT_BYPASS=False,
+    PAYME_ENABLED=True,
     PAYME_MERCHANT_ID="test-kassa-id",
     PAYME_SECRET_KEY="test-kassa-secret",
     PAYME_SANDBOX=True,

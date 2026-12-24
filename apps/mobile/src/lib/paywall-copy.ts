@@ -749,12 +749,22 @@ function writeHeroMemory(data: HeroMemory) {
  * Har chaqiruv — oldingisidan boshqa matn.
  * sessionStorage sahifa yangilansa ham ketma-ketlikni saqlaydi.
  */
-export function pickPaywallHero(kind: "chat" | "subscribe", lang: string): PaywallHero {
-  const list = localeList(kind, lang);
+const CARD_PAYMENT_COPY = /payme|uzcard|humo/i;
+
+export function pickPaywallHero(
+  kind: "chat" | "subscribe",
+  lang: string,
+  opts: { paymeEnabled?: boolean } = {},
+): PaywallHero {
+  const paymeEnabled = opts.paymeEnabled ?? true;
+  const all = localeList(kind, lang);
+  const list = paymeEnabled
+    ? all
+    : all.filter((h) => !CARD_PAYMENT_COPY.test(`${h.kicker} ${h.title} ${h.subtitle}`));
   const count = list.length;
   if (count === 0) return { kicker: "", title: "", subtitle: "" };
 
-  const slot = `${kind}:${localeCode(lang)}`;
+  const slot = `${kind}:${localeCode(lang)}${paymeEnabled ? "" : ":nopay"}`;
   const memory = readHeroMemory();
   const last = memory[slot];
   let index = Math.floor(Math.random() * count);

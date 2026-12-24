@@ -1,5 +1,7 @@
+import { appFontBold } from "../theme/app-font";
+import { AppIcon } from "../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useState } from "react";
 import {
@@ -101,10 +103,10 @@ export function SalonDetailScreen({ route, navigation }: Props) {
             <NativeBackButton onPress={() => navigation.goBack()} />
             <View style={styles.heroActions}>
               <Pressable style={styles.glassBtn} accessibilityLabel="Ulashish">
-                <Ionicons name="share-outline" size={18} color={colors.fg} />
+                <AppIcon name="share" size="button" color={colors.fg} strokeVariant="ui" />
               </Pressable>
               <Pressable style={styles.glassBtn} accessibilityLabel={t("home.favoriteA11y")}>
-                <Ionicons name="heart-outline" size={18} color={colors.fg} />
+                <AppIcon name="heart" size="button" color={colors.fg} strokeVariant="ui" />
               </Pressable>
             </View>
           </View>
@@ -126,7 +128,7 @@ export function SalonDetailScreen({ route, navigation }: Props) {
           <View style={styles.metaRow}>
             {salon.rating > 0 ? (
               <View style={styles.ratingPill}>
-                <Ionicons name="star" size={12} color="#FFF" />
+                <AppIcon name="star" size="inline" color="#FFF" strokeVariant="ui" />
                 <Text style={[styles.ratingText, { fontSize: fs(12) }]}>
                   {salon.rating.toFixed(1)}
                 </Text>
@@ -146,7 +148,7 @@ export function SalonDetailScreen({ route, navigation }: Props) {
 
           {salon.address ? (
             <View style={styles.addressRow}>
-              <Ionicons name="location-outline" size={16} color={colors.muted} />
+              <AppIcon name="mapPin" size="chevron" color={colors.muted} strokeVariant="ui" />
               <Text style={[styles.address, { fontSize: fs(13) }]}>{salon.address}</Text>
             </View>
           ) : null}
@@ -349,7 +351,6 @@ const styles = StyleSheet.create({
   },
   title: {
     marginTop: verticalScale(4),
-    fontWeight: "800",
     color: colors.fg,
     letterSpacing: -0.5,
   },
@@ -384,7 +385,7 @@ const styles = StyleSheet.create({
     color: colors.fg,
   },
   block: { marginTop: verticalScale(20) },
-  blockTitle: { fontWeight: "800", color: colors.fg, marginBottom: verticalScale(10) },
+  blockTitle: { color: colors.fg, marginBottom: verticalScale(10) },
   body: { color: colors.muted, lineHeight: fontSize(20) },
   serviceRow: {
     flexDirection: "row",
@@ -398,7 +399,7 @@ const styles = StyleSheet.create({
   serviceInfo: { flex: 1, minWidth: 0 },
   serviceName: { fontWeight: "700", color: colors.fg },
   serviceMeta: { marginTop: verticalScale(2), color: colors.muted },
-  servicePrice: { fontWeight: "800", color: colors.fg },
+  servicePrice: { color: colors.fg },
   staffRow: { gap: moderateScale(12) },
   staffCard: { width: scale(88), alignItems: "center" },
   staffAvatar: {
@@ -446,5 +447,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  ctaText: { color: "#FFF", fontWeight: "800" },
+  ctaText: {...appFontBold, color: "#FFF" },
 });

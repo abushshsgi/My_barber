@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { Image } from "expo-image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -30,7 +31,7 @@ import {
 } from "../../../lib/morf-ai-care";
 import type { MyCareProduct } from "../../../lib/morph-my-products";
 import { SOFT_PAPER } from "../../../theme/morph-appearance";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -471,7 +472,7 @@ export function HairGrowthTrackerSheet({ myProducts }: Props) {
         <View style={styles.metricsCard}>
           <View style={styles.metricRow}>
             <View style={styles.metricIcon}>
-              <Ionicons name="pulse-outline" size={16} color={C.fg} />
+              <AppIcon name="activity" size="chevron" color={C.fg} strokeVariant="ui" />
             </View>
             <View style={styles.metricBody}>
               <Text style={styles.metricLabel}>
@@ -492,7 +493,7 @@ export function HairGrowthTrackerSheet({ myProducts }: Props) {
 
           <View style={styles.metricRow}>
             <View style={styles.metricIcon}>
-              <Ionicons name="calendar-outline" size={16} color={C.fg} />
+              <AppIcon name="calendar" size="chevron" color={C.fg} strokeVariant="ui" />
             </View>
             <View style={styles.metricBody}>
               <Text style={styles.metricLabel}>
@@ -507,7 +508,7 @@ export function HairGrowthTrackerSheet({ myProducts }: Props) {
 
           <View style={styles.metricRow}>
             <View style={styles.metricIcon}>
-              <Ionicons name="checkmark-done-outline" size={16} color={C.fg} />
+              <AppIcon name="checkDone" size="chevron" color={C.fg} strokeVariant="ui" />
             </View>
             <View style={styles.metricBody}>
               <Text style={styles.metricLabel}>
@@ -623,7 +624,7 @@ export function HairGrowthTrackerSheet({ myProducts }: Props) {
         {/* AI */}
         <View style={styles.aiCard}>
           <View style={styles.aiTop}>
-            <Ionicons name="sparkles" size={14} color={C.fg} />
+            <AppIcon name="sparkles" size="inline" color={C.fg} strokeVariant="ui" />
             <Text style={styles.aiBadgeText}>Morf AI</Text>
           </View>
           <Text style={styles.aiCommentary}>
@@ -653,7 +654,7 @@ export function HairGrowthTrackerSheet({ myProducts }: Props) {
                       <Image source={{ uri: row.photo_data_url }} style={styles.historyPhoto} contentFit="cover" />
                     ) : (
                       <View style={[styles.historyPhoto, styles.historyPhotoEmpty]}>
-                        <Ionicons name="cut-outline" size={18} color={C.muted} />
+                        <AppIcon name="scissors" size="button" color={C.muted} strokeVariant="ui" />
                       </View>
                     )}
                     <Text style={styles.historyLen}>{row.length_cm} cm</Text>
@@ -669,7 +670,7 @@ export function HairGrowthTrackerSheet({ myProducts }: Props) {
           </View>
         ) : (
           <View style={styles.emptyCard}>
-            <Ionicons name="leaf-outline" size={26} color={C.muted} />
+            <AppIcon name="leaf" size="feature" color={C.muted} strokeVariant="ui" />
             <Text style={styles.emptyTitle}>
               {t("care.growthTracker.emptyTitle", { defaultValue: "Hali check-in yo'q" })}
             </Text>
@@ -687,7 +688,7 @@ export function HairGrowthTrackerSheet({ myProducts }: Props) {
       {/* Pastki CTA — FAB o'rniga */}
       <View style={[styles.ctaBar, { paddingBottom: safeBottom(insets.bottom, 8), paddingHorizontal: scale(16) }]}>
         <Pressable style={styles.ctaBtn} onPress={() => setModalOpen(true)}>
-          <Ionicons name="add-circle-outline" size={20} color={C.card} />
+          <AppIcon name="plusCircle" size="button" color={C.card} strokeVariant="ui" />
           <Text style={styles.ctaText}>
             {t("care.growthTracker.checkIn", { defaultValue: "Yangi check-in" })}
           </Text>
@@ -750,7 +751,7 @@ export function HairGrowthTrackerSheet({ myProducts }: Props) {
                   <Image source={{ uri: photoDataUrl }} style={styles.photoPreview} contentFit="cover" />
                 ) : (
                   <View style={styles.photoPlaceholder}>
-                    <Ionicons name="camera-outline" size={22} color={C.muted} />
+                    <AppIcon name="camera" size="settings" color={C.muted} strokeVariant="ui" />
                     <Text style={styles.photoPlaceholderText}>Galereyadan yuklash</Text>
                   </View>
                 )}
@@ -808,30 +809,27 @@ const styles = StyleSheet.create({
   },
   heroMain: { flex: 1, justifyContent: "center", gap: 2 },
   heroEyebrow: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(11),
-    fontWeight: "600",
     color: "rgba(255,255,255,0.55)",
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   heroValueRow: { flexDirection: "row", alignItems: "flex-end", gap: 4, marginTop: 2 },
   heroValue: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(48),
-    fontWeight: "800",
     color: "#fff",
     lineHeight: fontSize(52),
   },
   heroUnit: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(15),
-    fontWeight: "600",
     color: "rgba(255,255,255,0.55)",
     marginBottom: verticalScale(8),
   },
   heroHint: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(11),
     color: "rgba(255,255,255,0.45)",
     marginTop: 4,
@@ -855,10 +853,10 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   statusDot: { width: 5, height: 5, borderRadius: 99 },
-  statusText: { ...morphFont, fontSize: fontSize(9.5), fontWeight: "700" },
-  sideLabel: { ...morphFont, fontSize: fontSize(10), color: "rgba(255,255,255,0.5)", fontWeight: "600" },
-  sideValue: { ...morphFont, fontSize: fontSize(20), fontWeight: "800", color: "#fff" },
-  sideDelta: { ...morphFont, fontSize: fontSize(10.5), fontWeight: "600", color: "rgba(255,255,255,0.7)" },
+  statusText: { ...appFontBold, fontSize: fontSize(9.5), },
+  sideLabel: { ...appFontSemibold, fontSize: fontSize(10), color: "rgba(255,255,255,0.5)", },
+  sideValue: { ...appFontBold, fontSize: fontSize(20), color: "#fff" },
+  sideDelta: { ...appFontSemibold, fontSize: fontSize(10.5), color: "rgba(255,255,255,0.7)" },
 
   metricsCard: {
     backgroundColor: C.card,
@@ -883,9 +881,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   metricBody: { flex: 1, minWidth: 0 },
-  metricLabel: { ...morphFont, fontSize: fontSize(13), fontWeight: "700", color: C.fg },
-  metricHint: { ...morphFont, fontSize: fontSize(11), color: C.muted, marginTop: 1 },
-  metricValue: { ...morphFont, fontSize: fontSize(15), fontWeight: "800", color: C.fg },
+  metricLabel: { ...appFontBold, fontSize: fontSize(13), color: C.fg },
+  metricHint: { ...appFontRegular, fontSize: fontSize(11), color: C.muted, marginTop: 1 },
+  metricValue: { ...appFontBold, fontSize: fontSize(15), color: C.fg },
   metricDivider: { height: StyleSheet.hairlineWidth, backgroundColor: C.line, marginLeft: scale(44) },
 
   chartCard: {
@@ -902,24 +900,24 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 4,
   },
-  chartTitle: { ...morphFont, fontSize: fontSize(14), fontWeight: "800", color: C.fg },
+  chartTitle: { ...appFontBold, fontSize: fontSize(14), color: C.fg },
   chartBadge: {
     backgroundColor: C.cardStrong,
     borderRadius: 999,
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
   },
-  chartBadgeText: { ...morphFont, fontSize: fontSize(11), fontWeight: "700", color: C.fg },
+  chartBadgeText: { ...appFontBold, fontSize: fontSize(11), color: C.fg },
   xAxisRow: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 2 },
-  axisLabel: { ...morphFont, fontSize: fontSize(9), fontWeight: "600", color: C.muted, width: scale(36), textAlign: "center" },
-  axisNow: { color: C.fg, fontWeight: "800" },
+  axisLabel: { ...appFontSemibold, fontSize: fontSize(9), color: C.muted, width: scale(36), textAlign: "center" },
+  axisNow: {...appFontBold, color: C.fg },
   legendRow: { flexDirection: "row", gap: moderateScale(14), marginTop: 4 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   legendLine: { width: scale(14), height: 3, borderRadius: 2 },
   legendDash: { backgroundColor: C.muted, opacity: 0.7 },
-  legendText: { ...morphFont, fontSize: fontSize(11), fontWeight: "600", color: C.muted },
+  legendText: { ...appFontSemibold, fontSize: fontSize(11), color: C.muted },
   aiStateRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 4 },
-  aiStateText: { ...morphFont, fontSize: fontSize(11), color: C.muted },
+  aiStateText: { ...appFontRegular, fontSize: fontSize(11), color: C.muted },
   aiErrorRow: {
     marginTop: 4,
     borderRadius: moderateScale(12),
@@ -929,8 +927,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  aiErrorText: { ...morphFont, flex: 1, fontSize: fontSize(11), color: C.destructive },
-  aiRetry: { ...morphFont, fontSize: fontSize(12), fontWeight: "700", color: C.fg },
+  aiErrorText: { ...appFontRegular, flex: 1, fontSize: fontSize(11), color: C.destructive },
+  aiRetry: { ...appFontBold, fontSize: fontSize(12), color: C.fg },
 
   aiCard: {
     backgroundColor: C.cardStrong,
@@ -942,18 +940,17 @@ const styles = StyleSheet.create({
   },
   aiTop: { flexDirection: "row", alignItems: "center", gap: 6 },
   aiBadgeText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "800",
     color: C.fg,
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
-  aiCommentary: { ...morphFont, fontSize: fontSize(13.5), fontWeight: "600", color: C.fg, lineHeight: fontSize(20) },
-  tipText: { ...morphFont, fontSize: fontSize(12), color: C.muted, lineHeight: fontSize(17) },
+  aiCommentary: { ...appFontSemibold, fontSize: fontSize(13.5), color: C.fg, lineHeight: fontSize(20) },
+  tipText: { ...appFontRegular, fontSize: fontSize(12), color: C.muted, lineHeight: fontSize(17) },
 
   historyBlock: { gap: moderateScale(8) },
-  historyTitle: { ...morphFont, fontSize: fontSize(14), fontWeight: "800", color: C.fg, paddingHorizontal: 2 },
+  historyTitle: { ...appFontBold, fontSize: fontSize(14), color: C.fg, paddingHorizontal: 2 },
   historyStrip: { gap: moderateScale(10), paddingRight: scale(8) },
   historyCard: {
     width: scale(88),
@@ -967,15 +964,14 @@ const styles = StyleSheet.create({
   historyPhoto: { width: "100%", height: scale(72), backgroundColor: C.cardStrong },
   historyPhotoEmpty: { alignItems: "center", justifyContent: "center" },
   historyLen: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(13),
-    fontWeight: "800",
     color: C.fg,
     marginTop: verticalScale(6),
     paddingHorizontal: scale(8),
   },
   historyDate: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(10),
     color: C.muted,
     paddingHorizontal: scale(8),
@@ -993,9 +989,9 @@ const styles = StyleSheet.create({
     gap: moderateScale(6),
     backgroundColor: C.card,
   },
-  emptyTitle: { ...morphFont, fontSize: fontSize(15), fontWeight: "800", color: C.fg },
+  emptyTitle: { ...appFontBold, fontSize: fontSize(15), color: C.fg },
   emptySub: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     color: C.muted,
     textAlign: "center",
@@ -1020,7 +1016,7 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(16),
     paddingVertical: verticalScale(15),
   },
-  ctaText: { ...morphFont, fontSize: fontSize(14), fontWeight: "700", color: C.card },
+  ctaText: { ...appFontBold, fontSize: fontSize(14), color: C.card },
 
   modalRoot: { flex: 1, justifyContent: "flex-end" },
   modalBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(8,8,8,0.4)" },
@@ -1040,17 +1036,17 @@ const styles = StyleSheet.create({
     backgroundColor: C.track,
     marginBottom: verticalScale(10),
   },
-  modalTitle: { ...morphFont, fontSize: fontSize(18), fontWeight: "800", color: C.fg },
-  modalSub: { ...morphFont, marginTop: 2, fontSize: fontSize(12), color: C.muted, marginBottom: verticalScale(8) },
+  modalTitle: { ...appFontBold, fontSize: fontSize(18), color: C.fg },
+  modalSub: { ...appFontRegular, marginTop: 2, fontSize: fontSize(12), color: C.muted, marginBottom: verticalScale(8) },
   modalScroll: { gap: moderateScale(8), paddingBottom: verticalScale(8) },
-  fieldLabel: { ...morphFont, fontSize: fontSize(12), fontWeight: "700", color: C.fg, marginTop: verticalScale(4) },
+  fieldLabel: { ...appFontBold, fontSize: fontSize(12), color: C.fg, marginTop: verticalScale(4) },
   input: {
     borderRadius: moderateScale(14),
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: C.line,
     paddingHorizontal: scale(14),
     paddingVertical: verticalScale(12),
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(16),
     color: C.fg,
     backgroundColor: C.cardStrong,
@@ -1066,7 +1062,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.cardStrong,
   },
   densityPillOn: { backgroundColor: C.fg, borderColor: C.fg },
-  densityText: { ...morphFont, fontSize: fontSize(12), fontWeight: "700", color: C.fg },
+  densityText: { ...appFontBold, fontSize: fontSize(12), color: C.fg },
   densityTextOn: { color: C.card },
   photoPicker: {
     borderRadius: moderateScale(16),
@@ -1079,7 +1075,7 @@ const styles = StyleSheet.create({
   },
   photoPreview: { width: "100%", height: "100%" },
   photoPlaceholder: { flex: 1, alignItems: "center", justifyContent: "center", gap: moderateScale(6) },
-  photoPlaceholderText: { ...morphFont, fontSize: fontSize(12), fontWeight: "600", color: C.muted },
+  photoPlaceholderText: { ...appFontSemibold, fontSize: fontSize(12), color: C.muted },
   routineWrap: { flexDirection: "row", flexWrap: "wrap", gap: moderateScale(8) },
   routineChip: {
     borderRadius: 999,
@@ -1090,7 +1086,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.cardStrong,
   },
   routineChipOn: { backgroundColor: C.fg, borderColor: C.fg },
-  routineChipText: { ...morphFont, fontSize: fontSize(11), fontWeight: "600", color: C.fg },
+  routineChipText: { ...appFontSemibold, fontSize: fontSize(11), color: C.fg },
   routineChipTextOn: { color: C.card },
   saveBtn: {
     marginTop: verticalScale(8),
@@ -1101,5 +1097,5 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(15),
   },
   saveBtnDisabled: { backgroundColor: C.track },
-  saveBtnText: { ...morphFont, fontSize: fontSize(14), fontWeight: "700", color: C.card },
+  saveBtnText: { ...appFontBold, fontSize: fontSize(14), color: C.card },
 });

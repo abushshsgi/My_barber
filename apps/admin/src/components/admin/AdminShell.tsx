@@ -53,13 +53,11 @@ import {
   LineChart,
   BookOpen,
   ListOrdered,
-  Megaphone,
-  TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MysaloonLogo } from "@/components/brand/MysaloonLogo";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   Command,
   CommandDialog,
@@ -369,8 +367,11 @@ function IconRail({
   onSelect?: (sec: Section) => void;
 }) {
   return (
-    <aside className="hidden lg:flex w-14 shrink-0 flex-col items-center bg-sidebar border-r border-sidebar-border py-3 gap-1">
-      <Link to="/admin" className="mb-2" title="Mysaloon" aria-label="Mysaloon Admin">
+    <aside
+      aria-label="Bo'limlar"
+      className="hidden lg:flex w-14 shrink-0 flex-col items-center bg-sidebar border-r border-sidebar-border py-3 gap-1 overflow-y-auto scrollbar-none"
+    >
+      <Link to="/admin" className="mb-2 rounded-lg" aria-label="Mysaloon Admin — Dashboard">
         <MysaloonLogo compact />
       </Link>
       {SECTIONS.map((sec) => {
@@ -381,16 +382,20 @@ function IconRail({
             key={sec.key}
             to={sec.items[0].to}
             onClick={() => onSelect?.(sec)}
-            title={sec.label}
+            aria-label={sec.label}
+            aria-current={active ? "true" : undefined}
             className={cn(
-              "size-10 rounded-lg flex items-center justify-center transition-colors group relative",
+              "size-9 shrink-0 rounded-lg flex items-center justify-center transition-colors group relative",
               active
                 ? "bg-sidebar-primary text-sidebar-primary-foreground"
                 : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
             )}
           >
             <Icon className="size-[18px]" />
-            <span className="absolute left-full ml-2 px-2 py-1 rounded-md bg-foreground text-background text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+            <span
+              aria-hidden
+              className="absolute left-full ml-2 px-2 py-1 rounded-md bg-foreground text-background text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg"
+            >
               {sec.label}
             </span>
           </Link>
@@ -417,12 +422,12 @@ function SubNav({ section, onNavigate }: { section: Section; onNavigate?: () => 
   const roleLabel = profileQ.data?.role || "Administrator";
   return (
     <div className="flex flex-col h-full bg-sidebar">
-      <div className="h-14 px-5 flex items-center border-b border-sidebar-border">
-        <div className="font-heading font-semibold text-sidebar-primary tracking-tight">
+      <div className="h-14 px-4 flex items-center border-b border-sidebar-border">
+        <div className="text-sm font-semibold text-sidebar-primary tracking-tight truncate">
           {section.label}
         </div>
       </div>
-      <nav className="flex-1 p-3 flex flex-col gap-0.5 overflow-y-auto">
+      <nav aria-label={section.label} className="flex-1 p-2 flex flex-col gap-px overflow-y-auto">
         {section.items.map((item) => {
           const Icon = item.icon;
           const active = item.to === activeItem.to;
@@ -431,15 +436,16 @@ function SubNav({ section, onNavigate }: { section: Section; onNavigate?: () => 
               key={item.to}
               to={item.to}
               onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors",
+                "flex items-center gap-2.5 h-8 px-2.5 rounded-md text-sm transition-colors",
                 active
-                  ? "bg-sidebar-primary text-sidebar-primary-foreground font-medium"
-                  : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                  : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
               )}
             >
-              <Icon className="size-4 shrink-0" />
-              <span>{item.label}</span>
+              <Icon className={cn("size-4 shrink-0", active ? "opacity-100" : "opacity-70")} />
+              <span className="truncate">{item.label}</span>
             </Link>
           );
         })}
@@ -491,33 +497,52 @@ function Topbar({
   const currentItem = findActiveNavItem(section.items, pathname);
 
   return (
-    <header className="h-14 shrink-0 flex items-center justify-between gap-4 px-4 sm:px-6 bg-card border-b border-border">
-      <div className="flex items-center gap-3 flex-1 min-w-0">
-        <Button variant="ghost" size="icon" className="lg:hidden" onClick={onMobileMenu}>
+    <header className="h-14 shrink-0 flex items-center justify-between gap-3 px-3 sm:px-6 bg-card/95 backdrop-blur-sm border-b border-border">
+      <div className="flex items-center gap-2 flex-1 min-w-0">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="lg:hidden"
+          onClick={onMobileMenu}
+          aria-label="Menyuni ochish"
+        >
           <Menu className="size-5" />
         </Button>
 
-        {/* Breadcrumb */}
-        <div className="hidden sm:flex items-center gap-1.5 text-sm min-w-0">
-          <span className="text-muted-foreground">{section.label}</span>
-          <ChevronRight className="size-3.5 text-muted-foreground/50" />
-          <span className="font-medium text-foreground truncate">{currentItem.label}</span>
-        </div>
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm min-w-0">
+          <span className="hidden sm:inline text-muted-foreground whitespace-nowrap">
+            {section.label}
+          </span>
+          <ChevronRight
+            aria-hidden
+            className="hidden sm:inline size-3.5 shrink-0 text-muted-foreground/50"
+          />
+          <span aria-current="page" className="font-medium text-foreground truncate">
+            {currentItem.label}
+          </span>
+        </nav>
       </div>
 
-      <div className="flex items-center gap-2">
-        {/* Cmd+K trigger */}
+      <div className="flex items-center gap-1.5 sm:gap-2">
         <button
+          type="button"
           onClick={onCommandOpen}
-          className="hidden md:inline-flex items-center gap-2 h-9 pl-3 pr-2 rounded-lg border border-border bg-background hover:bg-accent transition-colors text-sm text-muted-foreground"
+          aria-label="Tezkor qidiruv (Ctrl+K)"
+          className="hidden md:inline-flex items-center gap-2 h-9 w-56 pl-3 pr-2 rounded-md border border-input bg-background hover:border-foreground/25 transition-colors text-sm text-muted-foreground"
         >
           <Search className="size-3.5" />
-          <span>Tezkor qidiruv</span>
-          <kbd className="ml-2 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border bg-card text-[10px] font-mono text-muted-foreground">
+          <span className="flex-1 text-left">Tezkor qidiruv</span>
+          <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border bg-card text-[10px] font-mono text-muted-foreground">
             <CommandIcon className="size-2.5" />K
           </kbd>
         </button>
-        <Button variant="ghost" size="icon" className="md:hidden" onClick={onCommandOpen}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden"
+          onClick={onCommandOpen}
+          aria-label="Tezkor qidiruv"
+        >
           <Search className="size-4" />
         </Button>
 
@@ -642,19 +667,33 @@ export function AdminShell() {
 
   return (
     <div className="flex h-dvh w-full bg-background text-foreground">
+      <a
+        href="#admin-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground"
+      >
+        Asosiy kontentga o'tish
+      </a>
       <IconRail activeKey={activeSection.key} />
 
       <aside className="hidden lg:flex w-56 shrink-0 border-r border-sidebar-border bg-sidebar">
         <SubNav section={activeSection} />
       </aside>
 
-      {/* Mobile combined drawer */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="p-0 w-[300px] bg-sidebar border-sidebar-border flex">
-          <div className="w-14 bg-sidebar border-r border-sidebar-border flex flex-col items-center py-3 gap-1">
-            <div className="size-9 mb-2 rounded-lg bg-sidebar-primary text-sidebar-primary-foreground flex items-center justify-center font-heading font-bold text-base">
-              S
-            </div>
+        <SheetContent
+          side="left"
+          className="p-0 w-[min(320px,88vw)] max-w-none sm:max-w-none bg-sidebar border-sidebar-border flex gap-0"
+        >
+          <SheetTitle className="sr-only">Admin navigatsiya</SheetTitle>
+          <div className="w-14 shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col items-center py-3 gap-1 overflow-y-auto scrollbar-none">
+            <Link
+              to="/admin"
+              onClick={() => setMobileOpen(false)}
+              className="mb-2 rounded-lg"
+              aria-label="Mysaloon Admin — Dashboard"
+            >
+              <MysaloonLogo compact />
+            </Link>
             {SECTIONS.map((sec) => {
               const Icon = sec.icon;
               const active = sec.key === activeSection.key;
@@ -663,8 +702,10 @@ export function AdminShell() {
                   key={sec.key}
                   to={sec.items[0].to}
                   onClick={() => setMobileOpen(false)}
+                  aria-label={sec.label}
+                  aria-current={active ? "true" : undefined}
                   className={cn(
-                    "size-10 rounded-lg flex items-center justify-center transition-colors",
+                    "size-10 shrink-0 rounded-lg flex items-center justify-center transition-colors",
                     active
                       ? "bg-sidebar-primary text-sidebar-primary-foreground"
                       : "text-sidebar-foreground hover:bg-sidebar-accent",
@@ -675,22 +716,22 @@ export function AdminShell() {
               );
             })}
           </div>
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <SubNav section={activeSection} onNavigate={() => setMobileOpen(false)} />
           </div>
         </SheetContent>
       </Sheet>
 
-      <main className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0">
         <Topbar
           section={activeSection}
           onMobileMenu={() => setMobileOpen(true)}
           onCommandOpen={() => setCmdOpen(true)}
         />
-        <div className="flex-1 overflow-y-auto">
+        <main id="admin-main" tabIndex={-1} className="flex-1 overflow-y-auto focus:outline-none">
           <Outlet />
-        </div>
-      </main>
+        </main>
+      </div>
 
       <CommandPalette open={cmdOpen} onOpenChange={setCmdOpen} />
     </div>

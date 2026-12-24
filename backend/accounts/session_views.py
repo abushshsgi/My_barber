@@ -9,7 +9,10 @@ from accounts.models import UserSession
 from accounts.session_service import (
     current_session_jti_from_request,
     is_refresh_jti_revoked,
+    is_session_revoked,
     revoke_other_sessions,
+    revoke_refresh_jti,
+    revoke_session_id,
     rotate_session_jti,
 )
 
@@ -27,6 +30,33 @@ class UserSessionSerializerMixin:
             "created_at": session.created_at.isoformat(),
             "is_current": bool(current_jti and session.refresh_jti == current_jti),
         }
+
+
+class CustomerLogoutView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        from accounts.session_service import revoke_refresh_jti
+
+        jti = current_session_jti_from_request(request)
+        refresh_raw = request.data.get("refresh") if isinstance(request.data, dict) else None
+        if isinstance(refresh_raw, str) and refresh_raw.strip():
+            try:
+                token = RefreshToken(refresh_raw.strip())
+                jti = str(token.get("jti", "") or "") or jti
+            except Exception:
+                pass
+        if jti:
+            revoke_refresh_jti(jti)
+            qs = UserSession.objects.filter(
+                user=request.user, refresh_jti=jti, revoked_at__isnull=True
+            )
+            for s in qs:
+                revoke_session_id(s.pk)
+            qs.update(revoked_at=timezone.now())
+        return Response({"detail": "Chiqildi."})
 
 
 class UserSessionListView(APIView, UserSessionSerializerMixin):
@@ -62,9 +92,8 @@ class UserSessionRevokeView(APIView):
             )
         session.revoked_at = timezone.now()
         session.save(update_fields=["revoked_at"])
-        from accounts.session_service import revoke_refresh_jti
-
         revoke_refresh_jti(session.refresh_jti)
+        revoke_session_id(session.pk)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -91,7 +120,8 @@ class UserTokenRefreshView(TokenRefreshView):
             try:
                 old_token = RefreshToken(refresh_raw.strip())
                 old_jti = str(old_token.get("jti", "") or "") or None
-                if is_refresh_jti_revoked(old_jti):
+                old_sid = old_token.get("sid")
+                if is_refresh_jti_revoked(old_jti) or is_session_revoked(old_sid):
                     return Response({"detail": "Sessiya bekor qilingan. Qayta kiring."}, status=401)
             except Exception:
                 pass
@@ -115,6 +145,7 @@ class UserTokenRefreshView(TokenRefreshView):
                 try:
                     new_jti = str(RefreshToken(new_refresh.strip()).get("jti", "") or "") or None
                     rotate_session_jti(old_jti, new_jti)
+                    revoke_refresh_jti(old_jti)
                 except Exception:
                     pass
         return response

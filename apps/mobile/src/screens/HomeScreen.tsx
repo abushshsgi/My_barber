@@ -27,7 +27,9 @@ import { useShellNavigation } from "../lib/shell-nav";
 import type { RootStackParamList } from "../navigation/RootNavigator";
 import { CARD_GAP, H_PAD, useHomeLayout } from "../theme/layout";
 import { useShellTheme, type ShellTheme } from "../lib/useShellTheme";
+import { typographyStyle } from "../theme/typography";
 import {
+  fontSize,
   moderateScale,
   radius,
   scale,
@@ -155,7 +157,7 @@ export function HomeScreen({ onOpenMap, onOpenExplore }: Props) {
           <View style={styles.errorBox}>
             <Text style={[styles.errorText, { fontSize: fs(12) }]}>{error}</Text>
             <Pressable onPress={refresh} style={styles.retry}>
-              <Text style={[styles.retryText, { fontSize: fs(12) }]}>{t("common.retry")}</Text>
+              <Text style={styles.retryText}>{t("common.retry")}</Text>
             </Pressable>
           </View>
         ) : null}
@@ -265,7 +267,7 @@ function createHomeStyles(pal: ShellTheme) {
     paddingVertical: spacing.xs,
   },
   retryText: {
-    fontWeight: "700",
+    ...typographyStyle("button", fontSize),
     color: pal.onAccent,
   },
   });

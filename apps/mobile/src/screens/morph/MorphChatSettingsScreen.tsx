@@ -1,11 +1,15 @@
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
+import type { AppIconName } from "../../lib/app-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { NavChevron } from "../../components/ui/NavChevron";
+import { PressableFeedback } from "../../components/ui/PressableFeedback";
+import { typographyStyle } from "../../theme/typography";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { GestureHandlerRootView, ScrollView } from "react-native-gesture-handler";
 import {
   ActivityIndicator,
   Alert,
-  Linking,
   Pressable,
   Share,
   StyleSheet,
@@ -19,11 +23,17 @@ import { useTranslation } from "react-i18next";
 import { useShellNavigation } from "../../lib/shell-nav";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { safeBottom, safeTop } from "../../lib/safe-area";
-import { TELEGRAM_SUPPORT_HANDLE, TELEGRAM_SUPPORT_URL } from "../../lib/support-contact";
 import type { MorphAiPrivacyDataCounts, MorphChatLimits } from "../../api/ai";
-import { UsageBar, UsageMeter } from "../../components/morph/UsageMeter";
+import { AiUsageLimitsPanel } from "../../components/settings/AiUsageLimitsPanel";
+import { buildAiUsageFeatureRows } from "../../lib/ai-usage-limits";
+import { useSubscriptions } from "../../hooks/useSubscriptions";
 import { TelegramAppearancePanel } from "../../components/morph/TelegramAppearancePanel";
-import { NativeBackButton, NativeBackSpacer } from "../../components/ui/NativeBackButton";
+import { NativeHeaderIconButton } from "../../components/ui/NativeBackButton";
+import { SettingsNavigationHeader } from "../../components/ui/SettingsNavigationHeader";
+import { readInstalledAppMeta } from "../../lib/installed-app-meta";
+import { morfWordmark, morfWordmarkWhite } from "../../branding/morf-logo";
+import { Image } from "expo-image";
+import { COMPONENT_DIMENSIONS, SPACING } from "../../theme/mobile-tokens";
 import {
   deleteMorphAiPrivacyData,
   fetchMorphAiPrivacy,
@@ -39,7 +49,6 @@ import { useAuth } from "../../auth/AuthContext";
 import type { MorphChatThread } from "../../hooks/useMorphChat";
 import {
   DEFAULT_MORPH_CHAT_PREFS,
-  morphChatLimitTitleKey,
   morphChatUsagePercent,
   readMorphChatLimitsSnapshot,
   readMorphChatPrefs,
@@ -53,7 +62,8 @@ import {
 import { MorphToggle } from "../../components/morph/MorphToggle";
 import { PersonalInfoPanel } from "../profile/PersonalInfoPanel";
 import { useMorphAppearance } from "../../lib/MorphAppearanceContext";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontSemibold } from "../../theme/app-font";
+import { formatAccountEmail, isSyntheticAccountEmail } from "../../lib/account-display";
 import {
   MorphHelpCenterView,
   MorphReportProblemView,
@@ -72,7 +82,7 @@ type Props = {
   threads: MorphChatThread[];
   onClose: () => void;
   onClearAllChats: () => void | Promise<void>;
-  onOpenSubscription: () => void;
+  onOpenSubscription: (planCode?: string) => void;
   onSaveHistoryOff?: () => void;
   onPreviewVoice?: (voiceId: MorphVoiceId) => void;
   voicePreviewing?: boolean;
@@ -101,13 +111,32 @@ type ConfirmSpec = {
   onConfirm: () => void | Promise<void>;
 };
 
-const BG = "#000000";
-const CARD = "#1C1C1E";
-const LINE = "rgba(84, 84, 88, 0.65)";
-const MUTED = "#8E8E93";
+const SETTINGS_BG = { light: "#FFFFFF", dark: "#101010" } as const;
+
+/** Variant 1 — Minimal Premium (hub grouped lists). */
+const MINIMAL_GROUP_BORDER = { light: "#E8E8E8", dark: "#303030" } as const;
+const MINIMAL_DIVIDER = { light: "#EEEEEE", dark: "#292929" } as const;
+const SETTINGS_ICON_COL_W = 24;
+
+function minimalHubChrome(theme: "light" | "dark") {
+  return {
+    groupBg: SETTINGS_BG[theme],
+    groupBorder: MINIMAL_GROUP_BORDER[theme],
+    divider: MINIMAL_DIVIDER[theme],
+  };
+}
+
+function settingsRowDividerInset() {
+  return (
+    scale(SPACING.iconText) + scale(SETTINGS_ICON_COL_W) + moderateScale(SPACING.iconText)
+  );
+}
 const ACCENT_BLUE = "#111111";
 const AVATAR_TEAL = "#2A9B8F";
-const DESTRUCTIVE = "#FF453A";
+const DESTRUCTIVE_LIGHT = "#DC2626";
+const DESTRUCTIVE_DARK = "#F87171";
+/** @deprecated use theme `destructive` in components */
+const DESTRUCTIVE = DESTRUCTIVE_LIGHT;
 const WARN = "#FF9F0A";
 const EMPTY_COUNTS: MorphAiPrivacyDataCounts = {
   chat_threads: 0,
@@ -163,25 +192,38 @@ function ChipRow<T extends string>({
 function SettingsSection({
   title,
   children,
+  grouped,
 }: {
   title?: string;
   children: ReactNode;
+  /** Premium compact bordered group (Settings hub). */
+  grouped?: boolean;
 }) {
   const { colors: pal, fs } = useMorphAppearance();
+  const chrome = minimalHubChrome(pal.theme);
   return (
-    <View style={styles.section}>
+    <View style={[styles.section, grouped && styles.sectionGrouped]}>
       {title ? (
-        <Text style={[styles.sectionTitle, { color: pal.muted, fontSize: fs(12) }]}>{title}</Text>
+        <Text
+          style={[
+            typographyStyle("sectionLabel", fs),
+            styles.sectionTitle,
+            { color: pal.muted },
+          ]}
+        >
+          {title}
+        </Text>
       ) : null}
       <View
         style={[
-          styles.card,
-          {
-            backgroundColor: pal.card,
-            borderColor: pal.line,
-            shadowOpacity: 0,
-            elevation: 0,
-          },
+          styles.sectionBody,
+          grouped && [
+            styles.compactGroup,
+            {
+              backgroundColor: chrome.groupBg,
+              borderColor: chrome.groupBorder,
+            },
+          ],
         ]}
       >
         {children}
@@ -202,7 +244,7 @@ function SettingsItem({
   iconColor,
   showChevron = true,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: AppIconName;
   title: string;
   subtitle?: string;
   trailing?: ReactNode;
@@ -214,47 +256,69 @@ function SettingsItem({
   showChevron?: boolean;
 }) {
   const { colors: pal, fs } = useMorphAppearance();
-  const body = (
+  const chrome = minimalHubChrome(pal.theme);
+  const titleStyle = typographyStyle("button", fs);
+  const subtitleStyle = typographyStyle("metadata", fs);
+  const valueStyle = typographyStyle("metadata", fs);
+  const row = (
     <View style={styles.item}>
-      <View style={[styles.iconTile, { backgroundColor: pal.iconTile }]}>
-        <Ionicons name={icon} size={20} color={iconColor ?? pal.fg} />
+      <View style={styles.iconPlain}>
+        <AppIcon name={icon} size="settings" color={iconColor ?? pal.fg} strokeVariant="ui" />
       </View>
-      <View style={[styles.itemMain, !last && styles.itemBorder, !last && { borderBottomColor: pal.line }]}>
+      <View style={styles.itemMain}>
         <View style={styles.itemCopy}>
           <Text
-            style={[
-              styles.itemTitle,
-              { color: titleColor ?? pal.fg, fontSize: fs(15) },
-            ]}
+            style={[titleStyle, { color: titleColor ?? pal.fg }]}
+            allowFontScaling
+            maxFontSizeMultiplier={2}
           >
             {title}
           </Text>
           {subtitle ? (
-            <Text style={[styles.itemSubtitle, { color: pal.muted, fontSize: fs(12) }]}>
+            <Text
+              style={[subtitleStyle, { color: pal.muted }]}
+              allowFontScaling
+              maxFontSizeMultiplier={2}
+            >
               {subtitle}
             </Text>
           ) : null}
         </View>
         {value ? (
-          <Text style={[styles.itemValue, { color: pal.muted, fontSize: fs(14) }]}>{value}</Text>
+          <Text
+            style={[valueStyle, styles.itemValue, { color: pal.muted }]}
+            numberOfLines={2}
+            allowFontScaling
+            maxFontSizeMultiplier={2}
+          >
+            {value}
+          </Text>
         ) : null}
         {trailing}
-        {onPress && showChevron ? (
-          <Ionicons name="chevron-forward" size={16} color={pal.muted} />
-        ) : null}
+        {onPress && showChevron ? <NavChevron morph color={pal.muted} /> : null}
       </View>
     </View>
   );
 
-  if (!onPress) return body;
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => pressed && styles.pressed}
-      accessibilityRole="button"
-    >
-      {body}
-    </Pressable>
+    <View style={styles.settingsItemWrap}>
+      {onPress ? (
+        <PressableFeedback
+          onPress={onPress}
+          pressedOpacity={0.92}
+          accessibilityRole="button"
+        >
+          {row}
+        </PressableFeedback>
+      ) : (
+        row
+      )}
+      {!last ? (
+        <View style={styles.insetDividerRow}>
+          <View style={[styles.insetDivider, { backgroundColor: chrome.divider }]} />
+        </View>
+      ) : null}
+    </View>
   );
 }
 
@@ -322,7 +386,7 @@ function CloseButton({ onPress, label }: { onPress: () => void; label: string })
         pressed && styles.pressed,
       ]}
     >
-      <Ionicons name="close" size={18} color={pal.fg} />
+      <AppIcon name="close" size="button" color={pal.fg} strokeVariant="ui" />
     </Pressable>
   );
 }
@@ -386,7 +450,7 @@ export function MorphChatSettingsScreen({
 }: Props) {
   void _onPreviewVoice;
   void _voicePreviewing;
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const { goMorph } = useShellNavigation();
   const insets = useSafeAreaInsets();
@@ -394,6 +458,15 @@ export function MorphChatSettingsScreen({
   const { user, signOut } = useAuth();
   const avatarPhoto = useAvatarPhoto();
   const { colors: pal, fs } = useMorphAppearance();
+  const {
+    me: subscriptionMe,
+    plans: subscriptionPlans,
+    loading: subLoading,
+    error: subError,
+    refresh: refreshSubscription,
+  } = useSubscriptions();
+  const destructive = pal.theme === "dark" ? DESTRUCTIVE_DARK : DESTRUCTIVE_LIGHT;
+  const appMeta = useMemo(() => readInstalledAppMeta(), []);
   const [page, setPage] = useState<Page>("hub");
   const pageHistory = useRef<Page[]>([]);
   const [ticketId, setTicketId] = useState<number | null>(null);
@@ -408,7 +481,15 @@ export function MorphChatSettingsScreen({
 
   const name = useMemo(() => displayName(user), [user]);
   const avatarUrl = resolveMediaUrl(user?.avatar, { width: 240 });
-  const email = user?.display_email || user?.email || "";
+  const emailRaw = user?.display_email || user?.email || "";
+  const emailDisplay = useMemo(() => {
+    const formatted = formatAccountEmail(emailRaw, t("chat.settings.emailEmpty"));
+    if (formatted) return formatted;
+    if (isSyntheticAccountEmail(emailRaw)) {
+      return t("chat.settings.phoneAccount");
+    }
+    return t("chat.settings.emailEmpty");
+  }, [emailRaw, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -448,11 +529,16 @@ export function MorphChatSettingsScreen({
   }, [limits]);
 
   useEffect(() => {
+    void refreshSubscription();
+  }, [refreshSubscription]);
+
+  useEffect(() => {
     if (limits) setSnap(limits);
   }, [limits]);
 
   const patchPrefs = useCallback(
     async (patch: Partial<MorphChatPrefs>) => {
+      const prevLimitNotify = prefs?.limitNotify;
       setPrefs((prev) => {
         const base = prev ?? { ...DEFAULT_MORPH_CHAT_PREFS };
         const next = { ...base, ...patch };
@@ -478,6 +564,13 @@ export function MorphChatSettingsScreen({
           setPrivacySynced(true);
           setActionError(null);
         } catch (err) {
+          if (patch.limitNotify !== undefined && prevLimitNotify !== undefined) {
+            setPrefs((prev) => (prev ? { ...prev, limitNotify: prevLimitNotify } : prev));
+            void writeMorphChatPrefs({
+              ...(prefs ?? DEFAULT_MORPH_CHAT_PREFS),
+              limitNotify: prevLimitNotify,
+            });
+          }
           setActionError(
             err instanceof Error && err.message.trim()
               ? err.message
@@ -486,7 +579,7 @@ export function MorphChatSettingsScreen({
         }
       }
     },
-    [onSaveHistoryOff, t],
+    [onSaveHistoryOff, prefs, t],
   );
 
   const confirmClear = useCallback(() => {
@@ -580,8 +673,43 @@ export function MorphChatSettingsScreen({
   );
 
   const usagePct = morphChatUsagePercent(snap);
-  const nearlyEmpty = usagePct >= 90;
-  const meterColor = usagePct >= 90 ? DESTRUCTIVE : usagePct >= 70 ? WARN : ACCENT_BLUE;
+  const usageRows = useMemo(
+    () => buildAiUsageFeatureRows(subscriptionMe, snap),
+    [subscriptionMe, snap],
+  );
+  const hubUsageLabel = useMemo(() => {
+    const chat = usageRows.find((r) => r.id === "chat");
+    if (chat?.progressPct != null) return t("chat.settings.limitValue", { pct: chat.progressPct });
+    const tryOn = usageRows.find((r) => r.id === "try_on");
+    if (tryOn?.progressPct != null) return t("chat.settings.limitValue", { pct: tryOn.progressPct });
+    if (usagePct > 0) return t("chat.settings.limitValue", { pct: usagePct });
+    return t("chat.settings.limitSummary", { count: usageRows.length });
+  }, [t, usagePct, usageRows]);
+  const appLanguageLabel = useMemo(() => {
+    const code = (i18n.resolvedLanguage || i18n.language || "uz").slice(0, 2);
+    if (code === "ru") return t("profile.languageRu");
+    if (code === "en") return t("profile.languageEn");
+    return t("profile.languageUz");
+  }, [i18n.language, i18n.resolvedLanguage, t]);
+
+  const appearanceLabel = useMemo(
+    () =>
+      pal.theme === "dark" ? t("chat.settings.themeDark") : t("chat.settings.themeLight"),
+    [pal.theme, t],
+  );
+
+  const limitNotifyLabel = useMemo(
+    () =>
+      prefs?.limitNotify
+        ? t("chat.settings.limitNotifyOn")
+        : t("chat.settings.limitNotifyOff"),
+    [prefs?.limitNotify, t],
+  );
+
+  const openAbout = useCallback(() => {
+    onClose();
+    navigation.navigate("AboutApp");
+  }, [navigation, onClose]);
 
   const runConfirm = useCallback(() => {
     if (!confirm || confirmBusy) return;
@@ -625,7 +753,7 @@ export function MorphChatSettingsScreen({
           : page === "appearance"
             ? t("chat.settings.appearance")
           : page === "limits"
-            ? t(morphChatLimitTitleKey(snap))
+            ? t("chat.settings.aiLimitsTitle")
             : page === "data"
               ? t("chat.settings.dataGroup")
           : page === "help"
@@ -634,7 +762,7 @@ export function MorphChatSettingsScreen({
             ? t("chat.settings.reportProblem")
             : page === "ticket"
               ? t("chat.support.ticketTitle")
-              : t("chat.settings.title");
+              : t("profile.settings");
 
   const openPage = useCallback((next: Page) => {
     setPage((current) => {
@@ -654,6 +782,7 @@ export function MorphChatSettingsScreen({
     openPage("ticket");
   };
 
+  const settingsBg = SETTINGS_BG[pal.theme];
   const topPad = safeTop(insets.top, 0);
   // Aniq viewport: aks holda ScrollView kontent bo'yicha cho'ziladi,
   // navigator/modal pastini kesadi va scroll ishlamaydi.
@@ -664,26 +793,32 @@ export function MorphChatSettingsScreen({
 
   return (
     <GestureHandlerRootView
-      style={[styles.root, { paddingTop: topPad, backgroundColor: pal.bg }]}
+      style={[styles.root, { paddingTop: topPad, backgroundColor: settingsBg }]}
     >
       <StatusBar style={pal.status} />
 
       {page === "hub" ? (
-        <View style={styles.hubTop}>
-          <NativeBackButton
-            onPress={onClose}
-            accessibilityLabel={t("chat.errorDismissA11y")}
-          />
-          <View style={styles.hubTopSpacer} />
-        </View>
+        <SettingsNavigationHeader
+          title={t("profile.settings")}
+          onBack={onClose}
+          backAccessibilityLabel={t("chat.errorDismissA11y")}
+          right={
+            <NativeHeaderIconButton
+              name="info"
+              onPress={openAbout}
+              accessibilityLabel={t("about.title")}
+              color={pal.fg}
+              backgroundColor={pal.card}
+              iconSize="settingsHeader"
+            />
+          }
+        />
       ) : (
-        <View style={styles.subTop}>
-          <NativeBackButton onPress={onBack} accessibilityLabel={t("common.back")} />
-          <Text style={[styles.subTitle, { color: pal.fg, fontSize: fs(15) }]} numberOfLines={1}>
-            {pageTitle}
-          </Text>
-          <NativeBackSpacer />
-        </View>
+        <SettingsNavigationHeader
+          title={pageTitle}
+          onBack={onBack}
+          backAccessibilityLabel={t("common.back")}
+        />
       )}
 
       {page === "ticket" && ticketId ? (
@@ -705,6 +840,8 @@ export function MorphChatSettingsScreen({
         style={[styles.scroll, { height: scrollViewport }]}
         contentContainerStyle={[
           styles.content,
+          page === "hub" && styles.hubScrollContent,
+          page === "hub" && styles.hubContent,
           { paddingBottom: safeBottom(insets.bottom, verticalScale(28)) },
         ]}
         keyboardShouldPersistTaps="handled"
@@ -712,111 +849,107 @@ export function MorphChatSettingsScreen({
         scrollEnabled
         bounces
         removeClippedSubviews={false}
-        showsVerticalScrollIndicator
+        showsVerticalScrollIndicator={false}
       >
         {actionError ? (
           <View style={styles.errorBanner}>
-            <Ionicons name="alert-circle-outline" size={18} color={DESTRUCTIVE} />
+            <AppIcon name="alert" size="button" color={DESTRUCTIVE} strokeVariant="ui" />
             <Text style={styles.errorText}>{actionError}</Text>
           </View>
         ) : null}
         {page === "hub" ? (
           <>
-            <View style={styles.profileBlock}>
-              <View style={styles.avatarWrap}>
-                <UserAvatar
-                  name={name}
-                  uri={avatarUrl}
-                  size={scale(88)}
-                  busy={avatarPhoto.busy}
-                  onPress={avatarPhoto.openMenu}
-                />
-                <Pressable
-                  onPress={avatarPhoto.openMenu}
-                  disabled={avatarPhoto.busy}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("profile.avatarPick", { defaultValue: "Profil rasmi" })}
-                  hitSlop={8}
-                  style={[styles.editBadge, { borderColor: pal.bg, backgroundColor: pal.cardStrong }]}
+            <Pressable
+              onPress={() => openPage("account")}
+              style={({ pressed }) => [styles.profileRow, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel={t("profile.personalInfo")}
+            >
+              <UserAvatar
+                name={name}
+                uri={avatarUrl}
+                size={scale(54)}
+                busy={avatarPhoto.busy}
+                onPress={avatarPhoto.openMenu}
+                plainPlaceholder
+                plainInitialsFontSize={fs(16)}
+              />
+              <View style={styles.profileCopy}>
+                <Text
+                  style={[
+                    typographyStyle("sectionTitle", fs),
+                    { color: pal.fg },
+                  ]}
+                  numberOfLines={2}
+                  ellipsizeMode="tail"
+                  allowFontScaling
+                  maxFontSizeMultiplier={2}
                 >
-                  <Ionicons name="pencil" size={12} color={pal.fg} />
-                </Pressable>
+                  {name}
+                </Text>
+                <Text
+                  style={[typographyStyle("metadata", fs), { color: pal.muted }]}
+                  numberOfLines={2}
+                  ellipsizeMode="tail"
+                  allowFontScaling
+                  maxFontSizeMultiplier={2}
+                >
+                  {emailDisplay}
+                </Text>
               </View>
-              <Text style={[styles.profileName, { color: pal.fg, fontSize: fs(20) }]}>{name}</Text>
-            </View>
+              <NavChevron morph color={pal.muted} />
+            </Pressable>
 
             {!prefs ? (
-              <ActivityIndicator color={pal.fg} style={{ marginTop: 28 }} />
+              <View style={styles.hubSkeleton}>
+                <View style={[styles.skeletonGroup, { borderColor: minimalHubChrome(pal.theme).groupBorder }]} />
+                <View style={[styles.skeletonGroup, { borderColor: minimalHubChrome(pal.theme).groupBorder }]} />
+                <View style={[styles.skeletonGroup, { borderColor: minimalHubChrome(pal.theme).groupBorder }]} />
+              </View>
             ) : (
               <>
-                <SettingsSection title={t("chat.settings.configureGroup")}>
+                <SettingsSection grouped>
                   <SettingsItem
-                    icon="options"
+                    icon="userRound"
+                    title={t("profile.personalInfo")}
+                    onPress={() => openPage("account")}
+                  />
+                  <SettingsItem
+                    icon="sliders"
                     title={t("chat.settings.personalization")}
-                    subtitle={t("common.soon")}
-                    showChevron={false}
+                    onPress={() => openPage("reply")}
                   />
                   <SettingsItem
                     icon="globe"
                     title={t("profile.language")}
+                    value={appLanguageLabel}
                     onPress={() => navigation.navigate("Language")}
                     last
                   />
                 </SettingsSection>
 
-                <SettingsSection title={t("chat.settings.accountGroup")}>
+                <SettingsSection grouped>
                   <SettingsItem
-                    icon="mail"
-                    title={t("chat.settings.email")}
-                    subtitle={email || t("chat.settings.emailEmpty")}
-                    showChevron={false}
+                    icon={pal.theme === "dark" ? "moon" : "sun"}
+                    title={t("chat.settings.appearance")}
+                    value={appearanceLabel}
+                    onPress={() => openPage("appearance")}
                   />
-                  <Pressable
+                  <SettingsItem
+                    icon="usageChart"
+                    title={t("chat.settings.usageAndLimits")}
+                    value={hubUsageLabel}
                     onPress={() => openPage("limits")}
-                    style={({ pressed }) => pressed && styles.pressed}
-                    accessibilityRole="button"
-                  >
-                    <View style={styles.item}>
-                      <View style={styles.hubMeter}>
-                        <UsageBar pct={usagePct} color={meterColor} height={verticalScale(6)} />
-                        <Text style={[styles.miniPct, { color: pal.fg, fontSize: fs(11) }]}>
-                          {usagePct}%
-                        </Text>
-                      </View>
-                      <View
-                        style={[
-                          styles.itemMain,
-                          styles.itemBorder,
-                          { borderBottomColor: pal.line, marginLeft: 12 },
-                        ]}
-                      >
-                        <View style={styles.itemCopy}>
-                          <Text style={[styles.itemTitle, { color: pal.fg, fontSize: fs(15) }]}>
-                            {t(morphChatLimitTitleKey(snap))}
-                          </Text>
-                          <Text style={[styles.itemSubtitle, { color: pal.muted, fontSize: fs(12) }]}>
-                            {t("chat.settings.limitUsedPct", { pct: usagePct })}
-                          </Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={16} color={pal.muted} />
-                      </View>
-                    </View>
-                  </Pressable>
-                  <SettingsItem
-                    icon="diamond"
-                    title={t("chat.settings.upgradePlan")}
-                    onPress={onOpenSubscription}
-                    titleColor={ACCENT_BLUE}
-                    iconColor={ACCENT_BLUE}
-                    last
                   />
-                </SettingsSection>
-
-                <SettingsSection title={t("chat.settings.appSettingsGroup")}>
                   <SettingsItem
-                    icon="refresh-outline"
-                    title={t("care.quiz.retake", { defaultValue: "Qayta" })}
-                    subtitle={t("care.onboarding.badge", { defaultValue: "Soch tahlili" })}
+                    icon="notifications"
+                    title={t("chat.settings.limitNotify")}
+                    value={limitNotifyLabel}
+                    onPress={() => openPage("limits")}
+                  />
+                  <SettingsItem
+                    icon="scan"
+                    title={t("chat.settings.hairAnalysis")}
                     onPress={() => {
                       onClose();
                       goMorph(navigation, "MorphCare", {
@@ -826,95 +959,85 @@ export function MorphChatSettingsScreen({
                     }}
                   />
                   <SettingsItem
-                    icon="contrast"
-                    title={t("chat.settings.appearance")}
-                    subtitle={
-                      pal.theme === "dark"
-                        ? t("chat.settings.themeDark")
-                        : t("chat.settings.themeLight")
-                    }
-                    onPress={() => openPage("appearance")}
-                  />
-                  <SettingsItem
-                    icon="notifications"
-                    title={t("chat.settings.limitNotify")}
-                    subtitle={
-                      prefs.limitNotify
-                        ? t("chat.settings.limitNotifyOn")
-                        : t("chat.settings.limitNotifyOff")
-                    }
-                    onPress={() => openPage("limits")}
-                  />
-                  <View style={{ opacity: 0.55 }}>
-                    <SettingsItem
-                      icon="mic"
-                      title={t("chat.settings.voiceInput")}
-                      subtitle={t("chat.settings.voiceSoon")}
-                      titleColor="#A3A3A3"
-                      iconColor="#A3A3A3"
-                      showChevron={false}
-                    />
-                  </View>
-                  <SettingsItem
-                    icon="lock-closed"
-                    title={t("chat.settings.privacyLocal")}
-                    subtitle={
-                      prefs.privacyLocalOnly
-                        ? t("chat.settings.privacyOn")
-                        : t("chat.settings.privacyOff")
-                    }
-                    onPress={() => openPage("data")}
-                  />
-                  <SettingsItem
-                    icon="folder"
-                    title={t("chat.settings.dataGroup")}
-                    subtitle={t("chat.settings.dataHubHint", {
-                      chats: counts.chat_threads,
-                      looks: counts.looks,
-                    })}
-                    onPress={() => openPage("data")}
-                    last
-                  />
-                </SettingsSection>
-
-                <SettingsSection title={t("chat.settings.helpGroup")}>
-                  <SettingsItem
-                    icon="flag"
-                    title={t("chat.settings.reportProblem")}
-                    onPress={() => openPage("report")}
-                  />
-                  <SettingsItem
-                    icon="help-circle"
+                    icon="headphones"
                     title={t("chat.settings.helpCenter")}
                     onPress={() => openPage("help")}
                   />
                   <SettingsItem
-                    icon="paper-plane"
-                    title={t("chat.settings.telegramSupport")}
-                    subtitle={TELEGRAM_SUPPORT_HANDLE}
-                    onPress={() => void Linking.openURL(TELEGRAM_SUPPORT_URL)}
+                    icon="shield"
+                    title={t("about.privacyPolicy")}
+                    onPress={() => navigation.navigate("PrivacyPolicy")}
+                  />
+                  <SettingsItem
+                    icon="info"
+                    title={t("about.title")}
+                    onPress={openAbout}
                     last
                   />
                 </SettingsSection>
 
-                <View style={[styles.card, { backgroundColor: pal.card }]}>
-                  <Pressable
-                    onPress={confirmClear}
-                    style={({ pressed }) => [styles.destructiveRow, pressed && styles.pressed]}
-                    accessibilityRole="button"
-                  >
-                    <View style={[styles.iconTile, { backgroundColor: pal.iconTile }]}>
-                      <Ionicons name="trash" size={18} color={DESTRUCTIVE} />
-                    </View>
-                    <Text style={styles.destructiveText}>{t("chat.settings.clearChats")}</Text>
-                  </Pressable>
+                <SettingsSection grouped>
+                  <SettingsItem
+                    icon="logout"
+                    title={t("profile.logout")}
+                    titleColor={destructive}
+                    iconColor={destructive}
+                    onPress={() => void signOut()}
+                    showChevron={false}
+                    last
+                  />
+                </SettingsSection>
+
+                <View style={styles.settingsFooter}>
+                  <Image
+                    source={pal.theme === "dark" ? morfWordmarkWhite : morfWordmark}
+                    style={styles.morfMark}
+                    contentFit="contain"
+                    accessibilityLabel={t("nav.morphAi")}
+                  />
+                  <Text style={[typographyStyle("footerVersion", fs), { color: pal.muted }]}>
+                    {appMeta.appName} · {appMeta.version}
+                  </Text>
                 </View>
               </>
             )}
           </>
         ) : null}
 
-        {page === "account" ? <PersonalInfoPanel /> : null}
+        {page === "account" ? (
+          <>
+            <PersonalInfoPanel />
+            <SettingsSection grouped>
+              <SettingsItem
+                icon="lock"
+                title={t("chat.settings.privacyLocal")}
+                subtitle={
+                  prefs?.privacyLocalOnly
+                    ? t("chat.settings.privacyOn")
+                    : t("chat.settings.privacyOff")
+                }
+                onPress={() => openPage("data")}
+              />
+              <SettingsItem
+                icon="folder"
+                title={t("chat.settings.dataGroup")}
+                subtitle={t("chat.settings.dataHubHint", {
+                  chats: counts.chat_threads,
+                  looks: counts.looks,
+                })}
+                onPress={() => openPage("data")}
+              />
+              <SettingsItem
+                icon="trash"
+                title={t("chat.settings.clearChats")}
+                titleColor={destructive}
+                iconColor={destructive}
+                onPress={confirmClear}
+                last
+              />
+            </SettingsSection>
+          </>
+        ) : null}
 
         {page === "reply" && prefs ? (
           <SettingsSection>
@@ -955,7 +1078,7 @@ export function MorphChatSettingsScreen({
         {page === "voice" && prefs ? (
           <SettingsSection>
             <View style={styles.voiceBlocked}>
-              <Ionicons name="mic-off" size={22} color="#A3A3A3" />
+              <AppIcon name="micOff" size="settings" color="#A3A3A3" strokeVariant="ui" />
               <Text style={[styles.voiceBlockedTitle, { color: pal.muted }]}>
                 {t("chat.settings.voiceInput")}
               </Text>
@@ -975,44 +1098,24 @@ export function MorphChatSettingsScreen({
         ) : null}
 
         {page === "limits" && prefs ? (
-          <>
-            {nearlyEmpty ? (
-              <View style={styles.warnBanner}>
-                <Ionicons name="warning-outline" size={18} color={WARN} />
-                <Text style={styles.warnText}>
-                  {t("chat.settings.limitWarn", { pct: usagePct })}
-                </Text>
-              </View>
-            ) : null}
-            <UsageMeter
-              pct={usagePct}
-              color={meterColor}
-              caption={t("chat.settings.limitMeterCaption")}
-              usedLabel={t("chat.settings.limitUsedPct", { pct: usagePct })}
-              leftLabel={t("chat.settings.limitLeftPct", { pct: Math.max(0, 100 - usagePct) })}
-            />
-            <View style={{ height: verticalScale(16) }} />
-            <SettingsSection>
-              <PrefToggle
-                title={t("chat.settings.limitNotify")}
-                subtitle={t("chat.settings.limitNotifyHint")}
-                value={prefs.limitNotify}
-                onChange={(v) => void patchPrefs({ limitNotify: v })}
-                last
-              />
-            </SettingsSection>
-            <SettingsSection>
-              <SettingsItem
-                    icon="diamond"
-                title={t("chat.settings.upgradePlan")}
-                subtitle={t("chat.settings.subscriptionHint")}
-                onPress={onOpenSubscription}
-                titleColor={ACCENT_BLUE}
-                iconColor={ACCENT_BLUE}
-                last
-              />
-            </SettingsSection>
-          </>
+          <AiUsageLimitsPanel
+            me={subscriptionMe}
+            plans={subscriptionPlans}
+            chatLimits={snap}
+            meLoading={subLoading}
+            limitsLoading={!snap && !limits}
+            plansLoading={subLoading}
+            meError={subError}
+            limitNotify={prefs.limitNotify}
+            onLimitNotifyChange={(v) => void patchPrefs({ limitNotify: v })}
+            onUpgrade={onOpenSubscription}
+            onRetry={() => {
+              refreshSubscription();
+              void fetchMorphChatLimits()
+                .then(setSnap)
+                .catch(() => undefined);
+            }}
+          />
         ) : null}
 
         {page === "data" && prefs ? (
@@ -1020,7 +1123,7 @@ export function MorphChatSettingsScreen({
             <Text style={styles.pageLead}>{t("chat.settings.dataLead")}</Text>
             <SettingsSection title={t("chat.settings.dataServer")}>
               <SettingsItem
-                    icon="chatbubbles"
+                    icon="chat"
                 title={t("chat.settings.dataChats")}
                 value={String(counts.chat_threads)}
                 showChevron={false}
@@ -1038,7 +1141,7 @@ export function MorphChatSettingsScreen({
                 showChevron={false}
               />
               <SettingsItem
-                    icon="share-social"
+                    icon="share"
                 title={t("chat.settings.dataShares")}
                 value={String(counts.shares)}
                 showChevron={false}
@@ -1167,38 +1270,12 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     minHeight: 0,
-    backgroundColor: BG,
     position: "relative",
   },
   scroll: {
     width: "100%",
     alignSelf: "stretch",
     flexGrow: 0,
-  },
-  hubTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-start",
-    paddingHorizontal: scale(16),
-    paddingBottom: verticalScale(4),
-    minHeight: verticalScale(44),
-  },
-  hubTopSpacer: { flex: 1 },
-  subTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: moderateScale(8),
-    paddingHorizontal: scale(12),
-    paddingBottom: verticalScale(8),
-    minHeight: verticalScale(44),
-  },
-  subTitle: {
-    flex: 1,
-    textAlign: "center",
-    ...morphFont,
-    fontSize: fontSize(15),
-    fontWeight: "600",
-    color: "#FFFFFF",
   },
   closeBtn: {
     width: scale(32),
@@ -1216,19 +1293,81 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   content: {
-    paddingHorizontal: scale(16),
-    paddingTop: verticalScale(4),
+    paddingHorizontal: scale(SPACING.screen),
+    paddingTop: verticalScale(SPACING.micro),
     gap: 0,
+  },
+  hubScrollContent: {
+    flexGrow: 1,
+  },
+  hubContent: {
+    paddingTop: verticalScale(26),
+  },
+  profileRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: moderateScale(SPACING.iconText),
+    marginBottom: verticalScale(26),
+    minHeight: verticalScale(COMPONENT_DIMENSIONS.compactListRowTouch),
+  },
+  profileCopy: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: "center",
+    gap: verticalScale(4),
+  },
+  hubSkeleton: {
+    gap: verticalScale(10),
+    marginTop: verticalScale(SPACING.compact),
+  },
+  skeletonGroup: {
+    height: verticalScale(132),
+    borderRadius: moderateScale(COMPONENT_DIMENSIONS.settingsGroupRadius),
+    borderWidth: 1,
+    opacity: 0.28,
+  },
+  compactGroup: {
+    borderRadius: moderateScale(COMPONENT_DIMENSIONS.settingsGroupRadius),
+    borderWidth: 1,
+    overflow: "hidden",
+    paddingVertical: verticalScale(SPACING.micro),
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  settingsItemWrap: {
+    width: "100%",
+  },
+  insetDividerRow: {
+    paddingLeft: settingsRowDividerInset(),
+    paddingRight: scale(SPACING.iconText),
+  },
+  insetDivider: {
+    height: StyleSheet.hairlineWidth,
+    width: "100%",
+  },
+  sectionGrouped: {
+    marginBottom: verticalScale(10),
+  },
+  settingsFooter: {
+    alignItems: "center",
+    marginTop: verticalScale(24),
+    flexGrow: 1,
+    gap: verticalScale(5),
+    paddingBottom: verticalScale(SPACING.compact),
+  },
+  morfMark: {
+    width: scale(76),
+    height: verticalScale(18),
   },
   profileBlock: {
     alignItems: "center",
-    paddingTop: verticalScale(8),
-    paddingBottom: verticalScale(28),
+    paddingTop: verticalScale(4),
+    paddingBottom: verticalScale(24),
   },
   avatarWrap: {
-    width: scale(88),
-    height: scale(88),
-    marginBottom: verticalScale(14),
+    width: scale(78),
+    height: scale(78),
+    marginBottom: verticalScale(12),
     position: "relative",
   },
   avatar: {
@@ -1240,9 +1379,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   avatarText: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(26),
-    fontWeight: "600",
     color: "#FFFFFF",
     letterSpacing: 0.4,
   },
@@ -1256,46 +1394,37 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(14),
     backgroundColor: "#2C2C2E",
     borderWidth: 2,
-    borderColor: BG,
+    borderColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
   },
   profileName: {
-    ...morphFont,
-    fontSize: fontSize(18),
-    fontWeight: "600",
-    color: "#FFFFFF",
     letterSpacing: -0.3,
     textAlign: "center",
   },
   section: {
-    marginBottom: verticalScale(28),
+    marginBottom: 0,
   },
   sectionTitle: {
     marginBottom: verticalScale(8),
-    marginLeft: scale(12),
-    ...morphFont,
-    fontSize: fontSize(12),
-    fontWeight: "400",
-    color: MUTED,
   },
-  card: {
-    backgroundColor: CARD,
-    borderRadius: moderateScale(18),
-    overflow: "hidden",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: LINE,
-    shadowColor: "transparent",
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 0,
+  sectionBody: {},
+  limitBarWrap: {
+    marginTop: verticalScale(8),
+    width: "100%",
   },
   item: {
     flexDirection: "row",
-    alignItems: "stretch",
-    paddingLeft: scale(14),
-    minHeight: verticalScale(58),
+    alignItems: "center",
+    minHeight: verticalScale(COMPONENT_DIMENSIONS.compactListRowTouch),
+    gap: moderateScale(SPACING.iconText),
+    paddingHorizontal: scale(SPACING.iconText),
+    paddingVertical: verticalScale(2),
+  },
+  iconPlain: {
+    width: scale(SETTINGS_ICON_COL_W),
+    alignItems: "center",
+    justifyContent: "center",
   },
   iconTile: {
     width: scale(34),
@@ -1311,24 +1440,12 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: verticalScale(14),
-    paddingRight: scale(14),
-    gap: moderateScale(10),
-  },
-  miniPct: {
-    ...morphFont,
-    fontWeight: "700",
-    textAlign: "right",
-  },
-  hubMeter: {
-    width: scale(52),
-    gap: moderateScale(4),
-    alignSelf: "center",
-    justifyContent: "center",
+    paddingVertical: 0,
+    gap: moderateScale(SPACING.compact),
+    minWidth: 0,
   },
   itemBorder: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: LINE,
   },
   itemCopy: {
     flex: 1,
@@ -1336,49 +1453,41 @@ const styles = StyleSheet.create({
     paddingRight: scale(8),
   },
   itemTitle: {
-    ...morphFont,
-    fontSize: fontSize(15),
-    fontWeight: "600",
-    color: "#FFFFFF",
+    ...appFontRegular,
+    fontSize: fontSize(16),
     letterSpacing: -0.2,
   },
   itemSubtitle: {
     marginTop: verticalScale(2),
-    ...morphFont,
-    fontSize: fontSize(12),
-    color: MUTED,
-    lineHeight: fontSize(16),
+    ...appFontRegular,
+    fontSize: fontSize(13),
+    lineHeight: fontSize(18),
   },
   itemValue: {
-    ...morphFont,
-    fontSize: fontSize(14),
-    color: MUTED,
-    marginRight: scale(2),
+    flexShrink: 1,
+    textAlign: "right",
+    maxWidth: "42%",
   },
-  toggleRow: {
-    paddingLeft: scale(16),
-  },
+  toggleRow: {},
   toggleMain: {
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: verticalScale(12),
     paddingRight: scale(14),
     gap: moderateScale(10),
-    minHeight: verticalScale(64),
+    minHeight: verticalScale(COMPONENT_DIMENSIONS.compactListRowTouch),
+  },
+  destructiveSection: {
+    marginTop: verticalScale(8),
+    marginBottom: verticalScale(12),
   },
   destructiveRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: moderateScale(10),
-    paddingLeft: scale(12),
-    paddingRight: scale(16),
-    paddingVertical: verticalScale(12),
-    minHeight: verticalScale(52),
+    gap: moderateScale(12),
+    minHeight: verticalScale(56),
   },
   destructiveText: {
-    ...morphFont,
-    fontSize: fontSize(15),
-    fontWeight: "400",
     color: DESTRUCTIVE,
   },
   fieldBlock: {
@@ -1388,7 +1497,6 @@ const styles = StyleSheet.create({
   },
   fieldBorder: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: LINE,
   },
   chipRow: {
     flexDirection: "row",
@@ -1406,9 +1514,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
   },
   chipText: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(12),
-    fontWeight: "600",
     color: "#EBEBF5",
   },
   chipTextActive: {
@@ -1431,13 +1538,12 @@ const styles = StyleSheet.create({
     opacity: 0.72,
   },
   voiceBlockedTitle: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(16),
-    fontWeight: "700",
     textAlign: "center",
   },
   voiceBlockedSub: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     textAlign: "center",
     lineHeight: fontSize(18),
@@ -1476,12 +1582,11 @@ const styles = StyleSheet.create({
   },
   warnText: {
     flex: 1,
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(13),
     lineHeight: fontSize(18),
     color: WARN,
-    fontWeight: "600",
-  },
+    },
   errorBanner: {
     flexDirection: "row",
     alignItems: "center",
@@ -1494,7 +1599,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     lineHeight: fontSize(18),
     color: DESTRUCTIVE,
@@ -1518,9 +1623,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   meterPctBig: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(36),
-    fontWeight: "600",
     color: "#FFFFFF",
     letterSpacing: -1,
   },
@@ -1545,21 +1649,20 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(4),
   },
   meterStatLabel: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(11),
-    color: MUTED,
+    color: "#8E8E93",
   },
   meterStatValue: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(15),
-    fontWeight: "600",
     color: "#FFFFFF",
     letterSpacing: -0.3,
   },
   meterCap: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
-    color: MUTED,
+    color: "#8E8E93",
   },
   confirmRoot: {
     ...StyleSheet.absoluteFill,
@@ -1572,7 +1675,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.62)",
   },
   confirmCard: {
-    backgroundColor: CARD,
+    backgroundColor: "#1C1C1E",
     borderRadius: moderateScale(18),
     paddingHorizontal: scale(20),
     paddingTop: verticalScale(22),
@@ -1580,18 +1683,17 @@ const styles = StyleSheet.create({
     gap: moderateScale(10),
   },
   confirmTitle: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(17),
-    fontWeight: "600",
     color: "#FFFFFF",
     letterSpacing: -0.3,
     textAlign: "center",
   },
   confirmBody: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(14),
     lineHeight: fontSize(20),
-    color: MUTED,
+    color: "#8E8E93",
     textAlign: "center",
     marginBottom: verticalScale(6),
   },
@@ -1608,9 +1710,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   confirmNoText: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(15),
-    fontWeight: "600",
     color: "#FFFFFF",
   },
   confirmYes: {
@@ -1622,26 +1723,25 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   confirmYesText: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(15),
-    fontWeight: "600",
     color: "#FFFFFF",
   },
   pageLead: {
     marginBottom: verticalScale(16),
     marginHorizontal: scale(4),
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     lineHeight: fontSize(19),
-    color: MUTED,
+    color: "#8E8E93",
   },
   syncHint: {
     marginTop: -verticalScale(12),
     marginBottom: verticalScale(16),
     marginHorizontal: scale(12),
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(11),
-    color: MUTED,
+    color: "#8E8E93",
   },
   pressed: {
     opacity: 0.72,

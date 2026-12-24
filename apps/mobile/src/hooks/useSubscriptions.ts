@@ -14,6 +14,7 @@ import {
   fetchSubscriptionMe,
   fetchSubscriptionPaymentStatus,
   fetchSubscriptionPlans,
+  type PaymentAvailability,
   type SubscriptionMe,
   type SubscriptionPlan,
 } from "../api/subscriptions";
@@ -225,12 +226,21 @@ const FALLBACK_PLANS: SubscriptionPlan[] = [
   },
 ];
 
-type SubSnapshot = { plans: SubscriptionPlan[]; me: SubscriptionMe | null };
+/** paymeEnabled — backend PAYME_ENABLED; noma'lum bo'lsa (offline/eski backend) false. */
+type SubSnapshot = { plans: SubscriptionPlan[]; me: SubscriptionMe | null; paymeEnabled: boolean };
 
 let shared: SubSnapshot | null = null;
 let sharedAt = 0;
 let inflight: Promise<SubSnapshot> | null = null;
 const CACHE_MS = 4_000;
+
+/** Cache'dagi eski `me` Payme o'chirilganidan keyin tugmani qayta yoqib yubormasin. */
+export function resolvePaymeEnabled(
+  catalogPayments: PaymentAvailability | undefined,
+  freshMe: SubscriptionMe | null,
+): boolean {
+  return catalogPayments?.payme_enabled === true || freshMe?.payments?.payme_enabled === true;
+}
 
 export function clearSubscriptionSnapshot() {
   shared = null;
@@ -258,7 +268,7 @@ function fingerprintPlans(plans: SubscriptionPlan[]): string {
   return plans.map((p) => `${p.code}:${p.price_uzs}:${p.sort_order}`).join("|");
 }
 
-async function loadSnapshot(force: boolean): Promise<SubSnapshot> {
+export async function loadSnapshot(force: boolean): Promise<SubSnapshot> {
   if (!force && shared && Date.now() - sharedAt < CACHE_MS) {
     return shared;
   }
@@ -269,13 +279,15 @@ async function loadSnapshot(force: boolean): Promise<SubSnapshot> {
       const list = [...(catalog.plans ?? [])].sort((a, b) => a.sort_order - b.sort_order);
       const plans = list.length > 0 ? list : FALLBACK_PLANS;
       let me: SubscriptionMe | null = null;
+      let freshMe: SubscriptionMe | null = null;
       try {
-        me = await fetchSubscriptionMe();
+        me = freshMe = await fetchSubscriptionMe();
       } catch {
         // Offline — oxirgi ma'lum holat saqlanadi (limit/obuna UI yo'qolmasin).
         me = shared?.me ?? null;
       }
-      shared = { plans, me };
+      const paymeEnabled = resolvePaymeEnabled(catalog.payments, freshMe);
+      shared = { plans, me, paymeEnabled };
       sharedAt = Date.now();
       return shared;
     } finally {
@@ -288,6 +300,7 @@ async function loadSnapshot(force: boolean): Promise<SubSnapshot> {
 export function useSubscriptions() {
   const [plans, setPlans] = useState<SubscriptionPlan[]>(shared?.plans ?? FALLBACK_PLANS);
   const [me, setMe] = useState<SubscriptionMe | null>(shared?.me ?? null);
+  const [paymeEnabled, setPaymeEnabled] = useState(shared?.paymeEnabled ?? false);
   const [loading, setLoading] = useState(!shared);
   const [error, setError] = useState<string | null>(null);
   const [busyCode, setBusyCode] = useState<string | null>(null);
@@ -316,6 +329,7 @@ export function useSubscriptions() {
       try {
         const snap = await loadSnapshot(force);
         if (cancelled) return;
+        setPaymeEnabled(snap.paymeEnabled);
         const nextPlansFp = fingerprintPlans(snap.plans);
         if (nextPlansFp !== plansFp.current) {
           plansFp.current = nextPlansFp;
@@ -329,6 +343,7 @@ export function useSubscriptions() {
       } catch (err) {
         if (!cancelled) {
           setPlans(FALLBACK_PLANS);
+          setPaymeEnabled(false);
           setError(err instanceof Error ? err.message : i18n.t("profile.plansLoadFail"));
         }
       } finally {
@@ -347,6 +362,9 @@ export function useSubscriptions() {
   } | null>(null);
 
   const startPayme = useCallback(async (planCode: string) => {
+    if (!paymeEnabled) {
+      return { ok: false as const, message: i18n.t("apiErrors.payme_disabled") };
+    }
     setBusyCode(planCode);
     try {
       const session = await createPaymeReceipt(planCode);
@@ -362,7 +380,7 @@ export function useSubscriptions() {
     } finally {
       setBusyCode(null);
     }
-  }, []);
+  }, [paymeEnabled]);
 
   const closePayme = useCallback(() => {
     setPaymeCheckout((current) => {
@@ -408,7 +426,11 @@ export function useSubscriptions() {
   const cancelCurrent = useCallback(async () => {
     const res = await cancelSubscription();
     if (res.me) {
-      shared = { plans: shared?.plans ?? FALLBACK_PLANS, me: res.me };
+      shared = {
+        plans: shared?.plans ?? FALLBACK_PLANS,
+        me: res.me,
+        paymeEnabled: res.me.payments?.payme_enabled === true,
+      };
       sharedAt = Date.now();
     }
     await refresh();
@@ -422,6 +444,7 @@ export function useSubscriptions() {
     error,
     busyCode,
     refresh,
+    paymeEnabled,
     startPayme,
     paymeCheckout,
     closePayme,

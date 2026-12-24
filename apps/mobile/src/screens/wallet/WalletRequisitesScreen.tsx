@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../lib/ionicon-types";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import * as Clipboard from "expo-clipboard";
 import { useFocusEffect } from "@react-navigation/native";
@@ -106,7 +108,7 @@ export function WalletRequisitesScreen({ navigation }: Props) {
         <NativeBackButton onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle}>{t("walletPages.myCard")}</Text>
         <Pressable style={styles.iconBtn} onPress={() => void onShare()} hitSlop={8}>
-          <Ionicons name="share-outline" size={18} color={pal.fg} />
+          <AppIcon name="share" size="button" color={pal.fg} strokeVariant="ui" />
         </Pressable>
       </View>
 
@@ -120,7 +122,7 @@ export function WalletRequisitesScreen({ navigation }: Props) {
             <Text style={styles.heroBal}>{formatSomLabel(me.balance)}</Text>
             {me.isFrozen ? (
               <View style={styles.frozenChip}>
-                <Ionicons name="snow-outline" size={14} color={pal.fg} />
+                <AppIcon name="snow" size="inline" color={pal.fg} strokeVariant="ui" />
                 <Text style={styles.frozenText}>{t("walletPages.frozen")}</Text>
               </View>
             ) : null}
@@ -214,7 +216,7 @@ function Row({
   trailing,
   chevron,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconName;
   title: string;
   subtitle: string;
   onPress?: () => void;
@@ -234,7 +236,7 @@ function Row({
         </Text>
       </View>
       {trailing}
-      {chevron ? <Ionicons name="chevron-forward" size={18} color={pal.muted} /> : null}
+      {chevron ? <AppIcon name="chevron" size="chevron" color={pal.muted} strokeVariant="chevron" /> : null}
     </Pressable>
   );
 }
@@ -255,7 +257,6 @@ function createReqStyles(pal: ShellTheme) {
     flex: 1,
     textAlign: "center",
     fontSize: fontSize(17),
-    fontWeight: "800",
     color: pal.fg,
   },
   scroll: { paddingBottom: verticalScale(28) },
@@ -270,7 +271,6 @@ function createReqStyles(pal: ShellTheme) {
   heroLabel: { fontSize: fontSize(12), fontWeight: "600", color: pal.muted, marginBottom: verticalScale(8) },
   heroNumber: {
     fontSize: fontSize(22),
-    fontWeight: "800",
     color: pal.fg,
     letterSpacing: 1.4,
     textAlign: "center",

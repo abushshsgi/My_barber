@@ -31,6 +31,7 @@ const PHRASE_KEYS: Record<string, string> = {
   "Payme to'lovi qaytarilgan.": "apiErrors.payme_refunded",
   "Payme to'lovi muvaffaqiyatsiz.": "apiErrors.payme_failed",
   "Payme summasi tarif narxiga teng emas.": "apiErrors.payme_amount",
+  "Payme orqali to'lov vaqtincha to'xtatilgan.": "apiErrors.payme_disabled",
 };
 
 const LIMIT_PATTERNS: Array<{ re: RegExp; key: string }> = [

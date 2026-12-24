@@ -18,14 +18,18 @@ import { MobilePageShell } from "@/components/mobile/MobilePageShell";
 import type { useBookingProcessPage } from "@/hooks/use-booking-process-page";
 import { MOBILE_STICKY_CONTENT_PADDING_CLASS, getMobileBottomInset } from "@/lib/layout-constants";
 import { formatPrice, type BookingItem } from "@/lib/mock-data";
+import { intlLocale } from "@/lib/intl-locale";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 type ProcessState = ReturnType<typeof useBookingProcessPage>;
 
 function BookingCompactMeta({ booking }: { booking: BookingItem }) {
+  const { i18n } = useTranslation();
   const d = new Date(booking.date);
-  const dateStr = d.toLocaleDateString("uz-UZ", { weekday: "long", day: "numeric", month: "long" });
-  const timeStr = d.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+  const locale = intlLocale(i18n.language);
+  const dateStr = d.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+  const timeStr = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   const lines = booking.lines?.length
     ? booking.lines
     : [

@@ -14,7 +14,9 @@ export function MorphAiSettingsScreen({ navigation }: Props) {
       threads={[]}
       onClose={() => navigation.goBack()}
       onClearAllChats={() => wipeMorphChatsEverywhere()}
-      onOpenSubscription={() => navigation.navigate("Subscriptions")}
+      onOpenSubscription={(planCode) =>
+        navigation.navigate("Subscriptions", planCode ? { highlightPlanCode: planCode } : undefined)
+      }
       onSaveHistoryOff={() => void wipeMorphChatsEverywhere()}
     />
   );

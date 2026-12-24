@@ -58,6 +58,11 @@ MESSAGES: dict[str, dict[str, str]] = {
         "ru": "AI Premium оплачивается только через Payme. Кошелёк, Click и загрузка чека отключены.",
         "en": "AI Premium is paid only via Payme. Wallet, Click, and receipt upload are off.",
     },
+    "payme_disabled": {
+        "uz": "Payme orqali to'lov vaqtincha to'xtatilgan.",
+        "ru": "Оплата через Payme временно приостановлена.",
+        "en": "Payme payments are temporarily unavailable.",
+    },
     "method_payme": {
         "uz": "method payme bo'lishi kerak.",
         "ru": "Способ оплаты должен быть payme.",

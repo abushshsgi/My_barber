@@ -86,14 +86,14 @@ function AiJobsPage() {
           error={health.error}
           onRetry={() => void health.refetch()}
         >
-          <motionless className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
             <Metric label="Redis" value={formatHealthValue(h.redis ?? h.enabled)} />
             <Metric label="Queue depth" value={String(h.depth ?? 0)} />
             <Metric label="Workers" value={String(h.workers ?? 0)} />
             <Metric label="Queued (DB)" value={String(h.queued_db ?? 0)} />
             <Metric label="Running (DB)" value={String(h.running_db ?? 0)} />
             <Metric label="Mock only" value={String(h.content_ai_mock_only ?? "—")} />
-          </motionless>
+          </div>
         </AdminQueryBoundary>
       </AdminSectionCard>
 
@@ -246,8 +246,4 @@ function formatHealthValue(v: unknown): string {
   if (v === true) return "Ulangan";
   if (v === false) return "Uzilgan";
   return String(v ?? "—");
-}
-
-function motionless({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={className}>{children}</div>;
 }

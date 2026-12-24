@@ -125,7 +125,7 @@ function BarberAmenitiesPage() {
   if (!salonPk) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Mijozlar uchun" subtitle="Joyingiz va xizmatlar haqida qisqa ma'lumot" />
+        <PageHeader title="Mijozlar uchun" description="Joyingiz va xizmatlar haqida qisqa ma'lumot" />
         <EmptyBlock
           title="Salon topilmadi"
           description="Avval brend sahifangizni yarating — keyin mijozlar uchun bandlarni tanlaysiz."
@@ -144,7 +144,7 @@ function BarberAmenitiesPage() {
   if (!ownsSalon) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Mijozlar uchun" subtitle={subtitle} />
+        <PageHeader title="Mijozlar uchun" description={subtitle} />
         <EmptyBlock
           title="Faqat salon egasi"
           description="Bandlarni faqat salon egasi tanlaydi. Siz ishlayotgan joy qulayliklari mijozlarga avtomatik ko'rinadi."

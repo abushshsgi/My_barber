@@ -573,6 +573,7 @@ def serialize_current_plan(sub: UserSubscription | None) -> dict[str, Any]:
 
 
 def build_me_payload(user: User) -> dict[str, Any]:
+    from subscriptions.payme_client import payme_enabled
     from subscriptions.payme_service import reconcile_pending_payme
 
     reconcile_pending_payme(user)
@@ -716,6 +717,7 @@ def build_me_payload(user: User) -> dict[str, Any]:
         },
         "welcome_offer": get_new_user_offer(user),
         "upgrade": next_upgrade,
+        "payments": {"payme_enabled": payme_enabled()},
     }
 
 

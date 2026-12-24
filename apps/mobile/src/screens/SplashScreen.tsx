@@ -13,7 +13,8 @@ import Svg, { Circle, ClipPath, Defs, G, Path, Rect } from "react-native-svg";
 import { safeBottom } from "../lib/safe-area";
 import { type AppLang, setAppLang } from "../lib/guest";
 import { setAppLanguage } from "../i18n/config";
-import { morphFont } from "../theme/morph-font";
+import { appFontRegular, appFontSemibold } from "../theme/app-font";
+import { typographyStyle } from "../theme/typography";
 import {
   fontSize,
   moderateScale,
@@ -95,7 +96,7 @@ const FLAGS = {
 } as const;
 
 /**
- * Til tanlash — oq fon, SVG bayroqlar, Jost.
+ * Til tanlash — oq fon, SVG bayroqlar, Inter.
  * Tugmalar animatsiyadan mustaqil bosiladi.
  */
 export function SplashScreen({
@@ -235,9 +236,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   brand: {
-    ...morphFont,
+    ...typographyStyle("display", fontSize),
     fontSize: fontSize(44),
-    fontWeight: "700",
     color: "#111111",
     letterSpacing: -1.4,
   },
@@ -275,10 +275,9 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   langTitle: {
-    ...morphFont,
+    ...typographyStyle("subheading", fontSize),
     color: "#111111",
     fontSize: fontSize(17),
-    fontWeight: "600",
     letterSpacing: -0.2,
   },
   langTitlePressed: {

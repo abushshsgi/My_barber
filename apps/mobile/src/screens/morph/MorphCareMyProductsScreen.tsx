@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../lib/ionicon-types";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Image } from "expo-image";
@@ -33,7 +35,7 @@ import {
 import { resolveMediaUrl } from "../../api/media";
 import type { MorphCareStackParamList } from "../../navigation/MorphCareStack";
 import { shellChrome, useShellTheme, type ShellChrome } from "../../lib/useShellTheme";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -49,7 +51,7 @@ const COL_W = (Dimensions.get("window").width - H_PAD * 2 - GAP) / 2;
 
 const SOURCE_META: Record<
   MyCareProduct["source"],
-  { icon: keyof typeof Ionicons.glyphMap }
+  { icon: IoniconName }
 > = {
   scan: { icon: "scan-outline" as const },
   recommended: { icon: "sparkles-outline" as const },
@@ -198,7 +200,7 @@ export function MorphCareMyProductsScreen({ navigation }: Props) {
           ]}
         >
           <View style={styles.deleteToastIcon}>
-            <Ionicons name="trash" size={14} color="#fff" />
+            <AppIcon name="trash" size="inline" color="#fff" strokeVariant="ui" />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.deleteToastEyebrow}>
@@ -229,7 +231,7 @@ export function MorphCareMyProductsScreen({ navigation }: Props) {
           onPress={() => goMorph(navigation, "MorphIngredient")}
           accessibilityLabel={t("care.myProducts.scan")}
         >
-          <Ionicons name="scan-outline" size={18} color={colors.onAccent} />
+          <AppIcon name="scan" size="button" color={colors.onAccent} strokeVariant="ui" />
         </Pressable>
       </View>
 
@@ -240,7 +242,7 @@ export function MorphCareMyProductsScreen({ navigation }: Props) {
       ) : rows.length === 0 ? (
         <View style={styles.empty}>
           <View style={styles.emptyIcon}>
-            <Ionicons name="bag-handle-outline" size={30} color={colors.fg} />
+            <AppIcon name="shoppingBag" size="emptyState" color={colors.fg} strokeVariant="ui" />
           </View>
           <Text style={styles.emptyTitle}>{t("care.myProducts.emptyTitle")}</Text>
           <Text style={styles.emptySub}>{t("care.myProducts.emptySub")}</Text>
@@ -249,7 +251,7 @@ export function MorphCareMyProductsScreen({ navigation }: Props) {
               style={styles.primaryBtn}
               onPress={() => goMorph(navigation, "MorphIngredient")}
             >
-              <Ionicons name="scan" size={16} color={colors.onAccent} />
+              <AppIcon name="scan" size="chevron" color={colors.onAccent} strokeVariant="ui" />
               <Text style={styles.primaryBtnText}>{t("care.myProducts.scan")}</Text>
             </Pressable>
             <Pressable
@@ -272,13 +274,13 @@ export function MorphCareMyProductsScreen({ navigation }: Props) {
           <Text style={styles.pageSub}>{t("care.myProducts.pageSub")}</Text>
           <View style={styles.legend}>
             <View style={styles.legendItem}>
-              <Ionicons name="scan-outline" size={12} color={colors.fg} />
+              <AppIcon name="scan" size="inline" color={colors.fg} strokeVariant="ui" />
               <Text style={styles.legendText}>
                 {t("care.myProducts.source.scanHint", { defaultValue: "Skan orqali" })}
               </Text>
             </View>
             <View style={styles.legendItem}>
-              <Ionicons name="sparkles-outline" size={12} color={colors.fg} />
+              <AppIcon name="sparkles" size="inline" color={colors.fg} strokeVariant="ui" />
               <Text style={styles.legendText}>
                 {t("care.myProducts.source.recommendedHint", {
                   defaultValue: "Morf tavsiyasi",
@@ -304,7 +306,7 @@ export function MorphCareMyProductsScreen({ navigation }: Props) {
                           colors={[colors.promo, colors.promo]}
                           style={[styles.cardImg, styles.cardPh]}
                         >
-                          <Ionicons name="flask-outline" size={22} color={colors.fg} />
+                          <AppIcon name="flask" size="settings" color={colors.fg} strokeVariant="ui" />
                         </LinearGradient>
                       )}
                       <View style={[styles.sourcePill, { backgroundColor: colors.promo }]}>
@@ -335,7 +337,7 @@ export function MorphCareMyProductsScreen({ navigation }: Props) {
                     accessibilityRole="button"
                     accessibilityLabel={t("care.myProducts.remove")}
                   >
-                    <Ionicons name="trash-outline" size={13} color={colors.muted} />
+                    <AppIcon name="trash" size="inline" color={colors.muted} strokeVariant="ui" />
                   </Pressable>
                 </View>
               );
@@ -388,15 +390,13 @@ function createProductStyles(colors: ShellChrome) {
     justifyContent: "center",
   },
   deleteToastEyebrow: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(11),
-    fontWeight: "700",
     color: "rgba(255,255,255,0.65)",
   },
   deleteToastTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(13),
-    fontWeight: "700",
     color: colors.onAccent,
   },
   header: {
@@ -427,19 +427,17 @@ function createProductStyles(colors: ShellChrome) {
   },
   headerCenter: { flex: 1, alignItems: "center", gap: moderateScale(2) },
   h1: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(17),
-    fontWeight: "700",
     color: colors.fg,
   },
   count: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(12),
     color: colors.muted,
-    fontWeight: "600",
-  },
+    },
   pageSub: {
-    ...morphFont,
+    ...appFontRegular,
     width: "100%",
     marginBottom: verticalScale(8),
     fontSize: fontSize(13),
@@ -463,7 +461,7 @@ function createProductStyles(colors: ShellChrome) {
     borderWidth: 1,
     borderColor: "rgba(15,23,42,0.06)",
   },
-  legendText: { ...morphFont, fontSize: fontSize(11), fontWeight: "600", color: colors.muted },
+  legendText: { ...appFontSemibold, fontSize: fontSize(11), color: colors.muted },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   empty: {
     flex: 1,
@@ -481,9 +479,9 @@ function createProductStyles(colors: ShellChrome) {
     justifyContent: "center",
     marginBottom: verticalScale(8),
   },
-  emptyTitle: { ...morphFont, fontSize: fontSize(18), fontWeight: "700", color: colors.fg, textAlign: "center" },
+  emptyTitle: { ...appFontBold, fontSize: fontSize(18), color: colors.fg, textAlign: "center" },
   emptySub: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     lineHeight: fontSize(19),
     color: colors.muted,
@@ -500,7 +498,7 @@ function createProductStyles(colors: ShellChrome) {
     justifyContent: "center",
     gap: moderateScale(8),
   },
-  primaryBtnText: { ...morphFont, fontSize: fontSize(14), fontWeight: "700", color: colors.onAccent },
+  primaryBtnText: { ...appFontBold, fontSize: fontSize(14), color: colors.onAccent },
   secondaryBtn: {
     height: verticalScale(48),
     borderRadius: 999,
@@ -510,7 +508,7 @@ function createProductStyles(colors: ShellChrome) {
     alignItems: "center",
     justifyContent: "center",
   },
-  secondaryBtnText: { ...morphFont, fontSize: fontSize(14), fontWeight: "600", color: colors.fg },
+  secondaryBtnText: { ...appFontSemibold, fontSize: fontSize(14), color: colors.fg },
   grid: { paddingHorizontal: H_PAD, paddingTop: verticalScale(4) },
   gridRow: {
     flexDirection: "row",
@@ -562,10 +560,10 @@ function createProductStyles(colors: ShellChrome) {
     alignItems: "center",
     gap: moderateScale(3),
   },
-  sourceText: { ...morphFont, fontSize: fontSize(9), fontWeight: "700" },
+  sourceText: { ...appFontBold, fontSize: fontSize(9), },
   cardBody: { paddingHorizontal: scale(8), paddingVertical: verticalScale(8), gap: 1, minHeight: verticalScale(58) },
-  cardName: { ...morphFont, fontSize: fontSize(12), fontWeight: "700", color: colors.fg, lineHeight: fontSize(15) },
-  cardBrand: { ...morphFont, fontSize: fontSize(10), color: colors.muted },
-  cardMeta: { ...morphFont, fontSize: fontSize(9), color: colors.muted, marginTop: 1 },
+  cardName: { ...appFontBold, fontSize: fontSize(12), color: colors.fg, lineHeight: fontSize(15) },
+  cardBrand: { ...appFontRegular, fontSize: fontSize(10), color: colors.muted },
+  cardMeta: { ...appFontRegular, fontSize: fontSize(9), color: colors.muted, marginTop: 1 },
   });
 }

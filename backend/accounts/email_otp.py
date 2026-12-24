@@ -40,6 +40,11 @@ def clear_pending_email(user_id: int) -> None:
     cache.delete(f"{_PENDING_KEY}{user_id}")
 
 
+def clear_email_otp(user_id: int) -> None:
+    cache.delete(f"{_CODE_KEY}{user_id}")
+    cache.delete(f"{_ATTEMPTS_KEY}{user_id}")
+
+
 def store_email_otp(user_id: int, code: str) -> None:
     digest = hmac.new(_pepper(), code.encode(), hashlib.sha256).hexdigest()
     cache.set(f"{_CODE_KEY}{user_id}", digest, timeout=OTP_TTL_SECONDS)

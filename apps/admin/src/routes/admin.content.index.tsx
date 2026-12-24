@@ -113,7 +113,7 @@ function RecentTable({ rows }: { rows: AdminContentOverview["recent_updates"] })
   return (
     <div>
       <h3 className="font-heading text-sm font-semibold mb-3">So'nggi tahrirlar</h3>
-      <motionless className="overflow-x-auto rounded-xl border border-border">
+      <div className="overflow-x-auto rounded-xl border border-border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -144,11 +144,7 @@ function RecentTable({ rows }: { rows: AdminContentOverview["recent_updates"] })
             ))}
           </TableBody>
         </Table>
-      </motionless>
+      </div>
     </div>
   );
-}
-
-function motionless({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={className}>{children}</div>;
 }

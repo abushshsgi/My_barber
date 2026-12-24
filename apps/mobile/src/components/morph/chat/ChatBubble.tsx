@@ -6,6 +6,7 @@ import Animated, {
   FadeInDown,
   interpolate,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withDelay,
   withRepeat,
@@ -17,7 +18,7 @@ import { blocksFromLegacy, normalizeBlocks } from "../../../lib/chat-blocks";
 import { ChatContentBlocks } from "./ChatContentBlocks";
 import { ChatMarkdown } from "./ChatMarkdown";
 import { useMorphAppearance } from "../../../lib/MorphAppearanceContext";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular } from "../../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -38,9 +39,14 @@ type Props = {
 };
 
 function TypingDot({ delayMs, color }: { delayMs: number; color: string }) {
+  const reduced = useReducedMotion();
   const bounce = useSharedValue(0);
 
   useEffect(() => {
+    if (reduced) {
+      bounce.value = 0.6;
+      return;
+    }
     bounce.value = withDelay(
       delayMs,
       withRepeat(
@@ -52,7 +58,7 @@ function TypingDot({ delayMs, color }: { delayMs: number; color: string }) {
         false,
       ),
     );
-  }, [bounce, delayMs]);
+  }, [bounce, delayMs, reduced]);
 
   const style = useAnimatedStyle(() => ({
     opacity: interpolate(bounce.value, [0, 1], [0.35, 1]),
@@ -150,6 +156,7 @@ const styles = StyleSheet.create({
   },
   userBubble: {
     maxWidth: "82%",
+    flexShrink: 1,
     borderRadius: moderateScale(22),
     borderBottomRightRadius: moderateScale(6),
     paddingHorizontal: scale(16),
@@ -166,7 +173,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.14)",
   },
   userText: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(14),
     lineHeight: fontSize(20),
     color: "#111111",

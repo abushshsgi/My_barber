@@ -1,5 +1,7 @@
+import { appFontBold } from "../../theme/app-font";
+import { AppIcon } from "../../components/ui/AppIcon";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { useMemo, useState } from "react";
@@ -119,7 +121,7 @@ export function WalletTransactionsScreen({ navigation }: Props) {
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <View style={styles.emptyBox}>
-              <Ionicons name="receipt-outline" size={36} color={pal.muted} />
+              <AppIcon name="receipt" size="emptyState" color={pal.muted} strokeVariant="ui" />
               <Text style={styles.empty}>{t("wallet.noActivity")}</Text>
             </View>
           }
@@ -180,7 +182,6 @@ function createTxStyles(pal: ShellTheme) {
     flex: 1,
     textAlign: "center",
     fontSize: fontSize(18),
-    fontWeight: "800",
     color: pal.fg,
   },
   stats: { flexDirection: "row", gap: moderateScale(10), marginBottom: verticalScale(14) },
@@ -191,7 +192,7 @@ function createTxStyles(pal: ShellTheme) {
     padding: moderateScale(14),
   },
   statLabel: { fontSize: fontSize(12), fontWeight: "600", color: pal.muted },
-  statVal: { marginTop: verticalScale(4), fontSize: fontSize(15), fontWeight: "800" },
+  statVal: {...appFontBold, marginTop: verticalScale(4), fontSize: fontSize(15) },
   tabs: {
     flexDirection: "row",
     backgroundColor: pal.card,
@@ -245,7 +246,7 @@ function createTxStyles(pal: ShellTheme) {
   },
   title: { fontSize: fontSize(14), fontWeight: "700", color: pal.fg },
   date: { marginTop: verticalScale(2), fontSize: fontSize(11), color: pal.muted },
-  amt: { fontSize: fontSize(14), fontWeight: "800" },
+  amt: {...appFontBold, fontSize: fontSize(14) },
   in: { color: "#16A34A" },
   out: { color: "#EF4444" },
   });

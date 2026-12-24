@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
@@ -145,7 +146,7 @@ function TicketList({
                 #{ticket.id} · {formatWhen(ticket.updated_at)}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={MUTED} />
+            <AppIcon name="chevron" size="chevron" color={MUTED} strokeVariant="chevron" />
           </View>
         </Pressable>
       ))}
@@ -249,7 +250,7 @@ function SubmitForm({
           <ActivityIndicator color="#FFFFFF" />
         ) : (
           <>
-            <Ionicons name="send" size={16} color="#FFFFFF" />
+            <AppIcon name="send" size="chevron" color="#FFFFFF" strokeVariant="ui" />
             <Text style={styles.submitText}>{submitLabel}</Text>
           </>
         )}
@@ -287,7 +288,7 @@ export function MorphHelpCenterView({
         onPress={() => void Linking.openURL(TELEGRAM_SUPPORT_URL)}
         style={({ pressed }) => [styles.card, styles.telegramRow, pressed && { opacity: 0.85 }]}
       >
-        <Ionicons name="paper-plane" size={18} color="#2AABEE" />
+        <AppIcon name="send" size="button" color="#2AABEE" strokeVariant="ui" />
         <View style={{ flex: 1 }}>
           <Text style={styles.itemTitle}>{t("chat.support.telegram")}</Text>
           <Text style={styles.itemSubtitle}>{TELEGRAM_SUPPORT_HANDLE}</Text>
@@ -457,7 +458,7 @@ export function MorphTicketThreadView({ ticketId }: { ticketId: number }) {
             {busy ? (
               <ActivityIndicator color="#FFFFFF" size="small" />
             ) : (
-              <Ionicons name="send" size={16} color="#FFFFFF" />
+              <AppIcon name="send" size="chevron" color="#FFFFFF" strokeVariant="ui" />
             )}
           </Pressable>
         </View>

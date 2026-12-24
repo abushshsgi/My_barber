@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../lib/ionicon-types";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Image } from "expo-image";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -19,10 +21,14 @@ import { SafeModal } from "../../components/ui/SafeModal";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { safeBottom, safeTop } from "../../lib/safe-area";
-import { weatherIconName } from "../../api/weather";
+import type { WeatherConditionKey } from "../../api/weather";
 import { WeatherHeaderCard } from "../../components/morph/care/WeatherHeaderCard";
 import { AppStatusBar } from "../../components/ui/AppStatusBar";
 import { NativeBackButton } from "../../components/ui/NativeBackButton";
+import { PressableFeedback } from "../../components/ui/PressableFeedback";
+import { Skeleton } from "../../components/ui/Skeleton";
+import type { AppIconName } from "../../lib/app-icons";
+import { typographyStyle } from "../../theme/typography";
 import { useCareWeather } from "../../hooks/useCareWeather";
 import { useHideTabBar } from "../../hooks/useHideTabBar";
 import { loadMyProducts, type MyCareProduct } from "../../lib/morph-my-products";
@@ -45,7 +51,7 @@ import type { HairRecommendation, WeatherAlert, WeatherData } from "../../types/
 import { regionLabel, UZ_REGIONS, type UzRegionId } from "../../lib/uz-regions";
 import type { MorphCareStackParamList } from "../../navigation/MorphCareStack";
 import { shellChrome, useShellTheme, type ShellChrome } from "../../lib/useShellTheme";
-import { morphFont } from "../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../theme/app-font";
 import {
   loadTodayShieldDone,
   saveTodayShieldDone,
@@ -59,6 +65,30 @@ import {
 } from "../../utils/responsive";
 
 type Props = NativeStackScreenProps<MorphCareStackParamList, "CareWeather">;
+
+function weatherConditionAppIcon(key: WeatherConditionKey): AppIconName {
+  switch (key) {
+    case "clear":
+    case "mainly_clear":
+      return "sun";
+    case "partly_cloudy":
+      return "cloudSun";
+    case "overcast":
+    case "cloudy":
+    case "fog":
+      return "cloud";
+    case "drizzle":
+    case "rain":
+    case "showers":
+      return "cloudRain";
+    case "snow":
+      return "cloud";
+    case "storm":
+      return "cloudRain";
+    default:
+      return "cloud";
+  }
+}
 
 export function MorphCareWeatherScreen({ navigation }: Props) {
   useHideTabBar();
@@ -247,7 +277,7 @@ export function MorphCareWeatherScreen({ navigation }: Props) {
 
   const current = data?.current;
   const conditionKey = current?.condition_key ?? "unknown";
-  const icon = weatherIconName(conditionKey);
+  const conditionIcon = weatherConditionAppIcon(conditionKey);
   const cityName = regionId
     ? regionLabel(regionId)
     : t("care.weather.cityFallback", { defaultValue: "Shahar" });
@@ -454,7 +484,7 @@ export function MorphCareWeatherScreen({ navigation }: Props) {
           ]}
         >
           <View style={styles.doneToastIcon}>
-            <Ionicons name="checkmark" size={14} color="#fff" />
+            <AppIcon name="check" size="inline" color="#fff" strokeVariant="ui" />
           </View>
           <Text style={styles.doneToastText}>
             {t("care.weather.doneToast", { defaultValue: "Yaxshi bajardingiz!" })}
@@ -498,27 +528,39 @@ export function MorphCareWeatherScreen({ navigation }: Props) {
             />
           }
           topRight={
-            <Pressable style={styles.cityChip} onPress={() => setRegionOpen(true)}>
+            <PressableFeedback style={styles.cityChip} onPress={() => setRegionOpen(true)}>
               <Text style={styles.cityChipText} numberOfLines={1} ellipsizeMode="tail">
                 {cityName}
               </Text>
-              <Ionicons name="chevron-down" size={14} color={colors.fg} />
-            </Pressable>
+              <AppIcon name="chevronDown" size="inline" color={colors.fg} strokeVariant="chevron" />
+            </PressableFeedback>
           }
         >
-          {loading && !data ? (
-            <View style={styles.heroLoading}>
-              <ActivityIndicator color="#fff" />
-            </View>
-          ) : error && !data ? (
-            <View style={styles.heroLoading}>
+          {error && !data ? (
+            <View style={[styles.heroBody, styles.heroLoading]}>
               <Text style={styles.heroError}>{t(error)}</Text>
-              <Pressable style={styles.retryGhost} onPress={() => void refresh()}>
+              <PressableFeedback style={styles.retryGhost} onPress={() => void refresh()}>
                 <Text style={styles.retryGhostText}>{t("common.retry")}</Text>
-              </Pressable>
+              </PressableFeedback>
             </View>
           ) : (
             <View style={[styles.heroBody, refreshing && styles.heroBodyRefreshing]}>
+              {loading && !data ? (
+                <>
+                  <Skeleton width="42%" height={verticalScale(14)} radius={moderateScale(6)} />
+                  <View style={styles.heroTempRow}>
+                    <Skeleton width={scale(92)} height={verticalScale(44)} radius={moderateScale(10)} />
+                    <Skeleton width={scale(120)} height={verticalScale(52)} radius={moderateScale(10)} />
+                  </View>
+                  <View style={styles.heroStats}>
+                    <Skeleton width="30%" height={verticalScale(16)} radius={moderateScale(6)} />
+                    <Skeleton width="30%" height={verticalScale(16)} radius={moderateScale(6)} />
+                    <Skeleton width="30%" height={verticalScale(16)} radius={moderateScale(6)} />
+                  </View>
+                </>
+              ) : null}
+              {loading && !data ? null : (
+                <>
               {refreshing ? (
                 <View style={styles.heroRefreshBadge}>
                   <ActivityIndicator color="#fff" size="small" />
@@ -535,7 +577,7 @@ export function MorphCareWeatherScreen({ navigation }: Props) {
                     : "—"}
                 </Text>
                 <View style={styles.heroCondCol}>
-                  <Ionicons name={icon} size={22} color="#fff" />
+                  <AppIcon name={conditionIcon} size="header" color="#fff" strokeVariant="ui" />
                   <Text style={styles.heroCond} numberOfLines={2}>
                     {t(`care.weather.conditions.${conditionKey}`)}
                   </Text>
@@ -543,7 +585,7 @@ export function MorphCareWeatherScreen({ navigation }: Props) {
               </View>
               <View style={styles.heroStats}>
                 <View style={styles.heroStat}>
-                  <Ionicons name="water-outline" size={14} color="rgba(255,255,255,0.95)" />
+                  <AppIcon name="droplet" size="inline" color="rgba(255,255,255,0.95)" strokeVariant="ui" />
                   <Text style={styles.heroStatText}>
                     {current?.humidity_pct != null
                       ? `${Math.round(current.humidity_pct)}%`
@@ -552,7 +594,7 @@ export function MorphCareWeatherScreen({ navigation }: Props) {
                 </View>
                 <View style={styles.heroStatSep} />
                 <View style={styles.heroStat}>
-                  <Ionicons name="navigate-outline" size={14} color="rgba(255,255,255,0.95)" />
+                  <AppIcon name="navigate" size="inline" color="rgba(255,255,255,0.95)" strokeVariant="ui" />
                   <Text style={styles.heroStatText}>
                     {current?.wind_kmh != null
                       ? `${Math.round(current.wind_kmh)} km/h`
@@ -563,12 +605,14 @@ export function MorphCareWeatherScreen({ navigation }: Props) {
                   <>
                     <View style={styles.heroStatSep} />
                     <View style={styles.heroStat}>
-                      <Ionicons name="sunny-outline" size={14} color="rgba(255,255,255,0.95)" />
+                      <AppIcon name="sun" size="inline" color="rgba(255,255,255,0.95)" strokeVariant="ui" />
                       <Text style={styles.heroStatText}>UV {Math.round(uvIndex)}</Text>
                     </View>
                   </>
                 ) : null}
               </View>
+                </>
+              )}
             </View>
           )}
         </WeatherHeaderCard>
@@ -593,7 +637,7 @@ export function MorphCareWeatherScreen({ navigation }: Props) {
                   contentFit="cover"
                 />
                 <View style={styles.goOutFabBadge}>
-                  <Ionicons name="bag-handle" size={12} color="#fff" />
+                  <AppIcon name="shoppingBag" size="inline" color="#fff" strokeVariant="ui" />
                 </View>
               </Pressable>
             </View>
@@ -638,7 +682,7 @@ export function MorphCareWeatherScreen({ navigation }: Props) {
                     onPress={() => void onPickRegion(r.id)}
                   >
                     <Text style={[styles.regionName, on && styles.regionNameOn]}>{r.labelUz}</Text>
-                    {on ? <Ionicons name="checkmark" size={18} color="#fff" /> : null}
+                    {on ? <AppIcon name="check" size="button" color="#fff" strokeVariant="ui" /> : null}
                   </Pressable>
                 );
               })}
@@ -650,7 +694,7 @@ export function MorphCareWeatherScreen({ navigation }: Props) {
                 void clearManualRegion();
               }}
             >
-              <Ionicons name="locate-outline" size={16} color={colors.fg} />
+              <AppIcon name="locate" size="chevron" color={colors.fg} strokeVariant="ui" />
               <Text style={styles.gpsBtnText}>
                 {t("care.weather.useGps", { defaultValue: "GPS joylashuvini ishlatish" })}
               </Text>
@@ -720,7 +764,7 @@ export function MorphCareWeatherScreen({ navigation }: Props) {
                       ) : (
                         <Ionicons
                           name={
-                            (item.icon as keyof typeof Ionicons.glyphMap) ||
+                            (item.icon as IoniconName) ||
                             "checkmark-circle-outline"
                           }
                           size={36}
@@ -784,10 +828,9 @@ function createWeatherStyles(colors: ShellChrome) {
     justifyContent: "center",
   },
   doneToastText: {
-    ...morphFont,
+    ...appFontBold,
     flex: 1,
     fontSize: fontSize(14),
-    fontWeight: "800",
     color: "#fff",
   },
   heroBack: {
@@ -818,9 +861,8 @@ function createWeatherStyles(colors: ShellChrome) {
     elevation: 2,
   },
   cityChipText: {
-    ...morphFont,
-    fontSize: fontSize(13),
-    fontWeight: "800",
+    ...typographyStyle("metadata"),
+    ...appFontBold,
     color: colors.fg,
     flexShrink: 1,
   },
@@ -832,14 +874,14 @@ function createWeatherStyles(colors: ShellChrome) {
     zIndex: 2,
     minHeight: verticalScale(120),
   },
-  heroError: { ...morphFont, fontSize: fontSize(13), color: "#fff", textAlign: "center" },
+  heroError: { ...typographyStyle("secondary"), color: "#fff", textAlign: "center" },
   retryGhost: {
     paddingHorizontal: scale(14),
     paddingVertical: verticalScale(8),
     borderRadius: 999,
     backgroundColor: "rgba(255,255,255,0.2)",
   },
-  retryGhostText: { ...morphFont, fontSize: fontSize(12), fontWeight: "700", color: "#fff" },
+  retryGhostText: { ...typographyStyle("caption"), ...appFontBold, color: "#fff" },
   heroBody: { zIndex: 2, gap: moderateScale(6) },
   heroBodyRefreshing: { opacity: 0.92 },
   heroRefreshBadge: {
@@ -854,30 +896,27 @@ function createWeatherStyles(colors: ShellChrome) {
     marginBottom: verticalScale(2),
   },
   heroRefreshText: {
-    ...morphFont,
-    fontSize: fontSize(11),
-    fontWeight: "700",
+    ...typographyStyle("footerVersion"),
+    ...appFontBold,
     color: "#fff",
   },
   heroEyebrow: {
-    ...morphFont,
-    fontSize: fontSize(11),
-    fontWeight: "600",
+    ...typographyStyle("sectionLabel"),
     color: "rgba(255,255,255,0.88)",
     textTransform: "uppercase",
     letterSpacing: 0.6,
   },
   heroTempRow: { flexDirection: "row", alignItems: "flex-end", gap: moderateScale(14) },
   heroTemp: {
-    ...morphFont,
-    fontSize: fontSize(64),
-    fontWeight: "800",
+    ...typographyStyle("display"),
+    ...appFontBold,
+    fontSize: fontSize(56),
+    lineHeight: fontSize(60),
     color: "#fff",
-    lineHeight: fontSize(68),
     letterSpacing: -1.5,
   },
-  heroCondCol: { flex: 1, paddingBottom: verticalScale(10), gap: moderateScale(4) },
-  heroCond: { ...morphFont, fontSize: fontSize(15), fontWeight: "600", color: "#FFFFFF" },
+  heroCondCol: { flex: 1, paddingBottom: verticalScale(10), gap: moderateScale(6) },
+  heroCond: { ...typographyStyle("button"), ...appFontSemibold, color: "#FFFFFF" },
   heroStats: {
     flexDirection: "row",
     alignItems: "center",
@@ -886,9 +925,8 @@ function createWeatherStyles(colors: ShellChrome) {
   },
   heroStat: { flexDirection: "row", alignItems: "center", gap: 4 },
   heroStatText: {
-    ...morphFont,
-    fontSize: fontSize(12),
-    fontWeight: "600",
+    ...typographyStyle("caption"),
+    ...appFontSemibold,
     color: "rgba(255,255,255,0.95)",
   },
   heroStatSep: { width: 1, height: verticalScale(12), backgroundColor: "rgba(255,255,255,0.4)" },
@@ -902,9 +940,8 @@ function createWeatherStyles(colors: ShellChrome) {
     paddingTop: verticalScale(20),
   },
   sectionEyebrow: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(13),
-    fontWeight: "800",
     color: colors.fg,
     marginBottom: verticalScale(6),
   },
@@ -915,7 +952,7 @@ function createWeatherStyles(colors: ShellChrome) {
     marginBottom: verticalScale(14),
   },
   sectionSubFlex: {
-    ...morphFont,
+    ...appFontRegular,
     flex: 1,
     fontSize: fontSize(12),
     lineHeight: fontSize(17),
@@ -945,10 +982,9 @@ function createWeatherStyles(colors: ShellChrome) {
     borderColor: colors.bg,
   },
   kitBadge: {
-    ...morphFont,
+    ...appFontBold,
     alignSelf: "flex-start",
     fontSize: fontSize(10),
-    fontWeight: "700",
     color: colors.fg,
     backgroundColor: colors.promo,
     paddingHorizontal: scale(8),
@@ -968,11 +1004,10 @@ function createWeatherStyles(colors: ShellChrome) {
     paddingBottom: verticalScale(6),
   },
   goOutSwipeHint: {
-    ...morphFont,
+    ...appFontSemibold,
     marginTop: verticalScale(2),
     marginBottom: verticalScale(4),
     fontSize: fontSize(11),
-    fontWeight: "600",
     color: colors.muted,
   },
   goOutScroll: {
@@ -1011,13 +1046,12 @@ function createWeatherStyles(colors: ShellChrome) {
     minHeight: verticalScale(88),
   },
   goOutTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(13),
-    fontWeight: "800",
     color: colors.fg,
   },
   goOutHow: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(11),
     lineHeight: fontSize(15),
     color: colors.muted,
@@ -1044,9 +1078,9 @@ function createWeatherStyles(colors: ShellChrome) {
     backgroundColor: colors.promo,
     marginBottom: verticalScale(10),
   },
-  modalTitle: { ...morphFont, fontSize: fontSize(17), fontWeight: "800", color: colors.fg },
+  modalTitle: { ...appFontBold, fontSize: fontSize(17), color: colors.fg },
   modalSub: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: 4,
     marginBottom: verticalScale(10),
     fontSize: fontSize(12),
@@ -1063,7 +1097,7 @@ function createWeatherStyles(colors: ShellChrome) {
     backgroundColor: colors.bg,
   },
   regionRowOn: { backgroundColor: colors.fg },
-  regionName: { ...morphFont, fontSize: fontSize(14), fontWeight: "700", color: colors.fg },
+  regionName: { ...appFontBold, fontSize: fontSize(14), color: colors.fg },
   regionNameOn: { color: colors.onAccent },
   gpsBtn: {
     flexDirection: "row",
@@ -1076,6 +1110,6 @@ function createWeatherStyles(colors: ShellChrome) {
     borderRadius: moderateScale(14),
     backgroundColor: colors.bg,
   },
-  gpsBtnText: { ...morphFont, fontSize: fontSize(13), fontWeight: "700", color: colors.fg },
+  gpsBtnText: { ...appFontBold, fontSize: fontSize(13), color: colors.fg },
   });
 }

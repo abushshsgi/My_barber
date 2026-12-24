@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../ui/DynamicAppIcon";
 import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet, Text, View } from "react-native";
 import { colors } from "../../theme/colors";
@@ -98,7 +98,6 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(4),
     color: "#FFF",
     fontSize: fontSize(26),
-    fontWeight: "800",
     letterSpacing: -0.5,
   },
   bottom: {

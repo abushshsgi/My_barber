@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { IoniconName } from "../../../lib/ionicon-types";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../ui/DynamicAppIcon";
 import { useFocusEffect } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -56,7 +58,7 @@ import {
 } from "../../../lib/morph-my-products";
 import { AiPlanThinkingOverlay, type AiScanProduct } from "./AiPlanThinkingOverlay";
 import { SHELL_LIGHT, shellChrome, useShellTheme, type ShellChrome } from "../../../lib/useShellTheme";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../../theme/app-font";
 import {
   fontSize,
   moderateScale,
@@ -114,14 +116,14 @@ type Props = {
   onOpenGuide: (payload: GuidePayload) => void;
 };
 
-const DAY_MODES: { id: DayMode; icon: keyof typeof Ionicons.glyphMap; labelKey: string }[] = [
+const DAY_MODES: { id: DayMode; icon: IoniconName; labelKey: string }[] = [
   { id: "today", icon: "today-outline", labelKey: "care.routine.dayToday" },
   { id: "morning", icon: "sunny-outline", labelKey: "care.routine.slots.morning" },
   { id: "evening", icon: "moon-outline", labelKey: "care.routine.slots.evening" },
   { id: "weekly", icon: "calendar-outline", labelKey: "care.routine.slots.weekly" },
 ];
 
-const TASK_ICONS: Record<RoutineTask["icon"], keyof typeof Ionicons.glyphMap> = {
+const TASK_ICONS: Record<RoutineTask["icon"], IoniconName> = {
   water: "water-outline",
   flask: "flask-outline",
   sparkles: "sparkles-outline",
@@ -303,7 +305,7 @@ function FoldChevron({ open }: { open: boolean }) {
   }));
   return (
     <Reanimated.View style={spin}>
-      <Ionicons name="chevron-down" size={16} color={chrome.fg} />
+      <AppIcon name="chevronDown" size="chevron" color={chrome.fg} strokeVariant="chevron" />
     </Reanimated.View>
   );
 }
@@ -653,7 +655,7 @@ export function CareRoutineSheet({
       >
         {emptyOnly ? (
           <View style={styles.emptyBoard}>
-            <Ionicons name="bag-handle-outline" size={30} color={chrome.fg} />
+            <AppIcon name="shoppingBag" size="emptyState" color={chrome.fg} strokeVariant="ui" />
             <Text style={styles.emptyTitle}>
               {t("care.myProducts.emptyTitle", { defaultValue: "Hali mahsulot yo‘q" })}
             </Text>
@@ -664,7 +666,7 @@ export function CareRoutineSheet({
             </Text>
             <View style={styles.emptyActions}>
               <Pressable style={styles.emptyPrimary} onPress={onOpenScan}>
-                <Ionicons name="scan" size={16} color={chrome.onAccent} />
+                <AppIcon name="scan" size="chevron" color={chrome.onAccent} strokeVariant="ui" />
                 <Text style={styles.emptyPrimaryText}>{t("care.myProducts.scan", { defaultValue: "Skan" })}</Text>
               </Pressable>
               <Pressable style={styles.emptySecondary} onPress={onOpenCatalog}>
@@ -686,7 +688,7 @@ export function CareRoutineSheet({
                     style={styles.refreshBtn}
                     onPress={() => void syncPlanWithProducts(myProducts, { forceFull: true })}
                   >
-                    <Ionicons name="refresh-outline" size={15} color={chrome.fg} />
+                    <AppIcon name="refresh" size="chevron" color={chrome.fg} strokeVariant="ui" />
                   </Pressable>
                 ) : null}
               </View>
@@ -805,7 +807,7 @@ export function CareRoutineSheet({
                           }}
                           hitSlop={8}
                         >
-                          {done ? <Ionicons name="checkmark" size={13} color="#fff" /> : null}
+                          {done ? <AppIcon name="check" size="inline" color="#fff" strokeVariant="ui" /> : null}
                         </Pressable>
                       </Pressable>
                     );
@@ -863,7 +865,7 @@ export function CareRoutineSheet({
                                 }}
                                 hitSlop={8}
                               >
-                                {done ? <Ionicons name="checkmark" size={13} color="#fff" /> : null}
+                                {done ? <AppIcon name="check" size="inline" color="#fff" strokeVariant="ui" /> : null}
                               </Pressable>
                             </Pressable>
                           );
@@ -897,7 +899,7 @@ export function CareRoutineSheet({
                 <View style={styles.sectionHead}>
                   <Text style={styles.sectionTitle}>{t("care.myProducts.title")}</Text>
                   <Pressable style={styles.scanLink} onPress={onOpenScan}>
-                    <Ionicons name="scan-outline" size={16} color={chrome.fg} />
+                    <AppIcon name="scan" size="chevron" color={chrome.fg} strokeVariant="ui" />
                     <Text style={styles.scanLinkText}>{t("care.myProducts.scan")}</Text>
                   </Pressable>
                 </View>
@@ -934,7 +936,7 @@ export function CareRoutineSheet({
                               />
                             ) : (
                               <View style={[styles.myCardImg, styles.productPh]}>
-                                <Ionicons name="flask-outline" size={20} color={chrome.fg} />
+                                <AppIcon name="flask" size="button" color={chrome.fg} strokeVariant="ui" />
                               </View>
                             )}
                             <Text style={styles.myCardName} numberOfLines={2}>
@@ -945,7 +947,7 @@ export function CareRoutineSheet({
                       })}
                     </ScrollView>
                     <Pressable style={[styles.addCard, { width: addW }]} onPress={onOpenCatalog}>
-                      <Ionicons name="add" size={18} color={chrome.fg} />
+                      <AppIcon name="plus" size="button" color={chrome.fg} strokeVariant="ui" />
                       <Text style={styles.addCardText} numberOfLines={1}>
                         {t("care.myProducts.addShort")}
                       </Text>
@@ -989,24 +991,22 @@ function createRoutineStyles(colors: ShellChrome) {
   },
   dayHeroTop: { flexDirection: "row", gap: moderateScale(8), alignItems: "center" },
   dayEyebrow: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     letterSpacing: 0.7,
     textTransform: "uppercase",
     color: colors.muted,
   },
   dayHello: {
-    ...morphFont,
+    ...appFontBold,
     flex: 1,
     minWidth: 0,
     fontSize: fontSize(17),
-    fontWeight: "800",
     color: colors.fg,
     letterSpacing: -0.4,
   },
   daySub: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: verticalScale(3),
     fontSize: fontSize(12.5),
     lineHeight: fontSize(17),
@@ -1034,9 +1034,8 @@ function createRoutineStyles(colors: ShellChrome) {
     backgroundColor: colors.fg,
   },
   progressText: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(10),
-    fontWeight: "600",
     color: colors.muted,
   },
   remindBanner: {
@@ -1049,10 +1048,9 @@ function createRoutineStyles(colors: ShellChrome) {
     backgroundColor: colors.promo,
   },
   remindText: {
-    ...morphFont,
+    ...appFontSemibold,
     flex: 1,
     fontSize: fontSize(11),
-    fontWeight: "600",
     color: colors.fg,
   },
   emptyBoard: {
@@ -1065,15 +1063,14 @@ function createRoutineStyles(colors: ShellChrome) {
     gap: moderateScale(8),
   },
   emptyTitle: {
-    ...morphFont,
+    ...appFontBold,
     marginTop: verticalScale(8),
     fontSize: fontSize(18),
-    fontWeight: "700",
     color: colors.fg,
     textAlign: "center",
   },
   emptySub: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     lineHeight: fontSize(19),
     color: colors.muted,
@@ -1094,9 +1091,8 @@ function createRoutineStyles(colors: ShellChrome) {
     gap: moderateScale(8),
   },
   emptyPrimaryText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(14),
-    fontWeight: "700",
     color: colors.onAccent,
   },
   emptySecondary: {
@@ -1109,9 +1105,8 @@ function createRoutineStyles(colors: ShellChrome) {
     justifyContent: "center",
   },
   emptySecondaryText: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(14),
-    fontWeight: "600",
     color: colors.fg,
   },
   celebrateOverlay: {
@@ -1137,13 +1132,12 @@ function createRoutineStyles(colors: ShellChrome) {
     elevation: 5,
   },
   celebrateTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(16),
-    fontWeight: "800",
     color: colors.fg,
   },
   celebrateSub: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     color: colors.muted,
   },
@@ -1167,13 +1161,12 @@ function createRoutineStyles(colors: ShellChrome) {
     backgroundColor: colors.promo,
   },
   shelfLinkTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(12.5),
-    fontWeight: "700",
     color: colors.fg,
   },
   shelfLinkSub: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: 1,
     fontSize: fontSize(10.5),
     color: "rgba(17,17,17,0.52)",
@@ -1186,17 +1179,16 @@ function createRoutineStyles(colors: ShellChrome) {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(17,17,17,0.08)",
   },
-  scheduleTitle: { ...morphFont, fontSize: fontSize(17), fontWeight: "700", color: colors.fg },
+  scheduleTitle: { ...appFontBold, fontSize: fontSize(17), color: colors.fg },
   scheduleSub: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(13),
     lineHeight: fontSize(18),
     color: "rgba(17,17,17,0.55)",
   },
   scheduleLabel: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(12),
-    fontWeight: "700",
     color: "rgba(17,17,17,0.45)",
     marginTop: verticalScale(4),
   },
@@ -1208,7 +1200,7 @@ function createRoutineStyles(colors: ShellChrome) {
     backgroundColor: colors.promo,
   },
   timeChipOn: { backgroundColor: colors.fg },
-  timeChipText: { ...morphFont, fontSize: fontSize(13), fontWeight: "600", color: colors.fg },
+  timeChipText: { ...appFontSemibold, fontSize: fontSize(13), color: colors.fg },
   timeChipTextOn: { color: colors.onAccent },
   scheduleSave: {
     marginTop: verticalScale(6),
@@ -1218,12 +1210,11 @@ function createRoutineStyles(colors: ShellChrome) {
     borderRadius: 999,
     backgroundColor: colors.fg,
   },
-  scheduleSaveText: { ...morphFont, fontSize: fontSize(14), fontWeight: "700", color: colors.onAccent },
+  scheduleSaveText: { ...appFontBold, fontSize: fontSize(14), color: colors.onAccent },
   scheduleCancel: {
-    ...morphFont,
+    ...appFontSemibold,
     textAlign: "center",
     fontSize: fontSize(13),
-    fontWeight: "600",
     color: "rgba(17,17,17,0.45)",
     marginTop: verticalScale(4),
   },
@@ -1238,9 +1229,9 @@ function createRoutineStyles(colors: ShellChrome) {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(17,17,17,0.08)",
   },
-  scheduleSummaryTitle: { ...morphFont, fontSize: fontSize(13), fontWeight: "700", color: colors.fg },
+  scheduleSummaryTitle: { ...appFontBold, fontSize: fontSize(13), color: colors.fg },
   scheduleSummaryMeta: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     color: "rgba(17,17,17,0.55)",
     marginTop: 2,
@@ -1267,7 +1258,7 @@ function createRoutineStyles(colors: ShellChrome) {
     shadowOffset: { width: 0, height: 1 },
     elevation: 1,
   },
-  segmentText: { ...morphFont, fontSize: fontSize(12), fontWeight: "600", color: colors.muted },
+  segmentText: { ...appFontSemibold, fontSize: fontSize(12), color: colors.muted },
   segmentTextOn: { color: colors.fg, fontWeight: "700" },
   modeRow: { gap: moderateScale(8), paddingRight: scale(4), paddingVertical: verticalScale(2) },
   modeChip: {
@@ -1282,7 +1273,7 @@ function createRoutineStyles(colors: ShellChrome) {
     borderColor: colors.border,
   },
   modeChipOn: { backgroundColor: colors.fg, borderColor: colors.fg },
-  modeChipText: { ...morphFont, fontSize: fontSize(12), fontWeight: "700", color: colors.fg },
+  modeChipText: { ...appFontBold, fontSize: fontSize(12), color: colors.fg },
   modeChipTextOn: { color: colors.onAccent },
   aiLoadingRow: {
     flexDirection: "row",
@@ -1290,7 +1281,7 @@ function createRoutineStyles(colors: ShellChrome) {
     gap: moderateScale(8),
     paddingHorizontal: scale(4),
   },
-  aiLoadingText: { ...morphFont, fontSize: fontSize(12), color: colors.muted },
+  aiLoadingText: { ...appFontRegular, fontSize: fontSize(12), color: colors.muted },
   aiErrorRow: {
     padding: moderateScale(14),
     borderRadius: moderateScale(16),
@@ -1299,8 +1290,8 @@ function createRoutineStyles(colors: ShellChrome) {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(153,27,27,0.15)",
   },
-  aiErrorText: { ...morphFont, fontSize: fontSize(12), color: "#991B1B" },
-  aiRetry: { ...morphFont, fontSize: fontSize(12), fontWeight: "700", color: colors.fg },
+  aiErrorText: { ...appFontRegular, fontSize: fontSize(12), color: "#991B1B" },
+  aiRetry: { ...appFontBold, fontSize: fontSize(12), color: colors.fg },
   emptyProducts: {
     borderRadius: moderateScale(22),
     borderWidth: 1,
@@ -1311,9 +1302,9 @@ function createRoutineStyles(colors: ShellChrome) {
     gap: moderateScale(6),
     backgroundColor: colors.surface,
   },
-  emptyProductsTitle: { ...morphFont, fontSize: fontSize(14), fontWeight: "700", color: colors.fg },
+  emptyProductsTitle: { ...appFontBold, fontSize: fontSize(14), color: colors.fg },
   emptyProductsSub: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     color: colors.muted,
     textAlign: "center",
@@ -1352,16 +1343,16 @@ function createRoutineStyles(colors: ShellChrome) {
   },
   productPh: { alignItems: "center", justifyContent: "center" },
   productCopy: { flex: 1, minWidth: 0 },
-  ritualTitle: { ...morphFont, fontSize: fontSize(13), fontWeight: "700", color: colors.fg },
+  ritualTitle: { ...appFontBold, fontSize: fontSize(13), color: colors.fg },
   ritualTitleDone: { textDecorationLine: "line-through", color: colors.muted },
-  productName: { ...morphFont, fontSize: fontSize(11), color: "rgba(17,17,17,0.5)", marginTop: 1 },
+  productName: { ...appFontRegular, fontSize: fontSize(11), color: "rgba(17,17,17,0.5)", marginTop: 1 },
   timePill: {
     paddingHorizontal: scale(7),
     paddingVertical: verticalScale(3),
     borderRadius: 999,
     backgroundColor: colors.promo,
   },
-  timeText: { ...morphFont, fontSize: fontSize(11), fontWeight: "700", color: colors.fg },
+  timeText: { ...appFontBold, fontSize: fontSize(11), color: colors.fg },
   playBtn: {
     width: scale(40),
     height: scale(40),
@@ -1382,15 +1373,14 @@ function createRoutineStyles(colors: ShellChrome) {
     justifyContent: "space-between",
   },
   howLabel: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(9),
-    fontWeight: "700",
     color: colors.muted,
     textTransform: "uppercase",
     letterSpacing: 0.4,
   },
   howText: {
-    ...morphFont,
+    ...appFontRegular,
     fontSize: fontSize(12),
     lineHeight: fontSize(16),
     color: "rgba(17,17,17,0.65)",
@@ -1405,7 +1395,7 @@ function createRoutineStyles(colors: ShellChrome) {
     borderRadius: moderateScale(12),
     backgroundColor: colors.promo,
   },
-  secondaryActText: { ...morphFont, fontSize: fontSize(11), fontWeight: "700", color: colors.fg },
+  secondaryActText: { ...appFontBold, fontSize: fontSize(11), color: colors.fg },
   primaryAct: {
     flex: 1,
     alignItems: "center",
@@ -1415,7 +1405,7 @@ function createRoutineStyles(colors: ShellChrome) {
     backgroundColor: colors.fg,
   },
   primaryActDone: { backgroundColor: colors.promo },
-  primaryActText: { ...morphFont, fontSize: fontSize(11), fontWeight: "700", color: colors.onAccent },
+  primaryActText: { ...appFontBold, fontSize: fontSize(11), color: colors.onAccent },
   primaryActTextDone: { color: colors.fg },
   planToggle: {
     flexDirection: "row",
@@ -1425,9 +1415,8 @@ function createRoutineStyles(colors: ShellChrome) {
     paddingVertical: verticalScale(8),
   },
   planToggleText: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(13),
-    fontWeight: "700",
     color: colors.fg,
   },
   productSection: {
@@ -1438,9 +1427,9 @@ function createRoutineStyles(colors: ShellChrome) {
     alignItems: "center",
     justifyContent: "space-between",
   },
-  sectionTitle: { ...morphFont, fontSize: fontSize(16), fontWeight: "700", color: colors.fg },
+  sectionTitle: { ...appFontBold, fontSize: fontSize(16), color: colors.fg },
   scanLink: { flexDirection: "row", alignItems: "center", gap: moderateScale(4) },
-  scanLinkText: { ...morphFont, fontSize: fontSize(13), fontWeight: "600", color: colors.fg },
+  scanLinkText: { ...appFontSemibold, fontSize: fontSize(13), color: colors.fg },
   productShelf: {
     flexDirection: "row",
     alignItems: "stretch",
@@ -1456,7 +1445,7 @@ function createRoutineStyles(colors: ShellChrome) {
     gap: moderateScale(6),
   },
   myCardImg: { width: "100%", height: verticalScale(100), borderRadius: moderateScale(14) },
-  myCardName: { ...morphFont, fontSize: fontSize(12), fontWeight: "600", color: colors.fg },
+  myCardName: { ...appFontSemibold, fontSize: fontSize(12), color: colors.fg },
   addCard: {
     flexShrink: 0,
     borderRadius: moderateScale(14),
@@ -1470,7 +1459,7 @@ function createRoutineStyles(colors: ShellChrome) {
     paddingHorizontal: scale(6),
     paddingVertical: verticalScale(6),
   },
-  addCardText: { ...morphFont, fontSize: fontSize(9), fontWeight: "600", color: colors.fg, textAlign: "center" },
+  addCardText: { ...appFontSemibold, fontSize: fontSize(9), color: colors.fg, textAlign: "center" },
   addCardTextRoomy: { fontSize: fontSize(12) },
   recCard: {
     width: scale(148),
@@ -1486,15 +1475,14 @@ function createRoutineStyles(colors: ShellChrome) {
     borderRadius: 999,
     backgroundColor: colors.promo,
   },
-  fitBadgeText: { ...morphFont, fontSize: fontSize(10), fontWeight: "700", color: colors.fg },
+  fitBadgeText: { ...appFontBold, fontSize: fontSize(10), color: colors.fg },
   recImg: { width: "100%", height: verticalScale(96), borderRadius: moderateScale(12) },
-  recName: { ...morphFont, fontSize: fontSize(12), fontWeight: "600", color: colors.fg },
-  seeAllText: { ...morphFont, fontSize: fontSize(13), fontWeight: "600", color: "rgba(26,26,26,0.45)" },
+  recName: { ...appFontSemibold, fontSize: fontSize(12), color: colors.fg },
+  seeAllText: { ...appFontSemibold, fontSize: fontSize(13), color: "rgba(26,26,26,0.45)" },
   profileLink: { alignSelf: "center", paddingVertical: verticalScale(12) },
   profileLinkText: {
-    ...morphFont,
+    ...appFontSemibold,
     fontSize: fontSize(12),
-    fontWeight: "600",
     color: "rgba(17,17,17,0.4)",
   },
   stickyShelfWrap: {
@@ -1526,13 +1514,12 @@ function createRoutineStyles(colors: ShellChrome) {
     justifyContent: "center",
   },
   stickyShelfTitle: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(12.5),
-    fontWeight: "700",
     color: colors.onAccent,
   },
   stickyShelfSub: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: 1,
     fontSize: fontSize(10.5),
     color: colors.muted,

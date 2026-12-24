@@ -11,7 +11,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import { CARE_PROCESS_STEP_MS } from "../../../lib/care-think";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontBold } from "../../../theme/app-font";
 import { fontSize, moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
 export type AiScanProduct = {
@@ -220,17 +220,16 @@ const styles = StyleSheet.create({
   },
   face: { width: "100%", height: "100%" },
   letter: { alignItems: "center", justifyContent: "center" },
-  letterText: { ...morphFont, fontSize: fontSize(16), fontWeight: "800", color: "#111" },
+  letterText: { ...appFontBold, fontSize: fontSize(16), color: "#111" },
   title: {
-    ...morphFont,
+    ...appFontBold,
     textAlign: "center",
     fontSize: fontSize(15),
-    fontWeight: "800",
     color: "#111",
     letterSpacing: -0.3,
   },
   body: {
-    ...morphFont,
+    ...appFontRegular,
     marginTop: verticalScale(4),
     textAlign: "center",
     fontSize: fontSize(13),

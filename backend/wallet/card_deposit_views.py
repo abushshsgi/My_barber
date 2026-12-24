@@ -51,12 +51,12 @@ def _user_agent(request) -> str:
 def _manual_card_topup_closed():
     if getattr(settings, "MANUAL_CARD_TOPUP_ENABLED", False):
         return None
+    detail = "Karta raqami ko'rsatish va chek yuklash o'chirilgan."
+    if getattr(settings, "PAYME_ENABLED", False):
+        detail += " AI Premium Payme Subscribe orqali to'lanadi."
     return Response(
         {
-            "detail": (
-                "Karta raqami ko'rsatish va chek yuklash o'chirilgan. "
-                "AI Premium Payme Subscribe orqali to'lanadi."
-            ),
+            "detail": detail,
             "configured": False,
         },
         status=status.HTTP_410_GONE,

@@ -34,7 +34,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: fontSize(20),
-    fontWeight: "800",
     color: colors.fg,
     letterSpacing: -0.3,
   },

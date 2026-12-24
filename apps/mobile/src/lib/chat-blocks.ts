@@ -9,8 +9,12 @@ const IMAGE_LAYOUTS = new Set<ChatImageLayout>([
 ]);
 
 export function layoutForCount(count: number, requested?: string): ChatImageLayout | "text" {
-  const req = (requested || "").toLowerCase();
   if (count <= 0) return "text";
+  return imageLayoutForCount(count, requested);
+}
+
+function imageLayoutForCount(count: number, requested?: string): ChatImageLayout {
+  const req = (requested || "").toLowerCase();
   if (count === 1) return "single_image";
   if (count === 2) return req === "comparison" ? "comparison" : "image_pair";
   if (req === "comparison") return "comparison";
@@ -70,7 +74,7 @@ export function blocksFromLegacy(content: string, items: ChatHairstyleCard[]): C
   const cards = items.filter((item) => item?.id && item.image_url);
   const text = content.trim();
   if (!cards.length) return text ? [{ type: "text", content: text }] : [];
-  const layout = layoutForCount(cards.length);
+  const layout = imageLayoutForCount(cards.length);
   const [intro, outro] = splitAround(text);
   const blocks: ChatContentBlock[] = [];
   if (intro) blocks.push({ type: "text", content: intro });
@@ -92,7 +96,7 @@ export function normalizeBlocks(blocks?: ChatContentBlock[] | null): ChatContent
     if (!IMAGE_LAYOUTS.has(block.type) || !Array.isArray(block.items)) continue;
     const items = block.items.filter((item) => item?.id && item.image_url);
     if (!items.length) continue;
-    cleaned.push({ type: layoutForCount(items.length, block.type), items });
+    cleaned.push({ type: imageLayoutForCount(items.length, block.type), items });
   }
   return cleaned;
 }

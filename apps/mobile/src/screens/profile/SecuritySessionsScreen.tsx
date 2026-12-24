@@ -1,79 +1,66 @@
-import { useCallback, useEffect, useState } from "react";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { NativeHeader } from "../../components/ui/NativeHeader";
+import { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import {
   fetchUserSessions,
   revokeOtherSessions,
   revokeUserSession,
   type ApiUserSession,
 } from "../../api/sessions";
-import { useShellTheme } from "../../lib/useShellTheme";
-import type { ProfileStackParamList } from "../../navigation/ProfileStack";
 import {
-  fontSize,
-  moderateScale,
-  verticalScale,
-} from "../../utils/responsive";
+  DetailRow,
+  SecurityButton,
+  SecurityDivider,
+  SecurityGroup,
+  SecurityIntro,
+  SecurityNotice,
+  SecurityRow,
+  SecuritySectionLabel,
+  SecuritySheet,
+  SheetAction,
+  SheetTitle,
+  useSecurityTheme,
+} from "../../components/security/SecurityKit";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { AppText } from "../../components/ui/AppText";
+import { NativeStackScrollBody } from "../../components/ui/NativeStackScrollBody";
+import { SettingsNavigationHeader } from "../../components/ui/SettingsNavigationHeader";
+import { cleanApiError, describeSession, formatSessionTime } from "../../lib/session-device";
+import type { ProfileStackParamList } from "../../navigation/ProfileStack";
+import { scale, verticalScale } from "../../utils/responsive";
 
 type Props = NativeStackScreenProps<ProfileStackParamList, "SecuritySessions">;
 
-const MONTHS = [
-  "yanvar",
-  "fevral",
-  "mart",
-  "aprel",
-  "may",
-  "iyun",
-  "iyul",
-  "avgust",
-  "sentabr",
-  "oktabr",
-  "noyabr",
-  "dekabr",
-];
-
-function formatWhen(iso: string) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  const time = `${hh}:${mm}`;
-  const now = new Date();
-  const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const dayDiff = Math.round((startOf(now) - startOf(d)) / 86400000);
-  if (dayDiff === 0) return `Bugun, ${time}`;
-  if (dayDiff === 1) return `Kecha, ${time}`;
-  const mon = MONTHS[d.getMonth()] ?? "";
-  if (d.getFullYear() === now.getFullYear()) return `${d.getDate()} ${mon}, ${time}`;
-  return `${d.getDate()} ${mon} ${d.getFullYear()}, ${time}`;
-}
+type SheetState =
+  | { kind: "menu"; session: ApiUserSession }
+  | { kind: "details"; session: ApiUserSession }
+  | { kind: "confirmOne"; session: ApiUserSession }
+  | { kind: "confirmAll" }
+  | null;
 
 export function SecuritySessionsScreen({ navigation }: Props) {
-  const pal = useShellTheme();
+  const t = useSecurityTheme();
   const [sessions, setSessions] = useState<ApiUserSession[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState<number | "others" | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [sheet, setSheet] = useState<SheetState>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const load = useCallback(async (mode: "initial" | "refresh" = "initial") => {
+    if (mode === "refresh") setRefreshing(true);
+    else setLoading(true);
+    setLoadError(null);
     try {
       setSessions(await fetchUserSessions());
     } catch (e) {
-      setError(e instanceof Error ? e.message.replace(/^API \d+:\s*/, "") : "Yuklanmadi");
+      setLoadError(cleanApiError(e, "Sessiyalarni yuklab bo'lmadi."));
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
 
@@ -81,169 +68,305 @@ export function SecuritySessionsScreen({ navigation }: Props) {
     void load();
   }, [load]);
 
-  const revoke = async (id: number) => {
-    setBusyId(id);
-    setError(null);
+  const current = sessions.find((s) => s.is_current) ?? null;
+  const others = sessions.filter((s) => !s.is_current);
+
+  const openSheet = (next: NonNullable<SheetState>) => {
+    setActionError(null);
+    setSheet(next);
+    setSheetOpen(true);
+  };
+  const closeSheet = () => {
+    if (busy) return;
+    setSheetOpen(false);
+  };
+
+  const endOne = async (session: ApiUserSession) => {
+    if (session.is_current) return;
+    setBusy(true);
+    setActionError(null);
     try {
-      await revokeUserSession(id);
-      setSessions((rows) => rows.filter((s) => s.id !== id));
+      await revokeUserSession(session.id);
+      setSessions((rows) => rows.filter((s) => s.id !== session.id));
+      setSuccess(`${describeSession(session).deviceName} sessiyasi yakunlandi.`);
+      setSheetOpen(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message.replace(/^API \d+:\s*/, "") : "Xatolik");
+      setActionError(cleanApiError(e));
     } finally {
-      setBusyId(null);
+      setBusy(false);
     }
   };
 
-  const revokeOthers = async () => {
-    setBusyId("others");
-    setError(null);
+  const endAllOthers = async () => {
+    setBusy(true);
+    setActionError(null);
     try {
-      await revokeOtherSessions();
-      await load();
+      const res = await revokeOtherSessions();
+      setSuccess(
+        res.revoked_count > 0
+          ? `${res.revoked_count} ta sessiya yakunlandi.`
+          : "Yakunlanadigan boshqa sessiya topilmadi.",
+      );
+      setSheetOpen(false);
+      await load("refresh");
     } catch (e) {
-      setError(e instanceof Error ? e.message.replace(/^API \d+:\s*/, "") : "Xatolik");
+      setActionError(cleanApiError(e));
     } finally {
-      setBusyId(null);
+      setBusy(false);
     }
   };
-
-  const others = sessions.filter((s) => !s.is_current).length;
 
   return (
-    <View style={[styles.root, { backgroundColor: pal.bg }]}>
-      <StatusBar style={pal.status} />
-      <NativeHeader title="Faol sessiyalar" onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {error ? (
-          <Text style={styles.err}>{error}</Text>
+    <View style={[styles.root, { backgroundColor: t.bg }]}>
+      <SettingsNavigationHeader
+        title="Faol sessiyalar"
+        onBack={() => navigation.goBack()}
+        backgroundColor={t.bg}
+      />
+      <NativeStackScrollBody
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void load("refresh")}
+            tintColor={t.pal.muted}
+            colors={[t.pal.fg]}
+          />
+        }
+      >
+        <SecurityIntro>
+          Hisobingizga qaysi qurilmalardan kirilganini ko'ring va keraksiz sessiyalarni yakunlang.
+        </SecurityIntro>
+
+        {success ? (
+          <View style={styles.block}>
+            <SecurityNotice tone="success">{success}</SecurityNotice>
+          </View>
         ) : null}
+
         {loading ? (
-          <ActivityIndicator color={pal.fg} style={{ marginTop: 24 }} />
-        ) : sessions.length === 0 ? (
-          <Text style={[styles.empty, { color: pal.muted, fontFamily: pal.font.fontFamily }]}>
-            Faol sessiya yo'q.
-          </Text>
+          <View style={styles.center} accessibilityLabel="Yuklanmoqda">
+            <ActivityIndicator color={t.pal.muted} />
+          </View>
+        ) : loadError ? (
+          <View style={styles.block}>
+            <SecurityNotice tone="error">{loadError}</SecurityNotice>
+            <View style={styles.retry}>
+              <SecurityButton tone="secondary" label="Qayta urinish" onPress={() => void load()} />
+            </View>
+          </View>
         ) : (
-          sessions.map((session) => (
-            <View
-              key={session.id}
-              style={[
-                styles.card,
-                {
-                  backgroundColor: pal.card,
-                  borderColor: session.is_current ? pal.fg : pal.border,
-                },
-              ]}
-            >
-              <View style={styles.cardTop}>
-                <View style={[styles.iconTile, { backgroundColor: pal.iconTile }]}>
-                  <Ionicons
-                    name={session.platform === "web" ? "laptop-outline" : "phone-portrait-outline"}
-                    size={18}
-                    color={pal.fg}
+          <>
+            {current ? (
+              <View style={styles.block}>
+                <SecuritySectionLabel>Joriy sessiya</SecuritySectionLabel>
+                <SecurityGroup>
+                  <SessionRow
+                    session={current}
+                    onPress={() => openSheet({ kind: "details", session: current })}
                   />
-                </View>
-                <View style={styles.cardMain}>
-                  <Text style={[styles.device, { color: pal.fg, fontFamily: pal.font.fontFamily }]}>
-                    {session.device_name}
-                  </Text>
-                  <Text style={[styles.meta, { color: pal.muted, fontFamily: pal.font.fontFamily }]}>
-                    {session.platform}
-                  </Text>
-                </View>
-                {session.is_current ? (
-                  <View style={[styles.badge, { backgroundColor: pal.fg }]}>
-                    <Text style={[styles.badgeText, { color: pal.bg }]}>Joriy</Text>
-                  </View>
-                ) : null}
+                </SecurityGroup>
               </View>
-              <View style={styles.whenRow}>
-                <Ionicons name="time-outline" size={14} color={pal.muted} />
-                <Text style={[styles.meta, { color: pal.muted, fontFamily: pal.font.fontFamily }]}>
-                  {formatWhen(session.last_seen_at)}
-                </Text>
-              </View>
-              {session.is_current ? null : (
-                <Pressable
-                  onPress={() => void revoke(session.id)}
-                  disabled={busyId === session.id}
-                  style={[styles.revoke, { backgroundColor: "rgba(255,59,48,0.08)" }]}
-                >
-                  {busyId === session.id ? (
-                    <ActivityIndicator color={pal.destructive} />
-                  ) : (
-                    <Text style={[styles.revokeText, { color: pal.destructive }]}>Bekor qilish</Text>
-                  )}
-                </Pressable>
+            ) : null}
+
+            <View style={styles.block}>
+              <SecuritySectionLabel>Boshqa sessiyalar</SecuritySectionLabel>
+              {others.length === 0 ? (
+                <View style={[styles.empty, { borderColor: t.border }]}>
+                  <AppIcon name="monitorSmartphone" size="header" color={t.pal.muted} />
+                  <AppText variant="secondary" colorRole="secondary" style={styles.emptyText}>
+                    Boshqa qurilmalarda faol sessiya yo'q.
+                  </AppText>
+                </View>
+              ) : (
+                <SecurityGroup>
+                  {others.map((s, i) => (
+                    <View key={s.id}>
+                      {i > 0 ? <SecurityDivider /> : null}
+                      <SessionRow
+                        session={s}
+                        onPress={() => openSheet({ kind: "details", session: s })}
+                        onMenu={() => openSheet({ kind: "menu", session: s })}
+                      />
+                    </View>
+                  ))}
+                </SecurityGroup>
               )}
             </View>
-          ))
+
+            {others.length > 0 ? (
+              <View style={styles.block}>
+                <SecurityButton
+                  tone="destructiveSoft"
+                  label="Barcha boshqa sessiyalarni yakunlash"
+                  onPress={() => openSheet({ kind: "confirmAll" })}
+                />
+              </View>
+            ) : null}
+          </>
         )}
-        {others > 0 ? (
-          <Pressable
-            onPress={() => void revokeOthers()}
-            disabled={busyId === "others"}
-            style={[styles.others, { borderColor: pal.border }]}
-          >
-            {busyId === "others" ? (
-              <ActivityIndicator color={pal.fg} />
-            ) : (
-              <Text style={[styles.othersText, { color: pal.fg, fontFamily: pal.font.fontFamily }]}>
-                Boshqa barcha sessiyalarni bekor qilish
-              </Text>
-            )}
-          </Pressable>
+      </NativeStackScrollBody>
+
+      <SecuritySheet visible={sheetOpen} onClose={closeSheet}>
+        {sheet?.kind === "menu" ? (
+          <>
+            <SheetTitle title={describeSession(sheet.session).deviceName} />
+            <SheetAction
+              icon="info"
+              label="Qurilma ma'lumotlari"
+              onPress={() => setSheet({ kind: "details", session: sheet.session })}
+            />
+            <SheetAction
+              icon="logout"
+              label="Sessiyani yakunlash"
+              destructive
+              onPress={() => setSheet({ kind: "confirmOne", session: sheet.session })}
+            />
+          </>
+        ) : sheet?.kind === "details" ? (
+          <SessionDetails session={sheet.session} />
+        ) : sheet?.kind === "confirmOne" ? (
+          <>
+            <SheetTitle
+              title="Sessiyani yakunlaysizmi?"
+              description={`${describeSession(sheet.session).deviceName} qurilmasidan hisobingizdan chiqiladi. Qayta kirish uchun u yerda yana tizimga kirish kerak bo'ladi.`}
+            />
+            {actionError ? <SecurityNotice tone="error">{actionError}</SecurityNotice> : null}
+            <SecurityButton
+              tone="destructive"
+              label="Sessiyani yakunlash"
+              loading={busy}
+              onPress={() => void endOne(sheet.session)}
+            />
+            <SecurityButton tone="secondary" label="Bekor qilish" disabled={busy} onPress={closeSheet} />
+          </>
+        ) : sheet?.kind === "confirmAll" ? (
+          <>
+            <SheetTitle
+              title="Barcha boshqa sessiyalar yakunlansinmi?"
+              description={`${others.length} ta qurilmadan hisobingizdan chiqiladi. Joriy qurilmangiz faol qoladi.`}
+            />
+            {actionError ? <SecurityNotice tone="error">{actionError}</SecurityNotice> : null}
+            <SecurityButton
+              tone="destructive"
+              label="Hammasini yakunlash"
+              loading={busy}
+              onPress={() => void endAllOthers()}
+            />
+            <SecurityButton tone="secondary" label="Bekor qilish" disabled={busy} onPress={closeSheet} />
+          </>
         ) : null}
-      </ScrollView>
+      </SecuritySheet>
     </View>
   );
 }
 
+function SessionRow({
+  session,
+  onPress,
+  onMenu,
+}: {
+  session: ApiUserSession;
+  onPress: () => void;
+  onMenu?: () => void;
+}) {
+  const t = useSecurityTheme();
+  const d = describeSession(session);
+  const subtitle = [d.osLabel, d.clientLabel].filter(Boolean).join(" · ");
+  const meta = session.is_current ? (
+    <View style={styles.statusRow}>
+      <View style={[styles.dot, { backgroundColor: t.success }]} />
+      <AppText variant="metadata" style={{ color: t.success }}>
+        Hozirda faol
+      </AppText>
+    </View>
+  ) : (
+    <AppText variant="metadata" colorRole="secondary" style={styles.lastSeen}>
+      Oxirgi faollik: {formatSessionTime(session.last_seen_at)}
+    </AppText>
+  );
+  return (
+    <SecurityRow
+      icon={d.icon}
+      title={d.deviceName}
+      description={subtitle}
+      meta={meta}
+      onPress={onPress}
+      accessibilityHint="Qurilma ma'lumotlarini ochadi"
+      trailing={
+        onMenu ? (
+          <Pressable
+            onPress={onMenu}
+            hitSlop={8}
+            style={styles.menuBtn}
+            accessibilityRole="button"
+            accessibilityLabel={`${d.deviceName} uchun amallar`}
+          >
+            <AppIcon name="more" size="settings" color={t.pal.muted} />
+          </Pressable>
+        ) : undefined
+      }
+    />
+  );
+}
+
+function SessionDetails({ session }: { session: ApiUserSession }) {
+  const d = describeSession(session);
+  const rows: [string, string][] = [
+    ["Qurilma", d.deviceName],
+    ["Qurilma turi", d.deviceTypeLabel],
+    ["Ilova yoki brauzer", d.clientLabel],
+  ];
+  if (d.osLabel) rows.push(["Operatsion tizim", d.osLabel]);
+  if (session.ip_address) rows.push(["IP manzil", session.ip_address]);
+  rows.push(["Birinchi kirish", formatSessionTime(session.created_at)]);
+  rows.push(["Oxirgi faollik", formatSessionTime(session.last_seen_at)]);
+  rows.push(["Holati", session.is_current ? "Joriy sessiya · Hozirda faol" : "Faol"]);
+  return (
+    <>
+      <SheetTitle title="Qurilma ma'lumotlari" />
+      <View>
+        {rows.map(([label, value], i) => (
+          <DetailRow key={label} label={label} value={value} last={i === rows.length - 1} />
+        ))}
+      </View>
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  content: { padding: moderateScale(16), paddingBottom: verticalScale(40), gap: moderateScale(12) },
-  err: { color: "#FF3B30", fontSize: fontSize(13), marginBottom: verticalScale(8) },
-  empty: { fontSize: fontSize(14), marginTop: verticalScale(12) },
-  card: {
-    borderRadius: moderateScale(18),
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: moderateScale(14),
-    gap: moderateScale(10),
+  root: { flex: 1, minHeight: 0 },
+  content: {
+    paddingHorizontal: scale(16),
+    paddingTop: verticalScale(4),
+    paddingBottom: verticalScale(48),
   },
-  cardTop: { flexDirection: "row", alignItems: "center", gap: moderateScale(12) },
-  cardMain: { flex: 1, minWidth: 0 },
-  iconTile: {
-    width: moderateScale(40),
-    height: moderateScale(40),
-    borderRadius: moderateScale(12),
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  badge: {
-    borderRadius: moderateScale(999),
-    paddingHorizontal: moderateScale(8),
-    paddingVertical: moderateScale(3),
-  },
-  badgeText: { fontSize: fontSize(11), fontWeight: "700" },
-  whenRow: { flexDirection: "row", alignItems: "center", gap: moderateScale(6) },
-  device: { fontSize: fontSize(15), fontWeight: "700" },
-  meta: { fontSize: fontSize(13), lineHeight: fontSize(18) },
-  revoke: {
-    alignSelf: "flex-start",
-    minHeight: verticalScale(36),
-    paddingHorizontal: moderateScale(12),
-    borderRadius: moderateScale(10),
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  revokeText: { fontSize: fontSize(13), fontWeight: "700" },
-  others: {
-    marginTop: verticalScale(8),
-    minHeight: verticalScale(48),
-    borderRadius: moderateScale(14),
+  block: { marginBottom: verticalScale(24) },
+  center: { paddingVertical: verticalScale(48), alignItems: "center" },
+  retry: { marginTop: verticalScale(12) },
+  empty: {
     borderWidth: 1,
+    borderStyle: "dashed",
+    borderRadius: 16,
+    paddingVertical: verticalScale(24),
+    paddingHorizontal: scale(16),
+    alignItems: "center",
+    gap: verticalScale(8),
+  },
+  emptyText: { textAlign: "center" },
+  statusRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(6),
+    marginTop: verticalScale(4),
+  },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  lastSeen: { marginTop: verticalScale(4) },
+  menuBtn: {
+    width: 40,
+    height: 40,
+    marginRight: -scale(8),
     alignItems: "center",
     justifyContent: "center",
   },
-  othersText: { fontSize: fontSize(14), fontWeight: "700" },
 });

@@ -39,7 +39,8 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { clearBarberTokens } from "@/lib/api";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { toast } from "sonner";
 import {
   CommandDialog,
   CommandEmpty,
@@ -201,11 +202,11 @@ function Sidebar({
               return order.map((g) => (
                 <div key={`${navAnimationKey}-${g}`} className="last:mb-0">
                   {g !== "—" && (
-                    <div className="px-3 mb-1 text-[10px] uppercase tracking-wider text-muted-foreground/70 font-semibold">
+                    <div className="px-2.5 mb-1 text-[11px] uppercase tracking-wider text-muted-foreground font-medium">
                       {g}
                     </div>
                   )}
-                  <div className="flex flex-col gap-0.5">
+                  <div className="flex flex-col gap-px">
                     {groups[g].map((item) => {
                       const Icon = item.icon;
                       const active =
@@ -248,18 +249,26 @@ function Sidebar({
                               onNavigate?.();
                             }}
                             aria-disabled={lockedActivation}
+                            aria-current={active ? "page" : undefined}
                             className={cn(
-                              "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors duration-150",
+                              "flex items-center gap-2.5 h-9 px-2.5 rounded-md text-sm transition-colors duration-150",
                               active
-                                ? "bg-sidebar-primary text-sidebar-primary-foreground font-medium"
-                                : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                                ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                                : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
                               lockedActivation && "pointer-events-none opacity-35",
                               lockedPlan && !active && "opacity-70",
                             )}
                           >
-                            <Icon className="size-4 shrink-0" />
+                            <Icon
+                              className={cn("size-4 shrink-0", active ? "opacity-100" : "opacity-70")}
+                            />
                             <span className="truncate flex-1">{item.label}</span>
-                            {lockedPlan ? <Lock className="size-3.5 shrink-0 opacity-60" /> : null}
+                            {lockedPlan ? (
+                              <Lock
+                                className="size-3.5 shrink-0 opacity-60"
+                                aria-label="Tarifda mavjud emas"
+                              />
+                            ) : null}
                           </Link>
                         </div>
                       );
@@ -323,9 +332,18 @@ function Topbar({
   return (
     <header className="h-14 shrink-0 flex items-center justify-between gap-4 px-4 sm:px-6 bg-background/80 backdrop-blur-sm border-b border-border sticky top-0 z-10">
       <div className="flex items-center gap-3 flex-1 min-w-0">
-        <Button variant="ghost" size="icon" className="lg:hidden" onClick={onMobileMenu}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="lg:hidden"
+          onClick={onMobileMenu}
+          aria-label="Menyuni ochish"
+        >
           <Menu className="size-5" />
         </Button>
+        <span className="sm:hidden text-sm font-medium text-foreground truncate">
+          {currentItem.label}
+        </span>
         <div className="hidden sm:flex flex-col min-w-0">
           <div className="flex items-center gap-1.5 text-sm min-w-0">
             <span className="text-muted-foreground">
@@ -372,10 +390,12 @@ function Topbar({
         )}
 
         <button
+          type="button"
           onClick={fullyReady ? onCommandOpen : undefined}
           disabled={!fullyReady}
+          aria-label="Qidirish (Ctrl+K)"
           className={cn(
-            "hidden md:inline-flex items-center gap-2 h-9 pl-3 pr-2 rounded-lg border border-border bg-card hover:bg-accent transition-colors text-sm text-muted-foreground",
+            "hidden md:inline-flex items-center gap-2 h-9 pl-3 pr-2 rounded-md border border-input bg-card hover:border-foreground/25 transition-colors text-sm text-muted-foreground",
             !fullyReady && "pointer-events-none opacity-40",
           )}
         >
@@ -391,6 +411,7 @@ function Topbar({
           className="md:hidden"
           disabled={!fullyReady}
           onClick={onCommandOpen}
+          aria-label="Qidirish"
         >
           <Search className="size-4" />
         </Button>
@@ -398,6 +419,7 @@ function Topbar({
         {fullyReady ? (
           <Link
             to="/barber/notifications"
+            aria-label={unread > 0 ? `Bildirishnomalar: ${unread} ta o'qilmagan` : "Bildirishnomalar"}
             className="relative inline-flex items-center justify-center size-9 rounded-md hover:bg-accent transition-colors"
           >
             <Bell className="size-4" />
@@ -418,6 +440,7 @@ function Topbar({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
+              aria-label="Profil menyusi"
               className="size-9 rounded-full overflow-hidden ring-1 ring-border flex items-center justify-center"
             >
               <UserAvatar src={profile.avatar} name={profile.name} className="size-full min-h-0" />
@@ -633,12 +656,25 @@ export function BarberShell() {
 
   return (
     <div className="flex min-h-screen w-full bg-background text-foreground">
-      <aside className="hidden lg:flex w-64 shrink-0 border-r border-sidebar-border bg-sidebar">
+      <a
+        href="#barber-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground"
+      >
+        Asosiy kontentga o'tish
+      </a>
+      <aside
+        aria-label="Navigatsiya"
+        className="hidden lg:flex w-60 shrink-0 border-r border-sidebar-border bg-sidebar sticky top-0 h-dvh"
+      >
         <Sidebar nav={nav} navAnimationKey={navigationKey} />
       </aside>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="p-0 w-[280px] bg-sidebar border-sidebar-border">
+        <SheetContent
+          side="left"
+          className="p-0 w-[min(300px,86vw)] max-w-none sm:max-w-none bg-sidebar border-sidebar-border"
+        >
+          <SheetTitle className="sr-only">Navigatsiya</SheetTitle>
           <Sidebar
             nav={nav}
             navAnimationKey={navigationKey}
@@ -654,7 +690,12 @@ export function BarberShell() {
           onCommandOpen={() => setCmdOpen(true)}
         />
         <NewBookingAlertBanner />
-        <div className="flex-1 overflow-y-auto" data-guide-target="barber.workspace">
+        <div
+          id="barber-main"
+          tabIndex={-1}
+          className="flex-1 overflow-y-auto focus:outline-none"
+          data-guide-target="barber.workspace"
+        >
           <Outlet />
         </div>
       </main>

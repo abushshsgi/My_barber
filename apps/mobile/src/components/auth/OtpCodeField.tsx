@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { OTP_LENGTH, otpDigits } from "../../auth/otp";
 import { AUTH_CANVAS as C } from "../../theme/auth-canvas";
@@ -8,15 +8,26 @@ type Props = {
   value: string;
   onChange: (next: string) => void;
   label: string;
+  length?: number;
   disabled?: boolean;
   hasError?: boolean;
+  autoFocus?: boolean;
 };
 
-/** Bitta maydon — SMS autofill va backenddagi 4 raqamli kod. */
-export function OtpCodeField({ value, onChange, label, disabled, hasError }: Props) {
+/** Bitta maydon — SMS autofill va backend `code_length` bo'yicha katakchalar. */
+export function OtpCodeField({
+  value,
+  onChange,
+  label,
+  length = OTP_LENGTH,
+  disabled,
+  hasError,
+  autoFocus = true,
+}: Props) {
   const inputRef = useRef<TextInput>(null);
-  const digits = otpDigits(value);
-  const active = Math.min(digits.length, OTP_LENGTH - 1);
+  const layout = useMemo(() => cellLayoutForLength(length), [length]);
+  const digits = otpDigits(value, length);
+  const active = Math.min(digits.length, length - 1);
 
   return (
     <Pressable
@@ -24,11 +35,11 @@ export function OtpCodeField({ value, onChange, label, disabled, hasError }: Pro
       onPress={() => inputRef.current?.focus()}
       style={styles.wrap}
     >
-      <View style={styles.row} pointerEvents="none">
-        {Array.from({ length: OTP_LENGTH }, (_, index) => {
+      <View style={[styles.row, { gap: layout.gap, maxWidth: layout.maxWidth }]} pointerEvents="none">
+        {Array.from({ length }, (_, index) => {
           const filled = Boolean(digits[index]);
           const focused =
-            !hasError && (digits.length < OTP_LENGTH ? index === digits.length : index === active);
+            !hasError && (digits.length < length ? index === digits.length : index === active);
           const borderColor = hasError
             ? C.destructive
             : focused
@@ -38,8 +49,19 @@ export function OtpCodeField({ value, onChange, label, disabled, hasError }: Pro
                 : C.border;
 
           return (
-            <View key={index} style={[styles.cell, { borderColor }]}>
-              <Text style={styles.digit} maxFontSizeMultiplier={1.4}>
+            <View
+              key={index}
+              style={[
+                styles.cell,
+                {
+                  width: layout.cell,
+                  height: layout.cell,
+                  borderRadius: layout.radius,
+                },
+                { borderColor },
+              ]}
+            >
+              <Text style={[styles.digit, { fontSize: layout.fontSize, lineHeight: layout.lineHeight }]} maxFontSizeMultiplier={1.4}>
                 {filled ? digits[index] : ""}
               </Text>
             </View>
@@ -49,21 +71,54 @@ export function OtpCodeField({ value, onChange, label, disabled, hasError }: Pro
       <TextInput
         ref={inputRef}
         value={digits}
-        onChangeText={(next) => onChange(otpDigits(next))}
+        onChangeText={(next) => onChange(otpDigits(next, length))}
         keyboardType="number-pad"
         inputMode="numeric"
         textContentType="oneTimeCode"
         autoComplete="sms-otp"
         importantForAutofill="yes"
-        autoFocus
+        autoFocus={autoFocus}
         editable={!disabled}
-        maxLength={OTP_LENGTH}
+        maxLength={length}
         caretHidden
         accessibilityLabel={label}
         style={styles.capture}
       />
     </Pressable>
   );
+}
+
+function cellLayoutForLength(length: number) {
+  if (length <= 4) {
+    return {
+      cell: moderateScale(64),
+      gap: 12,
+      maxWidth: 320,
+      radius: moderateScale(18),
+      fontSize: fontSize(26),
+      lineHeight: fontSize(32),
+    };
+  }
+  if (length <= 6) {
+    return {
+      cell: moderateScale(52),
+      gap: 8,
+      maxWidth: 360,
+      radius: moderateScale(16),
+      fontSize: fontSize(22),
+      lineHeight: fontSize(28),
+    };
+  }
+  const gap = 8;
+  const maxWidth = 360;
+  return {
+    cell: Math.min(moderateScale(52), Math.floor((maxWidth - gap * (length - 1)) / length)),
+    gap,
+    maxWidth,
+    radius: moderateScale(14),
+    fontSize: fontSize(20),
+    lineHeight: fontSize(26),
+  };
 }
 
 export const AuthOtpInput = OtpCodeField;
@@ -78,22 +133,15 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     justifyContent: "center",
-    gap: 12,
     width: "100%",
-    maxWidth: 320,
   },
   cell: {
-    width: 64,
-    height: 64,
-    borderRadius: moderateScale(18),
     borderWidth: 1.5,
     backgroundColor: C.field,
     alignItems: "center",
     justifyContent: "center",
   },
   digit: {
-    fontSize: fontSize(26),
-    lineHeight: fontSize(32),
     color: C.fg,
     fontWeight: "600",
   },

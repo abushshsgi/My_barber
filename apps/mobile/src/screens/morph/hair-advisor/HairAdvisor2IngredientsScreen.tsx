@@ -1,11 +1,12 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AppIcon } from "../../../components/ui/AppIcon";
+import { DynamicAppIcon as Ionicons } from "../../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fetchHairScan, type HairScanDetail } from "../../../api/hair-advisor";
 import type { MorphIngredientStackParamList } from "../../../navigation/MorphIngredientStack";
-import { morphFont } from "../../../theme/morph-font";
+import { appFontRegular, appFontSemibold, appFontBold } from "../../../theme/app-font";
 import { fontSize, scale, verticalScale } from "../../../utils/responsive";
 import { safeTop } from "../../../lib/safe-area";
 import { parseHairAnalysisIntel, resolutionBySourceText } from "@mybarber/shared/hair-advisor-intelligence";
@@ -42,7 +43,7 @@ export function HairAdvisor2IngredientsScreen({ navigation, route }: Props) {
     <View style={styles.root}>
       <View style={[styles.head, { paddingTop: safeTop(insets.top, 8) }]}>
         <Pressable onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color="#111" />
+          <AppIcon name="back" size="header" color="#111" strokeVariant="chevron" />
         </Pressable>
         <Text style={styles.h1}>Mahsulot tarkibi</Text>
         <Text style={styles.sub}>Barcha ingredientlar va ularning vazifalari</Text>
@@ -75,7 +76,7 @@ export function HairAdvisor2IngredientsScreen({ navigation, route }: Props) {
                 ) : null}
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#71717A" />
+            <AppIcon name="chevron" size="chevron" color="#71717A" strokeVariant="chevron" />
           </Pressable>
           );
         }}
@@ -87,10 +88,10 @@ export function HairAdvisor2IngredientsScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#fff" },
   head: { paddingHorizontal: scale(20), marginBottom: verticalScale(8) },
-  h1: { ...morphFont, fontSize: fontSize(26), fontWeight: "700", marginTop: 8 },
-  sub: { ...morphFont, color: "#71717A", marginTop: 4, marginBottom: 12 },
+  h1: { ...appFontBold, fontSize: fontSize(26), marginTop: 8 },
+  sub: { ...appFontRegular, color: "#71717A", marginTop: 4, marginBottom: 12 },
   search: {
-    ...morphFont,
+    ...appFontRegular,
     backgroundColor: "#F7F7F8",
     borderRadius: 16,
     borderWidth: 1,
@@ -106,11 +107,10 @@ const styles = StyleSheet.create({
     borderBottomColor: "#E8E8EB",
     paddingVertical: 14,
   },
-  inci: { ...morphFont, fontSize: fontSize(15), fontWeight: "600" },
+  inci: { ...appFontSemibold, fontSize: fontSize(15), },
   badgeKnown: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     color: "#166534",
     backgroundColor: "#ECFDF5",
     borderWidth: 1,
@@ -120,9 +120,8 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   badgeUnknown: {
-    ...morphFont,
+    ...appFontBold,
     fontSize: fontSize(10),
-    fontWeight: "700",
     color: "#92400E",
     backgroundColor: "#FFFBEB",
     borderWidth: 1,
@@ -131,5 +130,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  empty: { ...morphFont, color: "#71717A", textAlign: "center", marginTop: 32 },
+  empty: { ...appFontRegular, color: "#71717A", textAlign: "center", marginTop: 32 },
 });

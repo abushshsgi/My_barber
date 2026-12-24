@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, CreditCard, Plus, Smartphone, Wallet as WalletIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { usePaymeEnabled } from "@/hooks/use-subscription";
 import { useWalletMe } from "@/hooks/use-wallet";
 import { parseWalletBalance } from "@/lib/api/wallet";
 
@@ -14,6 +15,7 @@ export function WalletPaymentMethodsRow({
 }) {
   const { t } = useTranslation();
   const { data: wallet } = useWalletMe();
+  const paymeEnabled = usePaymeEnabled();
   const balance = wallet ? parseWalletBalance(wallet.balance) : 0;
   const isDesktop = variant === "desktop";
 
@@ -92,7 +94,7 @@ export function WalletPaymentMethodsRow({
           </Link>
         ) : null}
 
-        {(["click", "payme"] as const).map((id) => (
+        {(paymeEnabled ? (["click", "payme"] as const) : (["click"] as const)).map((id) => (
           <Link
             key={id}
             to="/wallet"

@@ -1,5 +1,10 @@
+import { appFontBold } from "../../theme/app-font";
+import { AppIcon } from "../../components/ui/AppIcon";
+import { AppText } from "../../components/ui/AppText";
+import { PressableFeedback } from "../../components/ui/PressableFeedback";
+import { typographyStyle } from "../../theme/typography";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
+import { DynamicAppIcon as Ionicons } from "../../components/ui/DynamicAppIcon";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -19,7 +24,6 @@ import { safeBottom, safeTop } from "../../lib/safe-area";
 import {
   analyzeAiStyle,
   formatMorphUserError,
-  generateAiStyleTryOn,
   NO_FACE_MESSAGE,
   saveAiStyleHistory,
   saveMorphAiGeneration,
@@ -33,7 +37,9 @@ import { FaceAnalysisSummary } from "../../components/morph/FaceAnalysisSummary"
 import { ShareFriendsModal } from "../../components/morph/ShareFriendsModal";
 import { useAppToast } from "../../components/ui/ToastProvider";
 import { useHideTabBar } from "../../hooks/useHideTabBar";
+import { MorfTryOnJobStatus } from "../../components/morph/MorfTryOnJobStatus";
 import { useMorphLimitGate } from "../../hooks/useMorphLimitGate";
+import { useTryOnGeneration } from "../../hooks/useTryOnGeneration";
 import { presentMorphPaywall } from "../../lib/morph-return";
 import { useMorphSession } from "../../lib/morph-session";
 import type { MorphStackParamList } from "../../navigation/MorphStack";
@@ -60,6 +66,7 @@ export function MorphResultsScreen({ navigation }: Props) {
   const cardW = Math.max(1, Math.round(screenW));
   const session = useMorphSession();
   const gate = useMorphLimitGate();
+  const tryOnGen = useTryOnGeneration({ photo: session.selfieDataUrl });
   const toast = useAppToast();
   const { user } = useAuth();
   const [phase, setPhase] = useState<Phase>("analyzing");
@@ -98,7 +105,7 @@ export function MorphResultsScreen({ navigation }: Props) {
       setActiveStyleId(style.id);
       setError(null);
       try {
-        const out = await generateAiStyleTryOn(photo, style.id);
+        const out = await tryOnGen.runTryOn(photo, style.id);
         session.setTryOn(out.preview_image, out.style_id || style.id, out.style_title || style.title);
         void saveMorphAiGeneration({
           style_id: out.style_id || style.id,
@@ -108,6 +115,7 @@ export function MorphResultsScreen({ navigation }: Props) {
         }).catch(() => undefined);
         gate.refresh();
       } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
         if (gate.handleError(err)) {
           presentMorphPaywall(navigation, "limit", "MorphResults");
           return;
@@ -116,13 +124,12 @@ export function MorphResultsScreen({ navigation }: Props) {
           err instanceof Error ? err.message : "Try-on xatosi",
           "Try-on xatosi",
         );
-        // Katalog rasmi qoladi — xato toast orqali, sticky banner yo‘q.
         toast.show(msg, { tone: "error", durationMs: 4200 });
       } finally {
         setActiveStyleId(null);
       }
     },
-    [session, gate, navigation, toast],
+    [session, gate, navigation, toast, tryOnGen],
   );
 
   const runAnalyze = useCallback(
@@ -328,7 +335,7 @@ export function MorphResultsScreen({ navigation }: Props) {
 
         <View style={[styles.scanChrome, { paddingTop: safeTop(insets.top, 0) }]}>
           <Pressable style={styles.summaryBackOnPhoto} onPress={onBack} accessibilityLabel="Orqaga">
-            <Ionicons name="chevron-back" size={18} color="#0A0A0A" />
+            <AppIcon name="back" size="button" color="#0A0A0A" strokeVariant="chevron" />
           </Pressable>
           <View style={{ flex: 1 }} />
         </View>
@@ -370,11 +377,7 @@ export function MorphResultsScreen({ navigation }: Props) {
             accessibilityLabel="Orqaga"
             accessibilityState={{ disabled: analyzingBusy }}
           >
-            <Ionicons
-              name="chevron-back"
-              size={22}
-              color={analyzingBusy ? "rgba(255,255,255,0.35)" : "#FFF"}
-            />
+            <AppIcon name="back" size="header" color={analyzingBusy ? "rgba(255,255,255,0.35)" : "#FFF"} strokeVariant="ui" />
           </Pressable>
           <View style={{ flex: 1 }} />
           <View style={styles.scanBackBtn} />
@@ -388,7 +391,7 @@ export function MorphResultsScreen({ navigation }: Props) {
               android_ripple={{ color: "rgba(255,255,255,0.15)" }}
               onPress={onNewPhoto}
             >
-              <Ionicons name="camera-outline" size={18} color="#FFF" />
+              <AppIcon name="camera" size="button" color="#FFF" strokeVariant="ui" />
               <Text style={styles.analyzeBtnText}>Yangi rasm yuklash</Text>
             </Pressable>
           </View>
@@ -504,12 +507,8 @@ export function MorphResultsScreen({ navigation }: Props) {
                             </Text>
                           </View>
                         </View>
-                        <Pressable
-                          style={({ pressed }) => [
-                            styles.inImageCta,
-                            pressed && { opacity: 0.9 },
-                          ]}
-                          android_ripple={{ color: "rgba(0,0,0,0.08)" }}
+                        <PressableFeedback
+                          style={styles.inImageCta}
                           disabled={loading}
                           onPress={() => {
                             if (preview) {
@@ -523,17 +522,18 @@ export function MorphResultsScreen({ navigation }: Props) {
                             <ActivityIndicator color="#0A0A0A" />
                           ) : (
                             <>
-                              <Ionicons
-                                name={preview ? "share-social-outline" : "sparkles"}
-                                size={18}
+                              <AppIcon
+                                name={preview ? "share" : "sparkles"}
+                                size="button"
                                 color="#0A0A0A"
+                                strokeVariant="ui"
                               />
                               <Text style={styles.inImageCtaText}>
                                 {preview ? "Ulashish" : "Generatsiya qilish"}
                               </Text>
                             </>
                           )}
-                        </Pressable>
+                        </PressableFeedback>
                       </LinearGradient>
                     </View>
                   );
@@ -544,14 +544,14 @@ export function MorphResultsScreen({ navigation }: Props) {
                 style={[styles.imageChrome, { paddingTop: safeTop(insets.top, 0) }]}
                 pointerEvents="box-none"
               >
-                <Pressable
+                <PressableFeedback
                   style={styles.imageBackBtn}
                   onPress={onBack}
                   accessibilityLabel="Orqaga"
                   hitSlop={8}
                 >
-                  <Ionicons name="chevron-back" size={18} color="#0A0A0A" />
-                </Pressable>
+                  <AppIcon name="back" size="button" color="#0A0A0A" strokeVariant="ui" />
+                </PressableFeedback>
                 <View style={styles.recsCountPill}>
                   <Text style={styles.recsCountText}>{suggestions.length} ta tavsiya</Text>
                 </View>
@@ -568,7 +568,7 @@ export function MorphResultsScreen({ navigation }: Props) {
                       android_ripple={{ color: "rgba(0,0,0,0.08)", borderless: true, radius: 24 }}
                     >
                       <View style={styles.navArrowBtn}>
-                        <Ionicons name="chevron-back" size={22} color="#0A0A0A" />
+                        <AppIcon name="back" size="header" color="#0A0A0A" strokeVariant="ui" />
                       </View>
                     </Pressable>
                   ) : null}
@@ -580,7 +580,7 @@ export function MorphResultsScreen({ navigation }: Props) {
                       android_ripple={{ color: "rgba(0,0,0,0.08)", borderless: true, radius: 24 }}
                     >
                       <View style={styles.navArrowBtn}>
-                        <Ionicons name="chevron-forward" size={22} color="#0A0A0A" />
+                        <AppIcon name="chevron" size="chevron" color="#0A0A0A" strokeVariant="chevron" />
                       </View>
                     </Pressable>
                   ) : null}
@@ -609,9 +609,9 @@ export function MorphResultsScreen({ navigation }: Props) {
           </View>
         ) : (
           <View style={[styles.fallbackTop, { paddingTop: safeTop(insets.top, 0) }]}>
-            <Pressable style={styles.imageBackBtn} onPress={onBack} accessibilityLabel="Orqaga">
-              <Ionicons name="chevron-back" size={18} color="#0A0A0A" />
-            </Pressable>
+            <PressableFeedback style={styles.imageBackBtn} onPress={onBack} accessibilityLabel="Orqaga">
+              <AppIcon name="back" size="button" color="#0A0A0A" strokeVariant="ui" />
+            </PressableFeedback>
           </View>
         )}
 
@@ -619,24 +619,22 @@ export function MorphResultsScreen({ navigation }: Props) {
           <View style={styles.analyzePanel}>
             <Text style={styles.analyzePanelTitle}>{t("morph.faceAnalysis")}</Text>
             <FaceAnalysisRing analyze={session.analyze} tone="onLight" />
-            <Pressable
-              style={({ pressed }) => [styles.aiChatBtn, pressed && { opacity: 0.9 }]}
-              android_ripple={{ color: "rgba(0,0,0,0.06)" }}
-              onPress={openAiChat}
-            >
-              <Ionicons name="chatbubble-ellipses-outline" size={17} color="#0A0A0A" />
+            <PressableFeedback style={styles.aiChatBtn} onPress={openAiChat}>
+              <AppIcon name="chat" size="button" color="#0A0A0A" strokeVariant="ui" />
               <Text style={styles.aiChatBtnText}>{t("morph.aiChatAdvice")}</Text>
-              <Ionicons name="chevron-forward" size={16} color="#8E8E93" />
-            </Pressable>
+              <AppIcon name="chevron" size="chevron" color="#8E8E93" strokeVariant="chevron" />
+            </PressableFeedback>
           </View>
         ) : null}
 
         {otherSuggestions.length > 0 ? (
           <View style={styles.morePanel}>
-            <Text style={styles.moreTitle}>{t("morph.moreStyles")}</Text>
-            <Text style={styles.moreSub}>
+            <AppText variant="sectionTitle" colorRole="primary">
+              {t("morph.moreStyles")}
+            </AppText>
+            <AppText variant="metadata" colorRole="secondary" style={styles.moreSub}>
               Yuzingizga keyingi mos keladigan uslublar
-            </Text>
+            </AppText>
             <View style={styles.moreGrid}>
               {otherSuggestions.map((item, index) => {
                 const preview = session.tryOnByStyle[item.id];
@@ -644,7 +642,7 @@ export function MorphResultsScreen({ navigation }: Props) {
                 const title = item.title;
                 const rank = index + 4;
                 return (
-                  <Pressable
+                  <PressableFeedback
                     key={item.id}
                     style={styles.moreCard}
                     disabled={!!activeStyleId && !preview}
@@ -678,17 +676,17 @@ export function MorphResultsScreen({ navigation }: Props) {
                         </View>
                       ) : (
                         <View style={styles.moreCta}>
-                          <Ionicons name="sparkles" size={12} color="#FFF" />
+                          <AppIcon name="sparkles" size="inline" color="#FFF" strokeVariant="ui" />
                           <Text style={styles.moreCtaText}>
                             {preview ? "Sizning preview" : "Mening suratimda"}
                           </Text>
                         </View>
                       )}
                     </View>
-                    <Text style={styles.moreCardTitle} numberOfLines={1}>
+                    <AppText variant="secondary" colorRole="primary" numberOfLines={1} style={styles.moreCardTitle}>
                       #{rank} {title}
-                    </Text>
-                  </Pressable>
+                    </AppText>
+                  </PressableFeedback>
                 );
               })}
             </View>
@@ -769,7 +767,6 @@ const styles = StyleSheet.create({
   },
   analyzePanelTitle: {
     fontSize: fontSize(15),
-    fontWeight: "800",
     color: "#0A0A0A",
     letterSpacing: -0.2,
   },
@@ -826,7 +823,6 @@ const styles = StyleSheet.create({
   },
   recsCountText: {
     fontSize: fontSize(12),
-    fontWeight: "800",
     color: "#0A0A0A",
     includeFontPadding: false,
   },
@@ -924,11 +920,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: moderateScale(10),
   },
-  spotlightBusyText: { color: "#FFF", fontWeight: "700", fontSize: fontSize(13) },
+  spotlightBusyText: { ...typographyStyle("secondary"), ...appFontBold, color: "#FFF" },
   previewInline: {
     color: "rgba(255,255,255,0.78)",
     fontSize: fontSize(11),
-    fontWeight: "800",
     letterSpacing: 0.4,
     textTransform: "uppercase",
   },
@@ -953,9 +948,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   inImageCtaText: {
+    ...typographyStyle("button"),
     color: "#0A0A0A",
-    fontWeight: "800",
-    fontSize: fontSize(15),
     includeFontPadding: false,
   },
   spotlightMeta: {
@@ -963,15 +957,15 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     gap: moderateScale(10),
   },
-  spotlightIndex: { color: "rgba(255,255,255,0.7)", fontSize: fontSize(12), fontWeight: "700" },
-  spotlightTitle: { color: "#FFF", fontSize: fontSize(18), fontWeight: "800", letterSpacing: -0.3 },
+  spotlightIndex: { ...typographyStyle("caption"), ...appFontBold, color: "rgba(255,255,255,0.7)" },
+  spotlightTitle: { ...typographyStyle("subheading"), color: "#FFF", letterSpacing: -0.3 },
   matchPill: {
     backgroundColor: "#FFF",
     borderRadius: 999,
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(6),
   },
-  matchPillText: { fontSize: fontSize(11), fontWeight: "800", color: "#0A0A0A" },
+  matchPillText: { fontSize: fontSize(11), color: "#0A0A0A" },
   reason: {
     fontSize: fontSize(13),
     lineHeight: fontSize(19),
@@ -1017,11 +1011,11 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(24),
     gap: moderateScale(8),
   },
-  moreTitle: { fontSize: fontSize(17), fontWeight: "700", color: "#0A0A0A" },
-  moreSub: { fontSize: fontSize(12), color: "#737373", marginBottom: verticalScale(8) },
+  moreSub: { marginBottom: verticalScale(8) },
   moreGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
+    justifyContent: "space-between",
     gap: moderateScale(12),
   },
   moreCard: {
@@ -1056,6 +1050,6 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(12),
     paddingVertical: verticalScale(8),
   },
-  moreCtaText: { color: "#FFF", fontSize: fontSize(11), fontWeight: "800" },
-  moreCardTitle: { fontSize: fontSize(13), fontWeight: "800", color: "#0A0A0A", paddingHorizontal: scale(2) },
+  moreCtaText: {...appFontBold, color: "#FFF", fontSize: fontSize(11) },
+  moreCardTitle: { paddingHorizontal: scale(2) },
 });

@@ -76,6 +76,7 @@ def _issue_tokens(user: User, request=None) -> tuple[str, str, int | None]:
     if request is not None:
         session = record_user_session(user, refresh, request)
         session_id = session.pk
+        refresh["sid"] = session_id
     return str(refresh.access_token), str(refresh), session_id
 
 
@@ -103,6 +104,7 @@ def _get_or_create_user_by_phone(phone: str) -> tuple[User, bool]:
                 email=email,
                 username=email,
                 phone=phone,
+                signup_provider=User.SignupProvider.TELEGRAM,
                 role=User.Role.USER,
                 password=make_password(None),
             )
@@ -509,32 +511,16 @@ class AccountReverifyView(APIView):
 
 
 class PhoneChangeView(APIView):
-    """POST { phone, code } — yangi raqam OTP dan keyin. Hisoblar birlashtirilmaydi."""
+    """Telefon raqamini o'zgartirish mahsulot qarori bilan o'chirilgan."""
 
     permission_classes = [IsAuthenticated]
     throttle_classes = [AuthIPThrottle]
 
     def post(self, request):
-        from accounts.reauth import clear_reauth, reauth_is_fresh
-
-        if not reauth_is_fresh(request.user.pk):
-            return Response({"detail": "Avval shaxsingizni tasdiqlang."}, status=403)
-        phone = normalize_uz_phone(request.data.get("phone"))
-        code = (request.data.get("code") or "").strip()
-        if not phone:
-            return Response({"detail": "Telefon raqami noto'g'ri."}, status=400)
-        if User.objects.filter(phone=phone).exclude(pk=request.user.pk).exists():
-            return Response({"detail": "Bu raqamni ishlatib bo'lmaydi."}, status=400)
-        if Barber.objects.filter(phone=phone).exists():
-            return Response({"detail": "Bu raqamni ishlatib bo'lmaydi."}, status=400)
-        ok, err = verify_phone_otp(phone, code)
-        if not ok:
-            return Response({"detail": err}, status=400)
-        user = request.user
-        user.phone = phone
-        user.save(update_fields=["phone"])
-        clear_reauth(user.pk)
-        from accounts.security_log import security_event
-
-        security_event("phone_changed", user_id=user.pk)
-        return Response({"detail": "Telefon yangilandi.", "user": UserSerializer(user).data})
+        return Response(
+            {
+                "detail": "Telefon raqamini o'zgartirib bo'lmaydi.",
+                "error_code": "PHONE_CHANGE_DISABLED",
+            },
+            status=403,
+        )
